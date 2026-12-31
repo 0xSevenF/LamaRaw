@@ -190,3 +190,23 @@ The public G9 input (SHA-256 ad27a4d751984cd709380e3be274a4a5243d36ca89c5fc71173
 LibRaw open reports no native channel-black or specular-white words for this G9. LibRaw unpack derives effective black 128 and white 4095. SensorInfo records the optical-black rectangle 38/24/4/3000 (left/top/width/height); an independent sum over LibRaw's exact raw mosaic yields means 127.9263/127.8317/127.9227/127.9290 at TL/TR/BL/BR. LamaRaw's opt-in packed-frame measurement returns 128/128/128/128; no second decode or full-frame allocation. The G11 has a right-side recorded optical-black rectangle 3732/28/4/2736; independent means 127.9415/128.1265/127.9251/128.1246 round to the same four 128s. Both are asserted through the actual C ABI; recorded black levels remain separate from measured means. The G9's recorded crop is 64/24/4000/3000, CFA RGGB, and coded white 4095; native black remains absent rather than fabricated.
 
 Synthetic tests assert G9 preset selection, incorrect model, unsupported WB mode, truncated table and wrong marker; six added ColorData layouts plus wrong subversions; recorded mask bounds, overlap rejection, absent/short buffers, exact integer means, untouched padding and raw pixel bytes. Public consumers optionally append expected mask and means (x/y/w/h and TL/TR/BL/BR) to the existing reference metadata argument list. This is partial metadata verification on every one of the 21 exact files, not full metadata or coverage of all Canon camera modes.
+
+
+## Full-corpus verification follow-up (2027-01-01)
+
+The reusable Windows PowerShell 7 harness
+`bench/run_camera_truth.ps1` verifies manifest SHA-256/byte length, full raw
+geometry, samples-per-pixel and FNV against the agreed manifest and live
+LibRaw, RAWmakase, RawSpeed and rawler wherever the manifest records support.
+It checks both byte and typed C ABI outputs when supplied those consumer
+binaries. It never promotes disputed or missing inputs to exact evidence.
+The local CSV is ignored; the ledger remains an explicit proof record.
+
+On the previously verified 21 CR2 physical samples, the new harness obtained
+21/21 exact candidate outputs and both ABI variants. Every expected live
+reference agreed (Rawler was not expected on some older files). The pinned
+Canon CR2 inventory contains 125 physical samples. The remaining 104 were
+not available locally on this run because the public RawDB object storage
+download connection was reset or timed out. No additional camera/mode is
+marked verified on the basis of that run. The agreed full-RAW backlog and
+disputed full/reduced-RAW modes remain separate; no sRAW/mRAW parity claim.
