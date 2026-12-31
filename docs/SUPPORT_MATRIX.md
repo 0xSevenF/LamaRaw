@@ -31,3 +31,5 @@ command with `-Formats cr2`. Keep full mosaic modes distinct from sRAW/mRAW,
 unsupported restart intervals and legacy CRW. [CR2.md](CR2.md) records twenty-one
 public reference-verified files, and distinguishes native metadata values
 from LibRaw's derived calibration and crop. Do not infer broader compatibility.
+
+The current camera evidence ledger includes six public DNG pixel-exact comparisons with live LibRaw and RawSpeed and separate CLI/typed C ABI performance measurements. See [BASELINE.md](../bench/BASELINE.md#dng-adaptive-band-scheduling-and-typed-output-c-abi-2026-12-31). No complete DNG metadata or mode-parity claim follows.

@@ -43,6 +43,7 @@ lamaraw_file_make
 lamaraw_file_model
 lamaraw_decode
 lamaraw_decode_strided
+lamaraw_decode_u16_v1
 lamaraw_preview_count
 lamaraw_preview_info
 lamaraw_preview_extract

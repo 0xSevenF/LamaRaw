@@ -133,7 +133,7 @@ staging buffer whose row pitch is larger than `width * cpp`. `decode_into`
 writes tightly packed samples. `decode_into_strided` writes the same samples
 at a caller-chosen stride in `u16` units and leaves the padding untouched.
 
-C: `lamaraw_decode_strided`.
+C: lamaraw_decode_strided preserves the byte ABI. lamaraw_decode_u16_v1 is an additive ABI-1 entry point accepting a naturally aligned caller-owned uint16_t buffer and a length in samples, removing the temporary u16 staging vector and byte serialization for full packed output. Row pitch is in samples (0 = tight). Cropped/padded output preserves the existing region path and unused samples. The caller owns and retains the buffer; do not pass misaligned storage. Use the byte ABI for arbitrary byte alignment or serialized output.
 
 ## Embedded previews
 

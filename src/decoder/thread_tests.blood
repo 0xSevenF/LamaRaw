@@ -201,3 +201,9 @@ test "identical hashes for the current pool width" {
         let _w = std.tasks.Tasks.width()
     }
 }
+test "adaptive single-strip DNG bands cover large odd dimensions and exact tail" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let bytes = synth_strips(1025u32, 2049u32, 1u32, 1u32)
+        check_gradient(decode_ok(bytes.view_of())?, 1025u32, 2049u32, 1u32)
+    }
+}

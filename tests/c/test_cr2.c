@@ -298,6 +298,13 @@ int main(int argc, char **argv) {
     } else {
         expect(len == expected_len && !memcmp(out, expected, len), "exact generated pixels");
     }
+    /* malloc storage is naturally aligned. The typed consumer must match
+     * the independent byte-pixel truth without an extra staging output. */
+    expect(lamaraw_decode_u16_v1(f,0,0,0,0,0,(uint16_t *)out,len/2-1)==LAMARAW_ERR_INVALID_ARG &&
+               lamaraw_check_trap()==0 && hash_bytes(out,len)==hash, "typed short CR2 output untouched");
+    expect(lamaraw_decode_u16_v1(f,0,0,0,0,0,(uint16_t *)out,len/2)==LAMARAW_OK &&
+               lamaraw_check_trap()==0 && hash_bytes(out,len)==hash, "typed full CR2 pixel truth");
+
     uint8_t wb[20], cfa[4];
     uint32_t rows = 0, cols = 0, x = 0, y = 0, cw = 0, ch = 0;
     memset(wb, 0xa5, sizeof wb);

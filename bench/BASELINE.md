@@ -437,3 +437,67 @@ The paired median DNG difference is +0.41%, with the unpaired medians
 variation. The 5DS paired difference is -0.79%; that is not evidence
 of meaningful speed improvement. No broad performance claim follows.
 The CR2 correction's measured benefit is correctness and camera coverage.
+
+## DNG adaptive band scheduling and typed-output C ABI (2026-12-31)
+
+Six independently downloaded CC0 DNG samples from the pinned RawDB manifest were size/SHA-256 verified. The prior merged main (1e3b6cb, tree identical to d677bdd) and candidate after merging legacy Canon metadata (881463c) were built with Blood 0.0.28, BLOOD_CPU=native, release opt 3 and thin LTO. For each baseline and candidate, actual LibRaw 0.22.3 and RawSpeed develop-f04002f independently matched the same dimensions/u16 LE FNV-1a; every timed CLI run preserved that hash. These public files are not the earlier nonpublic Adobe-converted comparison files.
+
+| Camera | Input SHA-256 | Dimensions | Agreed FNV-1a |
+| --- | --- | --- | --- |
+| Apple iPhone 6s Plus | 845fee4f09c832af3728778737f5ae9b99124debb821b6e2066b94aed1daa91c | 4032x3024 | 17e4d3c620d593c9 |
+| DJI FC6310 | 6d10b59405200c84d0a7f1e317bfc2ef5a592f042ba3072b7208dc10da611bda | 5472x3648 | 6ebc2a580c7c2603 |
+| Leica M10-R | ba35d25d521c7ddbc4feca69c8cdbe071ac65dcd6cf2c93374391bf6f3662b8d | 7872x5208 | 573a9fc49aa2284c |
+| Leica Q2 | a71f98405e9e9c1e4ac0f2d2e6c52d65daae3234fc0a9f6eed2a84ee4ce794ad | 8424x5632 | bb4b2bf3ffd0e412 |
+| Pentax 645Z | a8203686c61962af591b374331b6eb9dace4f2b29fce9f166303fc66fd210bb0 | 8384x6208 | 252954b5a64e1536 |
+| Pentax K-5 II s | e7c150aa0cbb621f5c81805fa685ca034fb10ed6e2c350aa46973b42ce130ae5 | 4992x3284 | fe91762bd245bd8b |
+
+### Regular CLI comparison
+
+Each session ran five alternating process pairs of seven decodes, on the same Windows desktop. Decode time follows the respective CLI timing boundaries (file read excluded); memory is whole-process peak working set/private usage. Prior and candidate sessions are separate; the dedicated paired old/new experiment below isolates the scheduling change. Values are medians of process medians.
+
+| Public DNG | Prior LamaRaw ms | Prior RawSpeed ms | Candidate LamaRaw ms | Candidate RawSpeed ms | Candidate peak WS LamaRaw/RawSpeed MiB | Candidate peak private LamaRaw/RawSpeed MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Apple iPhone 6s Plus | 10.63 | 7.34 | 9.97 | 6.78 | 39.12/42.18 | 44.05/39.20 |
+| DJI FC6310 | 15.79 | 5.99 | 11.27 | 6.08 | 81.79/83.66 | 58.93/79.74 |
+| Leica M10-R | 226.48 | 182.45 | 226.08 | 182.56 | 131.35/137.94 | 82.08/133.96 |
+| Leica Q2 | 35.98 | 53.03 | 27.53 | 53.63 | 175.30/181.05 | 111.54/177.18 |
+| Pentax 645Z | 257.49 | 201.18 | 257.18 | 201.01 | 166.89/175.69 | 103.23/171.91 |
+| Pentax K-5 II s | 86.55 | 73.04 | 85.63 | 72.47 | 52.85/56.23 | 35.00/52.21 |
+
+Five of six remain slower than RawSpeed on the regular CLI; the Leica Q2 is about 1.95x faster in the candidate session. This is not the final DNG optimization milestone.
+
+### Targeted old/new scheduling experiment
+
+The original split-uncompressed path scheduled bands of roughly 16K samples. The candidate uses adaptive bands of 16K-256K, aiming for at least four independent bands per worker where input size allows. Compressed and pre-existing multiple-tile/strip paths are not changed. A copy-only native helper was rejected after seven paired runs because it did not improve timings. Initial adaptive measurements were confirmed with eleven sequential alternating process pairs (seven decodes each, eleven for synthetic16); pixel hashes checked every time.
+
+| Input | Prior ms | Adaptive ms | Median paired adaptive/prior ratio | Peak working set prior/adaptive MiB | Peak private prior/adaptive MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DJI FC6310 | 16.45 | 11.26 | 0.6881 | 81.81/81.79 | 58.96/58.95 |
+| Synthetic 8192x4096 packed 16-bit DNG (FNV 7fa3b84c184a2325) | 27.91 | 19.85 | 0.7169 | 133.66/133.63 | 84.99/84.96 |
+| Leica Q2 packed 14-bit | 39.56 | 29.85 | 0.7563 | 175.32/175.30 | 111.54/111.54 |
+| iPhone 6s Plus compressed control | 11.60 | 11.49 | 0.9887 | 39.22/39.14 | 45.12/44.98 |
+
+The confirmation supports faster uncompressed decoding under the paired method with essentially unchanged peak memory; no material change established for the compressed control. A large odd-dimension single-strip synthetic gradient test exercises the changed scheduling, including the final band.
+
+### Direct typed C ABI vs byte-output C ABI
+
+The additive lamaraw_decode_u16_v1 API eliminates the byte-oriented bridge staging Vec and serialization for a naturally aligned packed caller buffer. Both variants use the same candidate DLL and already-open file. The independent Windows C benchmark allocates fresh demand-zero VirtualAlloc output inside the timed interval, decodes and checks the exact hash outside timing, then frees the output. Each entry is the median of five alternating processes per variant, each seven decodes; memory includes the input and output. This comparison isolates the output path and does not have RawSpeed CLI timing boundaries.
+
+| Public DNG | Byte ABI ms | Typed ABI ms | Median paired typed/byte ratio | Peak WS byte/typed MiB | Peak private byte/typed MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Apple iPhone 6s Plus | 13.62 | 7.49 | 0.548 | 63.34/40.16 | 82.76/59.41 |
+| DJI FC6310 | 16.73 | 4.43 | 0.265 | 121.36/83.27 | 140.55/102.36 |
+| Leica M10-R | 222.55 | 203.45 | 0.915 | 215.05/136.84 | 217.84/139.44 |
+| Leica Q2 | 52.24 | 11.32 | 0.215 | 271.00/180.52 | 290.49/199.78 |
+| Pentax 645Z | 259.61 | 229.35 | 0.880 | 274.00/174.73 | 276.92/177.39 |
+| Pentax K-5 II s | 84.50 | 77.86 | 0.922 | 86.54/55.28 | 89.10/57.71 |
+
+Reproduce the typed ABI benchmark on Windows after building the release DLL and C consumer helpers:
+
+~~~powershell
+clang.exe -O2 -std=c11 -I include bench/cabi_output_win.c build/lamaraw_util.obj build/lamaraw.lib -o build/cabi_output_win.exe
+build/cabi_output_win.exe byte <public-dng-file> <expected-fnv> 7
+build/cabi_output_win.exe u16 <public-dng-file> <expected-fnv> 7
+~~~
+
+Alternate byte/u16 process order in five pairs and take medians, collecting process peak working set/private usage. Existing byte ABI remains valid for unaligned byte buffers. Typed full packed output avoids a second frame; cropped/strided decode retains existing intermediate-frame policy. Further DNG work: demand-zero owned output in the regular decoder, compressed LJ92 entropy/predictor performance and broader X-Trans, multishot, JPEG XL and variant coverage. No speedup claim beyond these measured inputs and timing contracts.
