@@ -70,7 +70,7 @@ pub fn decode_with(tf: lamaraw.tiff.TiffFile, bytes: [u8], opt: lamaraw.memory.D
     if lamaraw.alloc.want_huge_pages_for(total_samples) {
         lamaraw.alloc.advise_hugepage(mut out.view_of_mut())
     }
-    decode_pixels(bytes, parsed, mut out[0u64..total_samples])?
+    decode_pixels(bytes, parsed, mut out[0u64..total_samples], opt.max_memory == 0u64)?
     lamaraw.RawImage {
         make: parsed.make,
         model: parsed.model,
@@ -122,7 +122,7 @@ pub fn decode_into(tf: lamaraw.tiff.TiffFile, bytes: [u8], mut dst: [u16], opt: 
     }
     let workers = std.tasks.Tasks.width()
     lamaraw.memory.check_limit(lamaraw.memory.library_peak(output, workers, true), opt.max_memory)?
-    decode_pixels(bytes, parsed, mut dst[0u64..total_samples])?
+    decode_pixels(bytes, parsed, mut dst[0u64..total_samples], opt.max_memory == 0u64)?
     lamaraw.RawMeta {
         make: parsed.make,
         model: parsed.model,
@@ -322,7 +322,19 @@ priv fn decode_one_band(bytes: [u8], mut band: [u16], ty: u64, parsed: DngRaw) f
     }
 }
 
-priv fn decode_pixels(bytes: [u8], parsed: DngRaw, mut dst: [u16]) needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
+priv fn decode_pixels(bytes: [u8], parsed: DngRaw, mut dst: [u16], allow_parallel: bool) needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
+    // Large single-strip predictor-1 entropy streams have no independent TIFF
+    // tiles. Reuse our bounded speculative decoder only for dense frames.
+    if allow_parallel && parsed.compression == 7u32 && parsed.cpp == 1u32 && parsed.curve.is_empty() && parsed.offsets.len() == 1u64
+        && parsed.tile_w == parsed.width.to_u64() && parsed.tile_h == parsed.height.to_u64() {
+        let off = parsed.offsets[0u64].to_u64()
+        let cnt = parsed.byte_counts[0u64].to_u64()
+        if lamaraw.limits.range_ok(off, cnt, bytes.len()) {
+            if lamaraw.ljpeg_parallel.try_dense_pred1_parallel(bytes[off..off+cnt], parsed.tile_w, parsed.tile_h, mut dst) {
+                return
+            }
+        }
+    }
     decode_pixels_with(bytes, parsed, mut dst, false)?
 }
 

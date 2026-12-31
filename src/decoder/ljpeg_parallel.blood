@@ -1,0 +1,913 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Ported in part from LibRaw (LGPL-2.1/CDDL, Copyright (c) LibRaw LLC),
+// RawSpeed (LGPL-2.1, Copyright (C) 2009-2014 Klaus Post, Copyright (C) 2015-2017
+// Roman Lebedev, Copyright (C) 2017 Axel Waggershauser) and RAWmakase (MIT,
+// Copyright (c) RAWmakase contributors).
+// Shared dense lossless JPEG entropy and predictor-1 kernels.
+namespace lamaraw.ljpeg_parallel
+
+/// A lossless JPEG Huffman table: 16-bit lookup of (len << 8) | symbol, 0 = invalid.
+pub struct Huff {
+    pub lut: Vec<u32>
+    /// Longest code, in bits.
+    pub maxlen: u64
+}
+
+pub fn build_huff(counts: [u8], syms: [u8]) -> Huff fails { lamaraw.DecodeError } {
+    if counts.len() != 16u64 { fail .Corrupt { msg: "Huffman count table must contain 16 entries" } }
+    let lut: Vec<u32> = Vec.filled(65536, 0)
+    let code: u64 = 0
+    let k: u64 = 0
+    let maxlen: u64 = 0
+    for len in 1..=16 {
+        let n = counts[len - 1].to_u64()
+        for _ in 0..n {
+            if k >= syms.len() {
+                fail .Corrupt { msg: "Huffman table truncated" }
+            }
+            if code >= (1 << len) {
+                fail .Corrupt { msg: "oversubscribed Huffman table" }
+            }
+            let sym = syms[k].to_u64()
+            if sym > 16 {
+                fail .Corrupt { msg: "lossless JPEG Huffman symbol > 16" }
+            }
+            let shift = 16 - len
+            let base = code << shift
+            let v = ((len << 8) | sym).to_u32()
+            for j in 0..(1 << shift) {
+                lut[base + j] = v
+            }
+            code += 1
+            k += 1
+            maxlen = len
+        }
+        code = code << 1
+    }
+    Huff { lut: lut, maxlen: maxlen }
+}
+
+// Entropy decoding: Huffman differences (serial fallback for CR2).
+// ---------------------------------------------------------------------------
+
+/// Removes JPEG byte stuffing (FF 00 -> FF) up to the first marker and pads
+/// the result with 16 zero bytes so 8-byte loads near the end are in bounds.
+@overflow(wrap)
+pub fn unstuff(s: [u8], from: u64) -> Vec<u8> {
+    let n = if from < s.len() { s.len() - from } else { 0 }
+    let out: Vec<u8> = Vec.filled(n + 16, 0)
+    let o: u64 = 0
+    let i = from
+    let run = from
+    while i < s.len() {
+        // skip runs of non-FF bytes eight at a time
+        while i + 8 <= s.len() {
+            let w = std.bytes.load_u64_le(s, i)
+            let x = w ^ 0xffffffffffffffff
+            if (x - 0x0101010101010101) & ~x & 0x8080808080808080 != 0 {
+                break
+            }
+            i += 8
+        }
+        if i >= s.len() {
+            break
+        }
+        if s[i] == 255 {
+            if i + 1 < s.len() {
+                let nx = s[i + 1]
+                if nx == 0 {
+                    let cnt = i - run + 1
+                    out.copy_from_slice(o, s, run, cnt)
+                    o += cnt
+                    i += 2
+                    run = i
+                    continue
+                }
+                if nx >= 208 && nx <= 215 {
+                    // restart marker: skip it (CR2 has none; kept for safety)
+                    let cnt = i - run
+                    out.copy_from_slice(o, s, run, cnt)
+                    o += cnt
+                    i += 2
+                    run = i
+                    continue
+                }
+            }
+            break
+        }
+        i += 1
+    }
+    if i > run {
+        let cnt = i - run
+        out.copy_from_slice(o, s, run, cnt)
+        o += cnt
+    }
+    out.truncate(o + 16)
+    out
+}
+
+/// 8-byte big-endian load that returns 0 past the end (corrupt input only).
+@overflow(wrap)
+@cold
+priv fn safe_load64(d: [u8], pos: u64) -> u64 {
+    if pos + 8 <= d.len() {
+        return std.bytes.load_u64_be(d, pos)
+    }
+    let v: u64 = 0
+    for i in 0..8 {
+        v = v << 8
+        if pos + i < d.len() {
+            v = v | d[pos + i].to_u64()
+        }
+    }
+    v
+}
+
+/// Decodes `count` Huffman differences into `out` (stored as u16 bit patterns).
+/// `tabs[k % nt]` selects the table for difference k. Returns false when the
+/// stream ran out or held an invalid code (the missing differences are 0).
+@overflow(wrap)
+pub fn decode_diffs(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u16]) -> bool {
+    let nt = tabs.len()
+    let avail = (d.len() - 16) * 8
+    let buf: u64 = 0
+    let cnt: u64 = 0
+    let pos: u64 = 0
+    let bad = false
+    let consumed: u64 = 0
+    let k: u64 = 0
+    let t0: [u32] = tabs[0]
+    let t0 = t0[0..65536]
+    if nt == 1 {
+        while k < count {
+            if cnt < 16 {
+                buf = buf | ((if pos + 8 <= d.len() { std.bytes.load_u64_be(d, pos) } else { safe_load64(d, pos) }) >> cnt)
+                pos += (63 - cnt) >> 3
+                cnt |= 56
+            }
+            let e = t0[buf >> 48].to_u64()
+            let len = e >> 8
+            if len == 0 {
+                bad = true
+                break
+            }
+            buf = buf << len
+            cnt -= len
+            consumed += len
+            let s = e & 255
+            let diff: u64 = 0
+            if s != 0 {
+                if cnt < s {
+                    buf = buf | ((if pos + 8 <= d.len() { std.bytes.load_u64_be(d, pos) } else { safe_load64(d, pos) }) >> cnt)
+                    pos += (63 - cnt) >> 3
+                    cnt |= 56
+                }
+                let v = buf >> (64 - s)
+                buf = buf << s
+                cnt -= s
+                consumed += s
+                if s == 16 {
+                    diff = 32768
+                } else {
+                    // v < 2^(s-1) ? v - (2^s - 1) : v
+                    let m = ((v >> (s - 1)) - 1)
+                    diff = v + (m & (1 - (1 << s)))
+                }
+            }
+            out[k] = diff.to_u16()
+            k += 1
+        }
+    } else {
+        while k < count {
+            let t: [u32] = tabs[k % nt]
+            let t = t[0..65536]
+            if cnt < 16 {
+                buf = buf | ((if pos + 8 <= d.len() { std.bytes.load_u64_be(d, pos) } else { safe_load64(d, pos) }) >> cnt)
+                pos += (63 - cnt) >> 3
+                cnt |= 56
+            }
+            let e = t[buf >> 48].to_u64()
+            let len = e >> 8
+            if len == 0 {
+                bad = true
+                break
+            }
+            buf = buf << len
+            cnt -= len
+            consumed += len
+            let s = e & 255
+            let diff: u64 = 0
+            if s != 0 {
+                if cnt < s {
+                    buf = buf | ((if pos + 8 <= d.len() { std.bytes.load_u64_be(d, pos) } else { safe_load64(d, pos) }) >> cnt)
+                    pos += (63 - cnt) >> 3
+                    cnt |= 56
+                }
+                let v = buf >> (64 - s)
+                buf = buf << s
+                cnt -= s
+                consumed += s
+                if s == 16 {
+                    diff = 32768
+                } else {
+                    let m = ((v >> (s - 1)) - 1)
+                    diff = v + (m & (1 - (1 << s)))
+                }
+            }
+            out[k] = diff.to_u16()
+            k += 1
+        }
+    }
+    while k < count {
+        out[k] = 0
+        k += 1
+    }
+    !bad && consumed <= avail
+}
+
+// ---------------------------------------------------------------------------
+/// Predicts JPEG rows [y0, y1) whose left column is already reconstructed.
+@overflow(wrap)
+priv fn predict_rows(mut chunk: [u16], y0: u64, row: u64, nc: u64, mask: u16) {
+    let rows = chunk.len() / row
+    for r in 0..rows {
+        let start = r * row
+        let i = start + nc
+        let end = start + row
+        while i < end {
+            chunk[i] = (chunk[i - nc] + chunk[i]) & mask
+            i += 1
+        }
+    }
+}
+
+/// Parallel prediction: first column of every JPEG line serially, then the
+/// rest of each line on all threads.
+@overflow(wrap)
+pub fn predict_ljpeg_parallel(mut buf: [u16], row: u64, rows: u64, nc: u64, precision: u64) needs { std.tasks.Tasks } {
+    let mask: u16 = ((1 << precision) - 1).to_u16()
+    let init: u16 = (1 << (precision - 1)).to_u16()
+    if rows == 0 || row == 0 {
+        return
+    }
+    for c in 0..nc {
+        buf[c] = (init + buf[c]) & mask
+    }
+    let y: u64 = 1
+    while y < rows {
+        for c in 0..nc {
+            let at = y * row + c
+            buf[at] = (buf[at - row] + buf[at]) & mask
+        }
+        y += 1
+    }
+    let per = if rows > 64 { (if rows / 32 > 1 { rows / 32 } else { 1 }) * row } else { rows * row }
+    std.tasks.par_for_chunks_mut(mut buf, per, |st: u64, mut chunk: [u16]| {
+        predict_rows(mut chunk, st / row, row, nc, mask)
+    })
+}
+
+// ---------------------------------------------------------------------------
+/// A fast-path scan must contain exactly one SOF3, not a lossy SOF or
+/// multiple frames. Keep this check out of the ordinary tiled decoder.
+priv fn single_lossless_frame(data: [u8], scan: u64) -> bool {
+    let at = 2u64
+    let markers = 0u64
+    let saw = false
+    while at < scan && markers < 256u64 {
+        markers += 1u64
+        while at + 1u64 < scan && data[at] == 255u8 && data[at + 1u64] == 255u8 { at += 1u64 }
+        if at + 4u64 > scan || data[at] != 255u8 { return false }
+        let marker = data[at + 1u64]
+        let len = (data[at + 2u64].to_u64() << 8u64) | data[at + 3u64].to_u64()
+        if len < 2u64 || at + 2u64 + len > scan { return false }
+        if marker == 195u8 {
+            if saw { return false }
+            saw = true
+        } else if marker == 192u8 || marker == 193u8 {
+            return false
+        } else if marker == 218u8 {
+            return saw && at + 2u64 + len == scan
+        }
+        at += 2u64 + len
+    }
+    false
+}
+
+/// Bounded parallel predictor-1 decoder for one dense two-component lossless JPEG frame.
+/// A false return leaves output unspecified so the caller must decode normally.
+pub fn try_dense_pred1_parallel(data: [u8], w: u64, h: u64, mut dst: [u16]) -> bool needs { std.tasks.Tasks } {
+    if std.tasks.Tasks.width() < 2u64 || data.len() < 524288u64 || w == 0u64 || h == 0u64 { return false }
+    let n = try { lamaraw.limits.mul(w, h)? } catch { _ => { return false } }
+    if n != dst.len() || n > 120000000u64 { return false }
+    let allowed = try { lamaraw.limits.check_samples(n, data.len())?; true } catch { _ => false }
+    if !allowed { return false }
+    let td = lamaraw.ljpeg.TileDecoder.new()
+    let valid = try { td.parse_header(data)?; true } catch { _ => false }
+    if !valid || td.predictor != 1u8 || td.restart != 0u16 || td.point_transform != 0u8 || !td.unit_sampling || td.ncomp != 2u64 || td.width.to_u64() * td.ncomp != w || td.height.to_u64() != h { return false }
+    if td.scan_offset < 12u64 || td.scan_offset > data.len() || !single_lossless_frame(data, td.scan_offset) { return false }
+    let sos = td.scan_offset - 8u64
+    // Only one interleaved, frame-ordered two-component scan.
+    if data[sos - 4u64] != 255u8 || data[sos - 3u64] != 218u8 || data[sos - 2u64] != 0u8 || data[sos - 1u64] != 10u8
+        || data[sos] != 2u8 || data[sos + 1u64] != td.comp_ids[0u64] || data[sos + 3u64] != td.comp_ids[1u64]
+        || td.comp_ids[0u64] == td.comp_ids[1u64] { return false }
+    let tabs = Vec.new<Vec<u32>>()
+    for c in 0u64..td.ncomp {
+        let ht = td.huffman[td.scan_tables[c]]
+        if !ht.valid || ht.raw_dht.len() < 16u64 { return false }
+        let raw = ht.raw_dht.view_of()
+        // DNG and CR2 use different symbol-16 bit-consumption conventions.
+        // Only share the resolver when that symbol is absent.
+        for sym in raw[16u64..raw.len()] { if sym >= 16u8 { return false } }
+        let built = try { build_huff(raw[0u64..16u64], raw[16u64..raw.len()])? } catch { _ => { return false } }
+        tabs.push(move built.lut)
+    }
+    let use_tabs: Vec<Vec<u32>> = if tabs[0u64] == tabs[1u64] { [tabs[0u64].clone()] } else { move tabs }
+    if !decode_diffs_bounded(data, td.scan_offset, use_tabs.view_of(), mut dst) { return false }
+    predict_ljpeg_parallel(mut dst, w, h, td.ncomp, td.precision.to_u64())
+    true
+}
+
+// Speculative parallel Huffman decode of one serial lossless JPEG bitstream.
+// Ported from RAWmakase codec/speculative.rs (MIT, Copyright (c) RAWmakase contributors).
+// Prefix codes resynchronise: a decoder started at an arbitrary bit soon
+// reaches a bit where a symbol of the true stream starts, and from there
+// decodes exactly what the sequential decoder decodes.
+// ---------------------------------------------------------------------------
+
+priv const SYNC: u64 = 4096
+priv const CHECKPOINT: u64 = 1024
+
+priv struct Spec {
+    phase: u64
+    starts: Vec<u64>
+    checkpoints: Vec<u64>
+    /// (j, j0) if this decoding merged into the chunk's phase-0 decoding
+    merged: bool
+    merge_j: u64
+    merge_j0: u64
+    values: Vec<u16>
+    invalid: Vec<u64>
+    end: u64
+    stalled: bool
+}
+
+/// Reads \`n\` bits (n <= 32) MSB-first starting at bit \`bit\` of d (zero padded).
+@overflow(wrap)
+@inline
+priv fn bits_at(d: [u8], bit: u64, n: u64) -> u64 {
+    if n == 0 {
+        return 0
+    }
+    let byte = bit >> 3
+    let w = if byte + 8 <= d.len() { std.bytes.load_u64_be(d, byte) } else { safe_load64(d, byte) }
+    (w << (bit & 7)) >> (64 - n)
+}
+
+/// Decodes one difference at bit \`bit\` with table \`t\`; returns (value, bits used, ok).
+@overflow(wrap)
+@inline
+priv fn sym_at(d: [u8], t: [u32], bit: u64) -> (u16, u64, bool) {
+    let e = t[bits_at(d, bit, 16)].to_u64()
+    let len = e >> 8
+    if len == 0 {
+        return (0, 1, false)
+    }
+    let s = e & 255
+    if s == 0 {
+        return (0, len, true)
+    }
+    let v = bits_at(d, bit + len, s)
+    if s == 16 {
+        return (32768, len + s, true)
+    }
+    let m = (v >> (s - 1)) - 1
+    let diff = v + (m & (1 - (1 << s)))
+    (diff.to_u16(), len + s, true)
+}
+
+priv fn speculate(d: [u8], tabs: [Vec<u32>], start: u64, stop: u64, phase: u64, main: [u64], has_main: bool) -> Spec {
+    let cycle = tabs.len()
+    let starts: Vec<u64> = Vec.with_capacity(SYNC)
+    let checkpoints: Vec<u64> = []
+    let values: Vec<u16> = Vec.with_capacity(if has_main { SYNC } else { (stop - start) / 4 + 16 })
+    let invalid: Vec<u64> = []
+    let merged = false
+    let merge_j: u64 = 0
+    let merge_j0: u64 = 0
+    let stalled = false
+    let pos = start
+    let table = phase % cycle
+    let j: u64 = 0
+    let use_main = has_main
+    while pos < stop {
+        if use_main {
+            // binary search main for pos
+            let lo: u64 = 0
+            let hi = main.len()
+            let found: Option<u64> = .None
+            while lo < hi {
+                let mid = (lo + hi) / 2
+                if main[mid] < pos {
+                    lo = mid + 1
+                } else {
+                    hi = mid
+                }
+            }
+            if lo < main.len() && main[lo] == pos && lo % cycle == table {
+                starts.push(pos)
+                merged = true
+                merge_j = j
+                merge_j0 = lo
+                break
+            }
+            if j == SYNC {
+                use_main = false
+            }
+        }
+        if j < SYNC {
+            starts.push(pos)
+        }
+        if j % CHECKPOINT == 0 {
+            checkpoints.push(pos)
+        }
+        let t: [u32] = tabs[table]
+        let t = t[0..65536]
+        let r = sym_at(d, t, pos)
+        values.push(r.0)
+        if !r.2 {
+            if invalid.len() >= 4096u64 { stalled = true; break }
+            invalid.push(j)
+        }
+        if r.1 == 0 {
+            stalled = true
+            break
+        }
+        pos += r.1
+        table = if table + 1 == cycle { 0 } else { table + 1 }
+        j += 1
+    }
+    Spec { phase: phase, starts: starts, checkpoints: checkpoints, merged: merged, merge_j: merge_j, merge_j0: merge_j0, values: values, invalid: invalid, end: pos, stalled: stalled }
+}
+
+priv fn bsearch(v: [u64], x: u64) -> Option<u64> {
+    let lo: u64 = 0
+    let hi = v.len()
+    while lo < hi {
+        let mid = (lo + hi) / 2
+        if v[mid] < x {
+            lo = mid + 1
+        } else {
+            hi = mid
+        }
+    }
+    if lo < v.len() && v[lo] == x { .Some(lo) } else { .None }
+}
+
+/// Where symbol \`j\` of \`spec\` starts.
+priv fn start_of(d: [u8], tabs: [Vec<u32>], spec: Spec, j: u64) -> u64 {
+    let cycle = tabs.len()
+    if j == spec.values.len() {
+        return spec.end
+    }
+    if j < spec.starts.len() {
+        return spec.starts[j]
+    }
+    let c = j / CHECKPOINT
+    let pos = spec.checkpoints[c]
+    let table = (spec.phase + c * CHECKPOINT) % cycle
+    let i = c * CHECKPOINT
+    while i < j {
+        let t: [u32] = tabs[table]
+        let t = t[0..65536]
+        let r = sym_at(d, t, pos)
+        pos += r.1
+        table = if table + 1 == cycle { 0 } else { table + 1 }
+        i += 1
+    }
+    pos
+}
+
+/// Parallel speculative decode. Returns false if it cannot prove the result
+/// equals the sequential decode (caller then decodes serially).
+pub fn decode_diffs_parallel(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u16]) -> bool needs { std.tasks.Tasks } {
+    let bytes = d.len() - 16
+    let threads = std.tasks.Tasks.width()
+    if threads < 2 || bytes < 512 * 1024 || bytes > count * 4u64 {
+        return false
+    }
+    let total = bytes * 8
+    let chunk = (if bytes / (threads * 4) > 131072 { bytes / (threads * 4) } else { 131072 }) * 8
+    let chunks = (total + chunk - 1) / chunk
+    let cycle = tabs.len()
+    // Keep at most one wave of speculative results live. Resolve a batch
+    // into the output before scheduling the next, preserving bit position
+    // and table phase across the boundary.
+    let batch_width = threads
+    let done: u64 = 0
+    let pos: u64 = 0
+    let walked: u64 = 0
+    let batch_start: u64 = 0
+    while batch_start < chunks {
+        let batch_end = if batch_start + batch_width < chunks { batch_start + batch_width } else { chunks }
+        let ids: Vec<u64> = []
+        for k in batch_start..batch_end {
+            ids.push(k)
+        }
+        let specs = std.tasks.par_map_dynamic(ids, 1, |k: u64| {
+            let start = k * chunk
+            let stop = if start + chunk < total { start + chunk } else { total }
+            let first = speculate(d, tabs, start, stop, 0, [], false)
+            let all: Vec<Spec> = []
+            all.push(first)
+            if k > 0 {
+                let ph: u64 = 1
+                while ph < cycle {
+                    all.push(speculate(d, tabs, start, stop, ph, all[0].starts, true))
+                    ph += 1
+                }
+            }
+            all
+        })
+        for group in specs {
+            for sp in group {
+                if sp.stalled {
+                    return false
+                }
+            }
+        }
+
+        while done < count {
+            let k = (if pos / chunk < chunks - 1 { pos / chunk } else { chunks - 1 })
+            let table = done % cycle
+            if k >= batch_end { break }
+            if k < batch_start { return false }
+            let group: [Spec] = specs[k - batch_start]
+            let hit_s: Option<u64> = .None
+            let hit_j: u64 = 0
+            if pos < total {
+                for si in 0..group.len() {
+                    if bsearch(group[si].starts, pos) is .Some(j) {
+                        if (group[si].phase + j) % cycle == table {
+                            hit_s = .Some(si)
+                            hit_j = j
+                            break
+                        }
+                    }
+                }
+            }
+            if hit_s is .Some(si) {
+                let spec = group[si]
+                let j = hit_j
+                let until = if spec.merged { spec.merge_j } else { spec.values.len() }
+                let avail_n = if until > j { until - j } else { 0 }
+                let n = if avail_n < count - done { avail_n } else { count - done }
+                if n == 0u64 { return false }
+                for iv in spec.invalid {
+                    if iv >= j && iv < j + n {
+                        return false
+                    }
+                }
+                // Both spans are length-checked by the resolver; bulk copy avoids per-sample bounds checks.
+                std.slice.copy_from(mut out[done..done + n], spec.values[j..j + n])
+                done += n
+                if spec.merged && j + n == spec.merge_j {
+                    pos = spec.starts[spec.merge_j]
+                } else {
+                    pos = start_of(d, tabs, spec, j + n)
+                }
+                walked = 0
+                continue
+            }
+            if pos < total && walked > 2 * SYNC {
+                return false
+            }
+            let t: [u32] = tabs[table]
+            let t = t[0..65536]
+            let r = sym_at(d, t, pos)
+            if !r.2 {
+                return false
+            }
+            out[done] = r.0
+            pos += r.1
+            done += 1
+            walked += 1
+        }
+
+        batch_start = batch_end
+    }
+    done == count && pos <= total + 7
+}
+
+/// A bounded window of unstuffed bytes. Sixteen zero bytes follow valid data
+/// solely for safe speculative loads; nonterminal windows reserve real lookahead.
+priv struct EntropyWindow {
+    bytes: Vec<u8>
+    valid: u64
+    next: u64
+    ended: bool
+}
+
+@overflow(wrap)
+priv fn entropy_window(src: [u8], from: u64, carry: [u8], capacity: u64) -> EntropyWindow {
+    let out = Vec.filled<u8>(capacity + 16u64, 0u8)
+    out.copy_from_slice(0u64, carry, 0u64, carry.len())
+    let o = carry.len()
+    let i = from
+    let ended = false
+    while o < capacity && i < src.len() {
+        let run = i
+        while i + 8u64 <= src.len() && o + (i - run) + 8u64 <= capacity {
+            let w = std.bytes.load_u64_le(src, i)
+            let x = w ^ 0xffffffffffffffffu64
+            if (x - 0x0101010101010101u64) & ~x & 0x8080808080808080u64 != 0u64 { break }
+            i += 8u64
+        }
+        let n = i - run
+        if n > 0u64 {
+            out.copy_from_slice(o, src, run, n)
+            o += n
+        }
+        if o >= capacity || i >= src.len() { break }
+        if src[i] == 255u8 {
+            if i + 1u64 < src.len() && src[i + 1u64] == 0u8 {
+                out[o] = 255u8
+                o += 1u64
+                i += 2u64
+            } else {
+                ended = true
+                break
+            }
+        } else {
+            out[o] = src[i]
+            o += 1u64
+            i += 1u64
+        }
+    }
+    out.truncate(o + 16u64)
+    EntropyWindow { bytes: move out, valid: o, next: i, ended: ended || i == src.len() }
+}
+
+/// Decode one interleaved predictor-1 scan in fixed-size waves. Preserve the
+/// exact bit offset and table phase between waves. No full-size input copy.
+priv fn decode_diffs_bounded(src: [u8], from: u64, tabs: [Vec<u32>], mut out: [u16]) -> bool needs { std.tasks.Tasks } {
+    let threads = std.tasks.Tasks.width()
+    if threads < 2u64 || from >= src.len() || tabs.is_empty() { return false }
+    // At most 16 x 128 KiB unstuffed bytes plus 16 real lookahead bytes.
+    let capacity = std.num.min(threads, 16u64) * 131072u64 + 16u64
+    let next = from
+    let carry = Vec.new<u8>()
+    let bit = 0u64
+    let done = 0u64
+    let count = out.len()
+    while done < count {
+        let win = entropy_window(src, next, carry.view_of(), capacity)
+        let end_bytes = if win.ended { win.valid } else { win.valid - 16u64 }
+        if end_bytes == 0u64 { return false }
+        let (n, pos, ok) = decode_diffs_window(win.bytes.view_of(), tabs, count - done, mut out[done..count], bit, done % tabs.len(), end_bytes * 8u64)
+        if !ok || n == 0u64 { return false }
+        done += n
+        if done == count { return true }
+        if win.ended || pos / 8u64 > win.valid || win.next <= next { return false }
+        carry = win.bytes.view_of()[pos / 8u64..win.valid].to_vec()
+        if carry.len() > 16u64 { return false }
+        bit = pos & 7u64
+        next = win.next
+    }
+    true
+}
+
+priv fn decode_diffs_window(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u16], from_bit: u64, phase0: u64, total: u64) -> (u64, u64, bool) needs { std.tasks.Tasks } {
+    let threads = std.tasks.Tasks.width()
+    let chunk = 131072u64 * 8u64
+    let chunks = (total + chunk - 1) / chunk
+    let cycle = tabs.len()
+    // Keep at most one wave of speculative results live. Resolve a batch
+    // into the output before scheduling the next, preserving bit position
+    // and table phase across the boundary.
+    let batch_width = threads
+    let done: u64 = 0
+    let pos: u64 = from_bit
+    let walked: u64 = 0
+    let batch_start: u64 = 0
+    while batch_start < chunks {
+        let batch_end = if batch_start + batch_width < chunks { batch_start + batch_width } else { chunks }
+        let ids: Vec<u64> = []
+        for k in batch_start..batch_end {
+            ids.push(k)
+        }
+        let specs = std.tasks.par_map_dynamic(ids, 1, |k: u64| {
+            let start = k * chunk
+            let stop = if start + chunk < total { start + chunk } else { total }
+            let first = speculate(d, tabs, start, stop, 0, [], false)
+            let all: Vec<Spec> = []
+            all.push(first)
+            if cycle > 1u64 {
+                let ph: u64 = 1
+                while ph < cycle {
+                    all.push(speculate(d, tabs, start, stop, ph, all[0].starts, true))
+                    ph += 1
+                }
+            }
+            all
+        })
+        for group in specs {
+            for sp in group {
+                if sp.stalled {
+                    return (done, pos, false)
+                }
+            }
+        }
+
+        while done < count && pos < total {
+            let k = (if pos / chunk < chunks - 1 { pos / chunk } else { chunks - 1 })
+            let table = (phase0 + done) % cycle
+            if k >= batch_end { break }
+            if k < batch_start { return (done, pos, false) }
+            let group: [Spec] = specs[k - batch_start]
+            let hit_s: Option<u64> = .None
+            let hit_j: u64 = 0
+            if pos < total {
+                for si in 0..group.len() {
+                    if bsearch(group[si].starts, pos) is .Some(j) {
+                        if (group[si].phase + j) % cycle == table {
+                            hit_s = .Some(si)
+                            hit_j = j
+                            break
+                        }
+                    }
+                }
+            }
+            if hit_s is .Some(si) {
+                let spec = group[si]
+                let j = hit_j
+                let until = if spec.merged { spec.merge_j } else { spec.values.len() }
+                let avail_n = if until > j { until - j } else { 0 }
+                let n = if avail_n < count - done { avail_n } else { count - done }
+                if n == 0u64 { return (done, pos, false) }
+                for iv in spec.invalid {
+                    if iv >= j && iv < j + n {
+                        return (done, pos, false)
+                    }
+                }
+                // Both spans are length-checked by the resolver; bulk copy avoids per-sample bounds checks.
+                std.slice.copy_from(mut out[done..done + n], spec.values[j..j + n])
+                done += n
+                if spec.merged && j + n == spec.merge_j {
+                    pos = spec.starts[spec.merge_j]
+                } else {
+                    pos = start_of(d, tabs, spec, j + n)
+                }
+                walked = 0
+                continue
+            }
+            if pos < total && walked > 2 * SYNC {
+                return (done, pos, false)
+            }
+            let t: [u32] = tabs[table]
+            let t = t[0..65536]
+            let r = sym_at(d, t, pos)
+            if !r.2 {
+                return (done, pos, false)
+            }
+            out[done] = r.0
+            pos += r.1
+            done += 1
+            walked += 1
+        }
+
+        if done == count || pos >= total { break }
+        batch_start = batch_end
+    }
+    (done, pos, (done == count || pos >= total) && pos <= (d.len() - 16u64) * 8u64)
+}
+
+
+/// Synthetic signed differences, including byte stuffing and variable bit lengths.
+@overflow(wrap)
+priv fn synthetic_diff(i: u64) -> i32 {
+    let v = ((i * 0x9e3779b97f4a7c15u64) ^ (i >> 11u64) ^ (i << 17u64)) % 5u64
+    match v {
+        0u64 => 0i32,
+        1u64 => 1i32,
+        2u64 => -1i32,
+        3u64 => 255i32,
+        _ => -255i32,
+    }
+}
+
+priv fn synthetic_table(mut out: Vec<u8>, id: u8, swapped: bool) {
+    out.push(id)
+    for i in 0u64..16u64 { out.push(if i < 3u64 { 1u8 } else { 0u8 }) }
+    out.push(if swapped { 1u8 } else { 0u8 })
+    out.push(if swapped { 0u8 } else { 1u8 })
+    out.push(8u8)
+}
+
+/// Two components, one or two distinct tables, 14-bit predictor 1, no restart.
+priv fn synthetic_scan(w: u32, h: u32, distinct: bool) -> Vec<u8> {
+    let jw = w / 2u32
+    let out: Vec<u8> = [255u8,216u8,255u8,195u8,0u8,14u8,14u8,
+        (h >> 8u32).to_u8(),h.to_u8(),(jw >> 8u32).to_u8(),jw.to_u8(),
+        2u8,1u8,17u8,0u8,2u8,17u8,0u8,255u8,196u8,0u8,if distinct { 42u8 } else { 22u8 }]
+    synthetic_table(mut out, 0u8, false)
+    if distinct { synthetic_table(mut out, 1u8, true) }
+    for v in [255u8,218u8,0u8,10u8,2u8,1u8,0u8,2u8,if distinct { 16u8 } else { 0u8 },1u8,0u8,0u8] { out.push(v) }
+    let writer = lamaraw.perf.synth.BitWriter.new(true)
+    for i in 0u64..w.to_u64() * h.to_u64() {
+        let v = synthetic_diff(i)
+        let swapped = distinct && i % 2u64 == 1u64
+        if v == 0i32 {
+            if swapped { writer.put(2u32, 2u32) } else { writer.put(0u32, 1u32) }
+        } else if v == 1i32 || v == -1i32 {
+            if swapped { writer.put(0u32, 1u32) } else { writer.put(2u32, 2u32) }
+            writer.put(if v > 0i32 { 1u32 } else { 0u32 }, 1u32)
+        } else {
+            writer.put(6u32, 3u32)
+            writer.put(if v > 0i32 { 255u32 } else { 0u32 }, 8u32)
+        }
+    }
+    let data = writer.finish()
+    for i in 0u64..data.len() - 16u64 { out.push(data[i]) }
+    out.push(255u8)
+    out.push(217u8)
+    out
+}
+
+test "bounded dense LJ92 windows match independent recurrence and serial DNG" {
+    provide { std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let w = 2048u32
+        let h = 2049u32
+        let row = w.to_u64()
+        let n = row * h.to_u64()
+        let jpeg = synthetic_scan(w, h, false)
+        assert jpeg.len() > 2u64 * 1024u64 * 1024u64 + 16u64
+        let dst = Vec.filled<u16>(n, 0u16)
+        if std.tasks.Tasks.width() >= 2u64 {
+            assert try_dense_pred1_parallel(jpeg.view_of(), row, h.to_u64(), mut dst.view_of_mut())
+        } else {
+            lamaraw.ljpeg.decode_tile_into(jpeg.view_of(), mut dst.view_of_mut(), 0u64, row, row, h.to_u64(), 1u64, row, h.to_u64(), [])?
+        }
+        for i in 0u64..n {
+            let x = i % row
+            let pred = if x >= 2u64 { dst[i - 2u64].to_i32() } else if i >= row { dst[i - row].to_i32() } else { 8192i32 }
+            assert dst[i] == ((pred + synthetic_diff(i)) & 16383i32).to_u16()
+        }
+        let file = lamaraw.synth_dense_ljpeg_dng(w,h, jpeg.clone())
+        let serial = lamaraw.decode_bytes_serial(file.view_of())?
+        let decoded = lamaraw.decode_bytes(file.view_of())?
+        assert serial.data == dst && decoded.data == dst
+        let limited = lamaraw.decode_bytes_with(file.view_of(), lamaraw.memory.DecodeOptions { max_memory: lamaraw.memory.library_peak(n * 2u64, std.tasks.Tasks.width(), false) })?
+        assert limited.data == dst
+        // Malformed or incomplete data must not be accepted by the fast path.
+        if std.tasks.Tasks.width() >= 2u64 {
+            assert !try_dense_pred1_parallel(jpeg.view_of()[0u64..jpeg.len() - 4096u64], row, h.to_u64(), mut dst.view_of_mut())
+            let bad = jpeg.clone()
+            bad[41u64] = 16u8 // ambiguous symbol-16 convention
+            assert !try_dense_pred1_parallel(bad.view_of(), row, h.to_u64(), mut dst.view_of_mut())
+            bad[41u64] = 8u8
+            bad[53u64] = 1u8 // point transform
+            assert !try_dense_pred1_parallel(bad.view_of(), row, h.to_u64(), mut dst.view_of_mut())
+            bad[53u64] = 0u8
+            bad[47u64] = 2u8
+            bad[49u64] = 1u8 // non-frame-ordered scan
+            assert !try_dense_pred1_parallel(bad.view_of(), row, h.to_u64(), mut dst.view_of_mut())
+        }
+        assert !try_dense_pred1_parallel(jpeg.view_of(), row - 2u64, h.to_u64(), mut dst.view_of_mut())
+    }
+}
+
+test "bounded LJ92 distinct-table scans remain exact across bit and phase boundaries" {
+    provide { std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let w = 1024u32
+        let h = 1501u32
+        let n = w.to_u64() * h.to_u64()
+        let jpeg = synthetic_scan(w,h,true)
+        let dst = Vec.filled<u16>(n, 0u16)
+        // Speculation may decline a stream that cannot reliably resynchronise.
+        let fast = try_dense_pred1_parallel(jpeg.view_of(), w.to_u64(), h.to_u64(), mut dst.view_of_mut())
+        let file = lamaraw.synth_dense_ljpeg_dng(w,h,move jpeg)
+        let expected = lamaraw.decode_bytes_serial(file.view_of())?
+        let decoded = lamaraw.decode_bytes(file.view_of())?
+        assert decoded.data == expected.data
+        if fast { assert dst == expected.data }
+    }
+}
+
+test "independent dense DNG decodes safely run concurrently" {
+    provide { std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let w = 1024u32
+        let a = lamaraw.synth_dense_ljpeg_dng(w, 1501u32, synthetic_scan(w, 1501u32, false))
+        let b = lamaraw.synth_dense_ljpeg_dng(w, 1511u32, synthetic_scan(w, 1511u32, false))
+        let first = lamaraw.decode_bytes_serial(a.view_of())?
+        let second = lamaraw.decode_bytes_serial(b.view_of())?
+        let truth: Vec<u64> = [lamaraw.fnv1a_u16(first.data.view_of()), lamaraw.fnv1a_u16(second.data.view_of())]
+        let files: Vec<Vec<u8>> = [move a, move b]
+        let hashes = std.tasks.par_map(files.view_of()) { f =>
+            let out = try { lamaraw.decode_bytes(f.view_of())? } catch { _ => { return 0u64 } }
+            lamaraw.fnv1a_u16(out.data.view_of())
+        }
+        assert hashes == truth
+    }
+}

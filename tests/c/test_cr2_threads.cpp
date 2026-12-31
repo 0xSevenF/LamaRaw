@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later
- * Separate host threads own separate CR2 contexts and output buffers.
+ * Separate host threads own independent RAW contexts and output buffers.
+ * Defaults to CR2 fixtures; optional hashes exercise external public DNGs.
  */
 #include "lamaraw.h"
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <functional>
 #include <thread>
 #include <vector>
@@ -45,13 +47,22 @@ static void check(const char *path, uint64_t truth, std::atomic<unsigned> &fails
         blood_thread_leave();
 }
 int main(int argc, char **argv) {
-    if (argc != 3)
+    if (argc != 3 && argc != 5)
         return 2;
+    uint64_t expected_a = UINT64_C(0xd355dec8d1a26889);
+    uint64_t expected_b = UINT64_C(0xfbe98881f1d526ab);
+    if (argc == 5) {
+        char *end_a = nullptr, *end_b = nullptr;
+        expected_a = std::strtoull(argv[3], &end_a, 16);
+        expected_b = std::strtoull(argv[4], &end_b, 16);
+        if (end_a == argv[3] || *end_a || end_b == argv[4] || *end_b)
+            return 2;
+    }
     std::atomic<unsigned> fails{0}, ready{0};
     std::atomic<bool> go{false};
-    std::thread a(check, argv[1], UINT64_C(0xd355dec8d1a26889), std::ref(fails), std::ref(ready),
+    std::thread a(check, argv[1], expected_a, std::ref(fails), std::ref(ready),
                   std::ref(go));
-    std::thread b(check, argv[2], UINT64_C(0xfbe98881f1d526ab), std::ref(fails), std::ref(ready),
+    std::thread b(check, argv[2], expected_b, std::ref(fails), std::ref(ready),
                   std::ref(go));
     while (ready.load(std::memory_order_acquire) != 2)
         std::this_thread::yield();
@@ -59,9 +70,9 @@ int main(int argc, char **argv) {
     a.join();
     b.join();
     if (fails) {
-        std::fprintf(stderr, "CR2 concurrent checks failed: %u\n", fails.load());
+        std::fprintf(stderr, "RAW concurrent checks failed: %u\n", fails.load());
         return 1;
     }
-    std::puts("CR2 distinct-context concurrent decode: 32/32 exact (16 byte, 16 typed)");
+    std::puts(argc == 3 ? "CR2 distinct-context concurrent decode: 32/32 exact (16 byte, 16 typed)" : "RAW distinct-context concurrent decode: 32/32 exact (16 byte, 16 typed)");
     return 0;
 }
