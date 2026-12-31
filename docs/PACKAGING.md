@@ -28,7 +28,7 @@ and macOS Apple Silicon are built by `.github/workflows/release.yml`. Intel macO
 
 | Channel | Plan |
 | --- | --- |
-| pkg-config | Install `lamaraw.pc` from `capi/lamaraw.pc.in` |
+| pkg-config | Install `lamaraw.pc` from `src/cabi/support/lamaraw.pc.in` |
 | vcpkg | Portfile that runs the local Blood build and installs the C ABI |
 | Conan | Recipe that packages `liblamaraw` + `lamaraw.h` |
 | crates.io | Future Rust binding over the C ABI |

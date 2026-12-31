@@ -79,7 +79,7 @@ This command has not yet been run on an actual device.
 
 Package the shared object under the application's `arm64-v8a` ABI (for example,
 an Android JNI/CMake imported library). Compile the public C header and
-`capi/lamaraw_util.c` with the application's native bridge. Ship
+`src/cabi/support/lamaraw_util.c` with the application's native bridge. Ship
 `cameras/cameras.rbcd` as data and load its bytes via
 `lamaraw_context_load_baked`; relying on the process working directory is
 not appropriate for APK assets.

@@ -187,9 +187,9 @@ jobs:
             linux-*)  cp build/liblamaraw.so "$pkg/lib/" ;;
             macos-arm64) cp build/liblamaraw.dylib "$pkg/lib/" ;;
           esac
-          if [ -f capi/lamaraw.pc.in ]; then
+          if [ -f src/cabi/support/lamaraw.pc.in ]; then
             mkdir -p "$pkg/lib/pkgconfig"
-            sed -e 's|@PREFIX@|/usr/local|' -e "s|^Version: .*|Version: $VERSION|" capi/lamaraw.pc.in > "$pkg/lib/pkgconfig/lamaraw.pc"
+            sed -e 's|@PREFIX@|/usr/local|' -e "s|^Version: .*|Version: $VERSION|" src/cabi/support/lamaraw.pc.in > "$pkg/lib/pkgconfig/lamaraw.pc"
           fi
           if [ -f CHANGELOG.md ]; then cp CHANGELOG.md "$pkg/"; fi
           tar -C dist -czf "dist/$name.tar.gz" "$name"

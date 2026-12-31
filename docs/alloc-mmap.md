@@ -17,8 +17,8 @@ by decode workers.
 Blood 0.0.28 cannot mint a `[u16]` from a raw pointer in user code
 (`@intrinsic("rt_slice_from_parts")` is std/compiler only). C callbacks *can*
 lend a bounds-checked `mut [u16]` for the duration of the call. That is the
-narrow unsafe surface: `decoder/native/lamaraw_mem.c` plus
-`decoder/alloc.blood`.
+narrow unsafe surface: `src/decoder/native/lamaraw_mem.c` plus
+`src/decoder/alloc.blood`.
 
 ## API
 

@@ -153,7 +153,7 @@ int32_t lamaraw_preview_extract(
     uint8_t *out,
     size_t out_len);
 
-/* C helpers implemented in capi/lamaraw_util.c */
+/* C helpers implemented in src/cabi/support/lamaraw_util.c */
 lamaraw_context lamaraw_context_create_opts(const lamaraw_options *opts);
 lamaraw_file lamaraw_open_io(lamaraw_context ctx, const lamaraw_io *io);
 int32_t lamaraw_check_trap(void);

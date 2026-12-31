@@ -67,7 +67,7 @@ try {
     # A cross-linked consumer and fixture generator for running on an ARM64 device.
     & $Clang -std=c11 -O2 "tests/c/gen_uncomp16.c" -o "$Out/gen_uncomp16"
     if ($LASTEXITCODE -ne 0) { throw "Android fixture generator link failed" }
-    & $Clang -std=c11 -Wall -Wextra -I include "tests/c/test_abi.c" "capi/lamaraw_util.c" -L $Out -llamaraw -o "$Out/test_abi"
+    & $Clang -std=c11 -Wall -Wextra -I include "tests/c/test_abi.c" "src/cabi/support/lamaraw_util.c" -L $Out -llamaraw -o "$Out/test_abi"
     if ($LASTEXITCODE -ne 0) { throw "Android C ABI consumer link failed" }
     Write-Host "Android consumer linked; runtime test still requires a device (see docs/ANDROID.md)."
     Get-FileHash -Algorithm SHA256 $Lib | Format-List

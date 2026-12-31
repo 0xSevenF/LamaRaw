@@ -15,7 +15,7 @@ This document records the concurrency model, the audit of `main` and the in-prog
 
 ## Thread-count edge cases
 
-Covered by `decoder/thread_tests.blood` and `threadcheck`:
+Covered by `src/decoder/thread_tests.blood` and `threadcheck`:
 
 | Case | What is tested |
 | --- | --- |
@@ -41,7 +41,7 @@ sh scripts/test_races.sh
 
 ### `main` (DNG / LJ92 / uncompressed)
 
-Parallel site: `decoder/dng.blood` splits the output into bands of `tile_h * row_stride` samples. The callback index `ty` is the tile-row / strip-band number.
+Parallel site: `src/decoder/dng.blood` splits the output into bands of `tile_h * row_stride` samples. The callback index `ty` is the tile-row / strip-band number.
 
 | Finding | Status |
 | --- | --- |

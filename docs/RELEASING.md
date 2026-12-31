@@ -68,7 +68,7 @@ LamaRaw ships dynamically linked (shared) libraries only: `liblamaraw.so` on Lin
 
 ## Packaging plan
 
-- **pkg-config:** `capi/lamaraw.pc.in`
+- **pkg-config:** `src/cabi/support/lamaraw.pc.in`
 - **vcpkg / Conan:** wrap the local `scripts/build_lib.sh` artifacts; both
   consume the C ABI. Feasible once tagged binaries exist.
 - **crates.io:** a Rust crate should bind `include/lamaraw.h` (or `libloading`).

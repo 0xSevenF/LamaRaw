@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later
  * Minimal C example: probe, open, print metadata, decode, print sample count.
  *
- *   cc -I include examples/c/decode.c capi/lamaraw_util.c -L build -llamaraw -o decode
+ *   cc -I include examples/c/decode.c src/cabi/support/lamaraw_util.c -L build -llamaraw -o decode
  */
 #include "lamaraw.h"
 

@@ -11,7 +11,7 @@ already understands the container.
 | `cameras/src/*.toml` | Human-editable source, one file per make |
 | `cameras/cameras.rbcd` | Compiled RBCD v1 table, loaded as the built-in DB |
 | `cameras/cameras.rbcd.v2` | Optional signed/hashed envelope for distribution |
-| `decoder/cameras.blood` | Strict loader |
+| `src/decoder/cameras.blood` | Strict loader |
 
 ## Runtime load
 

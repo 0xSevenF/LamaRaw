@@ -15,7 +15,7 @@ the compiler writes a compact binary table that the decoder loads.
 | `tools/dev` (`lamaraw-dev import-cameras`) | Sync from LibRaw + RAWmakase |
 | `tools/dev` (`lamaraw-dev compile-cameras`) | TOML → RBCD |
 | `tools/dev` (`lamaraw-dev crosscheck-rawspeed`) | Compare against RawSpeed `cameras.xml` |
-| `decoder/cameras.blood` | Blood loader and lookup API |
+| `src/decoder/cameras.blood` | Blood loader and lookup API |
 
 The design note in the README mentioned a single text file. The database is
 split one file per make so a Canon edit does not rewrite Nikon, and so diffs

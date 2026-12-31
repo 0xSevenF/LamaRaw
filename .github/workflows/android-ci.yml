@@ -97,7 +97,7 @@ jobs:
             build/android/arm64-v8a/test_abi
             build/android/arm64-v8a/gen_uncomp16
             include/lamaraw.h
-            capi/lamaraw_util.c
+            src/cabi/support/lamaraw_util.c
             cameras/cameras.rbcd
             LICENSE
           if-no-files-found: error

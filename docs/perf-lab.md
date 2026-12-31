@@ -71,7 +71,7 @@ lazy pages. Prefer `VirtualAlloc` for buffers ≥ 1 MiB.
 ### Decoder patch in this branch
 
 `lamaraw.perf.alloc.output_u16` is the single allocation site.
-`decoder/dng.blood` and `TileDecoder.decode_general` now call it. On Linux
+`src/decoder/dng.blood` and `TileDecoder.decode_general` now call it. On Linux
 this is already the fast path. On Windows it still goes through
 `Vec.filled` until the stdlib or an FFI-backed `Vec` exists. Parallel DNG
 tile decode already first-touches bands on worker threads, so once the
@@ -103,7 +103,7 @@ JPEG stuffed vs unstuffed, 4 million 8-bit reads of an LJ-like payload:
 **Adopt:** 64-bit accumulator, conditional 8-byte refill, pad the input by 8
 bytes, keep peek/consume branchless. Do not refill on every field. JPEG
 stuffing costs about 33% on this payload; keep the SWAR fast path and a cold
-byte-wise slow path (already in `decoder/bits.blood`).
+byte-wise slow path (already in `src/decoder/bits.blood`).
 
 LSB is faster here because the lab generator writes MSB packed fields and the
 LSB reader still uses the same word refill; use LSB only for formats that
@@ -217,7 +217,7 @@ measurable Blood API for large pages in 0.0.28. On the 8-core desktop CPU, THP o
 
 Pre-slicing is required for LLVM to vectorize. Parallel 12-bit unpack is
 about 3.0× the serial sliced kernel on 4 cores. Production
-`decoder/uncompressed.blood` still uses a bit-accumulator byte loop; that
+`src/decoder/uncompressed.blood` still uses a bit-accumulator byte loop; that
 is the next unpack win for DNG/NEF/ARW uncompressed.
 
 ## 7. Competitor hot loops
@@ -276,7 +276,7 @@ in CR2/NEF/PEF.
 - Decoder packages cannot hold `std.Unsafe` or call libc without `ffi`.
 - Workers cannot publish a `Vec` of structs without `Mutex`.
 - `blood bench` functions cannot `needs { Tasks }`, so parallel timings live
-  in `lab/main.blood`.
+  in `bench/lab/main.blood`.
 - `load_u64_be` needs 8 readable bytes; 14-bit unpack cannot use it on a
   7-byte group without padding.
 - Combined Huffman LUT entries must not store a signed difference in the
@@ -286,11 +286,11 @@ in CR2/NEF/PEF.
 
 | Path | Role |
 | --- | --- |
-| `decoder/perf_alloc.blood` | output allocation and first-touch helpers |
-| `decoder/perf_bits.blood` | 32/64-bit MSB/LSB and JPEG readers |
-| `decoder/perf_huff.blood` | combined Huffman LUTs and fused pred-1 |
-| `decoder/perf_unpack.blood` | 10/12/14-bit unpack |
-| `decoder/perf_synth.blood` | synthetic packed and LJ payloads |
-| `decoder/perf_par.blood` | speculative Huffman and strip decode |
-| `lab/main.blood` | benchmark runner |
+| `src/decoder/perf_alloc.blood` | output allocation and first-touch helpers |
+| `src/decoder/perf_bits.blood` | 32/64-bit MSB/LSB and JPEG readers |
+| `src/decoder/perf_huff.blood` | combined Huffman LUTs and fused pred-1 |
+| `src/decoder/perf_unpack.blood` | 10/12/14-bit unpack |
+| `src/decoder/perf_synth.blood` | synthetic packed and LJ payloads |
+| `src/decoder/perf_par.blood` | speculative Huffman and strip decode |
+| `bench/lab/main.blood` | benchmark runner |
 | `docs/blood-issues.md` | Windows allocation issue plus Linux notes |

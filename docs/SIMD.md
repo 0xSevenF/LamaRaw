@@ -42,7 +42,7 @@ never reads past the row. Unaligned destinations are stored with `memcpy`.
 ## What Blood SIMD is still used for
 
 On current `main`, uncompressed DNG decode uses the Blood kernels in
-`decoder/uncompressed.blood`. Those kernels use `std.bytes` loads that LLVM
+`src/decoder/uncompressed.blood`. Those kernels use `std.bytes` loads that LLVM
 widens, and a same-file measurement on `main` found the older scalar C
 unpack slower, so decode does not call the shim. The portable SIMD kernels
 still implement `lr_unpack_row` for the C entry point, tests, and a later

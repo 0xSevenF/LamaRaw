@@ -13,11 +13,11 @@ mv build_gen_uncomp16 build/gen_uncomp16
 scripts/build_lib.sh
 CC=${CC:-clang}
 "$CC" -std=c11 -Wall -Wextra -I include -I build \
-  tests/c/test_abi.c capi/lamaraw_util.c \
+  tests/c/test_abi.c src/cabi/support/lamaraw_util.c \
   -L build -llamaraw -Wl,-rpath,"$ROOT/build" \
   -o build/test_abi
 "$CC" -std=c11 -Wall -Wextra -I include -I build \
-  examples/c/decode.c capi/lamaraw_util.c \
+  examples/c/decode.c src/cabi/support/lamaraw_util.c \
   -L build -llamaraw -Wl,-rpath,"$ROOT/build" \
   -o build/lamaraw_decode_example
 ./build/test_abi

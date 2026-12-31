@@ -47,8 +47,8 @@ samples/*
 *.SR2
 
 # Generated TIFF corpus and truth dumps (never committed).
-tiff/corpus/
-tiff/testdata/
+src/tiff/corpus/
+src/tiff/testdata/
 *.tif
 *.tiff
 *.TIF

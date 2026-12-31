@@ -102,7 +102,7 @@ scripts/test_c.sh
   filesystem or task layers. The C ABI therefore lives in the `lamaraw-cabi`
   workspace package, which can provide `std.sys.SystemFs` and
   `std.tasks.PoolTasks`.
-- Blood does not emit ELF symbol versions. `capi/lamaraw.ver` is the
+- Blood does not emit ELF symbol versions. `src/cabi/support/lamaraw.ver` is the
   `LAMARAW_0.2` version script for a later relink.
 - A Blood cdylib returns 0 on a trap. Callers must read
   `blood_last_trap_code()`.

@@ -1,6 +1,6 @@
 # TIFF / BigTIFF decoder
 
-Regular (non-RAW) TIFF and BigTIFF decoding lives in the `lamaraw-tiff` package. It reuses the shared IFD parser in `decoder/tiff.blood`, which accepts classic TIFF (magic 42) and BigTIFF (magic 43) in both byte orders.
+Regular (non-RAW) TIFF and BigTIFF decoding lives in the `lamaraw-tiff` package. It reuses the shared IFD parser in `src/decoder/tiff.blood`, which accepts classic TIFF (magic 42) and BigTIFF (magic 43) in both byte orders.
 
 Output is the concatenation of libtiff `TIFFReadEncodedStrip` / `TIFFReadEncodedTile` payloads: decompressed, predictor undone, native little-endian samples. Edge tiles keep their padding.
 
