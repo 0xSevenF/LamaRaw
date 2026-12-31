@@ -169,3 +169,83 @@ runs:
           echo "::error::expected Blood $BLOOD_VERSION, got '$got'"
           exit 1
         fi
+
+    # Independent reference implementation used to generate TIFF test fixtures.
+    # Both CI and the release workflow generate these fixtures.
+    - name: Install libtiff (Linux, macOS)
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        set -euo pipefail
+        if [ "$RUNNER_OS" = "Linux" ]; then
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends libtiff-dev libtiff-tools
+        elif [ "$RUNNER_OS" = "macOS" ] && [ "$(uname -m)" = "arm64" ]; then
+          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install libtiff
+          prefix="$(brew --prefix libtiff)"
+          echo "LAMARAW_LIBTIFF_DIR=$prefix" >> "$GITHUB_ENV"
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+          export PATH="$prefix/bin:$PATH"
+        else
+          echo "::error::Unsupported platform for libtiff setup."
+          exit 1
+        fi
+        command -v tiffcp >/dev/null 2>&1 || { echo "::error::tiffcp not found"; exit 1; }
+        command -v cc >/dev/null 2>&1 || { echo "::error::C compiler cc not found"; exit 1; }
+
+    - name: Install libtiff (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = "Stop"
+        # MSYS2 is preinstalled on GitHub-hosted Windows runners.
+        $root = "C:\msys64"
+        $bash = Join-Path $root "usr\bin\bash.exe"
+        if (-not (Test-Path $bash)) { throw "MSYS2 not found at $root" }
+        $env:CHERE_INVOKING = "1"
+        $env:MSYSTEM = "UCRT64"
+        $installed = $false
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+          & $bash -lc "pacman -Sy --noconfirm --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-libtiff"
+          if ($LASTEXITCODE -eq 0) { $installed = $true; break }
+          Write-Host "MSYS2 installation attempt $attempt failed"
+          # Refreshing MSYS2 itself can close the shell; run it separately before retrying.
+          & $bash -lc "pacman -Syu --noconfirm"
+          Start-Sleep -Seconds 5
+        }
+        if (-not $installed) { throw "Could not install libtiff and GCC with MSYS2" }
+
+        $prefix = Join-Path $root "ucrt64"
+        $bin = Join-Path $prefix "bin"
+        foreach ($tool in @("gcc.exe", "objdump.exe", "tiffcp.exe")) {
+          if (-not (Test-Path (Join-Path $bin $tool))) { throw "$tool not found in $bin" }
+        }
+
+        # Expose only tiffcp and its runtime DLLs, leaving the rest of the
+        # Windows toolchain and PATH precedence unchanged.
+        $tools = Join-Path $env:RUNNER_TEMP "lamaraw-libtiff-bin"
+        New-Item -ItemType Directory -Force -Path $tools | Out-Null
+        $queue = New-Object System.Collections.Queue
+        $seen = @{}
+        $queue.Enqueue("tiffcp.exe")
+        while ($queue.Count -gt 0) {
+          $name = [string]$queue.Dequeue()
+          $key = $name.ToLowerInvariant()
+          if ($seen.ContainsKey($key)) { continue }
+          $seen[$key] = $true
+          $source = Join-Path $bin $name
+          if (-not (Test-Path $source)) { continue }
+          Copy-Item -LiteralPath $source -Destination $tools -Force
+          $headers = & (Join-Path $bin "objdump.exe") -p $source
+          if ($LASTEXITCODE -ne 0) { throw "Could not read dependencies of $name" }
+          foreach ($line in $headers) {
+            if ($line -match '^\s*DLL Name:\s*(\S+)') { $queue.Enqueue($Matches[1]) }
+          }
+        }
+        $tools | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+        "LAMARAW_CC=C:/msys64/ucrt64/bin/gcc.exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        "LAMARAW_LIBTIFF_DIR=C:/msys64/ucrt64" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        $env:PATH = "$tools;$env:PATH"
+        if (-not (Test-Path (Join-Path $tools "libtiff-6.dll"))) { throw "libtiff runtime DLL was not collected" }
+        & (Join-Path $bin "gcc.exe") --version | Select-Object -First 1
+        exit 0

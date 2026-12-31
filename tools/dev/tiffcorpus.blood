@@ -100,6 +100,64 @@ priv fn run_tool(bin: str, args: [str]) -> bool needs { std.sys.Process } {
     run_ok(bin, args)
 }
 
+// Compile the independent libtiff reference dumper. LAMARAW_CC and
+// LAMARAW_LIBTIFF_DIR select a compiler and a non-default libtiff prefix.
+priv fn build_tiff_dumper(dumper: str, windows: bool) -> bool needs { std.sys.Fs, std.sys.Stdio, std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
+    let src = join_path(repo_root(), "tools/tiff_truth.c")
+    let explicit_cc = std.sys.Env.var("LAMARAW_CC") ?? ""
+    let compiler = if !explicit_cc.is_empty() {
+        explicit_cc.clone()
+    } else if windows && !run_ok("cc", ["--version"]) {
+        if run_ok("gcc", ["--version"]) {
+            "gcc"
+        } else if std.sys.Fs.exists("C:/msys64/ucrt64/bin/gcc.exe")? {
+            "C:/msys64/ucrt64/bin/gcc.exe"
+        } else if std.sys.Fs.exists("C:/msys64/mingw64/bin/gcc.exe")? {
+            "C:/msys64/mingw64/bin/gcc.exe"
+        } else {
+            "cc"
+        }
+    } else {
+        "cc"
+    }
+
+    let configured = std.sys.Env.var("LAMARAW_LIBTIFF_DIR") ?? ""
+    let prefix = if !configured.is_empty() {
+        configured.clone()
+    } else if !windows && std.sys.Fs.exists("/opt/homebrew/include/tiffio.h")? {
+        "/opt/homebrew"
+    } else if windows && compiler == "C:/msys64/ucrt64/bin/gcc.exe" {
+        "C:/msys64/ucrt64"
+    } else if windows && compiler == "C:/msys64/mingw64/bin/gcc.exe" {
+        "C:/msys64/mingw64"
+    } else {
+        ""
+    }
+
+    let cargs = Vec.new<str>()
+    cargs.push("-O2")
+    cargs.push("-o")
+    cargs.push(dumper.clone())
+    cargs.push(src)
+    if !prefix.is_empty() {
+        cargs.push("-I$prefix/include")
+        cargs.push("-L$prefix/lib")
+    }
+    cargs.push("-ltiff")
+    let result = run_timeout(compiler, cargs.view_of(), 0u64)
+    if result.kind != "ok" {
+        std.sys.Stdio.eprintln("failed to build tiff_truth with $compiler")
+        if result.kind == "hang" {
+            std.sys.Stdio.eprintln("Could not start the C compiler. Check that it is installed and on PATH.")
+        } else if !result.detail.is_empty() {
+            let detail = result.detail.clone()
+            std.sys.Stdio.eprintln("$detail")
+        }
+        return false
+    }
+    true
+}
+
 pub fn cmd_gen_tiff_corpus(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
     let out = arg_value_or(args, "--out", temp_path("lamaraw-tiff-corpus"))
     let img = join_path(out, "images")
@@ -107,12 +165,13 @@ pub fn cmd_gen_tiff_corpus(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio,
     ensure_dir(img)?
     ensure_dir(truth)?
     let dumper_dir = temp_path("tiffexp")
-    let dumper = arg_value_or(args, "--dumper", join_path(dumper_dir, "dump_strips"))
+    let windows = (std.sys.Env.var("OS") ?? "") == "Windows_NT"
+    let dumper_name = if windows { "dump_strips.exe" } else { "dump_strips" }
+    let dumper = arg_value_or(args, "--dumper", join_path(dumper_dir, dumper_name))
     if !std.sys.Fs.exists(dumper)? {
         ensure_dir(dumper_dir)?
-        let src = join_path(repo_root(), "tools/tiff_truth.c")
-        if !run_tool("cc", ["-O2", "-o", dumper.clone(), src, "-ltiff"]) {
-            std.sys.Stdio.eprintln("failed to build tiff_truth")
+        if !build_tiff_dumper(dumper, windows)? {
+            std.sys.Stdio.eprintln("Install libtiff development files and a C compiler; see docs/TESTING.md")
             return 1u8
         }
     }
@@ -170,5 +229,9 @@ pub fn cmd_gen_tiff_corpus(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio,
     write_text(join_path(out, "manifest.tsv"), manifest)?
     std.sys.Stdio.write_out("wrote $ok_n cases to $out
 ")?
-    if ok_n >= 20u64 { 0u8 } else { 1u8 }
+    if ok_n < 20u64 {
+        std.sys.Stdio.eprintln("Only $ok_n TIFF cases were generated; at least 20 are required. Check that tiffcp (libtiff tools) and the libtiff runtime libraries are available.")
+        return 1u8
+    }
+    0u8
 }

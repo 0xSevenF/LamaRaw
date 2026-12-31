@@ -95,7 +95,20 @@ The TIFF corpus compares `tiff/` output with libtiff:
 ./lamaraw-dev gen-tiff-corpus --out build/tiff-corpus
 ```
 
-Then set `LAMARAW_TIFF_CORPUS` to that directory. The generator uses a libtiff dumper; see `tools/dev/tiffcorpus.blood`.
+Then set `LAMARAW_TIFF_CORPUS` to that directory. The generator compiles `tools/tiff_truth.c` against libtiff and runs `tiffcp`, so the generated corpus can be checked against an independent implementation. Install these prerequisites once:
+
+```sh
+# Debian / Ubuntu
+sudo apt-get install build-essential libtiff-dev libtiff-tools
+
+# macOS (Apple Silicon), with the Xcode Command Line Tools
+brew install libtiff
+
+# Windows, in an MSYS2 UCRT64 shell
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-libtiff
+```
+
+On Windows, add the MSYS2 `ucrt64/bin` directory to `PATH` so that Windows can find `tiffcp.exe` and the libtiff DLLs. The generator uses `cc` by default and falls back to GCC on Windows. Set `LAMARAW_CC` to a C compiler that accepts GCC-style arguments, and `LAMARAW_LIBTIFF_DIR` to a libtiff installation prefix containing `include` and `lib`, if they are not in the default locations. The compiled dumper is cached in `tiffexp` under the scratch directory (`LAMARAW_WORK` or the system temporary directory); delete it to rebuild it.
 
 ## Truth hashes
 

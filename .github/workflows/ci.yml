@@ -230,6 +230,8 @@ jobs:
 
       # ------------------------------------------------------------- Common
       - name: Privacy gate
+        # Report privacy findings even when an earlier build or test step fails.
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -euo pipefail
