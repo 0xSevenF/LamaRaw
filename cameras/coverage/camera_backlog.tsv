@@ -641,7 +641,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 04	Leica	M10 Monochrom	1	0	-	-	0	0	0	0	0	sample_needed
 04	Leica	M10-D	1	0	-	-	0	0	0	0	0	sample_needed
 04	Leica	M10-P	1	0	-	-	0	0	0	0	0	sample_needed
-04	Leica	M10-R	1	0	-	dng	1	0	0	0	0	unverified
+04	Leica	M10-R	1	0	-	dng	1	1	0	0	1	all_listed_samples_exact
 04	Leica	M11	1	0	-	-	0	0	0	0	0	sample_needed
 04	Leica	M11 Monochrom	1	0	-	-	0	0	0	0	0	sample_needed
 04	Leica	M8	1	0	-	dng	1	0	0	0	0	unverified
@@ -652,7 +652,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 04	Leica	Q (Typ 116)	1	0	-	-	0	0	0	0	0	sample_needed
 04	Leica	Q Typ 116	0	0	-	dng	1	0	0	0	0	unverified
 04	Leica	Q-P	1	0	-	-	0	0	0	0	0	sample_needed
-04	Leica	Q2	1	0	-	dng	1	0	0	0	0	unverified
+04	Leica	Q2	1	0	-	dng	1	1	0	0	1	all_listed_samples_exact
 04	Leica	Q2 Monochrom	1	0	-	-	0	0	0	0	0	sample_needed
 04	Leica	Q3	1	0	-	-	0	0	0	0	0	sample_needed
 04	Leica	Q3 43	1	0	-	-	0	0	0	0	0	sample_needed
@@ -848,7 +848,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 06	Apple	iPhone 16 Pro Max	0	0	-	dng	1	0	0	0	0	unverified
 06	Apple	iPhone 6 plus	1	0	-	-	0	0	0	0	0	sample_needed
 06	Apple	iPhone 6s	1	0	-	-	0	0	0	0	0	sample_needed
-06	Apple	iPhone 6s Plus	0	0	-	dng	1	0	0	0	0	unverified
+06	Apple	iPhone 6s Plus	0	0	-	dng	1	1	0	0	1	all_listed_samples_exact
 06	Apple	iPhone 7	1	0	-	-	0	0	0	0	0	sample_needed
 06	Apple	iPhone 7 plus	1	0	-	dng	1	0	0	0	0	unverified
 06	Apple	iPhone 8	1	0	-	dng	1	0	0	0	0	unverified
@@ -966,7 +966,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 06	DJI	Air 3s	0	0	-	dng	2	0	0	0	0	unverified
 06	DJI	FC220	1	0	-	-	0	0	0	0	0	sample_needed
 06	DJI	FC350	1	0	-	-	0	0	0	0	0	sample_needed
-06	DJI	FC6310	1	0	-	dng	1	0	0	0	0	unverified
+06	DJI	FC6310	1	0	-	dng	1	1	0	0	1	all_listed_samples_exact
 06	DJI	Inspire 3	1	0	-	-	0	0	0	0	0	sample_needed
 06	DJI	Mavic 2 Pro	1	0	-	-	0	0	0	0	0	sample_needed
 06	DJI	Mavic 3	1	0	-	-	0	0	0	0	0	sample_needed
@@ -1626,7 +1626,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 06	Pentax	*ist DS	1	2	native; native-3040x2024	-	0	0	0	0	0	sample_needed
 06	Pentax	*ist DS2	1	0	-	-	0	0	0	0	0	sample_needed
 06	Pentax	645D	1	2	dng-7424x5552; native-7424x5552	dng, pef	2	0	0	0	0	unverified
-06	Pentax	645Z	1	0	-	dng, pef	2	0	0	0	0	unverified
+06	Pentax	645Z	1	0	-	dng, pef	2	1	0	0	1	some_samples_exact
 06	Pentax	GR III	1	0	-	-	0	0	0	0	0	sample_needed
 06	Pentax	GR IIIx	1	0	-	-	0	0	0	0	0	sample_needed
 06	Pentax	GX-10	1	0	-	-	0	0	0	0	0	sample_needed
@@ -1651,7 +1651,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 06	Pentax	K-30	1	0	-	-	0	0	0	0	0	sample_needed
 06	Pentax	K-5	1	3	dng-4992x3284; native; native-4992x3284	dng, pef	2	0	0	0	0	unverified
 06	Pentax	K-5 II	1	2	dng-4992x3284; native-4992x3284	dng, pef	2	0	0	0	0	unverified
-06	Pentax	K-5 II s	1	2	dng-4992x3284; native-4992x3284	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K-5 II s	1	2	dng-4992x3284; native-4992x3284	dng, pef	2	1	0	0	1	some_samples_exact
 06	Pentax	K-5 IIs	1	0	-	-	0	0	0	0	0	sample_needed
 06	Pentax	K-50	1	0	-	-	0	0	0	0	0	sample_needed
 06	Pentax	K-500	1	0	-	-	0	0	0	0	0	sample_needed
