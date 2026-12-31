@@ -578,6 +578,8 @@ BEGIN {
   TAB = sprintf("%c", 9)
   CR = sprintf("%c", 13)
   NUL = sprintf("%c", 0)
+  ESC = sprintf("%c", 29)
+  line_had_nul = 0
   H = "[0-9a-f]"
 
   desc["email"] = "email address is not a GitHub noreply address or allowlisted"
@@ -1098,9 +1100,9 @@ function content(s,   orig,ctrl) {
    if(substr(s,1,8)=="\211PNG\015\012\032\012") isbinary=1
    if(substr(s,1,3)=="\377\330\377") isbinary=1
  }
- if(index(s,NUL)) {
+ if(line_had_nul || (NUL!="" && index(s,NUL))) {
    if(curkind=="file") isbinary=1
-   gsub(NUL,"",s)
+   if(NUL!="") gsub(NUL,"",s)
  }
  if(s ~ /[\001-\010\013\016-\037]/) {
    if(curkind=="file") isbinary=1
@@ -1186,18 +1188,37 @@ function header(h,   a,n) {
    endobj(); state=0; next
  }
  if(state==1) {
-   len=length($0)
+   scanline_content=$0
+   line_had_nul=0
+   if(encoded==1 && index($0,ESC)) {
+      scanline_content=decode_encoded($0)
+      len=encoded_length
+   } else len=length($0)
    if(remaining>len) {
-      content($0)
+      content(scanline_content)
       remaining-=len+1
       if(remaining==0) state=2
    } else if(remaining==len) {
-      content($0)
+      content(scanline_content)
       remaining=0
       endobj()
       state=0
    } else fail("internal error: invalid object length")
  }
+}
+
+function decode_encoded(s,   parts,n,i,out,code) {
+ n=split(s,parts,ESC)
+ out=parts[1]
+ for(i=2;i<=n;i++) {
+   code=substr(parts[i],1,1)
+   if(code=="0") line_had_nul=1
+   else if(code=="1") out=out ESC
+   else fail("internal error: invalid encoded byte")
+   out=out substr(parts[i],2)
+ }
+ encoded_length=length(s)-(n-1)
+ return out
 }
 
 function setobj(id) {
@@ -1349,8 +1370,37 @@ END {
 }
 LAMARAW_REPORT_AWK
 
+# The awk shipped with macOS cannot preserve NUL bytes. Escape NUL bytes for
+# such implementations while keeping the original stream lengths recoverable.
+printf 'a\000b\n' > "$TMP/nul-probe"
+nul_probe=$(awk '{ n=sprintf("%c",0); print length($0) ":" length(n) }' "$TMP/nul-probe") \
+ || die "cannot check awk binary support"
+ENCODED=0
+if [ "$nul_probe" != "3:1" ]; then
+ od -An -v -tu1 "$TMP/batch" > "$TMP/batch.octal" || die "cannot encode scan stream"
+ awk '
+ BEGIN {
+   esc=sprintf("%c",29)
+   for(i=1;i<256;i++) chars[i]=sprintf("%c",i)
+   chars[29]=esc "1"
+   line=""
+ }
+ {
+   for(i=1;i<=NF;i++) {
+     v=$i+0
+     if(v==10) { print line; line="" }
+     else if(v==0) line=line esc "0"
+     else line=line chars[v]
+   }
+ }
+ END { if(length(line)>0) print line }
+ ' "$TMP/batch.octal" > "$TMP/batch.encoded" || die "cannot encode scan stream"
+ mv "$TMP/batch.encoded" "$TMP/batch" || die "cannot encode scan stream"
+ ENCODED=1
+fi
+
 awk -v tmp="$TMP" -v entries="$TMP/entries" -v allowfile="$TMP/allow" \
- -v deny="$DENY" -f "$TMP/scan.awk" "$TMP/batch" || die "scan failed"
+ -v deny="$DENY" -v encoded="$ENCODED" -f "$TMP/scan.awk" "$TMP/batch" || die "scan failed"
 
 if [ "$DENY" -eq 1 ]; then
  grep -a -n -i -F -f "$TMP/deny" "$TMP/text" > "$TMP/denymatches"
