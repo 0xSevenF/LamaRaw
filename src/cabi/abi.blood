@@ -232,6 +232,23 @@ pub fn c_file_cfa(handle: u64, mut rows: u32, mut cols: u32, mut out: [u8]) -> i
     ok ?? 1i32
 }
 
+@export("lamaraw_file_as_shot_neutral_v1")
+pub fn c_file_as_shot_neutral_v1(handle: u64, mut out: [u8]) -> i32 {
+    let ok = std.hot.try_with_box<CFile, i32>(handle) { f =>
+        let n = f.file.meta.as_shot_neutral.len()
+        if out.len() < n * 8u64 { return -1i32 }
+        let i: u64 = 0u64
+        while i < n {
+            let value = f.file.meta.as_shot_neutral[i]
+            std.bytes.store_u32_le_slice(mut out, i * 8u64, value.numerator)
+            std.bytes.store_u32_le_slice(mut out, i * 8u64 + 4u64, value.denominator)
+            i = i + 1u64
+        }
+        n.to_i32()
+    }
+    ok ?? -1i32
+}
+
 @export("lamaraw_file_matrix")
 pub fn c_file_matrix(handle: u64, mut out: [u8]) -> i32 {
     let ok = std.hot.try_with_box<CFile, i32>(handle) { f =>

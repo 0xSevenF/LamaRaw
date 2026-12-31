@@ -49,7 +49,16 @@ pub struct Probe {
     pub decodable: bool
 }
 
+/// Exact unsigned rational; no rounding or gain normalization.
+@derive(Copy)
+pub struct Neutral {
+    pub numerator: u32
+    pub denominator: u32
+}
+
 pub struct Metadata {
+    /// DNG AsShotNeutral (tag 50728), in camera color-plane order.
+    pub as_shot_neutral: Vec<Neutral>
     pub make: str
     pub model: str
     pub width: u32
@@ -287,6 +296,28 @@ priv fn cfa_from_label(label: str, rows: u32, cols: u32) -> (u32, u32, Vec<u8>) 
     (r, c, move colors)
 }
 
+/// Parse the optional DNG neutral as an all-or-nothing bounded array.
+priv fn read_neutral(tf: lamaraw.tiff.TiffFile, bytes: [u8], ifd: lamaraw.tiff.Ifd) -> Vec<Neutral> {
+    let out = Vec.new<Neutral>()
+    let .Some(e) = ifd.find(50728u16) else { return out }
+    if e.count == 0u64 || e.count > 8u64 { return out }
+    if e.field_type != 3u16 && e.field_type != 5u16 { return out }
+    let width = lamaraw.tiff.type_size(e.field_type)
+    let off = lamaraw.tiff.entry_offset(tf, e)
+    let size = e.count * width
+    if off > bytes.len() || size > bytes.len() - off { return out }
+    let i: u64 = 0u64
+    while i < e.count {
+        let pos = off + i * width
+        let num = if e.field_type == 3u16 { lamaraw.tiff.read_u16(bytes, pos, tf.little).to_u32() } else { lamaraw.tiff.read_u32(bytes, pos, tf.little) }
+        let den = if e.field_type == 3u16 { 1u32 } else { lamaraw.tiff.read_u32(bytes, pos + 4u64, tf.little) }
+        if num == 0u32 || den == 0u32 { return Vec.new<Neutral>() }
+        out.push(Neutral { numerator: num, denominator: den })
+        i = i + 1u64
+    }
+    out
+}
+
 /// Reads metadata without unpacking pixels. File tags win over the camera table.
 pub fn metadata_bytes(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.DecodeError } {
     if !is_tiff(bytes) {
@@ -439,7 +470,16 @@ pub fn metadata_bytes(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.Dec
         }
     }
     let format = if lamaraw.dng.is_dng(tf, bytes) { lamaraw.Format.Dng } else { lamaraw.Format.Unknown }
+    let neutral = Vec.new<Neutral>()
+    if format == lamaraw.Format.Dng {
+        neutral = if ifd0.find(50728u16).is_some() {
+            read_neutral(tf, bytes, ifd0)
+        } else {
+            read_neutral(tf, bytes, ifd)
+        }
+    }
     Metadata {
+        as_shot_neutral: move neutral,
         make: make,
         model: model,
         width: width,

@@ -90,6 +90,23 @@ Handles are opaque `uint64_t` values. Destroy them with
 `lamaraw_options` and `lamaraw_io` start with `size` so a newer library can
 ignore trailing fields a older caller did not set.
 
+### DNG as-shot white balance
+
+`Metadata.as_shot_neutral` and the additive ABI-1 accessor
+`lamaraw_file_as_shot_neutral_v1` expose DNG tag 50728 (AsShotNeutral)
+as exact positive unsigned rational pairs in the file's camera color-plane
+order. IFD0 is preferred; the selected RAW IFD is checked only if IFD0 lacks
+the tag. SHORT values have denominator 1. The C accessor writes consecutive
+little-endian numerator/denominator u32 pairs, returning the number of
+pairs (1–8), or zero if absent, malformed, unsupported or out of bounds.
+Supply a 64-byte buffer. Invalid handle or short buffer returns -1 with no
+output written. No existing ABI signature or version changes.
+
+These are camera-space neutral values, not LibRaw-style normalized channel
+gains: reciprocal values are a starting point for caller-side white balance.
+AsShotWhiteXY, maker notes, camera-specific gains and normalization are not
+implemented here. The library does not apply white balance during decoding.
+
 C example: `examples/c/decode.c`. C tests: `tests/c/test_abi.c`.
 
 ```sh
