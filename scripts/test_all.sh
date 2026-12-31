@@ -49,4 +49,6 @@ echo "== C ABI tests =="
 scripts/test_c.sh
 scripts/check_abi.sh build/liblamaraw.so
 
+echo "== synthetic CR2 fuzz =="
+"$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 2 --synthetic-cr2
 echo "test_all.sh: ok"

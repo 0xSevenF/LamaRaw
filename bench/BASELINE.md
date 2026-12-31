@@ -370,3 +370,49 @@ Tool cells are medians over that tool's successful decodes: peak working set MB 
 - **rawler** is the most consistent memory hog, typically using about 1.5–2× LibRaw's working set. It reached 5312.8 MB on the pixel-shift DNG and 771.6 MB on the 24.0 MB JPEG XL Bayer DNG (5.5× the raw buffer).
 - **RAWmakase** is lean on several uncompressed files but memory-heavy on compressed CR2, CR3 and PEF. Its peak private memory often exceeds its working set: `Canon EOS 5DS R_ISO_100_RAW.CR2` reached 498.2 MB private vs. 348.1 MB working set, compared with 175.6 MB private for LibRaw ST.
 - LibRaw rejects both JPEG XL linear DNGs, but still commits substantial private memory before failing: 472.1 MB on `Apple_iPhone15_pro_jpegxl_linear_no_opcodes.dng`, while its peak working set was only 14.6 MB.
+
+## CR2 mosaic integration: public reference subset (2026-12-31)
+
+Windows x64, Blood 0.0.28, `BLOOD_CPU=native`, release `--opt 3 --lto thin`,
+16 worker threads, five alternating processes per decoder with seven
+decodes/process, reporting the median of process medians. Public CC0
+inputs are SHA-256 verified against [corpus/manifest.tsv](../corpus/manifest.tsv).
+Both implementations matched the same exact pixel reference in every run.
+RawSpeed develop-f04002f uses its baseline's parse + raw decode + metadata
+operation; LamaRaw's native metadata is a limited subset, not full metadata
+parity. Process peak working set includes input residency and runtime state;
+LamaRaw maps input per run. Do not extrapolate these numbers to other cameras.
+
+| Public full mosaic | Exact FNV-1a u16 LE | LamaRaw ms | RawSpeed ms | LamaRaw peak MiB | RawSpeed peak MiB |
+| --- | --- | ---: | ---: | ---: | ---: |
+| EOS 5DS | `3e2e5ff44f538920` | 116.56 | 185.79 | 240.64 | 165.77 |
+| EOS-1D X Mark II | `f3cb78658c90f41f` | 48.56 | 78.45 | 99.42 | 70.19 |
+
+The source recovered from the historical decoder was first measured separately
+using its standalone release benchmark: 130.37 ms / 323.69 MiB for 5DS and
+52.66 ms / 134.12 MiB for 1D X II. The in-place equal-slice transpose, bounded
+speculative batches and span-checked bulk-copy resolver remove work rather
+than changing output. Treat the old-versus-integrated numbers as a cross-harness
+comparison, not identical timing boundaries.
+
+One versus two worker waves was separately tested in the same current CLI,
+five alternating process pairs with seven decodes per process: 5DS
+113.56 ms / 267.43 MiB (two) versus 118.02 ms / 241.22 MiB (one);
+1D X II 46.96 ms / 110.62 MiB versus 47.88 ms / 99.46 MiB.
+The default selects one wave, trading roughly 2–4% time for 10% less peak
+working set. Memory remains higher than RawSpeed; further work is warranted.
+
+A generated 8192x4096 uncompressed 16-bit DNG served as the pre-existing
+performance regression control. Exact FNV-1a `7fa3b84c184a2325`.
+Fifteen alternating process pairs, eleven decodes per process, before/after
+median 26.97 / 26.91 ms (median paired ratio 1.00 to two decimal places,
+no significant change established). Five-pair peak working set was 133.68 /
+133.63 MiB. This control does not prove all DNG mode performance unchanged.
+
+Commands: build the release CLI with the flags above, then
+`lamaraw bench --runs 7 <public-cr2>`. Build and run the pinned RawSpeed
+baseline from `bench/baselines/rawspeed` with `--runs 7` and its XML used
+only for runtime reference. Repeat sequential alternating processes and
+measure operating-system peak working set as described in [MEMORY.md](../docs/MEMORY.md).
+See [CR2 scope and metadata](../docs/CR2.md) for the known differences,
+unsupported modes and standalone C ABI proof.

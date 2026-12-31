@@ -22,4 +22,5 @@ CC=${CC:-clang}
   -o build/lamaraw_decode_example
 ./build/test_abi
 ./build/lamaraw_decode_example tests/synthetic/out/uncomp16.dng
+sh scripts/test_cr2_c.sh
 echo "test_c.sh: ok"

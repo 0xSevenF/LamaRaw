@@ -37,4 +37,23 @@ if ($LASTEXITCODE -ne 0) { throw "C++ consumer link failed" }
 if ($LASTEXITCODE -ne 0) { throw "C ABI consumer failed" }
 & build/lamaraw_decode_example.exe build/abi-uncomp16.dng
 if ($LASTEXITCODE -ne 0) { throw "C++ consumer failed" }
+# Independent synthetic CR2 fixtures: equal, unequal and unsliced layouts.
+& $cc.Source -std=c11 -O2 tests/c/gen_cr2.c -o build/gen_cr2.exe
+if ($LASTEXITCODE -ne 0) { throw "CR2 generator build failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_cr2.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_cr2.exe
+if ($LASTEXITCODE -ne 0) { throw "CR2 consumer link failed" }
+& build/gen_cr2.exe build/cr2-equal.cr2 64 16 2 2 1 14
+if ($LASTEXITCODE -ne 0) { throw "CR2 equal fixture generation failed" }
+& build/gen_cr2.exe build/cr2-unequal.cr2 64 16 2 3 2 14
+if ($LASTEXITCODE -ne 0) { throw "CR2 unequal fixture generation failed" }
+& build/gen_cr2.exe build/cr2-unsliced.cr2 60 20 4 1 3 14
+if ($LASTEXITCODE -ne 0) { throw "CR2 unsliced fixture generation failed" }
+foreach ($mode in @("equal", "unequal", "unsliced")) {
+    & build/test_cr2.exe "build/cr2-$mode.cr2" "build/cr2-$mode.cr2.expected"
+    if ($LASTEXITCODE -ne 0) { throw "CR2 C ABI checks failed: $mode" }
+}
+& $cxx.Source -std=c++17 -Wall -Wextra -I include tests/c/test_cr2_threads.cpp build/lamaraw_util.obj build/lamaraw.lib -o build/test_cr2_threads.exe
+if ($LASTEXITCODE -ne 0) { throw "CR2 threaded C++ consumer link failed" }
+& build/test_cr2_threads.exe build/cr2-equal.cr2 build/cr2-unequal.cr2
+if ($LASTEXITCODE -ne 0) { throw "CR2 threaded consumer failed" }
 Write-Host "test_c.ps1: ok"

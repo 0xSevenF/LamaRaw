@@ -26,6 +26,7 @@ Outputs in `build/android/arm64-v8a/`:
 - `lamaraw_gen.h`: generated ABI declarations; consumers use `include/lamaraw.h`.
 - `test_abi`: cross-linked test using the public C API.
 - `gen_uncomp16`: cross-linked synthetic 8 x 4 DNG generator.
+- `gen_cr2` and `test_cr2`: cross-linked synthetic CR2 generator and native metadata/ABI consumer; not device-executed.
 
 The equivalent shared-library build on Linux/macOS, with an installed
 Android NDK configured for Blood, is:

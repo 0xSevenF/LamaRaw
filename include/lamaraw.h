@@ -118,6 +118,12 @@ int32_t lamaraw_file_cfa(
  * Added to ABI 1 without changing existing signatures.
  */
 int32_t lamaraw_file_as_shot_neutral_v1(lamaraw_file file, uint8_t *out, size_t out_len);
+/* Native camera as-shot white-balance coefficients, unsigned u32 LE, in
+ * RGGB sensor-site order. Not normalized; distinct from DNG AsShotNeutral.
+ * Returns 4 values when available, 0 if unknown, -1 on invalid handle/buffer.
+ * Supply 16 bytes. Added to ABI 1 without changing existing signatures.
+ */
+int32_t lamaraw_file_camera_wb_v1(lamaraw_file file, uint8_t *out, size_t out_len);
 int32_t lamaraw_file_matrix(lamaraw_file file, uint8_t *out, size_t out_len);
 int32_t lamaraw_file_make(lamaraw_file file, uint8_t *out, size_t out_len);
 int32_t lamaraw_file_model(lamaraw_file file, uint8_t *out, size_t out_len);

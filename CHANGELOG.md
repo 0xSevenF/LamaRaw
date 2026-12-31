@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Port the optimized Canon CR2 mosaic subset, with exact public-camera and synthetic tests, bounded entropy batches, packed caller-buffer output and an additive native camera WB accessor. CR2 maker-note metadata coverage is limited; sRAW/mRAW remain unsupported.
+
 - Add `lamaraw_file_as_shot_neutral_v1` for exact DNG AsShotNeutral rational values,
   retaining ABI version 1; missing or malformed values are not synthesized.
 - Group decoder, C ABI, native code, CLI, benchmark and test packages by role.

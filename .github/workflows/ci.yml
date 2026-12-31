@@ -132,9 +132,11 @@ jobs:
               -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/lamaraw_decode_example
             ./build/test_abi
             ./build/lamaraw_decode_example tests/synthetic/out/uncomp16.dng
+            sh scripts/test_cr2_c.sh
           fi
           sh scripts/check_abi.sh "$shared"
           ./lamaraw bench tests/synthetic/out/uncomp16.dng
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 2 --synthetic-cr2
 
       # ------------------------------------------------------------- Windows
       - name: Build (release)
@@ -229,6 +231,10 @@ jobs:
           $cli = if (Test-Path .\lamaraw.exe) { ".\lamaraw.exe" } else { ".\lamaraw" }
           & $cli bench tests/synthetic/out/uncomp16.dng
           if ($LASTEXITCODE -ne 0) { throw "CLI decode of synthetic DNG failed" }
+          $dev = if (Test-Path .\lamaraw-dev.exe) { ".\lamaraw-dev.exe" } else { ".\lamaraw-dev" }
+          $fuzz = if (Test-Path .\lamaraw-fuzz.exe) { ".\lamaraw-fuzz.exe" } else { ".\lamaraw-fuzz" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 2 --synthetic-cr2
+          if ($LASTEXITCODE -ne 0) { throw "synthetic CR2 fuzz failed" }
 
       # ------------------------------------------------------------- Common
       - name: Privacy gate
@@ -302,7 +308,7 @@ jobs:
             throw "Unexpected Blood version: $version"
           }
           .\scripts\build_android.ps1 -NdkRoot $env:ANDROID_NDK_HOME
-          foreach ($file in @("liblamaraw.so", "lamaraw_gen.h", "test_abi", "gen_uncomp16")) {
+          foreach ($file in @("liblamaraw.so", "lamaraw_gen.h", "test_abi", "gen_uncomp16", "test_cr2", "gen_cr2")) {
             $out = Join-Path "build/android/arm64-v8a" $file
             if (-not (Test-Path -LiteralPath $out -PathType Leaf) -or (Get-Item -LiteralPath $out).Length -eq 0) {
               throw "Missing or empty output: $out"
@@ -318,6 +324,8 @@ jobs:
             build/android/arm64-v8a/lamaraw_gen.h
             build/android/arm64-v8a/test_abi
             build/android/arm64-v8a/gen_uncomp16
+            build/android/arm64-v8a/gen_cr2
+            build/android/arm64-v8a/test_cr2
             include/lamaraw.h
             src/cabi/support/lamaraw_util.c
             cameras/cameras.rbcd

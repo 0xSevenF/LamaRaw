@@ -36,6 +36,7 @@ lamaraw_file_crop
 lamaraw_file_cfa
 lamaraw_file_matrix
 lamaraw_file_as_shot_neutral_v1
+lamaraw_file_camera_wb_v1
 lamaraw_file_make
 lamaraw_file_model
 lamaraw_decode
