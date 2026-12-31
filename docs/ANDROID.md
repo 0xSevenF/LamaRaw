@@ -1,0 +1,77 @@
+# Android ARM64 shared library (experimental)
+
+LamaRaw's Android cross-build targets `arm64-v8a` / API 28 using Blood
+0.0.28 and an Android NDK r28 or newer. The API floor is the current Blood
+`android-arm64` target; it is not an assertion that all Android configurations
+have been tested.
+
+## Build on Windows
+
+Install Blood 0.0.28 and the Android NDK, then run:
+
+```powershell
+powershell -NoProfile -File scripts/build_android.ps1 -NdkRoot $env:ANDROID_NDK_HOME
+```
+
+Set `ANDROID_NDK_HOME` (or pass the installed NDK directory explicitly).
+The script selects this NDK only for the build process, builds the release
+shared object, validates the architecture, API 28 Android note, Bionic
+dependencies, stable ABI exports and 16 KiB LOAD alignment, and links a C ABI
+consumer and synthetic DNG generator. It does not install the NDK or package
+an app.
+
+Outputs in `build/android/arm64-v8a/`:
+
+- `liblamaraw.so`: AArch64 Android shared library; SONAME `liblamaraw.so`.
+- `lamaraw_gen.h`: generated ABI declarations; consumers use `include/lamaraw.h`.
+- `test_abi`: cross-linked test using the public C API.
+- `gen_uncomp16`: cross-linked synthetic 8 x 4 DNG generator.
+
+The equivalent shared-library build on Linux/macOS, with an installed
+Android NDK configured for Blood, is:
+
+```sh
+mkdir -p build/android/arm64-v8a
+BLOOD_CPU=generic blood build lamaraw-cabi --target android-arm64 --emit cdylib \
+  --emit-header build/android/arm64-v8a/lamaraw_gen.h \
+  -o build/android/arm64-v8a/liblamaraw.so --release --opt 3
+```
+
+## Runtime smoke test (ARM64 device)
+
+Run only on an authorized, connected ARM64 Android device at API 28+.
+Confirm `adb shell getprop ro.product.cpu.abi` reports `arm64-v8a` and
+`adb shell getprop ro.build.version.sdk` is at least 28. When more than one
+device is connected, select one using `adb -s SERIAL ...`.
+
+Create a unique scratch directory with `adb shell mktemp -d /data/local/tmp/lamaraw.XXXXXX`.
+Set `$remote` to the returned path. The files here are only the built library,
+test executables and checked-in camera metadata database; the test generates
+its own synthetic input on-device.
+
+```powershell
+adb shell "mkdir -p $remote/cameras $remote/tests/synthetic/out"
+adb push build/android/arm64-v8a/liblamaraw.so "$remote/"
+adb push build/android/arm64-v8a/gen_uncomp16 "$remote/"
+adb push build/android/arm64-v8a/test_abi "$remote/"
+adb push cameras/cameras.rbcd "$remote/cameras/"
+adb shell "cd $remote && chmod +x gen_uncomp16 test_abi && ./gen_uncomp16 && LD_LIBRARY_PATH=. ./test_abi"
+```
+
+Expected exit code 0 and summary `c abi tests: ok`. No RAW photos are needed.
+This command has not yet been run on an actual device.
+
+## Application integration
+
+Package the shared object under the application's `arm64-v8a` ABI (for example,
+an Android JNI/CMake imported library). Compile the public C header and
+`capi/lamaraw_util.c` with the application's native bridge. Ship
+`cameras/cameras.rbcd` as data and load its bytes via
+`lamaraw_context_load_baked`; relying on the process working directory is
+not appropriate for APK assets.
+
+The cross-build has 16 KiB-compatible ELF segments; the APK/AAB must also
+preserve compatible native-library alignment, and device testing is still
+required. Android support is experimental, not yet a guaranteed release
+platform. Existing LGPL obligations apply; application packaging may need
+additional arrangements for users to replace or relink the shared library.

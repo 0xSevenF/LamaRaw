@@ -26,8 +26,7 @@ Package {
             "lamaraw_want_prefault",
             "lamaraw_want_huge"
         ]
-        linux: Link { c_sources: ["native/lamaraw_mem.c"] }
-        macos: Link { c_sources: ["native/lamaraw_mem.c"] }
-        windows: Link { c_sources: ["native/lamaraw_mem.c"], libs: ["kernel32", "advapi32"] }
+        common: Link { c_sources: ["native/lamaraw_mem.c"] }
+        windows: Link { libs: ["kernel32", "advapi32"] }
     }
 }
