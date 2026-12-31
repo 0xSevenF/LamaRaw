@@ -485,12 +485,14 @@ pub fn open_path(ctx: Context, path: str) -> File needs { std.sys.Fs } fails { l
     let bytes = try { std.sys.Fs.read(path)? } catch { _ => {
         fail .Io { msg: "cannot read file" }
     } }
-    open_bytes(ctx, bytes.view_of())?
+    open_reader(ctx, move bytes)?
 }
 
 /// Caller I/O: `read_all` is supplied by the host. The API itself stays I/O-free.
+/// Ownership transfers to File; unlike open_bytes, no second input allocation is needed.
 pub fn open_reader(ctx: Context, move bytes: Vec<u8>) -> File fails { lamaraw.DecodeError } {
-    open_bytes(ctx, bytes.view_of())?
+    let meta = metadata_bytes(ctx, bytes.view_of())?
+    File { bytes: move bytes, meta: move meta }
 }
 
 priv fn copy_region(src: [u16], src_w: u32, src_h: u32, cpp: u32, area: Region, mut dst: [u16]) fails { lamaraw.DecodeError } {

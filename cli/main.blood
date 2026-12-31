@@ -102,7 +102,7 @@ priv fn run_bench(args: [str]) needs { std.sys.Fs, std.sys.Stdio, std.tasks.Task
         let reads = Vec.with_capacity<u64>(runs)
         let decs = Vec.with_capacity<u64>(runs)
         let err_msg = ""
-        let first_img: Option<lamaraw.RawImage> = .None
+        let last_img: Option<lamaraw.RawImage> = .None
 
         let r: u64 = 0u64
         while r < runs {
@@ -137,8 +137,11 @@ priv fn run_bench(args: [str]) needs { std.sys.Fs, std.sys.Stdio, std.tasks.Task
             match move dec_res {
                 .Ok(img) => {
                     decs.push(td1 - td0)
-                    if r == 0u64 {
-                        first_img = .Some(move img)
+                    // Keep only the last frame for the report and optional dump;
+                    // retaining an early successful decode doubled output memory
+                    // during every later timed iteration.
+                    if r + 1u64 == runs {
+                        last_img = .Some(move img)
                     }
                 },
                 .Err(e) => {
@@ -149,7 +152,7 @@ priv fn run_bench(args: [str]) needs { std.sys.Fs, std.sys.Stdio, std.tasks.Task
             r = r + 1u64
         }
 
-        match move first_img {
+        match move last_img {
             .Some(img) if err_msg.is_empty() => {
                 let (rm, _) = median_u64(mut reads)
                 let (dm, dmin) = median_u64(mut decs)
@@ -204,13 +207,39 @@ pub fn main() fails { std.sys.IoError } {
                 return
             }
             let path = args[path_i]
-            let bytes = std.sys.Fs.read(path)?
-            let dec = try {
-                if serial {
-                    lamaraw.decode_bytes_serial(bytes.view_of())?
-                } else {
-                    lamaraw.decode_bytes(bytes.view_of())?
-                }
+            let map_res = try lamaraw.map.map_file(path)
+            let dec = match map_res {
+                .Ok(mapped) => {
+                    let decoded = try {
+                        if serial {
+                            lamaraw.decode_bytes_serial(mapped.view_of())?
+                        } else {
+                            lamaraw.decode_bytes(mapped.view_of())?
+                        }
+                    }
+                    // Close even when the decode failed.
+                    let closed = try std.ReadMap.close(move mapped)
+                    match closed {
+                        .Ok(_) => {},
+                        .Err(_) => {
+                            std.sys.Stdio.write_out("error io: cannot unmap file\n")?
+                            return
+                        },
+                    }
+                    move decoded
+                },
+                .Err(_) => {
+                    // Preserve the read-based fallback for empty files or
+                    // filesystems that cannot provide a read-only mapping.
+                    let bytes = std.sys.Fs.read(path)?
+                    try {
+                        if serial {
+                            lamaraw.decode_bytes_serial(bytes.view_of())?
+                        } else {
+                            lamaraw.decode_bytes(bytes.view_of())?
+                        }
+                    }
+                },
             }
             match dec {
                 .Ok(img) => {

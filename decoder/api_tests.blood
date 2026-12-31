@@ -71,6 +71,30 @@ test "decode into a caller buffer matches decode_bytes" {
     }
 }
 
+test "owned reader and path decode the same samples as borrowed input" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let ctx = load_ctx()?
+        let path = join(synth_dir(), "uncomp16.dng")
+        let bytes = std.sys.Fs.read(path)?
+        let borrowed = open_bytes(ctx, bytes.view_of())?
+        let held = open_reader(ctx, move bytes)?
+        let from_path = open_path(ctx, path)?
+        let expected = decode_file(ctx, borrowed)?
+        let actual = decode_file(ctx, held)?
+        let path_img = decode_file(ctx, from_path)?
+        assert actual.width == expected.width
+        assert actual.height == expected.height
+        assert path_img.data.len() == expected.data.len()
+        assert actual.data.len() == expected.data.len()
+        let i: u64 = 0u64
+        while i < expected.data.len() {
+            assert actual.data[i] == expected.data[i]
+            assert path_img.data[i] == expected.data[i]
+            i = i + 1u64
+        }
+    }
+}
+
 test "region decode copies a 4x2 window" {
     provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
         let ctx = load_ctx()?

@@ -1,5 +1,47 @@
 # Peak memory
 
+## Windows owned-input and CLI lifetime cleanup
+
+The path and reader APIs now move an already-owned byte vector into the file
+handle instead of copying it through the borrowed-memory open API. This
+also applies to the C ABI's path opener; the memory opener still copies input
+because its caller can release or change the supplied bytes after opening.
+No ABI or budget-limit changes are needed. The CLI uses read-only mapped input
+for ordinary decode, with the former read path as its fallback. The repeated
+benchmark decodes keep only the final result for reporting or dumping, not
+an earlier frame while a later one is being decoded.
+
+Local synthetic verification: native Windows x64, Blood 0.0.28,
+generic CPU release builds with optimization level 3 for the CLI. Before
+is the pre-change branch base. The input is an uncompressed 8192 x 4096
+16-bit DNG (64 MiB of pixels), generated with:
+
+    lamaraw-dev gen-synth --out build/mem-fixture --width 8192 --height 4096
+
+For each case, five fresh sequential processes per version were alternated
+on the same machine. The table reports median process peaks in MiB
+(Windows GetProcessMemoryInfo, PeakWorkingSetSize and PeakPagefileUsage).
+The C ABI probe creates a context, opens the path, checks its width, height
+and samples per pixel, then destroys both handles without decoding.
+
+| Case | Peak working set before | After | Peak private memory before | After |
+| --- | ---: | ---: | ---: | ---: |
+| CLI bench, one run | 133.65 | 133.62 | 84.94 | 84.95 |
+| CLI bench, five runs | 197.66 | 133.65 | 149.11 | 84.95 |
+| CLI decode | 133.61 | 133.63 | 148.95 | 84.95 |
+| C ABI path open, no decode | 134.12 | 70.16 | 136.83 | 72.72 |
+
+The large fixture hash was unchanged (hex FNV-1a64 7fa3b84c184a2325).
+Five-run decode timing medians were 25.31 and 25.45 ms; no speed improvement
+is claimed. Mapped input reduces private memory but does not necessarily
+reduce working set when all input pages are read.
+
+This validates removal of redundant buffers on one synthetic DNG, not the
+historical 1.4 GB camera DNG. The published camera baseline is unchanged.
+Full-resolution camera-corpus results remain to be measured separately.
+
+## Historical memory work
+
 Goal: peak memory stays at mapped input + output + a small bounded overhead.
 Mapped input and demand-zero output live on `perf/alloc-mmap` (PR #8). This
 branch does not reimplement those paths. It removes extra full-size buffers,
