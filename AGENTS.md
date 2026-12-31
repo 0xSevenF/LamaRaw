@@ -16,50 +16,21 @@ blood test               # unit tests (auto-syncs disk)
 
 Decode-only camera RAW library, plus TIFF/BigTIFF and JPEG. Parse container, read metadata, decompress to a raw CFA / pixel buffer. **No demosaic. No rendering.** LGPL-2.1-or-later, copyright Hazhir Ahmadzadeh.
 
-`main` today: DNG (uncompressed + LJ92), unified camera database, local synthetic tests and mutation fuzzer. Everything else is planned or **in progress** on a named branch. Do not claim unmerged work is on `main`.
+`main` decodes DNG and generic TIFF CFA/LinearRaw (uncompressed + LJ92), and contains the regular TIFF/BigTIFF package, camera database, synthetic tests, C ABI and mutation fuzzer. The Android shared-library cross-build is present; device runtime has not been verified. Other RAW formats, full metadata parity and iOS remain unverified or incomplete. Confirm the current Git refs and test evidence before claiming a feature is on main.
 
-## Repo map (`main`)
+## Repo map
 
-| Path | Role |
-| --- | --- |
-| `decoder/lib.blood` | Public API: `decode_bytes`, `RawImage`, `DecodeError`, `fnv1a_u16` |
-| `decoder/tiff.blood` | Classic TIFF IFD parser (magic 42). BigTIFF is in progress on `cursor/tiff-bigtiff-decoder-594b` |
-| `decoder/dng.blood` | DNG decode |
-| `decoder/ljpeg.blood` | Lossless JPEG (LJ92) |
-| `decoder/uncompressed.blood` | Uncompressed tile/strip unpack |
-| `decoder/bits.blood` | JPEG bit reader + Huffman LUT |
-| `decoder/cameras.blood` | Camera database loader (`lamaraw.cameras`) |
-| `cameras/src/*.toml` | Unified camera DB, one file per make, origin tags |
-| `cameras/cameras.rbcd` | Compiled binary table |
-| `tools/dev/` | Blood importer, compiler, RawSpeed cross-check, generators, fuzzer runner |
-| `docs/cameras.md` | camera DB format, precedence, licensing |
-| `cli/main.blood` | `lamaraw bench [--runs N] [--dump out.raw] <file>...` |
-| `scripts/test_all.sh` / `.ps1` | local check + synthetic DNGs + release tests + fuzz |
-| `docs/TESTING.md` | how those local tests work |
-| `tests/synthetic/` | exact-pixel tests; generated files stay in `tests/synthetic/out/` (git-ignored) |
-| `fuzz/` | mutation fuzzer |
-| `tests/fuzz-crashes/` | minimized synthetic crash repros |
-| `bench/BASELINE.md` | **Only** source of published timings and many truth hashes |
-| `corpus/` | Public test corpus manifest and fetch script; sample files are not in git |
-| `docs/blood-issues.md` | Blood 0.0.28 pitfalls seen here |
-| `CONTRIBUTING.md` | Full contributor workflow |
+See [Repository layout](docs/REPOSITORY_LAYOUT.md), [Support matrix](docs/SUPPORT_MATRIX.md) and [Engineering standards](docs/ENGINEERING_STANDARDS.md).
 
-In-progress trees (not on `main`):
+- `src/decoder/`: RAW decoder, TIFF IFD parser, DNG, LJ92, camera loader, memory policy and Blood API.
+- `src/tiff/`: regular TIFF/BigTIFF decoder.
+- `src/cabi/`: C exports and support files; public header remains `include/lamaraw.h`.
+- `src/native/`: portable SIMD and native kernels.
+- `tools/`: user CLIs and developer tools; `tests/`: synthetic/edge/importer/ABI/fuzz/thread tests.
+- `cameras/`: source camera records and compiled table; `corpus/`: public test manifest and fetchers.
+- `bench/`: benchmark harness, baselines and historical measured reports; `scripts/`: supported build/test entry points.
 
-| Branch | Adds |
-| --- | --- |
-| `perf/lab` (PR #2) | speed lab, `docs/perf-lab.md` |
-| `cursor/tiff-bigtiff-decoder-594b` (PR #3) | `tiff/` package, `docs/tiff-bench.md` |
-| `cursor/jpeg-decoder-facc` (PR #4) | `decoder/jpeg/`, `docs/jpeg-bench.md` |
-| `hardening/edge-cases` (PR #7) | `docs/EDGE-CASES.md`, `tests/edge/`, `scripts/edge_tests.sh` |
-| `fmt/rw2` | RW2/RWL decoder |
-| `fmt/cr3` | CR3/CRX decoder |
-| `test/truth` | `tests/truth/golden.tsv`, `docs/TRUTH.md` |
-| `docs/blood-perf` | `docs/blood-perf.md` playbook |
-| `perf/alloc-mmap` (PR #8) | mmap input and demand-zero output |
-| `port/arm64` | portable SIMD, ARM64/qemu, `docs/SIMD.md`, `docs/PLATFORMS.md` |
-
-`docs/EDGE-CASES.md` is in progress on `hardening/edge-cases`; follow hard rule 5 anyway.
+Do not infer available branches from old benchmark notes, and do not equate imported camera records with proven format support. Missing source branches are blockers, not completed decoders.
 
 ## Commands
 
@@ -89,10 +60,10 @@ blood build lamaraw_dev.main --release -o lamaraw-dev
 Copy this into the PR description and tick every line.
 
 - [ ] Decode only. No demosaic, no render, no output image encoder.
-- [ ] Output bit-exact vs truth hashes (see below). Hash = FNV-1a 64 of u16 LE samples (`lamaraw.fnv1a_u16`).
+- [ ] Output bit-exact vs truth hashes (see below); distinguish synthetic, reference-library and real public camera evidence. Hash = FNV-1a 64 of u16 LE samples (`lamaraw.fnv1a_u16`).
 - [ ] Speed claim? Before/after **medians**, sequential runs, release build, **peak memory**. Numbers only from a real run; published figures only from `bench/BASELINE.md`.
 - [ ] No camera RAW / sample / photo committed. No sample downloaded into the repo. Sample-based tests read the public corpus from `$LAMARAW_SAMPLES` only ([docs/TEST_DATA.md](docs/TEST_DATA.md)).
-- [ ] CI passes. GitHub Actions (`.github/workflows/ci.yml`) run on every pull request; keep the local scripts working too (`scripts/test_all.sh` / `.ps1`).
+- [ ] CI passes on the exact proposed commit, not on an older branch. Report pending jobs as pending. GitHub Actions (`.github/workflows/ci.yml`) run on every pull request; keep the local scripts working too (`scripts/test_all.sh` / `.ps1`).
 - [ ] Empty / truncated / mutated input: error or finish. Never crash, hang, or over-allocate. Follow `docs/EDGE-CASES.md` when present.
 - [ ] Memory: one output buffer; check `width * height * cpp` before alloc; watch peak RSS.
 - [ ] Ported code keeps upstream copyright. License stays LGPL-compatible.
@@ -103,16 +74,13 @@ Copy this into the PR description and tick every line.
 
 ## Truth hashes
 
-On `main`:
+Current evidence:
 
 - `corpus/manifest.tsv` — public corpus files with reference hashes
 - [`bench/BASELINE.md`](bench/BASELINE.md) — hash comparison tables; disputed files listed there
 - Synthetic DNG sidecars from `lamaraw-dev gen-synthetic` (exact pixels, no camera photos)
 
-In progress on `test/truth`:
-
-- `tests/truth/golden.tsv` — status `agreed` / `unconfirmed` / `disputed`
-- `docs/TRUTH.md` — policy: LibRaw+RAWmakase agreement is preferred truth; disputed ≠ pass
+A full agreed/disputed truth harness is a future milestone. A disputed reference is not a pass.
 
 Disputed examples (do not treat as a simple pass): Sony A7 III ARW `ILCE-7M3_ISO_400_12bits_Compressed RAW.ARW`, Nikon D7100 NEF, GX85 RW2 (RawSpeed/rawler differ; LibRaw=RAWmakase), Canon sRAW, iPhone DNG cpp 3 vs 4, JPEG XL DNGs, Fuji S6500fd RAF.
 
@@ -127,7 +95,7 @@ DNG hashes LamaRaw already matches on `main` are in the Milestone 1 table in `be
 5. `git status`: no `.dng` / `.raf` / `.cr3` / … and no files under `samples/`. Do not commit `tests/synthetic/out/` or `cameras.xml`.
 6. Workflow changes keep `.github/workflows/ci.yml` passing on Linux, Windows and macOS.
 7. Ported files still carry upstream notices.
-8. README/status text still says **in progress (branch …)** for unmerged work.
+8. README/status text distinguishes implemented, built, tested, reference-verified, and merged; never claim unsupported formats.
 9. Camera edits: origin tags present, `lamaraw-dev compile-cameras` succeeds, RawSpeed XML not copied in.
 
 ## What not to touch
@@ -139,7 +107,7 @@ DNG hashes LamaRaw already matches on `main` are in the Milestone 1 table in `be
 - Do not rewrite `LICENSE`.
 - Do not change published `bench/BASELINE.md` numbers without a new measured run on the same method.
 - Do not implement HEIC/HEIF (on hold).
-- `fmt/rw2` and `fmt/cr3` are behind current `main` (branched from the skeleton). Rebase before combining them with the DNG decoder; do not overwrite `main`'s `decoder/*.blood` with those older copies.
+- `fmt/rw2` and `fmt/cr3` are behind current `main` (branched from the skeleton). Rebase before combining them with the DNG decoder; do not overwrite `main`'s `src/decoder/*.blood` with those older copies.
 
 ## Blood 0.0.28 pitfalls
 
@@ -160,7 +128,7 @@ RW2 notes on `fmt/rw2`: `docs/blood-issues-rw2.md` (`@inline(always)` helped one
 
 ## Good first tasks
 
-Drawn from real gaps. Check open PRs before starting; rebase onto `main`.
+Drawn from known and historical gaps. Recheck current code and refs; do not treat old branch names as available source.
 
 1. **Windows output allocation** — replace the serial `Vec.filled<u16>` tax (`docs/blood-issues.md`). `perf/lab` already routes DNG through `lamaraw.perf.alloc.output_u16`; Windows still needs a demand-zero path.
 2. **TIFF JPEG / JPEG XL / ZSTD** compressions — listed as remaining gaps on `cursor/tiff-bigtiff-decoder-594b` (`docs/tiff-bench.md`).

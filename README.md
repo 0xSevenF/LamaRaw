@@ -29,6 +29,8 @@ The long-term goal is to support every camera that LibRaw or RawSpeed supports, 
 | Windows x64 | Supported (Blood support on native Windows is experimental) |
 | macOS on Apple Silicon | Supported |
 | macOS on Intel | Not supported |
+| Android ARM64 (API 28) | Experimental cross-build; device execution not verified |
+| iOS | Not supported; compiler static-archive/SDK feasibility pending |
 
 LamaRaw is distributed as a shared library only: `liblamaraw.so`, `liblamaraw.dylib` or `lamaraw.dll`. The library, tests and developer tools use no Python. See [docs/PLATFORMS.md](docs/PLATFORMS.md).
 
@@ -38,7 +40,7 @@ The current version is **0.2.0**. `main` decodes DNG and generic TIFF CFA/Linear
 
 | Format / feature | Status on `main` | Notes |
 | --- | --- | --- |
-| DNG uncompressed + lossless JPEG (LJ92), tiled and stripped, both byte orders | **supported** | `decoder/dng.blood` |
+| DNG uncompressed + lossless JPEG (LJ92), tiled and stripped, both byte orders | **supported** | `src/decoder/dng.blood` |
 | Generic TIFF CFA / LinearRaw (uncompressed and LJ92) | **supported** | Uses metadata stored in the file |
 | Regular TIFF / BigTIFF images | **available** | Separate `lamaraw-tiff` package ([docs/tiff-bench.md](docs/tiff-bench.md)); not dispatched by `lamaraw.decode_bytes` |
 | DNG JPEG XL (compression 52546) | planned | Returns unsupported |
@@ -55,6 +57,7 @@ The current version is **0.2.0**. `main` decodes DNG and generic TIFF CFA/Linear
 | HEIC / HEIF | on hold | |
 | Unified camera database | **available** | 1,736 camera entries; [docs/cameras.md](docs/cameras.md) |
 | C ABI shared library | **available** | [include/lamaraw.h](include/lamaraw.h) |
+| DNG as-shot neutral metadata | Exact tag values exposed through an additive ABI-1 accessor | Synthetic memory/path/I/O cases; not full LibRaw white-balance parity |
 | Portable SIMD unpack | **available** | [docs/SIMD.md](docs/SIMD.md) |
 
 The camera database contains metadata for many more cameras than the current decoders on `main` can open. Generate a [tested camera and format matrix](docs/SUPPORT_MATRIX.md) to distinguish real decoder checks from metadata and public references. Unknown cameras can still be decoded when a DNG or generic TIFF file carries the required metadata.
@@ -220,7 +223,7 @@ powershell -File bench\run_memory.ps1
 
 ### Using the Blood API
 
-This example is a complete `main` function for a Blood package that depends on `lamaraw`, such as [cli/](cli/). It decodes a file and looks up a camera:
+This example is a complete `main` function for a Blood package that depends on `lamaraw`, such as [tools/cli/](tools/cli/). It decodes a file and looks up a camera:
 
 ```blood
 pub fn main() fails { std.sys.IoError, lamaraw.DecodeError, lamaraw.cameras.CameraError } {
@@ -263,7 +266,7 @@ powershell -File scripts/build_lib.ps1   # Windows -> build\lamaraw.dll
 Compile and run the [C example](examples/c/decode.c) on Linux:
 
 ```sh
-clang -std=c11 -Wall -Wextra -I include examples/c/decode.c capi/lamaraw_util.c -L build -Wl,-rpath,"$PWD/build" -llamaraw -o decode
+clang -std=c11 -Wall -Wextra -I include examples/c/decode.c src/cabi/support/lamaraw_util.c -L build -Wl,-rpath,"$PWD/build" -llamaraw -o decode
 ./decode tests/synthetic/out/uncomp16.dng
 ```
 
@@ -307,21 +310,23 @@ It generates malformed and truncated inputs, including TIFF fixtures in `tests/e
 
 | Path | Purpose |
 | --- | --- |
-| [decoder/](decoder/) | `lamaraw` library: TIFF parser, lossless JPEG, uncompressed unpack, DNG, camera loader, public API |
-| [cabi/](cabi/), [capi/](capi/) | C ABI exports and C helper code |
+| [src/decoder/](src/decoder/) | `lamaraw` library: TIFF parser, lossless JPEG, uncompressed unpack, DNG, camera loader, public API |
+| [src/cabi/](src/cabi/), [src/cabi/support/](src/cabi/support/) | C ABI exports and C helper code |
 | [include/lamaraw.h](include/lamaraw.h) | Public C header |
 | [examples/c/](examples/c/) | C usage example |
-| [tiff/](tiff/), [tiffcli/](tiffcli/) | Regular TIFF / BigTIFF decoder and its command-line tool |
-| [cli/](cli/) | `lamaraw` command-line tool |
+| [src/tiff/](src/tiff/), [tools/tiffcli/](tools/tiffcli/) | Regular TIFF / BigTIFF decoder and its command-line tool |
+| [tools/cli/](tools/cli/) | `lamaraw` command-line tool |
 | [src/native/](src/native/) | Portable SIMD kernels |
 | [cameras/](cameras/) | Unified camera database |
 | [tools/dev/](tools/dev/) | `lamaraw-dev`: camera database tools, fixture generators and test helpers |
-| [tests/](tests/), [fuzz/](fuzz/) | Synthetic, C ABI, edge-case and fuzz tests |
+| [tests/](tests/), [tests/fuzz/](tests/fuzz/) | Synthetic, C ABI, edge-case and fuzz tests |
 | [bench/](bench/) | Benchmark scripts and results |
 | [corpus/](corpus/) | Public test data manifest and download scripts |
 | [scripts/](scripts/) | Build, test and installation scripts |
 | [docs/](docs/) | Reference documentation |
 | [workspace.blood](workspace.blood) | Blood workspace, toolchain 0.0.28 |
+
+See [repository layout](docs/REPOSITORY_LAYOUT.md) for package placement and migration notes.
 
 ## Test data
 

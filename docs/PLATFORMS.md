@@ -74,6 +74,35 @@ ARM64 Android device and packaging into an APK are not yet verified.
 See [ANDROID.md](ANDROID.md) for the reproducible build and device smoke test.
 The earlier Linux-host matrix above remains historical.
 
+## iOS feasibility (not a supported build)
+
+Blood 0.0.28's installed compiler and `blood guide ffi` expose
+`ios-arm64` and `ios-sim-arm64` static archive targets. Both were probed
+on Windows using the actual LamaRaw C ABI package. The observed results:
+
+| Target | Emit | Observed result |
+| --- | --- | --- |
+| Device and simulator | `cdylib` | Rejected: Apple app targets build static archives only |
+| `ios-arm64` | `staticlib`, `ir` | Blocked: no iPhoneOS SDK; requires Xcode or `BLOOD_IOS_SDK` |
+| `ios-sim-arm64` | `staticlib`, `ir` | Blocked: no iPhoneSimulator SDK; requires Xcode or `BLOOD_IOS_SIMULATOR_SDK` |
+
+No iOS library, simulator run, on-device test, or app integration has been
+verified. A macOS arm64 GitHub-hosted runner has Xcode and iOS SDKs available
+([runner image inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md)),
+but actual compilation with Blood 0.0.28 must be demonstrated before adding
+a supported target. The minimum target triple in Blood's documented device
+target is iOS 17.4; application compatibility has not been tested.
+
+A future feasibility test would build distinct device and simulator archives,
+inspect their Mach-O targets and C ABI, then link a C or Swift consumer under
+the intended SDK and execute synthetic decode tests in a simulator and on
+a real ARM64 device. Apple documents bundling separate slices in an
+[XCFramework](https://developer.apple.com/documentation/xcode/creating-a-multiplatform-binary-framework-bundle).
+This would require a deliberate exception to LamaRaw's shared-library-only
+policy, not simply renaming an archive to a dynamic library. Static linkage
+and distribution in an App Store application also require an LGPL compliance
+review; no proprietary-app licensing conclusion follows from compiler support.
+
 ## What still needs real hardware
 
 - Apple Silicon decode timings and a native `macos-arm64` link

@@ -64,11 +64,12 @@ LamaRaw ships dynamically linked (shared) libraries only: `liblamaraw.so` on Lin
 | Windows ARM64 | Not demonstrated on Blood 0.0.28 here |
 | macOS arm64 `.dylib` | Blood supports Darwin arm64 hosts |
 | macOS Intel | Not supported |
-| Android / iOS | Later targets, not supported yet |
+| Android ARM64 | Experimental [CI cross-build](ANDROID.md); no device/runtime validation or release packages |
+| iOS | [Static-only compiler target](PLATFORMS.md#ios-feasibility-not-a-supported-build); no verified SDK build or release package |
 
 ## Packaging plan
 
-- **pkg-config:** `capi/lamaraw.pc.in`
+- **pkg-config:** `src/cabi/support/lamaraw.pc.in`
 - **vcpkg / Conan:** wrap the local `scripts/build_lib.sh` artifacts; both
   consume the C ABI. Feasible once tagged binaries exist.
 - **crates.io:** a Rust crate should bind `include/lamaraw.h` (or `libloading`).

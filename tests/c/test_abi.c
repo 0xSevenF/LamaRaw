@@ -48,6 +48,85 @@ static uint8_t *read_file(const char *path, size_t *out_len) {
     return buf;
 }
 
+static uint32_t get32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
+           ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+static void set32(uint8_t *p, uint32_t v) {
+    p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8);
+    p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24);
+}
+
+static void expect_neutral(lamaraw_file file) {
+    const uint32_t expected[] = {2, 5, 1, 1, 7, 12};
+    uint8_t out[64];
+    size_t i;
+    memset(out, 0xa5, sizeof(out));
+    expect(lamaraw_file_as_shot_neutral_v1(file, out, sizeof(out)) == 3 &&
+           lamaraw_check_trap() == 0, "read exact DNG AsShotNeutral");
+    for (i = 0; i < 6; ++i) {
+        expect(get32(out + i * 4) == expected[i], "exact rational component");
+    }
+    for (i = 24; i < sizeof(out); ++i) expect(out[i] == 0xa5, "unused output preserved");
+    memset(out, 0xa5, sizeof(out));
+    expect(lamaraw_file_as_shot_neutral_v1(file, out, 23) == -1 &&
+           lamaraw_check_trap() == 0, "short neutral buffer rejected");
+    for (i = 0; i < sizeof(out); ++i) expect(out[i] == 0xa5, "short buffer unchanged");
+}
+
+static void test_neutral_mutations(lamaraw_context ctx, const uint8_t *src, size_t len) {
+    uint8_t *bytes = (uint8_t *)malloc(len);
+    uint32_t ifd = get32(src + 4);
+    uint32_t n = src[ifd] | ((uint32_t)src[ifd + 1] << 8);
+    uint32_t e = ifd + 2, i, neutral_off;
+    uint8_t out[64];
+    lamaraw_file f;
+    expect(bytes != NULL, "allocate mutation fixture");
+    if (!bytes) return;
+    for (i = 0; i < n; ++i, e += 12) {
+        if (src[e] == 0x28 && src[e+1] == 0xc6) break; /* 50728 */
+    }
+    expect(i < n, "synthetic AsShotNeutral tag found");
+    if (i == n) { free(bytes); return; }
+    neutral_off = get32(src + e + 8);
+    for (i = 0; i < 7; ++i) {
+        memcpy(bytes, src, len);
+        switch (i) {
+        case 0: bytes[e] = 0; break; /* absent */
+        case 1: set32(bytes + e + 4, 0); break; /* zero count */
+        case 2: set32(bytes + e + 4, 0xffffffffu); break; /* hostile count */
+        case 3: set32(bytes + e + 8, 0xffffffffu); break; /* invalid offset */
+        case 4: set32(bytes + neutral_off + 4, 0); break; /* zero denominator */
+        case 5: set32(bytes + neutral_off + 8, 0); break; /* zero numerator */
+        case 6: bytes[e + 2] = 10; break; /* invalid signed rational type */
+        }
+        f = lamaraw_open_memory(ctx, bytes, len);
+        expect(f != 0 && lamaraw_check_trap() == 0, "optional malformed neutral does not block open");
+        memset(out, 0xa5, sizeof(out));
+        expect(lamaraw_file_as_shot_neutral_v1(f, out, sizeof(out)) == 0 &&
+               lamaraw_check_trap() == 0, "absent/malformed neutral rejected without trap");
+        for (size_t j = 0; j < sizeof(out); ++j) expect(out[j] == 0xa5, "absent output unchanged");
+        lamaraw_file_destroy(f);
+    }
+    /* SHORT with two inline values, exercising actual inline TIFF encoding. */
+    memcpy(bytes, src, len);
+    bytes[e + 2] = 3;
+    set32(bytes + e + 4, 2);
+    set32(bytes + e + 8, 2u | (5u << 16));
+    f = lamaraw_open_memory(ctx, bytes, len);
+    expect(f != 0, "inline SHORT neutral fixture opens");
+    memset(out, 0xa5, sizeof(out));
+    expect(lamaraw_file_as_shot_neutral_v1(f, out, sizeof(out)) == 2 &&
+           lamaraw_check_trap() == 0, "SHORT neutral");
+    expect(get32(out) == 2 && get32(out + 4) == 1 &&
+           get32(out + 8) == 5 && get32(out + 12) == 1, "SHORT neutral exact integers");
+    lamaraw_file_destroy(f);
+    expect(lamaraw_file_as_shot_neutral_v1(f, out, sizeof(out)) == -1 &&
+           lamaraw_check_trap() == 0, "destroyed handle rejected");
+    free(bytes);
+}
+
 typedef struct mem_io {
     const uint8_t *bytes;
     uint64_t len;
@@ -120,6 +199,8 @@ int main(int argc, char **argv) {
     expect(lamaraw_file_white(file) == 65535, "white");
     lamaraw_file_make(file, (uint8_t *)make, sizeof(make));
     expect(strcmp(make, "LamaRaw") == 0, "make");
+    expect_neutral(file);
+    test_neutral_mutations(ctx, bytes, len);
 
     samples = (size_t)w * (size_t)h * (size_t)cpp;
     out = (uint8_t *)malloc(samples * 2);
@@ -142,6 +223,7 @@ int main(int argc, char **argv) {
     {
         lamaraw_file path_file = lamaraw_open_path(ctx, path);
         expect(path_file != 0, "open path");
+        expect_neutral(path_file);
         st = lamaraw_decode(path_file, 0, 0, 0, 0, out_path, samples * 2);
         expect(st == 0, "decode path");
         expect(memcmp(out, out_path, samples * 2) == 0, "path and memory decode match");
@@ -157,6 +239,7 @@ int main(int argc, char **argv) {
     io.read_fn = mem_read;
     file_io = lamaraw_open_io(ctx, &io);
     expect(file_io != 0, "open io callbacks");
+    expect_neutral(file_io);
     st = lamaraw_decode(file_io, 0, 0, 0, 0, out_path, samples * 2);
     expect(st == 0, "decode io");
     expect(memcmp(out, out_path, samples * 2) == 0, "io and memory decode match");

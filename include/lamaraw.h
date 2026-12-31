@@ -110,6 +110,14 @@ int32_t lamaraw_file_cfa(
     uint32_t *cols,
     uint8_t *out,
     size_t out_len);
+/* DNG AsShotNeutral, exact unsigned rationals in file color-plane order.
+ * Each pair is two little-endian u32 values (numerator, denominator).
+ * Returns 1..8 pairs; 0 for absent/malformed/unsupported tag; -1 for invalid
+ * handle or short buffer. Supply up to 64 bytes; unused bytes are untouched.
+ * This is camera-space neutral, not normalized white-balance gains.
+ * Added to ABI 1 without changing existing signatures.
+ */
+int32_t lamaraw_file_as_shot_neutral_v1(lamaraw_file file, uint8_t *out, size_t out_len);
 int32_t lamaraw_file_matrix(lamaraw_file file, uint8_t *out, size_t out_len);
 int32_t lamaraw_file_make(lamaraw_file file, uint8_t *out, size_t out_len);
 int32_t lamaraw_file_model(lamaraw_file file, uint8_t *out, size_t out_len);
@@ -153,7 +161,7 @@ int32_t lamaraw_preview_extract(
     uint8_t *out,
     size_t out_len);
 
-/* C helpers implemented in capi/lamaraw_util.c */
+/* C helpers implemented in src/cabi/support/lamaraw_util.c */
 lamaraw_context lamaraw_context_create_opts(const lamaraw_options *opts);
 lamaraw_file lamaraw_open_io(lamaraw_context ctx, const lamaraw_io *io);
 int32_t lamaraw_check_trap(void);

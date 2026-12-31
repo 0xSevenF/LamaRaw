@@ -18,13 +18,14 @@ int main(int argc, char **argv) {
     memset(buf, 0, sizeof(buf));
     buf[0] = 'I'; buf[1] = 'I'; put16(buf + 2, 42); put32(buf + 4, 8);
 
-    const uint16_t nent = 16;
+    const uint16_t nent = 17;
     put16(buf + 8, nent);
     uint32_t extra = 8 + 2 + (uint32_t)nent * 12 + 4;
     uint8_t *e = buf + 10;
     uint32_t make_off = extra;
     uint32_t model_off = extra + 10;
-    uint32_t pix_off = extra + 20;
+    uint32_t neutral_off = extra + 20;
+    uint32_t pix_off = neutral_off + 24;
 
     #define ENT(tag, typ, count, val) do { \
         put16(e, (uint16_t)(tag)); put16(e + 2, (uint16_t)(typ)); \
@@ -47,10 +48,18 @@ int main(int argc, char **argv) {
     ENT(33422, 1, 4, 0u | (1u << 8) | (1u << 16) | (2u << 24));
     ENT(50706, 1, 4, 1u | (4u << 8));
     ENT(50717, 3, 1, 65535);
+    ENT(50728, 5, 3, neutral_off);
     put32(e, 0);
 
     memcpy(buf + make_off, "LamaRaw", 8);
     memcpy(buf + model_off, "SynthCam", 9);
+    /* Exact neutral ratios 2/5, 1/1, 7/12, intentionally non-integer. */
+    put32(buf + neutral_off, 2);
+    put32(buf + neutral_off + 4, 5);
+    put32(buf + neutral_off + 8, 1);
+    put32(buf + neutral_off + 12, 1);
+    put32(buf + neutral_off + 16, 7);
+    put32(buf + neutral_off + 20, 12);
     for (uint32_t i = 0; i < 32; i++) {
         uint16_t pix = (uint16_t)((i * 17u + 3u) & 0xffffu);
         put16(buf + pix_off + i * 2, pix);

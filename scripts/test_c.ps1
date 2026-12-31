@@ -23,7 +23,7 @@ if ($LASTEXITCODE -ne 0) { throw "fixture generator build failed" }
 & build/gen_uncomp16.exe build/abi-uncomp16.dng
 if ($LASTEXITCODE -ne 0) { throw "fixture generation failed" }
 
-& $cc.Source -std=c11 -Wall -Wextra -I include -c capi/lamaraw_util.c -o build/lamaraw_util.obj
+& $cc.Source -std=c11 -Wall -Wextra -I include -c src/cabi/support/lamaraw_util.c -o build/lamaraw_util.obj
 if ($LASTEXITCODE -ne 0) { throw "C helper compile failed" }
 & $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_abi.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_abi.exe
 if ($LASTEXITCODE -ne 0) { throw "C consumer link failed" }

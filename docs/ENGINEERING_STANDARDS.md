@@ -15,7 +15,7 @@ LamaRaw decodes only. It does not demosaic or render. Support the cameras covere
 ## 2. Tooling and CI
 
 - **No Python anywhere**, including developer tools, generators, benchmarks and CI. Write developer tools in Blood (`tools/dev/`), with shell scripts for Linux/macOS and PowerShell for Windows.
-- CI (`.github/workflows/ci.yml`) runs build, unit, truth and edge-case tests, a short fuzz smoke test and the privacy gate on Linux, Windows and macOS for every pull request. `.github/workflows/release.yml` builds releases for those platforms when a maintainer pushes a `vX.Y.Z` tag.
+- CI (`.github/workflows/ci.yml`) runs build, unit, truth and edge-case tests, a short fuzz smoke test and the privacy gate on Linux, Windows and macOS, plus an independent Android ARM64 cross-build, for every pull request. `.github/workflows/release.yml` builds releases for those platforms when a maintainer pushes a `vX.Y.Z` tag.
 - Benchmarks, extended fuzzing and private-corpus validation run locally. Shared runners are too noisy for benchmarks, and private samples must never be uploaded.
 - Workflows use read-only permissions by default, pin third-party actions to full commit SHAs, and never expose secrets to pull-request code. Use `pull_request`, not `pull_request_target`, for contributions.
 - Every local runner should remain usable without CI. Keep a Windows PowerShell and a Unix shell entry point for shared test suites.
@@ -34,8 +34,8 @@ Optional new features, such as crop and EXIF metadata, must be **lazy**: parse t
 
 ## 4. Memory use
 
-- Budget every decode before allocating. `decoder/memory.blood` estimates output (`width * height * cpp * 2` bytes) plus 2 MiB of base scratch and 256 KiB per worker. Honor the caller's `max_memory` and fail with `Limit` when the budget is exceeded.
-- Use demand-zero allocation for large outputs (`decoder/alloc.blood`) where appropriate, and make sure a successful decode writes every output sample.
+- Budget every decode before allocating. `src/decoder/memory.blood` estimates output (`width * height * cpp * 2` bytes) plus 2 MiB of base scratch and 256 KiB per worker. Honor the caller's `max_memory` and fail with `Limit` when the budget is exceeded.
+- Use demand-zero allocation for large outputs (`src/decoder/alloc.blood`) where appropriate, and make sure a successful decode writes every output sample.
 - Report peak memory with performance results: peak working set and peak private memory on Windows (`bench/run_memory.ps1`), peak RSS on Linux. See [TESTING.md](TESTING.md).
 
 ## 5. Memory safety
@@ -88,3 +88,14 @@ The Blood API (`lamaraw`, `lamaraw.api`) and the C ABI (`include/lamaraw.h`) are
 - Public decode entry points fail with `lamaraw.DecodeError`; map format-specific errors at the API boundary.
 - Decoder kernels that intentionally wrap predictor or bit arithmetic use `@overflow(wrap)`.
 - Keep functions small enough to test. Benchmark-related changes update the relevant docs in the same PR.
+
+## 10. Evidence and completion criteria
+
+A change is only as verified as its evidence. For each PR:
+
+- Record the exact commit, toolchain, platform, reproducible command, inputs (synthetic or public corpus, with hashes where applicable), expected result, observed result and pass/fail counts.
+- Distinguish **implemented** (code exists), **built** (compiler/linker succeeded), **tested** (assertions exercised), **reference-verified** (agreed truth), **runtime-verified** (executed on the target), and **merged** (verified Git ref). Mark skipped, unavailable or unfinished checks explicitly.
+- A matching pixel hash alone does not prove metadata parity, format coverage, device behavior or performance. Test metadata fields separately, including malformed and absent metadata, and verify the public API that applications actually call.
+- A speed or memory improvement requires before/after evidence on the same machine, input, release configuration, warm/cold cache policy and methodology. Publish no invented numbers or changes to existing benchmark measurements without a new run.
+- Imported camera metadata, cross-compilation and synthetic fixtures are useful but cannot stand in for real-camera reference tests or target-device execution.
+- Merge only after required checks on the actual PR head pass. Never report full CI success until independently verified on that head. Use the pull request template to record remaining gaps, and keep the support matrix scoped to the evidence.

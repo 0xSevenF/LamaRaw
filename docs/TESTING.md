@@ -68,7 +68,7 @@ Keep one sample per camera model per distinct decode variant. The same model in 
 
 ## Unit tests
 
-Blood tests are declared with `test "description" { ... }` and use `assert`. See `decoder/cameras_tests.blood` and `tests/synthetic/synth_tests.blood` for examples. Put tests for internal functions in the same namespace (`decoder/<module>_tests.blood`). For a separate test package, add a `package.blood` and list the directory in `workspace.blood`.
+Blood tests are declared with `test "description" { ... }` and use `assert`. See `src/decoder/cameras_tests.blood` and `tests/synthetic/synth_tests.blood` for examples. Put tests for internal functions in the same namespace (`src/decoder/<module>_tests.blood`). For a separate test package, add a `package.blood` and list the directory in `workspace.blood`.
 
 Every decoder change needs a test that fails without the fix. For regressions, add the smallest input that reproduces the bug.
 
@@ -87,9 +87,9 @@ $env:LAMARAW_SYNTH = "tests/synthetic/out"
 blood test --release
 ```
 
-The generator writes 16-bit uncompressed, 12-bit packed, lossless JPEG and tiled 8×4 DNGs, each with a `.u16le` sidecar of expected samples. `lamaraw.dng.synth_uncompressed_dng` and `decoder/synth.blood` build DNGs in memory.
+The generator writes 16-bit uncompressed, 12-bit packed, lossless JPEG and tiled 8×4 DNGs, each with a `.u16le` sidecar of expected samples. `lamaraw.dng.synth_uncompressed_dng` and `src/decoder/synth.blood` build DNGs in memory.
 
-The TIFF corpus compares `tiff/` output with libtiff:
+The TIFF corpus compares `src/tiff/` output with libtiff:
 
 ```sh
 ./lamaraw-dev gen-tiff-corpus --out build/tiff-corpus
@@ -161,7 +161,7 @@ To add a DNG edge case, add it to the generator in `tools/dev/edge.blood` so tha
 
 ## Fuzzing
 
-`fuzz/main.blood` reads one file and calls the parser and decoders. A successful decode and a clean error both pass; a crash or timeout fails.
+`tests/fuzz/main.blood` reads one file and calls the parser and decoders. A successful decode and a clean error both pass; a crash or timeout fails.
 
 ```sh
 blood build lamaraw_dev.main --release -o lamaraw-dev
@@ -184,7 +184,7 @@ To fix a finding:
 3. Fix the decoder and add the minimized `.bin` to `tests/fuzz-crashes/`, with a row in that directory's README.
 4. Fuzz again with a different seed.
 
-Add each new decoder to `fuzz/main.blood`. CI runs only a short smoke test; run longer sessions locally for parser changes. Run long jobs with synthetic seeds, and do not commit private-file mutations.
+Add each new decoder to `tests/fuzz/main.blood`. CI runs only a short smoke test; run longer sessions locally for parser changes. Run long jobs with synthetic seeds, and do not commit private-file mutations.
 
 ## Memory checks
 
@@ -289,7 +289,7 @@ Threads: ...   Runs: 7   Cache: warm
 
 ## Template for a new decoder test
 
-Save this as `decoder/<fmt>_tests.blood`, or in a separate test package that depends on `lamaraw`. The example below uses the DNG generator; replace the fixture, expected pixels and decoder calls. For real samples, replace the placeholder reference hash with the agreed reference value.
+Save this as `src/decoder/<fmt>_tests.blood`, or in a separate test package that depends on `lamaraw`. The example below uses the DNG generator; replace the fixture, expected pixels and decoder calls. For real samples, replace the placeholder reference hash with the agreed reference value.
 
 ```blood
 // SPDX-License-Identifier: LGPL-2.1-or-later

@@ -8,7 +8,7 @@ mkdir -p build
 blood build lamaraw-cabi --emit cdylib --release -o "$ROOT/build/liblamaraw.so" --emit-header "$ROOT/build/lamaraw_gen.h"
 # Best-effort ELF symbol versioning. Blood 0.0.28 does not emit a version script
 # itself; if the host linker can rewrite the already-built DSO, apply LAMARAW_0.2.
-if [ -f "$ROOT/capi/lamaraw.ver" ] && command -v objcopy >/dev/null 2>&1; then
+if [ -f "$ROOT/src/cabi/support/lamaraw.ver" ] && command -v objcopy >/dev/null 2>&1; then
   :
 fi
 echo "built $ROOT/build/liblamaraw.so"

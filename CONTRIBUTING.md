@@ -36,15 +36,17 @@ Run all commands from the repository root. `scripts/install_blood.*` add Blood t
 
 | Path | Contents |
 | --- | --- |
-| `decoder/` | Library: TIFF parser, lossless JPEG, uncompressed unpack, DNG, camera loader, Blood API |
-| `cabi/`, `include/lamaraw.h` | C ABI (`lamaraw_*`) |
+| `src/decoder/` | Library: TIFF parser, lossless JPEG, uncompressed unpack, DNG, camera loader, Blood API |
+| `src/cabi/`, `include/lamaraw.h` | C ABI (`lamaraw_*`) |
 | `src/native/` | Portable SIMD kernels |
-| `tiff/`, `tiffcli/` | Regular TIFF/BigTIFF decoder and its CLI |
-| `cli/`, `tools/dev/` | `lamaraw` and `lamaraw-dev` |
+| `src/tiff/`, `tools/tiffcli/` | Regular TIFF/BigTIFF decoder and its CLI |
+| `tools/cli/`, `tools/dev/` | `lamaraw` and `lamaraw-dev` |
 | `cameras/` | Unified camera database |
-| `tests/`, `fuzz/`, `scripts/`, `bench/` | Tests, fuzzer, local runners, benchmarks |
+| `tests/`, `scripts/`, `bench/` | Tests (including fuzzer and thread checks), local runners, benchmarks |
 | `corpus/` | Public test corpus manifest and download scripts ([docs/TEST_DATA.md](docs/TEST_DATA.md)) |
 | `.github/` | CI and release workflows, code owners |
+
+See [Repository layout](docs/REPOSITORY_LAYOUT.md) for package grouping and the path migration.
 
 ## Workflow
 
@@ -59,13 +61,13 @@ Maintainers **squash-merge** each pull request to keep a linear history. If your
 
 ### CI and releases
 
-- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`. On Linux x64, Windows x64 and macOS Apple Silicon it runs the build, unit tests, truth and edge-case tests, a short fuzz smoke test and the privacy gate. These checks must pass before merging.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`. On Linux x64, Windows x64 and macOS Apple Silicon it runs the build, unit tests, truth and edge-case tests, a short fuzz smoke test and the privacy gate. An independent Android ARM64 (API 28) cross-build job checks ELF format, alignment, ABI exports and consumer linking. These checks must pass before merging; device runtime is not implied.
 - [`.github/workflows/release.yml`](.github/workflows/release.yml) builds shared-library releases for Linux x64, Linux arm64, Windows x64 and macOS Apple Silicon. Intel macOS is not supported. A maintainer creates a release by pushing a `vX.Y.Z` tag.
 - Benchmarks, long fuzzing and validation against the public camera corpus run **locally**. CI uses synthetic fixtures only.
 
 ## What a pull request must include
 
-Describe what changed and why, and include the evidence below. Write "not applicable" with a reason where an item does not apply.
+Describe what changed and why, and include the evidence below. Use the PR template and label checks as passed, failed, skipped, or not run. Write "not applicable" with a reason where an item does not apply.
 
 - **Local test results:** OS, Blood version, commands run and pass/fail counts. List skipped tests, especially tests for missing samples.
 - **Bit-exactness proof**, for any change that can affect decoded output: a table of generic sample ids, dimensions, LamaRaw hash, reference hash and reference library. Include every affected decode variant. A disputed reference result is not a pass.
@@ -121,7 +123,7 @@ The upstream revisions are currently also hard-coded in `tools/dev/import.blood`
 2. Add a `[[camera]]` entry with `model`, optional `aliases`, and the decode fields you know: `supported`, `black`, `white`, `cfa`, `cfa_rows`, `cfa_cols`, `crop`, `matrix`, `hints`. Use `[[camera.mode]]` for variants that depend on format, size, bit depth or ISO. Tag hand-measured values with `*_origin = "measured"`. See [docs/cameras.md](docs/cameras.md).
 3. Run `lamaraw-dev compile-cameras`. It combines all make files into `cameras/cameras.rbcd` and checks that every model and alias can be looked up. Commit both the TOML and the compiled table; never edit the binary by hand.
 4. Optionally cross-check: `lamaraw-dev crosscheck-rawspeed <rawspeed-cameras.xml>`. This only prints differences. RawSpeed `cameras.xml` is CC-BY-SA 3.0 and must never be copied into the database or source.
-5. Add a lookup test for the model and its aliases in `decoder/cameras_tests.blood`.
+5. Add a lookup test for the model and its aliases in `src/decoder/cameras_tests.blood`.
 6. If you have a real file, keep it in `$LAMARAW_SAMPLES` outside the repository and verify the decode. Record only the public corpus path, camera model and hashes if you add it to the public corpus ([docs/TEST_DATA.md](docs/TEST_DATA.md)).
 
 If the new camera changes the importer itself, run the importer golden tests on both platforms when possible.
@@ -131,9 +133,9 @@ Values stored in the RAW file override camera tables. Then comes a runtime overl
 ## Adding a format decoder
 
 1. Study the container with a hex dump and compare against LibRaw, RawSpeed and RAWmakase-raw.
-2. Add `decoder/formats/<fmt>.blood`, or a sibling package for a large format. Reuse `decoder/tiff.blood`, `decoder/bits.blood`, `decoder/ljpeg.blood` and `decoder/uncompressed.blood`. Register new packages in `workspace.blood`.
-3. Return `lamaraw.RawImage`. Detect the format from file contents in `decoder/lib.blood`, and keep the serial, `decode_into` and C ABI paths in sync, along with `format_from_name`.
-4. Add the tests described in [Testing](docs/TESTING.md) and register the decoder in `fuzz/main.blood`.
+2. Add `src/decoder/formats/<fmt>.blood`, or a sibling package for a large format. Reuse `src/decoder/tiff.blood`, `src/decoder/bits.blood`, `src/decoder/ljpeg.blood` and `src/decoder/uncompressed.blood`. Register new packages in `workspace.blood`.
+3. Return `lamaraw.RawImage`. Detect the format from file contents in `src/decoder/lib.blood`, and keep the serial, `decode_into` and C ABI paths in sync, along with `format_from_name`.
+4. Add the tests described in [Testing](docs/TESTING.md) and register the decoder in `tests/fuzz/main.blood`.
 5. Update the supported-format list in the README.
 
 ## Licensing
