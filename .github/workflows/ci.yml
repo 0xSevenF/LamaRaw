@@ -8,7 +8,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # The CI fix branch runs checks directly while its pull request is being opened.
+    branches: [main, ci/install-libtiff]
 
 permissions:
   contents: read
