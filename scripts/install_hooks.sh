@@ -57,7 +57,8 @@ if [ ! -f "$CHECKER" ]; then
   printf 'pre-push: scripts/privacy_check.sh is missing; push blocked.\n' >&2
   exit 2
 fi
-exec bash "$CHECKER" --pre-push
+# Use the Bash running this hook; on Windows, PATH may resolve bash to WSL.
+exec "${BASH:-bash}" "$CHECKER" --pre-push
 HOOK_END
 
 chmod +x "$TMPHOOK"

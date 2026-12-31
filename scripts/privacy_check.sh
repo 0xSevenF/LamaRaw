@@ -567,6 +567,8 @@ fi
 cat > "$TMP/scan.awk" <<'LAMARAW_SCAN_AWK'
 # LamaRaw privacy scanner. Input files are prepared by privacy_check.sh.
 BEGIN {
+  # Read and write binary Git objects unchanged on Windows; no text-mode CR/LF conversion.
+  BINMODE = 3
   BS = sprintf("%c", 92)
   TAB = sprintf("%c", 9)
   CR = sprintf("%c", 13)
