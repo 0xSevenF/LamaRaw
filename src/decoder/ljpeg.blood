@@ -392,6 +392,165 @@ priv fn decode_pred1_c1_direct(
     }
 }
 
+/// Full-width predictor-1 two-component rows: keep the bit reader and both
+/// predictors in registers, with one bounds-checked destination row slice.
+@overflow(wrap)
+priv fn write_pred1_c2_row(
+    mut row: [u16],
+    mut r: lamaraw.bits.JpegBitReader,
+    data: [u8],
+    fast0: [i32],
+    fast1: [i32],
+    ht0: lamaraw.bits.HuffmanTable,
+    ht1: lamaraw.bits.HuffmanTable,
+    c0_start: i32,
+    c1_start: i32,
+    mask: i32,
+) {
+    let c0 = c0_start
+    let c1 = c1_start
+    let lut0: [i32] = fast0[0u64..2048u64]
+    let lut1: [i32] = fast1[0u64..2048u64]
+    let buf = r.buf
+    let bits = r.bits
+    let pos = r.pos
+    let n = row.len()
+    let dlen = data.len()
+    let x = 0u64
+    while x + 1u64 < n {
+        if bits < 24u32 {
+            if !r.hit_marker && dlen >= 8u64 && pos <= dlen - 8u64 {
+                let w = std.bytes.load_u64_be(data, pos)
+                let inv = w ^ 0xFFFF_FFFF_FFFF_FFFFu64
+                let has_ff = ((inv - 0x0101_0101_0101_0101u64) & w & 0x8080_8080_8080_8080u64) != 0u64
+                if !has_ff {
+                    let need_bytes = (64u32 - bits) >> 3u32
+                    let shift_in = need_bytes << 3u32
+                    let chunk = (w >> (64u32 - shift_in).to_u64()) << (64u32 - bits - shift_in).to_u64()
+                    buf = buf | chunk
+                    bits += shift_in
+                    pos += need_bytes.to_u64()
+                } else {
+                    r.buf = buf
+                    r.bits = bits
+                    r.pos = pos
+                    r.refill_slow(data)
+                    buf = r.buf
+                    bits = r.bits
+                    pos = r.pos
+                }
+            } else {
+                r.buf = buf
+                r.bits = bits
+                r.pos = pos
+                r.refill_slow(data)
+                buf = r.buf
+                bits = r.bits
+                pos = r.pos
+            }
+        }
+        let e0 = lut0[buf >> 53u64]
+        if (e0 & 1i32) != 0i32 {
+            let len0 = ((e0 >> 1i32) & 31i32).to_u32()
+            let after0 = buf << len0.to_u64()
+            let e1 = lut1[after0 >> 53u64]
+            if (e1 & 1i32) != 0i32 {
+                let len1 = ((e1 >> 1i32) & 31i32).to_u32()
+                c0 = (c0 + (e0 >> 6i32)) & mask
+                c1 = (c1 + (e1 >> 6i32)) & mask
+                buf = after0 << len1.to_u64()
+                bits -= len0 + len1
+            } else {
+                r.buf = after0
+                r.bits = bits - len0
+                r.pos = pos
+                c0 = (c0 + (e0 >> 6i32)) & mask
+                c1 = (c1 + ht1.decode_diff_slow(mut r, data, e1)) & mask
+                buf = r.buf
+                bits = r.bits
+                pos = r.pos
+            }
+        } else {
+            r.buf = buf
+            r.bits = bits
+            r.pos = pos
+            c0 = (c0 + ht0.decode_diff_slow(mut r, data, e0)) & mask
+            c1 = (c1 + lamaraw.bits.decode_diff_ready(lut1, ht1, mut r, data)) & mask
+            buf = r.buf
+            bits = r.bits
+            pos = r.pos
+        }
+        row[x] = c0.to_u16()
+        row[x+1u64] = c1.to_u16()
+        x += 2u64
+    }
+    r.buf = buf
+    r.bits = bits
+    r.pos = pos
+}
+
+/// State for a full-width 2-component predictor-1 tile whose output rows
+/// are lent disjointly through the native rectangle trampoline.
+pub struct RectRowDecoder {
+    priv r: lamaraw.bits.JpegBitReader
+    priv ht0: lamaraw.bits.HuffmanTable
+    priv ht1: lamaraw.bits.HuffmanTable
+    priv prev0: i32
+    priv prev1: i32
+    priv mask: i32
+    priv row: u64
+    priv height: u64
+    priv done: u64
+    priv good: bool
+}
+
+pub fn TileDecoder.rect_rows(td: TileDecoder, data: [u8], row: u64, height: u64) -> Option<RectRowDecoder> {
+    if td.ncomp != 2u64 || !td.unit_sampling || td.predictor != 1u8 || td.restart != 0u16 || td.point_transform != 0u8
+        || td.width.to_u64()*2u64 != row || td.height.to_u64() != height || td.scan_offset > data.len()
+        || td.scan_tables.len() < 2u64 || td.huffman.len() < 4u64 { return .None }
+    if td.precision < 2u8 || td.precision > 16u8 || height == 0u64 || row == 0u64 || td.scan_tables[0u64] >= 4u64 || td.scan_tables[1u64] >= 4u64 { return .None }
+    let n = try { lamaraw.limits.mul(row,height)? } catch { _ => { return .None } }
+    if n > 120000000u64 { return .None }
+    let allowed = try { lamaraw.limits.check_samples(n,data.len())?; true } catch { _ => false }
+    if !allowed { return .None }
+    let ht0 = td.huffman[td.scan_tables[0u64]]
+    let ht1 = td.huffman[td.scan_tables[1u64]]
+    if !ht0.valid || !ht1.valid || ht0.fast.len()<2048u64 || ht1.fast.len()<2048u64 { return .None }
+    let initial = 1i32 << (td.precision.to_u32()-1u32).to_i32()
+    .Some(RectRowDecoder {
+        r: lamaraw.bits.JpegBitReader.new(td.scan_offset,data.len()),
+        ht0: ht0.clone(), ht1: ht1.clone(), prev0: initial, prev1: initial,
+        mask: ((1u32 << td.precision.to_u32())-1u32).to_i32(), row:row,height:height,done:0u64,good:true,
+    })
+}
+
+@overflow(wrap)
+pub fn rect_row_cb(bytes: [u8], mut dst: [u16], ctx: u64, y: u64) {
+    let taken = std.hot.try_box_take<RectRowDecoder>(ctx)
+    match move taken {
+        .None => {},
+        .Some(state) => {
+            if !state.good || y != state.done || y >= state.height || dst.len() != state.row || dst.len() < 2u64 {
+                state.good = false
+            } else {
+                let fast0 = state.ht0.fast.view_of()[0u64..2048u64]
+                let fast1 = state.ht1.fast.view_of()[0u64..2048u64]
+                if state.r.bits < 24u32 { state.r.refill(bytes) }
+                state.prev0 = (state.prev0 + lamaraw.bits.decode_diff_ready(fast0, state.ht0, mut state.r, bytes)) & state.mask
+                state.prev1 = (state.prev1 + lamaraw.bits.decode_diff_ready(fast1, state.ht1, mut state.r, bytes)) & state.mask
+                dst[0u64] = state.prev0.to_u16()
+                dst[1u64] = state.prev1.to_u16()
+                let n = dst.len()
+                write_pred1_c2_row(mut dst[2u64..n], mut state.r, bytes, fast0, fast1, state.ht0, state.ht1, state.prev0, state.prev1, state.mask)
+                state.done += 1u64
+            }
+            let _ = std.hot.try_box_put(ctx, move state)
+        },
+    }
+}
+
+pub fn RectRowDecoder.complete(s: RectRowDecoder) -> bool { s.good && s.done == s.height }
+
 @overflow(wrap)
 priv fn decode_pred1_c2_direct(
     td: TileDecoder,
@@ -419,6 +578,23 @@ priv fn decode_pred1_c2_direct(
     let prev0 = initial
     let prev1 = initial
     let full_mcus = copy_samples_w / 2u64
+
+    if !has_curve && shift == 0u32 && copy_samples_w == w * 2u64 && copy_h == hh {
+        let y = 0u64
+        while y < hh {
+            if r.bits < 24u32 { r.refill(data) }
+            prev0 = (prev0 + lamaraw.bits.decode_diff_ready(fast0, ht0, mut r, data)) & mask
+            prev1 = (prev1 + lamaraw.bits.decode_diff_ready(fast1, ht1, mut r, data)) & mask
+            let row_off = dst_base + y * dst_stride
+            let row_end = row_off + copy_samples_w
+            if row_end > dst.len() || row_end < row_off { fail .Corrupt { msg: "LJ92 tile write out of bounds" } }
+            dst[row_off] = prev0.to_u16()
+            dst[row_off+1u64] = prev1.to_u16()
+            write_pred1_c2_row(mut dst[row_off+2u64..row_end], mut r, data, fast0, fast1, ht0, ht1, prev0, prev1, mask)
+            y += 1u64
+        }
+        return
+    }
 
     if !has_curve && shift == 0u32 {
         let y: u64 = 0u64

@@ -8,6 +8,7 @@ pub fn usage() -> str {
 
 usage:
   lamaraw bench [--runs N] [--dump out.raw] [--max-memory BYTES] [--plane N] <file>...
+  lamaraw bench-mapped [--runs N] [--dump out.raw] [--max-memory BYTES] <file>...
   lamaraw decode [--serial] <file>
   lamaraw <file>
 "
@@ -190,6 +191,90 @@ priv fn run_bench(args: [str]) needs { std.sys.Fs, std.sys.Stdio, std.tasks.Task
     }
 }
 
+priv fn run_bench_mapped(args: [str]) needs { std.sys.Fs, std.sys.Stdio, std.tasks.Tasks, lamaraw.alloc.Mem, std.os.Libc } fails { std.sys.IoError } {
+    let runs = 5u64
+    let max_memory = 0u64
+    let dump_path = ""
+    let files = Vec.new<str>()
+    let i = 0u64
+    while i < args.len() {
+        if args[i] == "--runs" && i + 1u64 < args.len() {
+            let count = try { std.num.parse_u64(args[i + 1u64])? } catch { _ => 5u64 }
+            runs = std.num.max(1u64, count)
+            i += 2u64
+        } else if args[i] == "--max-memory" && i + 1u64 < args.len() {
+            max_memory = try { std.num.parse_u64(args[i+1u64])? } catch { _ => 0u64 }
+            i += 2u64
+        } else if args[i] == "--dump" && i + 1u64 < args.len() {
+            dump_path = args[i+1u64].clone()
+            i += 2u64
+        } else {
+            files.push(args[i].clone())
+            i += 1u64
+        }
+    }
+    let threads = std.tasks.Tasks.width()
+    std.sys.Stdio.write_out("decoder	version	file	status	make	model	raw_width	raw_height	cpp	black	white	cfa	data	raw_hash	raw_samples	read_ms_median	decode_ms_median	decode_ms_min	threads	runs
+")?
+    for path in files {
+        let reads = Vec.with_capacity<u64>(runs)
+        let decs = Vec.with_capacity<u64>(runs)
+        let err_msg = ""
+        let last_meta: Option<lamaraw.RawMeta> = .None
+        let hash = 0u64
+        let samples = 0u64
+        for r in 0u64..runs {
+            let tr0 = std.perf.now_ns()
+            let map_res = try lamaraw.map.map_file(path)
+            let mapped = match map_res {
+                .Ok(m) => m,
+                .Err(_) => { err_msg = "cannot map file"; break },
+            }
+            reads.push(std.perf.now_ns() - tr0)
+            let td0 = std.perf.now_ns()
+            let decoded = try lamaraw.decode_mapped_bytes(mapped.view_of(), lamaraw.memory.DecodeOptions { max_memory: max_memory })
+            let td1 = std.perf.now_ns()
+            let closed = try std.ReadMap.close(move mapped)
+            match closed { .Ok(_) => {}, .Err(_) => { err_msg = "cannot unmap file" } }
+            match move decoded {
+                .Ok(img) => {
+                    decs.push(td1 - td0)
+                    if r + 1u64 == runs {
+                        hash = img.hash()
+                        samples = img.len()
+                        last_meta = .Some(img.meta_of())
+                    }
+                    let dump = if r + 1u64 == runs && !dump_path.is_empty() { img.to_le_bytes() } else { Vec.new<u8>() }
+                    img.close()
+                    if r + 1u64 == runs && !dump_path.is_empty() {
+                        if dump.len() != samples * 2u64 { err_msg = "cannot allocate mapped output dump" }
+                        else { std.sys.Fs.write(dump_path, dump)? }
+                    }
+                },
+                .Err(e) => { err_msg = e.message() },
+            }
+            if !err_msg.is_empty() { break }
+        }
+        match move last_meta {
+            .Some(meta) if err_msg.is_empty() => {
+                let (rm, _) = median_u64(mut reads)
+                let (dm, dmin) = median_u64(mut decs)
+                let cfa_str = match meta.cfa { .Some(c) => c.to_label(), .None => "none" }
+                let blk_str = join_black(meta.black)
+                let ver = lamaraw.version()
+                std.sys.Stdio.write_out("lamaraw-mapped	$ver	$path	ok	${meta.make}	${meta.model}	${meta.width}	${meta.height}	${meta.cpp}	$blk_str	${meta.white}	$cfa_str	u16	${hex16(hash)}	$samples	${fmt_ms(rm)}	${fmt_ms(dm)}	${fmt_ms(dmin)}	$threads	$runs
+")?
+            },
+            _ => {
+                let clean = err_msg.replace("	", " ").replace("
+", " ")
+                std.sys.Stdio.write_out("lamaraw-mapped	${lamaraw.version()}	$path	error($clean)															$threads	$runs
+")?
+            },
+        }
+    }
+}
+
 pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem, std.os.Libc } {
         let args = std.os.args()
@@ -199,6 +284,8 @@ pub fn main() fails { std.sys.IoError } {
         }
         if args[0u64] == "bench" {
             run_bench(args.view_of()[1u64..args.len()])?
+        } else if args[0u64] == "bench-mapped" {
+            run_bench_mapped(args.view_of()[1u64..args.len()])?
         } else if args[0u64] == "decode" {
             let serial = args.len() >= 3u64 && args[1u64] == "--serial"
             let path_i = if serial { 2u64 } else { 1u64 }

@@ -85,6 +85,234 @@ pub fn decode_with(tf: lamaraw.tiff.TiffFile, bytes: [u8], opt: lamaraw.memory.D
     }
 }
 
+/// A decoded DNG with a demand-zero, OS-owned output buffer. Access samples
+/// through the bounded Samples API and close the owner once.
+pub linear struct MappedRaw {
+    priv meta: lamaraw.RawMeta
+    priv data: lamaraw.alloc.Samples
+}
+
+pub fn MappedRaw.meta_of(img: MappedRaw) -> lamaraw.RawMeta { img.meta.clone() }
+pub fn MappedRaw.hash(img: MappedRaw) -> u64 needs { lamaraw.alloc.Mem } { img.data.hash() }
+pub fn MappedRaw.len(img: MappedRaw) -> u64 { img.data.len() }
+/// Transfer the initialized sample owner without copying. Call meta_of first
+/// if metadata is needed; the returned Samples must be explicitly closed.
+pub fn MappedRaw.take_samples(move img: MappedRaw) -> lamaraw.alloc.Samples {
+    let MappedRaw { meta, data } = img
+    move data
+}
+
+/// Explicit copy for consumers that require an ordinary Vec.
+pub fn MappedRaw.to_vec(img: MappedRaw) -> Vec<u16> needs { lamaraw.alloc.Mem } { img.data.to_vec() }
+pub fn MappedRaw.to_le_bytes(img: MappedRaw) -> Vec<u8> needs { lamaraw.alloc.Mem } { img.data.to_le_bytes() }
+pub fn MappedRaw.close(move img: MappedRaw) needs { lamaraw.alloc.Mem } {
+    let MappedRaw { meta, data } = img
+    data.close()
+}
+
+priv struct MappedBandCtx {
+    parsed: DngRaw
+    error: bool
+    split: bool
+    rows: u64
+}
+
+priv fn mapped_band_cb(bytes: [u8], mut dst: [u16], ctx: u64, ty: u64) {
+    let taken = std.hot.try_box_take<MappedBandCtx>(ctx)
+    match move taken {
+        .None => {},
+        .Some(state) => {
+            let ok = try {
+                if state.split {
+                    let w = state.parsed.width.to_u64()
+                    let c = state.parsed.cpp.to_u64()
+                    lamaraw.uncompressed.decode_tile_into(
+                        bytes, mut dst, 0u64, w * c, w, state.rows, c,
+                        state.parsed.bps, state.parsed.little, w, state.rows, state.parsed.curve.view_of(),
+                    )?
+                } else {
+                    decode_one_band(bytes, mut dst, ty, state.parsed)?
+                }
+                true
+            } catch { _ => false }
+            state.error = !ok
+            let _ = std.hot.try_box_put(ctx, move state)
+        },
+    }
+}
+
+/// Schedule independent compressed tiles rather than only whole tile rows.
+/// A worker owns one bounded scratch tile, reuses its Huffman tables, then
+/// writes disjoint destination rectangles through the checked native blit.
+priv fn mapped_tile_groups(bytes: [u8], parsed: DngRaw, buf: lamaraw.alloc.Buf, across: u64, down: u64) -> bool needs { std.tasks.Tasks, lamaraw.alloc.Mem } {
+    let count = across * down
+    let workers = std.num.max(1u64, std.tasks.Tasks.width())
+    let group_size = std.num.max(1u64, (count + workers * 2u64 - 1u64) / (workers * 2u64))
+    let groups = Vec.new<u64>()
+    for i in 0u64..(count + group_size - 1u64)/group_size { groups.push(i) }
+    let cpp = parsed.cpp.to_u64()
+    let w = parsed.width.to_u64()
+    let h = parsed.height.to_u64()
+    let tw = parsed.tile_w
+    let th = parsed.tile_h
+    let tw_samples = tw * cpp
+    let num = tw_samples * th
+    let error = std.sync.Atomic.new(0u64)
+    let _done = std.tasks.par_map_dynamic(groups, 1u64, |group: u64| {
+        let td = lamaraw.ljpeg.TileDecoder.new()
+        let scratch = Vec.new<u16>()
+        let start = group * group_size
+        let end = std.num.min(count, start + group_size)
+        for id in start..end {
+            let tx = id % across
+            let ty = id / across
+            let x0 = tx * tw
+            let y0 = ty * th
+            let cw = std.num.min(tw, w - x0)
+            let ch = std.num.min(th, h - y0)
+            let off = parsed.offsets[id].to_u64()
+            let cnt = parsed.byte_counts[id].to_u64()
+            if !lamaraw.limits.range_ok(off, cnt, bytes.len()) {
+                error.store(1u64, std.sync.Ordering.Release)
+            } else {
+                let tile = bytes[off..off+cnt]
+                // Parse each tile, but reuse the worker's Huffman cache.
+                let header_ok = try { td.parse_header(tile)?; true } catch { _ => false }
+                if header_ok && cw == tw && ch == th {
+                    let state = td.rect_rows(tile, tw_samples, th)
+                    if state is .Some(decoder) {
+                        let boxed = std.hot.try_box_new<lamaraw.ljpeg.RectRowDecoder>(move decoder)
+                        match move boxed {
+                            .Ok(ctx) => {
+                                let rc = lamaraw.alloc.Mem.with_rect_rows(tile, buf, (y0*w+x0)*cpp, w*cpp, tw_samples, th, lamaraw.ljpeg.rect_row_cb, ctx)
+                                let complete = std.hot.try_with_box<lamaraw.ljpeg.RectRowDecoder, bool>(ctx) { d => d.complete() } ?? false
+                                let _ = std.hot.try_box_drop<lamaraw.ljpeg.RectRowDecoder>(ctx)
+                                if rc != 0i32 && complete { continue }
+                            },
+                            .Err(_) => {},
+                        }
+                    }
+                }
+                // Any unsupported header or failed callback is decoded again
+                // through the bounded scratch path, overwriting the rectangle.
+                if scratch.len() == 0u64 { scratch = Vec.filled<u16>(num, 0u16) }
+                let decoded = try {
+                    td.decode_tile_into(tile, mut scratch.view_of_mut(),
+                        0u64, tw_samples, tw, th, cpp, cw, ch, [])?
+                    true
+                } catch { _ => false }
+                if !decoded || lamaraw.alloc.Mem.blit_checked(buf,
+                    (y0*w+x0)*cpp, w*cpp, cw*cpp, ch, scratch.view_of(), tw_samples) == 0i32 {
+                    error.store(1u64, std.sync.Ordering.Release)
+                }
+            }
+        }
+        true
+    })
+    let failed = error.load(std.sync.Ordering.Acquire) != 0u64
+    let _ = std.sync.Atomic.into_inner(move error)
+    !failed
+}
+
+/// Opt-in mapped output for uncompressed DNGs and independent compressed tile
+/// rows. Dense single-stream LJ92 keeps its existing parallel Vec path.
+/// Allocation and all writes are included in the caller's decode timing.
+pub fn decode_mapped(tf: lamaraw.tiff.TiffFile, bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> MappedRaw needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
+    let parsed = parse_raw(tf, bytes)?
+    let output = lamaraw.memory.output_bytes(parsed.width, parsed.height, parsed.cpp)?
+    let total = output / 2u64
+    if total == 0u64 || total > 1600000000u64 { fail .Corrupt { msg: "DNG sample count exceeds limit" } }
+    let w = parsed.width.to_u64()
+    let h = parsed.height.to_u64()
+    let cpp = parsed.cpp.to_u64()
+    let row = w * cpp
+    let across = (w + parsed.tile_w - 1u64) / parsed.tile_w
+    let down = (h + parsed.tile_h - 1u64) / parsed.tile_h
+    let split = parsed.compression == 1u32 && across == 1u64 && down == 1u64 && parsed.tile_w == w && parsed.offsets.len() == 1u64
+    if parsed.offsets.len() > 4096u64 || !parsed.curve.is_empty() || (parsed.compression == 7u32 && down == 1u64) {
+        fail .Unsupported { msg: "mapped DNG output currently requires independent bands and no linearization curve" }
+    }
+    if parsed.compression == 7u32 && parsed.tile_w * cpp > 32768u64 {
+        fail .Unsupported { msg: "mapped DNG compressed row exceeds scratch limit" }
+    }
+    let workers = std.tasks.Tasks.width()
+    lamaraw.memory.check_limit(lamaraw.memory.library_peak(output, workers, false), opt.max_memory)?
+    let goal = std.num.max(1u64, workers * 4u64)
+    let target = std.num.max(16384u64, std.num.min(262144u64, (total + goal - 1u64) / goal))
+    let band_rows = if split { std.num.max(1u64, (target + row - 1u64) / row) } else { std.num.min(parsed.tile_h, h) }
+    let row_bytes = (row * parsed.bps.to_u64() + 7u64) / 8u64
+    if split {
+        let off = parsed.offsets[0u64].to_u64()
+        let cnt = parsed.byte_counts[0u64].to_u64()
+        if !lamaraw.limits.range_ok(off, cnt, bytes.len()) || row_bytes * h > cnt {
+            fail .Corrupt { msg: "mapped DNG strip is truncated" }
+        }
+    }
+    let ids = Vec.new<u64>()
+    for ty in 0u64..(h + band_rows - 1u64)/band_rows { ids.push(ty) }
+    let data = lamaraw.alloc.samples_u16(total)?
+    let buf = data.buf_of()
+    let use_tiles = opt.max_memory == 0u64 && parsed.compression == 7u32 && across > 1u64 && down < workers
+        && across * down >= workers && parsed.tile_w * parsed.tile_h * cpp <= 262144u64
+    if use_tiles {
+        if !mapped_tile_groups(bytes, parsed, buf, across, down) {
+            data.close()
+            fail .Corrupt { msg: "mapped DNG tile group failed" }
+        }
+    } else {
+        let err = std.sync.Atomic.new(0u64)
+        std.tasks.par_for(ids.view_of()) { ty =>
+            let y0 = ty * band_rows
+            let rows = std.num.min(band_rows, h - y0)
+            if split && parsed.bps == 16u32 && parsed.little {
+                let off = parsed.offsets[0u64].to_u64() + y0 * row_bytes
+                if lamaraw.alloc.Mem.copy_le16_band(bytes[off..off + rows * row_bytes], buf, y0 * row, rows * row) == 0i32 {
+                    err.store(1u64, std.sync.Ordering.Release)
+                }
+                return
+            }
+            // Copy only bounded geometry and offset arrays, not EXIF strings or
+            // unneeded metadata arrays. Context belongs to this worker/callback.
+            let geom = DngRaw {
+                make: "", model: "", width: parsed.width, height: parsed.height,
+                cpp: parsed.cpp, bps: parsed.bps, compression: parsed.compression,
+                little: parsed.little, tile_w: parsed.tile_w, tile_h: parsed.tile_h,
+                offsets: parsed.offsets.clone(), byte_counts: parsed.byte_counts.clone(),
+                curve: Vec.new<u16>(), black: Vec.new<u32>(), white: 0u32, cfa: .None,
+            }
+            let state = MappedBandCtx { parsed: move geom, error: true, split: split, rows: rows }
+            let boxed = std.hot.try_box_new<MappedBandCtx>(move state)
+            match move boxed {
+                .Err(_) => { err.store(1u64, std.sync.Ordering.Release) },
+                .Ok(ctx) => {
+                    if split {
+                        let off = parsed.offsets[0u64].to_u64() + y0 * row_bytes
+                        lamaraw.alloc.Mem.with_band_in(bytes[off..off + rows * row_bytes], buf, y0 * row, rows * row, mapped_band_cb, ctx, ty)
+                    } else {
+                        lamaraw.alloc.Mem.with_band_in(bytes, buf, y0 * row, rows * row, mapped_band_cb, ctx, ty)
+                    }
+                    let band_error = std.hot.try_with_box<MappedBandCtx, bool>(ctx) { result => result.error } ?? true
+                    if band_error { err.store(1u64, std.sync.Ordering.Release) }
+                    let _ = std.hot.try_box_drop<MappedBandCtx>(ctx)
+                },
+            }
+        }
+        let failed = err.load(std.sync.Ordering.Acquire) != 0u64
+        let _ = std.sync.Atomic.into_inner(move err)
+        if failed {
+            data.close()
+            fail .Corrupt { msg: "mapped DNG band decode failed" }
+        }
+    }
+    MappedRaw {
+        meta: lamaraw.RawMeta {
+            make: parsed.make, model: parsed.model, width: parsed.width, height: parsed.height,
+            cpp: parsed.cpp, bps: parsed.bps, black: parsed.black, white: parsed.white, cfa: parsed.cfa,
+        },
+        data: move data,
+    }
+}
+
 /// Single-thread DNG decode used by the edge-case property tests.
 pub fn decode_serial(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> lamaraw.RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
     let parsed = parse_raw(tf, bytes)?

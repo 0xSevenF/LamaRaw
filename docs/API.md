@@ -52,6 +52,40 @@ Options (`lamaraw.api.Options`):
 - `max_memory`, `max_width`, `max_height`, `max_samples`
 - `flags` — `FLAG_SAFE_MODE` (default on), `FLAG_REQUIRE_CAMERA_SIGNATURE`
 
+### Demand-zero owned DNG output (Blood API)
+
+The additive standalone lamaraw.decode_mapped_bytes(bytes, DecodeOptions)
+returns a linear MappedRaw owner for supported DNG layouts. It does not
+replace the existing RawImage/Vec API or the C ABI. The owner includes
+RawMeta and native uint16 samples in an anonymous OS mapping; the input
+remains caller-owned. For example, under PoolTasks and alloc.Mem:
+
+~~~blood
+let image = lamaraw.decode_mapped_bytes(bytes, lamaraw.memory.DecodeOptions.unlimited())?
+let meta = image.meta_of()
+let hash = image.hash()
+let samples = image.take_samples()
+samples.close()
+~~~
+
+Close MappedRaw directly if not transferring its Samples owner. The
+transfer is a move, not a full-frame copy. Samples can be consumed through
+the existing bounded native slice trampoline with a named synchronous
+read callback; never retain a borrowed view beyond its owner lifetime.
+to_vec and to_le_bytes are explicit copying conversions.
+bench-mapped --runs 7 includes parse, output allocation and decode; the
+optional --dump writes the actual decoded bytes outside the decode timer.
+
+The initial scope is uncompressed DNG without linearization curves, and
+independent compressed DNG tile rows, with at most 4096 offsets and bounded
+compressed row scratch. A finite max_memory is checked before output
+allocation and uses direct bands; unlimited mode may schedule independent
+tiles using checked non-overlapping rectangle rows, or bounded tile scratch
+for unsupported rectangle geometry. Dense single-stream LJ92 uses the
+existing RawImage path. Unsupported mapped layouts return Unsupported;
+callers may use the existing decode_bytes_with API. No C ABI or GPU
+write-combined compatibility claim follows from these standalone tests.
+
 ## Metadata precedence
 
 1. Values stated in the file (DNG tags, TIFF CFA/levels/crop/orientation)

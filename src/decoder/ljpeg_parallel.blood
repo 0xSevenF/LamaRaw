@@ -911,3 +911,33 @@ test "independent dense DNG decodes safely run concurrently" {
         assert hashes == truth
     }
 }
+
+test "mapped tiled two-component LJ92 rectangles and padded edges match serial pixels" {
+    provide { std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let tw = 128u32
+        let th = 64u32
+        let w = 1025u32
+        let h = 257u32
+        let across = (w+tw-1u32)/tw
+        let down = (h+th-1u32)/th
+        let seed = synthetic_scan(tw,th,false)
+        let parts = Vec.new<Vec<u8>>()
+        for id in 0u64..(across*down).to_u64() {
+            let tile = seed.clone()
+            tile[6u64] = (12u64 + id%3u64).to_u8()
+            parts.push(move tile)
+        }
+        let file = lamaraw.synth_ljpeg_tile_grid(w,h,tw,th,move parts)
+        let standard = lamaraw.decode_bytes_serial(file.view_of())?
+        let img = lamaraw.decode_mapped_bytes(file.view_of(),lamaraw.memory.DecodeOptions.unlimited())?
+        assert img.to_vec() == standard.data
+        img.close()
+        let budget = lamaraw.memory.library_peak(w.to_u64()*h.to_u64()*2u64,std.tasks.Tasks.width(),false)
+        let finite = lamaraw.decode_mapped_bytes(file.view_of(),lamaraw.memory.DecodeOptions { max_memory:budget })?
+        assert finite.hash() == lamaraw.fnv1a_u16(standard.data.view_of())
+        finite.close()
+        let cut = file.view_of()[0u64..file.len()-8u64]
+        let invalid = try lamaraw.decode_mapped_bytes(cut,lamaraw.memory.DecodeOptions.unlimited())
+        match move invalid { .Ok(b) => { b.close(); assert false }, .Err(_) => {} }
+    }
+}

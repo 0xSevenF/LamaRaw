@@ -37,6 +37,7 @@ shareable extern service Mem {
         ctx: u64,
         ty: u64,
     ) = "lamaraw_with_band_in"
+    fn copy_le16_band(bytes: [u8], b: Buf, start: u64, len: u64) -> i32 = "lamaraw_copy_le16_band"
     fn is_zero_page(b: Buf) -> i32 = "lamaraw_u16_is_zero_page"
     fn page_size() -> u64 = "lamaraw_page_size"
     fn llc_bytes() -> u64 = "lamaraw_llc_bytes"
@@ -51,6 +52,8 @@ shareable extern service Mem {
     fn want_huge_c() -> i32 = "lamaraw_want_huge"
     fn hugepage_slice(mut dst: [u16]) = "lamaraw_hugepage_slice"
     fn first_touch_slice(mut dst: [u16]) = "lamaraw_first_touch_slice"
+    fn with_rect_rows(bytes: [u8], b: Buf, dst_base: u64, dst_stride: u64, width: u64, height: u64, cb: fn([u8], mut [u16], u64, u64) -> (), ctx: u64) -> i32 = "lamaraw_with_rect_rows"
+    fn blit_checked(b: Buf, dst_base: u64, dst_stride: u64, copy_samples: u64, copy_h: u64, src: [u16], src_stride: u64) -> i32 = "lamaraw_blit_checked"
     fn blit_slice(
         b: Buf,
         dst_base: u64,
@@ -297,5 +300,48 @@ test "empty samples allocate nothing" {
         assert s.len() == 0u64
         assert s.hash() == lamaraw.fnv1a_u16(Vec.new<u16>().view_of())
         s.close()
+    }
+}
+
+test "checked native writes validate entire owned destination before mutation" {
+    provide { lamaraw.alloc.Mem } {
+        let owner = samples_u16(16u64)?
+        let b = owner.buf_of()
+        let input: Vec<u8> = [1u8,0u8,2u8,0u8]
+        assert Mem.copy_le16_band(input.view_of(), b, 0u64, 2u64) == 1i32
+        let before = owner.hash()
+        assert Mem.copy_le16_band(input.view_of(), b, 15u64, 2u64) == 0i32
+        assert Mem.copy_le16_band(input.view_of(), b, 0u64, 1u64) == 0i32
+        assert Mem.copy_le16_band(input.view_of(), b, std.u64.MAX, 2u64) == 0i32
+        let src: Vec<u16> = [7u16,8u16,9u16,10u16]
+        assert Mem.blit_checked(b, 13u64, 4u64, 2u64, 2u64, src.view_of(), 2u64) == 0i32
+        assert owner.hash() == before
+        assert Mem.blit_checked(b, 4u64, 4u64, 2u64, 2u64, src.view_of(), 2u64) == 1i32
+        let values = owner.to_vec()
+        assert values[0u64] == 1u16 && values[1u64] == 2u16
+        assert values[4u64] == 7u16 && values[5u64] == 8u16 && values[8u64] == 9u16 && values[9u64] == 10u16
+        assert values[6u64] == 0u16 && values[7u64] == 0u16
+        owner.close()
+    }
+}
+
+priv fn rect_test_cb(_bytes: [u8], mut row: [u16], _ctx: u64, y: u64) {
+    for x in 0u64..row.len() { row[x] = (11u64+y*3u64+x).to_u16() }
+}
+
+test "native rectangle trampoline lends exact rows and rejects overlapping stride" {
+    provide { lamaraw.alloc.Mem } {
+        let owner = samples_u16(16u64)?
+        let b = owner.buf_of()
+        let bytes: Vec<u8> = [0u8]
+        let before = owner.hash()
+        assert Mem.with_rect_rows(bytes.view_of(), b, 0u64, 1u64, 2u64, 2u64, rect_test_cb, 0u64) == 0i32
+        assert Mem.with_rect_rows(bytes.view_of(), b, 13u64, 4u64, 2u64, 2u64, rect_test_cb, 0u64) == 0i32
+        assert owner.hash() == before
+        assert Mem.with_rect_rows(bytes.view_of(), b, 1u64, 4u64, 2u64, 3u64, rect_test_cb, 0u64) == 1i32
+        let v = owner.to_vec()
+        assert v[1u64] == 11u16 && v[2u64] == 12u16 && v[5u64] == 14u16 && v[6u64] == 15u16 && v[9u64] == 17u16 && v[10u64] == 18u16
+        assert v[0u64] == 0u16 && v[3u64] == 0u16 && v[8u64] == 0u16
+        owner.close()
     }
 }

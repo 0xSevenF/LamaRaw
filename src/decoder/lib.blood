@@ -246,6 +246,16 @@ pub fn decode_bytes_with(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> RawI
     fail .Unsupported { msg: "container format not yet implemented" }
 }
 
+/// Opt-in demand-zero owned DNG output. The caller closes the returned owner.
+/// Not a replacement for RawImage: unsupported mapped layouts return Unsupported.
+pub fn decode_mapped_bytes(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> lamaraw.dng.MappedRaw needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if bytes.len() < 8u64 { fail .Corrupt { msg: "file too small" } }
+    if lamaraw.formats.cr2.is_cr2(bytes) { fail .Unsupported { msg: "mapped output currently supports DNG only" } }
+    let tf = lamaraw.tiff.parse(bytes)?
+    if !lamaraw.dng.is_dng(tf, bytes) { fail .Unsupported { msg: "mapped output currently supports DNG only" } }
+    lamaraw.dng.decode_mapped(tf, bytes, opt)?
+}
+
 /// Decodes into a caller-provided sample buffer. `dst` must hold at least
 /// `width * height * cpp` samples. The returned metadata does not include a
 /// second copy of the pixels.

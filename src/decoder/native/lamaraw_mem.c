@@ -193,6 +193,28 @@ void lamaraw_with_band_in(
     cb(in, in_len, b->data + start, (size_t)len, ctx, ty);
 }
 
+// Decode an exact contiguous little-endian u16 band directly into the owner.
+// The caller partitions bands before entering parallel work. No other slice
+// to this range may exist; input and output belong to distinct allocations.
+int32_t lamaraw_copy_le16_band(
+    const uint8_t *in, size_t in_len, const struct lamaraw_buf *b,
+    uint64_t start, uint64_t len
+) {
+    if (!in || !b || !b->data || len == 0 || len > SIZE_MAX / 2 ||
+        start > b->len || len > b->len - start || in_len != (size_t)len * 2) {
+        return 0;
+    }
+#if defined(_WIN32) || (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+    memcpy(b->data + (size_t)start, in, in_len);
+#else
+    uint16_t *dst = b->data + (size_t)start;
+    for (size_t i = 0; i < (size_t)len; ++i) {
+        dst[i] = (uint16_t)((uint16_t)in[2*i] | ((uint16_t)in[2*i+1] << 8));
+    }
+#endif
+    return 1;
+}
+
 int lamaraw_u16_is_zero_page(const struct lamaraw_buf *b) {
     if (!b || !b->data || b->len == 0) {
         return 1;
@@ -523,6 +545,47 @@ void lamaraw_blit_tile(
         lamaraw_copy_u16(b->data + dst_off, src + src_off, (size_t)copy_samples, nt);
         y += 1;
     }
+}
+
+// Lends only one contiguous row rectangle at a time. The caller partitions
+// the image into disjoint rectangles; the callback must not retain a view.
+int32_t lamaraw_with_rect_rows(
+    const uint8_t *in, size_t in_len, const struct lamaraw_buf *b,
+    uint64_t dst_base, uint64_t dst_stride, uint64_t width, uint64_t height,
+    lamaraw_band_cb cb, uint64_t ctx
+) {
+    if (!cb || !in || !b || !b->data || !width || !height ||
+        width > dst_stride || dst_base > b->len ||
+        width > b->len - dst_base ||
+        height - 1 > (b->len - dst_base - width) / dst_stride) {
+        return 0;
+    }
+    for (uint64_t y = 0; y < height; ++y) {
+        cb(in, in_len, b->data + (size_t)(dst_base+y*dst_stride), (size_t)width, ctx, y);
+    }
+    return 1;
+}
+
+// Caller proves tile rectangles are disjoint. Validate every row span before
+// any write so malformed dimensions cannot partially modify the destination.
+int32_t lamaraw_blit_checked(
+    const struct lamaraw_buf *b, uint64_t dst_base, uint64_t dst_stride,
+    uint64_t copy_samples, uint64_t copy_h, const uint16_t *src,
+    size_t src_n, uint64_t src_stride
+) {
+    if (!b || !b->data || !src || !copy_samples || !copy_h ||
+        copy_samples > dst_stride || copy_samples > src_stride ||
+        copy_samples > SIZE_MAX / 2 || dst_base > b->len ||
+        copy_samples > b->len - dst_base || copy_samples > src_n ||
+        copy_h - 1 > (b->len - dst_base - copy_samples) / dst_stride ||
+        copy_h - 1 > (src_n - copy_samples) / src_stride) {
+        return 0;
+    }
+    for (uint64_t y = 0; y < copy_h; ++y) {
+        memcpy(b->data + (size_t)(dst_base + y * dst_stride),
+            src + (size_t)(y * src_stride), (size_t)copy_samples * 2);
+    }
+    return 1;
 }
 
 void lamaraw_blit_slice(
