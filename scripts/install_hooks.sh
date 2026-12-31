@@ -52,6 +52,11 @@ cat > "$TMPHOOK" <<'HOOK_END'
 # LamaRaw privacy pre-push hook
 set -eu
 ROOT=$(git rev-parse --show-toplevel) || exit 2
+# Git for Windows returns a drive-letter path, which Bash can treat as relative
+# when it launches another script from a Git hook.
+if command -v cygpath >/dev/null 2>&1; then
+  ROOT=$(cygpath -u -- "$ROOT") || exit 2
+fi
 CHECKER="$ROOT/scripts/privacy_check.sh"
 if [ ! -f "$CHECKER" ]; then
   printf 'pre-push: scripts/privacy_check.sh is missing; push blocked.\n' >&2

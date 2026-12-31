@@ -33,6 +33,11 @@ die() { printf 'privacy_check: %s\n' "$*" >&2; exit 2; }
 
 ORIG=$PWD
 SELF=${BASH_SOURCE[0]}
+if command -v cygpath >/dev/null 2>&1; then
+ case $SELF in
+  [A-Za-z]:[\\/]*) SELF=$(cygpath -u -- "$SELF") || exit 2;;
+ esac
+fi
 case $SELF in
   /*) ;;
   *) SELF="$ORIG/$SELF" ;;
