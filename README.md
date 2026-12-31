@@ -82,7 +82,7 @@ Source: [`bench/BASELINE.md`](bench/BASELINE.md). Decode time excludes file read
 | Fujifilm X-T50 DNG | 30.03 | 16.68 (RawSpeed) | exact |
 | Panasonic DMC-GX85 DNG | 10.36 | 8.33 (RawSpeed) | exact |
 
-LamaRaw beats LibRaw (single-thread and OpenMP), rawler and RAWmakase on all 7 supported DNGs, and is the fastest decoder overall on the GFX 100 pixel-shift, iPhone 12 Pro and DJI Mavic 3 Pro files. On the four Bayer/X-Trans predictor-1 DNGs where RawSpeed is still ahead, 30–35% of LamaRaw's time is Blood 0.0.28's single-threaded `Vec.filled<u16>` zeroing on Windows (see [docs/blood-issues.md](docs/blood-issues.md)). These measurements are historical, not a current-main performance claim. DNG format and performance coverage are still in development; rebenchmark current main before any new speed or memory claim.
+In this historical run, LamaRaw beat LibRaw (single-thread and OpenMP), rawler and RAWmakase on seven tested DNGs, and led on three files. RawSpeed led on four Bayer/X-Trans predictor-1 files; 30-35% of the measured time was Blood 0.0.28's single-threaded zeroing on Windows (see [docs/blood-issues.md](docs/blood-issues.md)). These measurements are historical, not a current-main performance claim. DNG format and performance coverage are still in development; rebenchmark current main before any new speed or memory claim.
 
 Peak memory for the same machine is also in `bench/BASELINE.md` (section "Peak memory"). On the seven supported DNGs, LamaRaw's peak working set is lower than rawler's and RAWmakase's. The 1.4 GB pixel-shift DNG is the memory outlier (4383.7 MB working set).
 
