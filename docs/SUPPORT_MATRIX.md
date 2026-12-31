@@ -1,0 +1,25 @@
+# Tested camera and format coverage
+
+LamaRaw's camera database and decoder coverage are separate. Metadata does not imply a proprietary RAW decoder or all shooting modes work.
+
+Generate a fresh tested support matrix from the repository root (PowerShell 5.1 or PowerShell 7+):
+
+```powershell
+powershell -File scripts/support_matrix.ps1
+```
+
+On Linux/macOS with PowerShell 7 use `pwsh -File scripts/support_matrix.ps1`. The script builds developer tools, generates known DNG pixels and a libtiff reference corpus, runs the release suite and writes `build/support-matrix/support.md` (ignored by Git). Follow [TESTING.md](TESTING.md) for dependencies. Passing synthetic rows are emitted only if tests pass.
+
+The report separates DNG pixel-truth modes, generated cases tested by the separate TIFF decoder, camera metadata counts, default-field presence and per-origin counts (LibRaw, RAWmakase and measured), and third-party public reference counts. Default-field counts exclude aliases and per-mode overrides and do not measure upstream completeness. Tool availability can change the TIFF case set; the report shows exactly those exercised.
+
+## Verify physical-camera modes
+
+Optionally verify downloaded **public** corpus files from [TEST_DATA.md](TEST_DATA.md), kept outside the repository. The command does not download or publish images:
+
+```powershell
+powershell -File scripts/support_matrix.ps1 -SamplesRoot "$env:LAMARAW_SAMPLES" -Tier ci -Formats dng
+```
+
+Choose `standard` or `full` for broader coverage and the relevant formats when landing a decoder. The matrix retains camera, format and compression/bit-depth information from the public manifest, without printing sample filenames. Before decoding, the script requires the manifest's exact size and SHA-256. Pixel hash and dimensions must match the agreed LibRaw and RAWmakase reference. Disputed or missing references are not passes. Unsupported and unavailable rows remain visible; reference mismatches or execution/decode errors fail the command.
+
+Each verified physical-camera row is evidence for one exact sample and mode, not a compatibility guarantee for every file from that camera. Do not promote features from other branches into main's matrix until their decoder and truth checks land. RawSpeed XML is not imported or needed for this report; see [cameras.md](cameras.md).

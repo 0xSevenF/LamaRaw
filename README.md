@@ -57,7 +57,7 @@ The current version is **0.2.0**. `main` decodes DNG and generic TIFF CFA/Linear
 | C ABI shared library | **available** | [include/lamaraw.h](include/lamaraw.h) |
 | Portable SIMD unpack | **available** | [docs/SIMD.md](docs/SIMD.md) |
 
-The camera database contains metadata for many more cameras than the current decoders on `main` can open. Unknown cameras can still be decoded when a DNG or generic TIFF file carries the required metadata.
+The camera database contains metadata for many more cameras than the current decoders on `main` can open. Generate a [tested camera and format matrix](docs/SUPPORT_MATRIX.md) to distinguish real decoder checks from metadata and public references. Unknown cameras can still be decoded when a DNG or generic TIFF file carries the required metadata.
 
 ## Benchmarks
 
