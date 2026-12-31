@@ -1,6 +1,6 @@
 # Camera and RAW-mode backlog
 
-The development order is **Canon, then Nikon, Sony, Leica, Fujifilm, then remaining
+The development order is **Canon, then Sony, Fujifilm, Nikon, Leica, then remaining
 manufacturers**. Work advances one reviewable decoder/metadata milestone at a
 time. The objective is independent RAW decoding, not demosaicing or rendering.
 

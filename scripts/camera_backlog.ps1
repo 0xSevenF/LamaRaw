@@ -12,7 +12,7 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 $models = @{}
 $proof = @{}
 $seen = @{}
-$priority = @{ Canon = 1; Nikon = 2; Sony = 3; Leica = 4; Fujifilm = 5 }
+$priority = @{ Canon = 1; Sony = 2; Fujifilm = 3; Nikon = 4; Leica = 5 }
 function Model-Key([string]$make, [string]$model) {
     return $make.Trim().ToUpperInvariant() + $tab + $model.Trim().ToUpperInvariant()
 }
