@@ -130,7 +130,7 @@ said GRBG and disagreed with the reference for the 2000D, 5D Mark II and
 | PowerShot G7 X | 7/5120/65533 | RGGB | 512/512/512/512 | 4095* | 1853/878/878/1506 | 132/40/5472/3648 |
 
 * Coded precision fallback, not measured or file-recorded white. G9 pixel
-truth passed; its maker-note WB and calibration are not yet supported.
+truth passed; its maker-note WB and calibration were initially unavailable (see the subsequent legacy correction below).
 The 5DS and 1D X II rows above remain unchanged. The native levels are
 not necessarily LibRaw effective post-unpack calibration values. This is
 partial metadata coverage, not parity for lens, EXIF, previews or every
@@ -150,3 +150,43 @@ With only width, height and hash, the consumer still verifies path/memory
 and strided pixel output; unsupported optional WB is not falsely marked as
 metadata parity. See [CAMERA_BACKLOG.md](CAMERA_BACKLOG.md) for the per-sample
 proof ledger and remaining known Canon modes.
+
+## Legacy EOS and PowerShot metadata expansion (2026-12-31)
+
+Ten more CC0 physical CR2 mosaic samples were size/SHA-256 checked. The release CLI and real C ABI path/memory decoder matched the same dimensions and u16 LE FNV-1a as actual LibRaw 0.22.3 and RawSpeed develop-f04002f executions for all 21 samples, including the previous eleven. Maker-note WB, native channel black, native specular white (or explicitly coded-precision fallback), CFA and sensor crop were checked separately against independent LibRaw API metadata and bounded direct file-tag inspection.
+
+| Camera | Size | SHA-256 | Raw FNV-1a |
+| --- | --- | --- | --- |
+| EOS 30D | 3596x2360 | fb216f8df8d7abca4eb9d9f8dc594c1d2b69d0a6369fb8b4107743343c37144f | 5f49abf53c512fc9 |
+| EOS 350D | 3516x2328 | 99e7cecc704429ba18c80f9a7b2db9e0463912b80716ef54a2e0e72950d41dba | cf338c0930902f65 |
+| EOS 450D | 4312x2876 | e975f71429b939701dd618a7bac4709c1409f4bb6aa1c3607ceeaa86031c1c4a | 47adc3fe76a6bd06 |
+| EOS 50D | 4832x3228 | ce460cf2b6762c8c22ebeb00e9e1edccd728edcb7c4e82c78f3bce61d21fa88d | d4c161bac2f1a492 |
+| EOS 600D | 5344x3516 | 1b0892df5ba5fa418e945f0519d490aeecaaf7e74860a08b5dc47e3e9976a288 | e96286a6f187091e |
+| EOS 7D Mark II | 5568x3708 | b9f71c56adb6e2861e6653efb312fb5cc88ba4aa17fa809c6a18b8db044360c3 | 45446618a1694540 |
+| EOS 800D | 6288x4056 | b87a0d727fa61b7da012e3ea738be6c05a24561656cba9265f5e1e6463f6478e | 27f8aba3298f7d90 |
+| PowerShot G11 | 3744x2784 | 50ef4d6712c7add1c65ef4c48c74ac5017f24ff1789f1d8a8d5d9accd3aab0fa | 785b5b63ad8eb78a |
+| PowerShot G7 X Mark II | 5632x3710 | b81acebf5ac49b0389c354942d128d9423fdd59ff92217554f232f94e3e87ef5 | 9d719788df4e38d8 |
+| PowerShot G9 X Mark II | 5632x3710 | f91f1a3b6fa66b2e15fd26c1bd78e1eb19dfa7e6a3886aff36e7ab96fd1c319c | fe91af24c438f82a |
+
+| Camera | ColorData type/count/version | CFA | Native RGGB black | ABI white | Native RGGB WB | Recorded crop x/y/w/h |
+| --- | --- | --- | --- | --- | --- | --- |
+| EOS 30D | 3/796/1 | RGGB | 128/128/128/128 | 4095* | 2009/1024/1024/1783 | 84/19/3504/2336 |
+| EOS 350D | 3/582/1164 | RGGB | 256/257/256/257 | 4095* | 2250/1020/1018/1494 | 52/19/3456/2304 |
+| EOS 450D | 3/1227/5 | RGGB | 1024/1023/1025/1025 | 15319 | 2114/1024/1024/1515 | 32/23/4272/2848 |
+| EOS 50D | 3/1250/6 | GBRG | 1023/1023/1024/1024 | 14512 | 2005/1024/1024/1577 | 72/56/4752/3168 |
+| EOS 600D | 3/1273/10 | GBRG | 2047/2047/2048/2048 | 15094 | 2123/1024/1024/1708 | 152/56/5184/3456 |
+| EOS 7D Mark II | 3/1506/11 | RGGB | 2047/2047/2047/2047 | 12277 | 2158/1024/1024/1606 | 84/50/5472/3648 |
+| EOS 800D | 3/1602/15 | RGGB | 511/511/511/511 | 11892 | 1993/1024/1024/1567 | 276/48/6000/4000 |
+| PowerShot G11 | 7/5120/65533 | RGGB | 128/128/128/128 | 4095* | 1536/872/872/1838 | 24/28/3648/2736 |
+| PowerShot G7 X Mark II | 7/5120/65532 | RGGB | 2048/2048/2048/2048 | 12631 | 2181/1024/1024/1716 | 132/40/5472/3648 |
+| PowerShot G9 X Mark II | 7/5120/65532 | RGGB | 2048/2048/2048/2048 | 12631 | 2198/1024/1024/1754 | 132/40/5472/3648 |
+
+* white is the coded-precision fallback, not a recorded saturation word.
+
+### PowerShot G9: older WB and measured optical black
+
+The public G9 input (SHA-256 ad27a4d751984cd709380e3be274a4a5243d36ca89c5fc711736ba8a9f5c932f; FNV ee20d24464ec8952) records ShotInfo type 3/count 34 and WB mode index 15 (Custom1). Maker-note 0x0029 is a type 1/count 2048 byte table with an 8-byte header and 32-byte preset rows. The pinned LibRaw 0.22.3 Canon parser and WB mapping in src/tables/wblists.cpp identify row 8 and GRBG word order. The decoded RGGB words 1747/848/848/1676 match the actual LibRaw API. Other recognized preset entries are bounded; unsupported/malformed tags stay absent. This does not infer values from a different camera's table.
+
+LibRaw open reports no native channel-black or specular-white words for this G9. LibRaw unpack derives effective black 128 and white 4095. SensorInfo records the optical-black rectangle 38/24/4/3000 (left/top/width/height); an independent sum over LibRaw's exact raw mosaic yields means 127.9263/127.8317/127.9227/127.9290 at TL/TR/BL/BR. LamaRaw's opt-in packed-frame measurement returns 128/128/128/128; no second decode or full-frame allocation. The G11 has a right-side recorded optical-black rectangle 3732/28/4/2736; independent means 127.9415/128.1265/127.9251/128.1246 round to the same four 128s. Both are asserted through the actual C ABI; recorded black levels remain separate from measured means. The G9's recorded crop is 64/24/4000/3000, CFA RGGB, and coded white 4095; native black remains absent rather than fabricated.
+
+Synthetic tests assert G9 preset selection, incorrect model, unsupported WB mode, truncated table and wrong marker; six added ColorData layouts plus wrong subversions; recorded mask bounds, overlap rejection, absent/short buffers, exact integer means, untouched padding and raw pixel bytes. Public consumers optionally append expected mask and means (x/y/w/h and TL/TR/BL/BR) to the existing reference metadata argument list. This is partial metadata verification on every one of the 21 exact files, not full metadata or coverage of all Canon camera modes.

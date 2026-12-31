@@ -28,7 +28,7 @@ tests/
 bench/
   lab/          performance experiments
   baselines/    external decoder comparison harnesses
-cameras/        provenance-tagged camera records and compiled database
+cameras/        provenance-tagged camera records, compiled database and coverage evidence
 corpus/         public corpus manifest; samples stay outside Git
 docs/           reference, engineering, testing and platform guidance
 examples/       public API usage

@@ -61,6 +61,8 @@ pub struct Metadata {
     pub as_shot_neutral: Vec<Neutral>
     /// Camera-native as-shot channel gains in RGGB order, when recorded.
     pub camera_wb: Vec<u32>
+    /// Recorded optical-black rectangle [left, top, width, height], or zeros.
+    pub optical_black: [u32; 4]
     pub make: str
     pub model: str
     pub width: u32
@@ -349,7 +351,7 @@ priv fn metadata_cr2(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.Deco
     let (rows, cols, colors) = cfa_from_label(info.cfa, 2u32, 2u32)
     let white = if info.white > 0u32 { info.white } else { (1u32 << info.bits) - 1u32 }
     Metadata {
-        as_shot_neutral: Vec.new<Neutral>(), camera_wb: info.wb.clone(),
+        as_shot_neutral: Vec.new<Neutral>(), camera_wb: info.wb.clone(), optical_black: info.optical_black,
         make: info.make.clone(), model: info.model.clone(), width: info.width,
         height: info.height, cpp: 1u32, bits: info.bits, orientation: info.orientation,
         black: move black, white: white,
@@ -360,6 +362,38 @@ priv fn metadata_cr2(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.Deco
         color_matrix: move matrix, camera_known: cam.is_some(), format: lamaraw.Format.Cr2,
     }
 }
+/// Measure rounded integer means at the four 2x2 raw-site positions (TL, TR,
+/// BL, BR) within an explicitly recorded optical-black rectangle. Input is the
+/// already decoded packed full-frame u16 LE mosaic, so no second decode or
+/// frame allocation is needed. Absence/invalid input returns None, never zeros.
+pub fn measure_optical_black(width: u32, height: u32, mask: [u32; 4], raw: [u8]) -> Option<[u32; 4]> {
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let x = mask[0u64].to_u64()
+    let y = mask[1u64].to_u64()
+    let mw = mask[2u64].to_u64()
+    let mh = mask[3u64].to_u64()
+    if w == 0u64 || h == 0u64 || w > lamaraw.limits.MAX_DIM.to_u64() || h > lamaraw.limits.MAX_DIM.to_u64()
+        || mw < 2u64 || mh < 2u64 || !lamaraw.limits.range_ok(x, mw, w) || !lamaraw.limits.range_ok(y, mh, h)
+        || w * h > lamaraw.limits.MAX_LJPEG_SAMPLES || mw * mh > 4194304u64
+        || raw.len() != w * h * 2u64 { return .None }
+    let sums: [u64; 4] = [0u64, 0u64, 0u64, 0u64]
+    let counts: [u64; 4] = [0u64, 0u64, 0u64, 0u64]
+    for row in y..y + mh {
+        for col in x..x + mw {
+            let site = (row & 1u64) * 2u64 + (col & 1u64)
+            sums[site] += std.bytes.load_u16_le(raw, 2u64 * (row * w + col)).to_u64()
+            counts[site] += 1u64
+        }
+    }
+    let out: [u32; 4] = [0u32, 0u32, 0u32, 0u32]
+    for i in 0u64..4u64 {
+        if counts[i] == 0u64 { return .None }
+        out[i] = ((sums[i] + counts[i] / 2u64) / counts[i]).to_u32()
+    }
+    .Some(out)
+}
+
 /// Reads metadata without unpacking pixels. File tags win over the camera table.
 pub fn metadata_bytes(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.DecodeError } {
     if lamaraw.formats.cr2.is_cr2(bytes) { return metadata_cr2(ctx, bytes)? }
@@ -523,7 +557,7 @@ pub fn metadata_bytes(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.Dec
     }
     Metadata {
         as_shot_neutral: move neutral,
-        camera_wb: Vec.new<u32>(),
+        camera_wb: Vec.new<u32>(), optical_black: [0u32, 0u32, 0u32, 0u32],
         make: make,
         model: model,
         width: width,

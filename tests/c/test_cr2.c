@@ -129,6 +129,9 @@ static void test_color_layouts(lamaraw_context ctx, const uint8_t *bytes, size_t
         {3,582,1164,0x19,0xa6,0}, {3,692,3,0x3f,0xe7,0},
         {3,1250,6,0x3f,0x2cb,0x2d0}, {3,1337,7,0x3f,0x2cb,0x2d0},
         {3,1312,10,0x3f,0x1f8,0x1fd}, {3,1353,14,0x3f,0x22c,0x231},
+        {3,796,1,0x3f,0xc4,0}, {3,1227,5,0x3f,0x2b4,0x2b9},
+        {3,1273,10,0x3f,0x1df,0x1e4}, {3,1506,11,0x3f,0x2d8,0x2dd},
+        {3,1602,15,0x3f,0x30a,0x30f}, {7,5120,65532,0x47,0x14d,0x56a},
         {7,5120,65533,0x47,0x108,0}
     };
     size_t exif = find_tag(bytes, n, get32(bytes + 4), 34665);
@@ -185,17 +188,77 @@ static void test_color_layouts(lamaraw_context ctx, const uint8_t *bytes, size_t
     free(copy);
 }
 
+static void test_mask(lamaraw_file f, const uint8_t *raw, size_t len, uint32_t w, uint32_t h,
+                      int reference, const char *mask_expected, const char *means_expected) {
+    uint8_t area[20], means[20];
+    memset(area, 0xa5, sizeof area); memset(means, 0xa5, sizeof means);
+    int n = lamaraw_file_optical_black_v1(f, area, sizeof area);
+    expect((n == 4 || (reference && !mask_expected && n == 0)) && lamaraw_check_trap() == 0,
+           "optical-black presence contract");
+    if (n != 4) {
+        expect(lamaraw_measure_optical_black_v1(f, raw, len, means, sizeof means) == 0 &&
+                   means[0] == 0xa5, "absent optical mask writes nothing");
+        return;
+    }
+    uint32_t x=get32(area), y=get32(area+4), mw=get32(area+8), mh=get32(area+12);
+    expect(area[16] == 0xa5 && area[19] == 0xa5, "mask padding unchanged");
+    if (!reference) expect(x==0 && y==0 && mw==2 && mh==h, "synthetic optical rectangle");
+    if (mask_expected) {
+        unsigned a[4];
+        if (sscanf(mask_expected,"%u/%u/%u/%u",&a[0],&a[1],&a[2],&a[3])!=4) {expect(0,"mask arguments");return;}
+        expect(x==a[0] && y==a[1] && mw==a[2] && mh==a[3], "reference native mask");
+    }
+    if (x>w || mw>w-x || y>h || mh>h-y || mw<2 || mh<2) {expect(0,"mask bounds");return;}
+    uint64_t sums[4]={0}, counts[4]={0};
+    for (uint32_t row=y;row<y+mh;++row) for(uint32_t col=x;col<x+mw;++col) {
+        unsigned site=(row%2)*2+col%2;
+        sums[site]+=get16(raw+2*((size_t)row*w+col));counts[site]++;
+    }
+    const uint64_t before=hash_bytes(raw,len);
+    expect(lamaraw_measure_optical_black_v1(f,raw,len,means,sizeof means)==4 &&
+           lamaraw_check_trap()==0,"measure optical black from packed pixels");
+    for(unsigned i=0;i<4;++i) {
+        expect(counts[i] && get32(means+4*i)==(sums[i]+counts[i]/2)/counts[i],"independent rounded site mean");
+    }
+    if(means_expected) {
+        unsigned a[4];
+        if(sscanf(means_expected,"%u/%u/%u/%u",&a[0],&a[1],&a[2],&a[3])!=4) {expect(0,"mean arguments");return;}
+        for(unsigned i=0;i<4;++i) expect(get32(means+4*i)==a[i],"reference rounded optical mean");
+    }
+    printf("optical mask=%u/%u/%u/%u means=%u/%u/%u/%u\n",x,y,mw,mh,get32(means),get32(means+4),get32(means+8),get32(means+12));
+    expect(means[16]==0xa5 && means[19]==0xa5 && hash_bytes(raw,len)==before,"means padding and input preserved");
+    memset(means,0xa5,sizeof means);
+    expect(lamaraw_measure_optical_black_v1(f,raw,len-1,means,sizeof means)==-1 && means[0]==0xa5,"short raw rejected");
+    expect(lamaraw_measure_optical_black_v1(f,raw,len,means,15)==-1 && means[0]==0xa5,"short means rejected");
+    expect(lamaraw_file_optical_black_v1(f,means,15)==-1 && means[0]==0xa5,"short rectangle rejected");
+}
+static void test_bad_mask(lamaraw_context ctx, uint8_t *bytes, size_t n) {
+    size_t exif=find_tag(bytes,n,get32(bytes+4),34665);
+    size_t note=exif?find_tag(bytes,n,get32(bytes+exif+8),37500):0;
+    size_t sensor=note?find_tag(bytes,n,get32(bytes+note+8),224):0;
+    if(!sensor){expect(0,"sensor tag exists");return;}
+    size_t off=get32(bytes+sensor+8);
+    if (off>n || n-off<34){expect(0,"sensor record extent");return;}
+    uint8_t saved[8], out[16]; memcpy(saved,bytes+off+18,8);
+    put16(bytes+off+18,2);put16(bytes+off+22,3);
+    lamaraw_file f=lamaraw_open_memory(ctx,bytes,n);
+    expect(f && lamaraw_file_optical_black_v1(f,out,sizeof out)==0 && lamaraw_check_trap()==0,
+           "overlapping optical mask rejected");
+    if(f)lamaraw_file_destroy(f);
+    memcpy(bytes+off+18,saved,8);
+}
+
 static lamaraw_context context(uint64_t limit) {
     return lamaraw_context_create(0, limit, 0, 0, 0, LAMARAW_FLAG_SAFE_MODE);
 }
 int main(int argc, char **argv) {
-    if (argc != 3 && argc != 6 && argc != 11) {
+    if (argc != 3 && argc != 6 && argc != 11 && argc != 13) {
         fprintf(
             stderr,
-            "usage: test_cr2 sample.cr2 expected.raw | sample.cr2 --reference width height hash [CFA black0/1/2/3 white wb0/1/2/3 cropX/Y/W/H]\n");
+            "usage: test_cr2 sample.cr2 expected.raw | sample.cr2 --reference width height hash [CFA black0/1/2/3 white wb0/1/2/3 cropX/Y/W/H [maskX/Y/W/H mean0/1/2/3]]\n");
         return 2;
     }
-    const int reference = (argc == 6 || argc == 11) && !strcmp(argv[2], "--reference");
+    const int reference = (argc == 6 || argc == 11 || argc == 13) && !strcmp(argv[2], "--reference");
     if (argc != 3 && !reference)
         return 2;
     size_t n = 0, expected_len = 0;
@@ -251,7 +314,7 @@ int main(int argc, char **argv) {
            "file CFA shape");
     if (!reference)
         expect(cfa[0] == 0 && cfa[1] == 1 && cfa[2] == 1 && cfa[3] == 2, "synthetic RGGB");
-    if (argc == 11) {
+    if (argc >= 11) {
         char label[5] = {0};
         for (unsigned i = 0; i < 4; ++i)
             label[i] = cfa[i] < 3 ? "RGB"[cfa[i]] : '?';
@@ -285,6 +348,7 @@ int main(int argc, char **argv) {
            w, h, hash, lamaraw_file_black(f, 0), lamaraw_file_black(f, 1), lamaraw_file_black(f, 2),
            lamaraw_file_black(f, 3), lamaraw_file_white(f), get32(wb), get32(wb + 4), get32(wb + 8),
            get32(wb + 12), x, y, cw, ch);
+    test_mask(f, out, len, w, h, reference, argc == 13 ? argv[11] : NULL, argc == 13 ? argv[12] : NULL);
     /* Exact subregion, strided destination with unchanged padding. */
     if (w >= 8 && h >= 4) {
         uint8_t r[3 * 8 * 2];
@@ -314,6 +378,7 @@ int main(int argc, char **argv) {
         test_optional_metadata(ctx, bytes, n, out, len, hash);
         test_primary_ifd(ctx, bytes, n, out, len, hash);
         test_color_layouts(ctx, bytes, n);
+        test_bad_mask(ctx, bytes, n);
         /* Hostile short header and truncated payload must never trap. */
         for (size_t cut = 0; cut < 12; cut++) {
             lamaraw_file tiny = lamaraw_open_memory(ctx, bytes, cut);

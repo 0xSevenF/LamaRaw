@@ -40,7 +40,7 @@ The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw
 
 | Format / feature | Status on `main` | Notes |
 | --- | --- | --- |
-| DNG uncompressed + lossless JPEG (LJ92), tiled and stripped, both byte orders | **supported** | `src/decoder/dng.blood` |
+| DNG uncompressed + lossless JPEG (LJ92), tiled and stripped, both byte orders | **tested subset; optimization ongoing** | `src/decoder/dng.blood` |
 | Generic TIFF CFA / LinearRaw (uncompressed and LJ92) | **supported** | Uses metadata stored in the file |
 | Regular TIFF / BigTIFF images | **available** | Separate `lamaraw-tiff` package ([docs/tiff-bench.md](docs/tiff-bench.md)); not dispatched by `lamaraw.decode_bytes` |
 | DNG JPEG XL (compression 52546) | planned | Returns unsupported |
@@ -50,23 +50,25 @@ The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw
 | Canon CR3 | in development | ISO-BMFF parser and CRX codec; `main` can only identify CR3 files |
 | Fujifilm RAF | in development | Implemented on a development branch; `main` can only identify RAF files |
 | Pentax PEF | in development | Implemented on a development branch, not yet merged |
-| Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 5DS and 1D X II public samples; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
+| Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 21 public full-mosaic samples across 21 recorded model labels; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
 | Panasonic RW2 / Leica RWL | in development | Format 4 verified on a GX85 sample; other layouts implemented but untested |
 | JPEG (JFIF/EXIF) | in development | `main` can only identify JPEG files |
 | Canon CRW, Phase One IIQ | planned | |
 | HEIC / HEIF | on hold | |
-| Unified camera database | **available** | 1,736 camera entries; [docs/cameras.md](docs/cameras.md) |
+| Compiled camera metadata database | **available** | 1,736 provenance-tagged database records; [docs/cameras.md](docs/cameras.md) |
+| Camera and RAW-mode backlog | **tracked** | 1,929 distinct make/model labels (including aliases), 1,375 SHA-pinned public RAW samples; [camera backlog](docs/CAMERA_BACKLOG.md) |
+| CR2 public truth evidence | **21 samples exact** | Live LibRaw and RawSpeed pixel/dimension matches with partial metadata assertions; [CR2 evidence](docs/CR2.md) |
 | C ABI shared library | **available** | [include/lamaraw.h](include/lamaraw.h) |
 | DNG as-shot neutral metadata | Exact tag values exposed through an additive ABI-1 accessor | Synthetic memory/path/I/O cases; not full LibRaw white-balance parity |
 | Portable SIMD unpack | **available** | [docs/SIMD.md](docs/SIMD.md) |
 
-The camera database contains metadata for many more cameras than the current decoders on `main` can open. Generate a [tested camera and format matrix](docs/SUPPORT_MATRIX.md) to distinguish real decoder checks from metadata and public references. Unknown cameras can still be decoded when a DNG or generic TIFF file carries the required metadata.
+The 1,736 imported records and 1,929 inventory labels are different counts; neither is a count of supported camera bodies. The camera database contains metadata for many more cameras than the current decoders on `main` can open. Generate a [tested camera and format matrix](docs/SUPPORT_MATRIX.md) to distinguish real decoder checks from metadata and public references. Unknown cameras can still be decoded when a DNG or generic TIFF file carries the required metadata.
 
 ## Benchmarks
 
 Lower times are faster. All measurements below are from an 8-core desktop CPU (16 threads) running native Windows, recorded on 2026-12-31. Formats were benchmarked separately, so these are not results from one combined run.
 
-### DNG (`main`)
+### Historical DNG baseline (Milestone 1, 0.1.0)
 
 Source: [`bench/BASELINE.md`](bench/BASELINE.md). Decode time excludes file read. Median of 7 warm-cache runs, sequential on an idle CPU. LamaRaw Milestone 1 (`lamaraw 0.1.0`): Blood 0.0.28, `BLOOD_CPU=native`, `--release --opt 3 --lto thin`, 16 threads.
 
@@ -80,13 +82,13 @@ Source: [`bench/BASELINE.md`](bench/BASELINE.md). Decode time excludes file read
 | Fujifilm X-T50 DNG | 30.03 | 16.68 (RawSpeed) | exact |
 | Panasonic DMC-GX85 DNG | 10.36 | 8.33 (RawSpeed) | exact |
 
-LamaRaw beats LibRaw (single-thread and OpenMP), rawler and RAWmakase on all 7 supported DNGs, and is the fastest decoder overall on the GFX 100 pixel-shift, iPhone 12 Pro and DJI Mavic 3 Pro files. On the four Bayer/X-Trans predictor-1 DNGs where RawSpeed is still ahead, 30–35% of LamaRaw's time is Blood 0.0.28's single-threaded `Vec.filled<u16>` zeroing on Windows (see [docs/blood-issues.md](docs/blood-issues.md)).
+LamaRaw beats LibRaw (single-thread and OpenMP), rawler and RAWmakase on all 7 supported DNGs, and is the fastest decoder overall on the GFX 100 pixel-shift, iPhone 12 Pro and DJI Mavic 3 Pro files. On the four Bayer/X-Trans predictor-1 DNGs where RawSpeed is still ahead, 30–35% of LamaRaw's time is Blood 0.0.28's single-threaded `Vec.filled<u16>` zeroing on Windows (see [docs/blood-issues.md](docs/blood-issues.md)). These measurements are historical, not a current-main performance claim. DNG format and performance coverage are still in development; rebenchmark current main before any new speed or memory claim.
 
 Peak memory for the same machine is also in `bench/BASELINE.md` (section "Peak memory"). On the seven supported DNGs, LamaRaw's peak working set is lower than rawler's and RAWmakase's. The 1.4 GB pixel-shift DNG is the memory outlier (4383.7 MB working set).
 
 ### CR2 mosaic integration
 
-Two public CR2 mosaic files were reference-verified through the current CLI and C ABI. The [separate, reproducible CR2 integration benchmark](bench/BASELINE.md#cr2-mosaic-integration-public-reference-subset-2026-12-31) records timing, peak memory and comparison limits; see [CR2.md](docs/CR2.md) for metadata gaps and supported scope.
+Twenty-one public CR2 mosaic files were reference-verified through the CLI and C ABI, with separate native metadata checks. Two of these were timed against RawSpeed; the larger set is correctness evidence, not a new performance claim. The [separate, reproducible CR2 integration benchmark](bench/BASELINE.md#cr2-mosaic-integration-public-reference-subset-2026-12-31) records timing, peak memory and comparison limits; see [CR2.md](docs/CR2.md) for metadata gaps and supported scope.
 
 ### Historical other-format benchmarks (development branches)
 

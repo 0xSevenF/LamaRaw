@@ -203,7 +203,7 @@ int main(int argc, char **argv) {
     size_t exif = ifd0 + ifd0_size;
     size_t exif_size = 2 + 12 + 4;
     size_t mn = exif + exif_size;
-    size_t mn_size = 2 + 12 * 2 + 4 + 18 + 1560 * 2;
+    size_t mn_size = 2 + 12 * 2 + 4 + 34 + 1560 * 2;
     size_t raw = mn + mn_size;
     int nraw = 7;
     size_t raw_size = 2 + 12 * nraw + 4 + 6;
@@ -242,12 +242,12 @@ int main(int argc, char **argv) {
     E(exif + 2, 37500, 7, mn_size, mn);
     W32(exif + 14, 0);
     W16(mn, 2);
-    E(mn + 2, 0xe0, 3, 9, mn + 30);
-    E(mn + 14, 0x4001, 3, 1560, mn + 48);
-    uint16_t sinfo[9] = {34, (uint16_t)W,       (uint16_t)H,      0, 0, 2,
-                         0,  (uint16_t)(W - 3), (uint16_t)(H - 1)};
+    E(mn + 2, 0xe0, 3, 17, mn + 30);
+    E(mn + 14, 0x4001, 3, 1560, mn + 64);
+    uint16_t sinfo[17] = {34, (uint16_t)W,       (uint16_t)H,      0, 0, 2,
+                         0,  (uint16_t)(W - 3), (uint16_t)(H - 1), 0, 0, 1, (uint16_t)(H - 1), 0, 0, 0, 0};
     memcpy(f + mn + 30, sinfo, sizeof sinfo);
-    size_t color = mn + 48;
+    size_t color = mn + 64;
     W16(color, 12);
     W16(color + 2 * 0x3f, 1800);
     W16(color + 2 * 0x40, 1024);

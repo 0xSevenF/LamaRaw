@@ -124,6 +124,19 @@ int32_t lamaraw_file_as_shot_neutral_v1(lamaraw_file file, uint8_t *out, size_t 
  * Supply 16 bytes. Added to ABI 1 without changing existing signatures.
  */
 int32_t lamaraw_file_camera_wb_v1(lamaraw_file file, uint8_t *out, size_t out_len);
+/* Canon recorded optical-black rectangle, full-sensor coordinates.
+ * Writes four u32 LE words [left,top,width,height]. Return 4 on success,
+ * 0 if unavailable, -1 for invalid handle/short buffer; no partial output.
+ */
+int32_t lamaraw_file_optical_black_v1(lamaraw_file file, uint8_t *out, size_t out_len);
+/* Measure rounded means at TL/TR/BL/BR raw mosaic sites of the recorded
+ * optical-black rectangle. raw is the already decoded, packed full frame
+ * (exactly width*height*2 bytes, u16 LE). Writes four u32 LE means. Return
+ * 4 on success, 0 if unavailable, -1 for invalid arguments or short buffer.
+ * Does not decode, allocate a frame, change black metadata or alter raw.
+ */
+int32_t lamaraw_measure_optical_black_v1(lamaraw_file file, const uint8_t *raw, size_t raw_len,
+                                        uint8_t *out, size_t out_len);
 int32_t lamaraw_file_matrix(lamaraw_file file, uint8_t *out, size_t out_len);
 int32_t lamaraw_file_make(lamaraw_file file, uint8_t *out, size_t out_len);
 int32_t lamaraw_file_model(lamaraw_file file, uint8_t *out, size_t out_len);

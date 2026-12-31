@@ -263,6 +263,31 @@ pub fn c_file_camera_wb_v1(handle: u64, mut out: [u8]) -> i32 {
     }
     ok ?? -1i32
 }
+@export("lamaraw_file_optical_black_v1")
+pub fn c_file_optical_black_v1(handle: u64, mut out: [u8]) -> i32 {
+    let ok = std.hot.try_with_box<CFile, i32>(handle) { f =>
+        let mask = f.file.meta.optical_black
+        if mask[2u64] == 0u32 || mask[3u64] == 0u32 { return 0i32 }
+        if out.len() < 16u64 { return -1i32 }
+        for i in 0u64..4u64 { std.bytes.store_u32_le_slice(mut out, i * 4u64, mask[i]) }
+        4i32
+    }
+    ok ?? -1i32
+}
+
+@export("lamaraw_measure_optical_black_v1")
+pub fn c_measure_optical_black_v1(handle: u64, raw: [u8], mut out: [u8]) -> i32 {
+    let ok = std.hot.try_with_box<CFile, i32>(handle) { f =>
+        let mask = f.file.meta.optical_black
+        if mask[2u64] == 0u32 || mask[3u64] == 0u32 { return 0i32 }
+        if f.file.meta.cpp != 1u32 || out.len() < 16u64 { return -1i32 }
+        let .Some(means) = lamaraw.api.measure_optical_black(f.file.meta.width, f.file.meta.height, mask, raw) else { return -1i32 }
+        for i in 0u64..4u64 { std.bytes.store_u32_le_slice(mut out, i * 4u64, means[i]) }
+        4i32
+    }
+    ok ?? -1i32
+}
+
 @export("lamaraw_file_matrix")
 pub fn c_file_matrix(handle: u64, mut out: [u8]) -> i32 {
     let ok = std.hot.try_with_box<CFile, i32>(handle) { f =>
