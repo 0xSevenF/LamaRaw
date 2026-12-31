@@ -16,7 +16,25 @@ if (-not (Test-Path build/lamaraw.dll) -or -not (Test-Path build/lamaraw.lib)) {
     throw "expected build/lamaraw.dll and its import library build/lamaraw.lib"
 }
 $cc = Get-Command clang.exe -CommandType Application -ErrorAction Stop
-$cxx = Get-Command clang++.exe -CommandType Application -ErrorAction Stop
+# Match Windows C++ standard-library headers to their native compiler. A
+# runner may ship LLVM older than its MSVC STL (e.g. clang 20 vs STL requiring
+# clang 22). Keep Clang for C; use the x64 MSVC toolset for both C++ consumers.
+$vswhere = Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Microsoft Visual Studio/Installer/vswhere.exe'
+if (-not (Test-Path -LiteralPath $vswhere)) { throw 'MSVC installer discovery tool vswhere.exe not found' }
+$vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+if ($LASTEXITCODE -ne 0 -or -not $vs) { throw 'MSVC x64 compiler not found' }
+$vcvars = Join-Path $vs 'VC/Auxiliary/Build/vcvars64.bat'
+if (-not (Test-Path -LiteralPath $vcvars)) { throw 'MSVC x64 environment script not found' }
+$setup = 'call "' + $vcvars + '" >nul && set'
+$vars = & cmd.exe /d /s /c $setup
+if ($LASTEXITCODE -ne 0) { throw 'MSVC x64 environment setup failed' }
+foreach ($line in $vars) {
+    if ($line -match '^([^=]+)=(.*)$') {
+        [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process')
+    }
+}
+$cxx = Get-Command cl.exe -CommandType Application -ErrorAction Stop
+Write-Host "C++ consumers use MSVC: $($cxx.Source)"
 
 & $cc.Source -std=c11 -O2 tests/c/gen_uncomp16.c -o build/gen_uncomp16.exe
 if ($LASTEXITCODE -ne 0) { throw "fixture generator build failed" }
@@ -30,7 +48,7 @@ if ($LASTEXITCODE -ne 0) { throw "C consumer link failed" }
 
 # Compile the public example as C++ against the same C header/import library.
 # Executables are beside the DLL, so the Windows loader uses this exact build.
-& $cxx.Source -std=c++17 -Wall -Wextra -I include -x c++ examples/c/decode.c -x none build/lamaraw_util.obj build/lamaraw.lib -o build/lamaraw_decode_example.exe
+& $cxx.Source /nologo /std:c++17 /EHsc /W4 /Iinclude /Tpexamples/c/decode.c /Fobuild/lamaraw_decode_example.obj /Febuild/lamaraw_decode_example.exe build/lamaraw_util.obj build/lamaraw.lib
 if ($LASTEXITCODE -ne 0) { throw "C++ consumer link failed" }
 
 & build/test_abi.exe build/abi-uncomp16.dng
@@ -52,7 +70,7 @@ foreach ($mode in @("equal", "unequal", "unsliced")) {
     & build/test_cr2.exe "build/cr2-$mode.cr2" "build/cr2-$mode.cr2.expected"
     if ($LASTEXITCODE -ne 0) { throw "CR2 C ABI checks failed: $mode" }
 }
-& $cxx.Source -std=c++17 -Wall -Wextra -I include tests/c/test_cr2_threads.cpp build/lamaraw_util.obj build/lamaraw.lib -o build/test_cr2_threads.exe
+& $cxx.Source /nologo /std:c++17 /EHsc /W4 /Iinclude tests/c/test_cr2_threads.cpp /Fobuild/test_cr2_threads.obj /Febuild/test_cr2_threads.exe build/lamaraw_util.obj build/lamaraw.lib
 if ($LASTEXITCODE -ne 0) { throw "CR2 threaded C++ consumer link failed" }
 & build/test_cr2_threads.exe build/cr2-equal.cr2 build/cr2-unequal.cr2
 if ($LASTEXITCODE -ne 0) { throw "CR2 threaded consumer failed" }

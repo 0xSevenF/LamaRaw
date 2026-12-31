@@ -759,34 +759,70 @@ priv fn maker_note_entries(d: [u8], ifd0: [Entry]) -> Vec<Entry> {
     []
 }
 
-// Canon ColorData v8 (LibRaw 0.22.3 canon.cpp, LGPL-2.1,
-// Copyright 2019-2025 LibRaw LLC). Word offsets are specific to the
-// identified record length and sub-version; unsupported versions stay absent.
-// Store channels in RGGB position order, not LibRaw's RGBG ordering.
+// Canon ColorData (LibRaw 0.22.3 canon.cpp, LGPL-2.1,
+// Copyright 2019-2025 LibRaw LLC). Only length/version pairs checked on
+// SHA-pinned public inputs are recognized. Offsets are 16-bit words,
+// including the PowerShot undefined-byte record (TIFF type 7).
+// Keep RGGB channel order; do not invent absent recorded levels.
 priv fn color_data(d: [u8], notes: [Entry]) -> (Vec<u32>, u32, Vec<u32>) {
     let black = Vec.new<u32>()
     let wb = Vec.new<u32>()
     let .Some(e) = find(notes, 16385) else { return (move black, 0u32, move wb) }
-    if e.typ != 3u64 { return (move black, 0u32, move wb) }
-    let ver = entry_uint(d, e, 0) ?? 0
-    let known = (e.count == 1560u64 && ver == 12u64) || (e.count == 1592u64 && ver == 13u64)
-    if !known { return (move black, 0u32, move wb) }
-    let bl = 0x030au64
+    if !(e.typ == 3u64 || e.typ == 7u64) { return (move black, 0u32, move wb) }
+    let bytes = type_size(e.typ) * e.count
+    let at = data_at(d, e)
+    if bytes < 2u64 || !lamaraw.limits.range_ok(at, bytes, d.len()) {
+        return (move black, 0u32, move wb)
+    }
+    let ver = u16le(d, at) ?? 0u64
+    let wo = 0x003fu64
+    let bl = 0u64
+    let wh = 0u64
+    if e.typ == 3u64 {
+        if e.count == 582u64 && ver == 1164u64 {
+            wo = 0x0019u64
+            bl = 0x00a6u64
+        } else if e.count == 692u64 && ver == 3u64 {
+            bl = 0x00e7u64
+        } else if (e.count == 1250u64 && ver == 6u64) || (e.count == 1337u64 && ver == 7u64) {
+            bl = 0x02cbu64
+            wh = 0x02d0u64
+        } else if e.count == 1312u64 && ver == 10u64 {
+            bl = 0x01f8u64
+            wh = 0x01fdu64
+        } else if e.count == 1353u64 && ver == 14u64 {
+            bl = 0x022cu64
+            wh = 0x0231u64
+        } else if (e.count == 1560u64 && ver == 12u64) || (e.count == 1592u64 && ver == 13u64) {
+            bl = 0x030au64
+            wh = 0x030fu64
+        }
+    } else if e.count == 5120u64 && ver == 65533u64 {
+        wo = 0x0047u64
+        bl = 0x0108u64
+    }
+    if bl == 0u64 || (wo + 4u64) * 2u64 > bytes
+        || (bl + 4u64) * 2u64 > bytes || (wh + 1u64) * 2u64 > bytes {
+        return (move black, 0u32, move wb)
+    }
     for i in 0u64..4u64 {
-        let w = entry_uint(d, e, 0x003fu64 + i) ?? 0u64
-        let b = entry_uint(d, e, bl + i) ?? 0u64
-        if w == 0u64 || b == 0u64 { return (Vec.new<u32>(), 0u32, Vec.new<u32>()) }
+        let w = u16le(d, at + 2u64 * (wo + i)) ?? 0u64
+        let b = u16le(d, at + 2u64 * (bl + i)) ?? 0u64
+        if w == 0u64 { return (Vec.new<u32>(), 0u32, Vec.new<u32>()) }
         wb.push(w.to_u32())
         black.push(b.to_u32())
     }
-    // Specular white is the sensor's recorded saturation level, not
-    // necessarily LibRaw's derived post-unpack maximum.
-    let white = (entry_uint(d, e, bl + 5u64) ?? 0u64).to_u32()
-    for b in black {
-        if white <= b { return (Vec.new<u32>(), 0u32, Vec.new<u32>()) }
+    // Older layouts may not record specular white; leave that field absent.
+    // The public decoder then uses the existing coded-precision fallback.
+    let white = if wh != 0u64 { (u16le(d, at + 2u64 * wh) ?? 0u64).to_u32() } else { 0u32 }
+    if white != 0u32 {
+        for b in black {
+            if white <= b { return (Vec.new<u32>(), 0u32, Vec.new<u32>()) }
+        }
     }
     (move black, white, move wb)
 }
+
 priv fn parse_cr2_layout(d: [u8]) -> Cr2Layout fails { Cr2Error } {
     if !is_cr2(d) {
         fail .Corrupt { why: "not a CR2 file" }
@@ -847,7 +883,13 @@ priv fn parse_cr2_layout(d: [u8]) -> Cr2Layout fails { Cr2Error } {
         }
     }
     let notes = maker_note_entries(d, ifd0)
-    let raw_es = if raw_idx is .Some(k) { ifds[k].clone() } else { [] }
+    // CR2 header word at byte 12 designates the primary raw IFD. Do not
+    // mistake an embedded JPEG or a second Dual Pixel plane for the main raw.
+    // Keep the legacy zero-pointer fallback for old synthetic/invalid producers.
+    let primary = u32le(d, 12u64)?
+    let raw_es = if primary != 0u64 {
+        read_ifd(d, primary)?
+    } else if raw_idx is .Some(k) { ifds[k].clone() } else { [] }
     let strip_e = find(raw_es, 273)
     let len_e = find(raw_es, 279)
     let strip: u64 = 0
@@ -925,8 +967,8 @@ priv fn parse_cr2_layout(d: [u8]) -> Cr2Layout fails { Cr2Error } {
 priv fn cfa_name(tag: u64) -> str {
     match tag {
         2 => "BGGR",
-        3 => "GRBG",
-        4 => "GBRG",
+        3 => "GBRG",
+        4 => "GRBG",
         _ => "RGGB",
     }
 }

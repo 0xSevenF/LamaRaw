@@ -1,5 +1,7 @@
 # Tested camera and format coverage
 
+See the [camera and RAW-mode backlog](CAMERA_BACKLOG.md) for the version-controlled inventory, priorities and per-sample evidence.
+
 LamaRaw's camera database and decoder coverage are separate. Metadata does not imply a proprietary RAW decoder or all shooting modes work.
 
 Generate a fresh tested support matrix from the repository root (PowerShell 5.1 or PowerShell 7+):
@@ -26,6 +28,6 @@ Each verified physical-camera row is evidence for one exact sample and mode, not
 
 The Canon CR2 mosaic subset is exercised through the same support-matrix
 command with `-Formats cr2`. Keep full mosaic modes distinct from sRAW/mRAW,
-unsupported restart intervals and legacy CRW. [CR2.md](CR2.md) records two
+unsupported restart intervals and legacy CRW. [CR2.md](CR2.md) records eleven
 public reference-verified files, and distinguishes native metadata values
 from LibRaw's derived calibration and crop. Do not infer broader compatibility.

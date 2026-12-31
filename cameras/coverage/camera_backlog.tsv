@@ -1,0 +1,1930 @@
+priority	make	model	database_records	database_mode_hints	database_mode_hint_names	sample_formats	public_samples	exact_samples	partial_metadata_samples	verified_metadata_samples	benchmarked_samples	backlog_state
+01	Canon	DIGITAL IXUS 95 IS	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 1000D	1	3	native; native-3948x2622; native-iso100	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 1000D / Digital Rebel XS / Kiss F	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 100D	1	2	native; native-5280x3528	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 100D / Rebel SL1 / Kiss X7	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 10D	1	2	native; native-3152x2068	crw	1	0	0	0	0	unverified
+01	Canon	EOS 1100D	1	2	native; native-4352x2874	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 1100D / Rebel T3 / Kiss X50	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 1200D	1	2	native; native-5344x3516	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 1200D / Kiss X70 / REBEL T5 / Hi	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 1300D	1	2	native; native-5344x3516	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 1300D / Rebel T6 / Kiss X80	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 1500D	1	1	native-6096x4051	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 1500D / 2000D / Rebel T7 / Kiss X90	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 2000D	0	0	-	cr2	1	1	1	0	0	all_listed_samples_exact
+01	Canon	EOS 200D	1	1	native-6288x4056	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 200D / Rebel SL2 / Kiss X9	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 20D	1	1	native-3596x2360	cr2	1	1	1	0	0	all_listed_samples_exact
+01	Canon	EOS 20Da	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 250D	1	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS 250D / 200D II / Rebel SL3 / Kiss X10	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 3000D	1	1	native-5344x3516	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 3000D / 4000D / Rebel T100	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 300D	1	2	native; native-3152x2068	crw	1	0	0	0	0	unverified
+01	Canon	EOS 300D / Digital Rebel / Kiss	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 30D	1	2	native; native-3596x2360	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 350D	1	1	native-3516x2328	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 350D / Digital Rebel XT / Kiss Digital N	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 4000D	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 400D	1	2	native; native-3948x2622	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 400D / Digital Rebel XTi / Kiss Digital X	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 40D	1	3	native; native-1944x1296; native-3944x2622	cr2	2	1	1	0	0	some_samples_exact
+01	Canon	EOS 450D	1	2	native-4312x2876; native-iso1-409600	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 450D / Digital Rebel XSi / Kiss X2	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 500D	1	3	native-4832x3204; native-iso1-409600; native-iso100	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 500D / Rebel T1i / Kiss X3	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 50D	1	5	native-2376x1584; native-3344x2178; native-3344x2178; native-4832x3228; native-iso1-409600	cr2	3	0	0	0	0	unverified
+01	Canon	EOS 550D	1	2	native; native-5344x3516	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 550D / Rebel T2i / Kiss X4	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 5D	1	4	native; native-4476x2954; native-iso100; native-iso400	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 5D Mark II	1	8	dng-5792x3804; native-2808x1872; native-3872x2574; native-3872x2574; native-5792x3804; native-iso1-409600; native-iso160; native-iso320	cr2	3	1	1	0	0	some_samples_exact
+01	Canon	EOS 5D Mark III	1	9	native-2880x1920; native-3960x2640; native-5920x3950; native-iso1-409600; native-iso1250; native-iso160; native-iso2500; native-iso320; native-iso640	cr2, dng	11	1	1	0	0	some_samples_exact
+01	Canon	EOS 5D Mark IV	1	4	native-3360x2240; native-5040x3360; native-5040x3360; native-6880x4544	cr2	3	1	1	0	0	some_samples_exact
+01	Canon	EOS 5DS	1	3	native-4320x2880; native-6480x4320; native-8896x5920	cr2	3	1	1	0	1	some_samples_exact
+01	Canon	EOS 5DS R	1	3	native-4320x2880; native-6480x4320; native-8896x5920	cr2	3	0	0	0	0	unverified
+01	Canon	EOS 600D	1	2	native; native-5344x3516	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 600D / Rebel T3i / Kiss X5	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 60D	1	4	native; native-2592x1728; native-3888x2592; native-5344x3516	cr2	3	0	0	0	0	unverified
+01	Canon	EOS 60Da	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 650D	1	2	native; native-5280x3528	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 650D / Rebel T4i / Kiss X6i	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 6D	1	8	native-2736x1824; native-4104x2736; native-5568x3708; native-iso1-409600; native-iso1250; native-iso160; native-iso320; native-iso640	cr2	3	0	0	0	0	unverified
+01	Canon	EOS 6D Mark II	1	4	native-3120x2082; native-4680x3132; native-4680x3132; native-6384x4224	cr2	3	0	0	0	0	unverified
+01	Canon	EOS 700D	1	2	native; native-5280x3528	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 700D / Rebel T5i / Kiss X7i	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 70D	1	4	native; native-2736x1824; native-4104x2736; native-5568x3708	cr2	3	0	0	0	0	unverified
+01	Canon	EOS 750D	1	2	native; native-6096x4056	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 750D / Rebel T6i / Kiss X8i	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 760D	1	2	native; native-6096x4056	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 760D / Rebel T6S / 8000D	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 77D	1	1	native-6288x4056	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 77D / 9000D	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 7D	1	6	dng-5360x3516; native-2592x1728; native-3888x2592; native-5360x3516; native-iso1-409600; native-iso100	cr2	3	1	1	0	0	some_samples_exact
+01	Canon	EOS 7D Mark II	1	4	native-2736x1824; native-4104x2736; native-5568x3708; native-iso1-409600	cr2	3	0	0	0	0	unverified
+01	Canon	EOS 800D	1	1	native-6288x4056	cr2	1	0	0	0	0	unverified
+01	Canon	EOS 800D / Rebel T7i / Kiss X9i	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 80D	1	4	native-3000x2000; native-4536x3024; native-4536x3024; native-6288x4056	cr2	3	0	0	0	0	unverified
+01	Canon	EOS 850D	1	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS 850D / Rebel T8i / Kiss X10i	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS 90D	1	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS C50	0	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS C500	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS D2000	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS D2000C	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS D30	1	1	native-2224x1456	crw	1	0	0	0	0	unverified
+01	Canon	EOS D60	1	2	native; native-3152x2068	crw	1	0	0	0	0	unverified
+01	Canon	EOS Digital Rebel	0	0	-	crw	1	0	0	0	0	unverified
+01	Canon	EOS Digital Rebel XSi	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Digital Rebel XT	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Digital Rebel XTi	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Kiss Digital N	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Kiss X3	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Kiss X4	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Kiss X80	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Kiss X9	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS M	1	2	native; native-5280x3528	cr2	1	0	0	0	0	unverified
+01	Canon	EOS M10	1	2	native; native-5280x3528	cr2	1	0	0	0	0	unverified
+01	Canon	EOS M100	1	2	native; native-6288x4056	cr2	1	0	0	0	0	unverified
+01	Canon	EOS M2	1	2	native; native-5280x3528	cr2	1	0	0	0	0	unverified
+01	Canon	EOS M200	1	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS M3	1	3	native; native-6096x4056; native-iso100	cr2	1	0	0	0	0	unverified
+01	Canon	EOS M5	1	2	native; native-6288x4056	cr2	1	0	0	0	0	unverified
+01	Canon	EOS M50	1	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS M50 / Kiss M	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS M50 Mark II	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS M50 Mark II / Kiss M2	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS M50m2	0	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS M6	1	2	native; native-6288x4056	cr2	1	0	0	0	0	unverified
+01	Canon	EOS M6 Mark II	1	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS R	1	2	native-4352x2850; native-6888x4546	cr3	8	0	0	0	0	unverified
+01	Canon	EOS R1	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS R10	1	2	native; native-6192x4060	cr3	3	0	0	0	0	unverified
+01	Canon	EOS R100	1	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS R3	1	1	native-6192x4152	cr3	4	0	0	0	0	unverified
+01	Canon	EOS R5	1	3	native; native-5248x3510; native-8352x5586	cr3	8	0	0	0	0	unverified
+01	Canon	EOS R5 C	1	0	-	cr3	4	0	0	0	0	unverified
+01	Canon	EOS R5 Mark II	1	3	native; native-5376x3574; native-8480x5650	cr3	4	0	0	0	0	unverified
+01	Canon	EOS R50	1	2	native; native-6192x4060	cr3	2	0	0	0	0	unverified
+01	Canon	EOS R50 V	1	2	native; native-6192x4060	cr3	2	0	0	0	0	unverified
+01	Canon	EOS R6	1	3	native; native-3584x2386; native-5568x3708	cr3	4	0	0	0	0	unverified
+01	Canon	EOS R6 Mark II	1	2	native-3936x2612; native-6188x4120	cr3	8	0	0	0	0	unverified
+01	Canon	EOS R6 Mark III	1	2	native-4512x2994; native-7144x4760	cr3	4	0	0	0	0	unverified
+01	Canon	EOS R7	1	2	native; native-7128x4732	cr3	4	0	0	0	0	unverified
+01	Canon	EOS R8	1	2	native; native-6188x4120	cr3	5	0	0	0	0	unverified
+01	Canon	EOS R8 Mark II	1	1	native	-	0	0	0	0	0	sample_needed
+01	Canon	EOS Ra	1	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS Rebel SL1	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel SL2	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel SL3	0	0	-	cr3	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T100	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T1i	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T2i	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T3	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T3i	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T4i	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T5	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T5i	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T6	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T6i	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T6s	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel T7	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS REBEL T7i	0	0	-	cr2	2	0	0	0	0	unverified
+01	Canon	EOS RP	1	1	native-4032x2656	cr3	4	0	0	0	0	unverified
+01	Canon	EOS-1D	1	1	native	tif	1	0	0	0	0	unverified
+01	Canon	EOS-1D C	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	EOS-1D Mark II	1	2	native; native-3596x2360	-	0	0	0	0	0	sample_needed
+01	Canon	EOS-1D Mark II N	1	2	native; native-3596x2360	cr2	1	0	0	0	0	unverified
+01	Canon	EOS-1D Mark III	1	2	native; native-3984x2622	cr2	1	0	0	0	0	unverified
+01	Canon	EOS-1D Mark IV	1	4	native-2448x1632; native-3672x2448; native-5120x3318; native-iso1-409600	cr2	3	0	0	0	0	unverified
+01	Canon	EOS-1D X	1	2	native-5344x3584; native-iso1-409600	-	0	0	0	0	0	sample_needed
+01	Canon	EOS-1D X Mark II	1	3	native-2736x1824; native-4104x2736; native-5568x3708	cr2	3	1	1	0	1	some_samples_exact
+01	Canon	EOS-1D X Mark III	1	2	native; native-5568x3708	cr3	2	0	0	0	0	unverified
+01	Canon	EOS-1Ds	1	1	native	tif	1	0	0	0	0	unverified
+01	Canon	EOS-1Ds Mark II	1	2	native; native-5108x3349	-	0	0	0	0	0	sample_needed
+01	Canon	EOS-1Ds Mark III	1	2	native; native-5712x3774	-	0	0	0	0	0	sample_needed
+01	Canon	IXUS 160	1	2	headerless-30858240; headerless-30858240	-	0	0	0	0	0	sample_needed
+01	Canon	IXY 220F	0	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot 600	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A3300 IS	1	2	headerless-24724224; headerless-24724224	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A3300 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A410 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A460	1	1	headerless-6553440	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A460 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A470	1	1	headerless-9243240	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A470 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A480	0	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot A480 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A5	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A5 Zoom	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A50	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A530	1	1	headerless-6653280	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A530 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A540	0	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot A540 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A550	0	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot A550 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A560 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A570 IS	0	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot A570 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A590 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A610	1	1	headerless-6573120	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot A610 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A620	1	2	headerless-9219600; headerless-9219600	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot A620 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A630	1	2	headerless-10383120; headerless-10383120	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A630 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A640	1	2	headerless-12945240; headerless-12945240	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot A640 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A650 IS	1	2	headerless-15636240; headerless-15636240	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A650 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A710 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot A720 IS	1	2	headerless-10341600; headerless-10341600	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot A720 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot D10	1	2	headerless-18763488; headerless-18763488	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot D10 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot ELPH 130 IS	1	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot ELPH 130 IS / IXUS 140 / IXY 110F (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot ELPH 160 / IXUS 160 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot ELPH 180	0	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot G1	1	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot G1 X	1	2	native; native-4496x3366	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G1 X Mark II	1	2	native; native-4480x3366	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G1 X Mark III	1	2	native; native-6288x4056	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G10	1	1	native-4480x3348	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot G11	1	1	native-3744x2784	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G12	1	2	native; native-3744x2784	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G15	1	2	native; native-4160x3124	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G16	1	2	native; native-4192x3062	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G2	1	1	native-2376x1728	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot G3	1	1	native-2376x1728	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot G3 X	1	2	native; native-5632x3710	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G5	1	1	native-2672x1968	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot G5 X	1	2	native; native-5632x3710	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G5 X Mark II	1	1	native-5632x3710	cr3	2	0	0	0	0	unverified
+01	Canon	PowerShot G6	1	1	native-3160x2344	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot G7 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot G7 X	1	2	native; native-5632x3710	cr2, crw	2	1	1	0	0	some_samples_exact
+01	Canon	PowerShot G7 X Mark II	1	2	native; native-5632x3710	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G7 X Mark III	1	1	native-5632x3710	cr3	2	0	0	0	0	unverified
+01	Canon	PowerShot G9	1	1	native-4104x3048	cr2	1	1	0	0	0	all_listed_samples_exact
+01	Canon	PowerShot G9 X	1	2	native; native-5632x3710	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G9 X Mark II	1	2	native; native-5632x3710	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot Pro1	1	1	native-3344x2484	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot Pro70	1	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot Pro90	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot Pro90 IS	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S100	1	4	headerless-19493760; headerless-19493760; native; native-4160x3124	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot S100V	1	2	native; native-4160x3124	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot S110	1	2	native; native-4160x3124	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot S120	1	2	native; native-4192x3062	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot S2 IS	1	1	headerless-6573120	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S2 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S3 IS	1	2	headerless-7710960; headerless-7710960	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S3 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S30	1	1	native-2144x1560	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S40	1	1	native-2376x1728	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S45	1	1	native-2376x1728	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S5 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S50	1	1	native-2672x1968	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S60	1	1	native-2672x1968	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S70	1	1	native-3160x2344	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S90	1	1	native-3744x2784	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot S95	1	2	native; native-3744x2784	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot SD1200 IS / Digital IXUS 95 IS / IXY Digital 110 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SD300	1	1	headerless-5298000	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SD300 / IXUS 40 / IXY Digital 50 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SD750 / IXUS 75 / IXY Digital 90 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SD900 / Digital IXUS 900 Ti / IXY Digital 1000 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SD950 IS / Digital IXUS 960 IS / IXY Digital 2000 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX1 IS	1	1	native-4152x2772	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX10 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX100 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX110 IS	1	2	headerless-15467760; headerless-15467760	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot SX110 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX120 IS	1	1	headerless-15534576	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX120 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX130 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX150 IS	0	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot SX160 IS	0	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot SX160 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX20 IS	1	2	headerless-18653760; headerless-18653760	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot SX20 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX220 HS	1	2	headerless-19131120; headerless-19131120	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot SX220 HS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX260 HS	0	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot SX30 IS	1	2	headerless-21936096; headerless-21936096	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX30 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX40 HS	1	2	headerless-19167840; headerless-19167840	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot SX40 HS (CHDK hack, CR2)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX50 HS	1	2	native; native-4176x3062	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot SX510 HS	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX510 HS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX530 HS	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot SX60 HS	1	2	native; native-4768x3516	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot SX70 HS	1	1	native-5344x3950	cr3	2	0	0	0	0	unverified
+01	Canon	PowerShot SX710 HS	1	2	headerless-31663200; headerless-31663200	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot SX710 HS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot V1	1	1	native-5928x3944	cr3	4	0	0	0	0	unverified
+02	Nikon	1	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	1 AW1	1	2	native-4620x3084; native-iso160	nef	1	0	0	0	0	unverified
+02	Nikon	1 J1	1	2	native-3904x2606; native-iso100	nef	1	0	0	0	0	unverified
+02	Nikon	1 J2	1	2	native-3904x2606; native-iso100	nef	1	0	0	0	0	unverified
+02	Nikon	1 J3	1	2	native-4620x3084; native-iso160	nef	1	0	0	0	0	unverified
+02	Nikon	1 J4	1	2	native-12bit; native-5248x3504	nef	1	0	0	0	0	unverified
+02	Nikon	1 J5	1	2	native-12bit; native-5584x3726	nef	1	0	0	0	0	unverified
+02	Nikon	1 S1	1	1	native-3948x2604	nef	1	0	0	0	0	unverified
+02	Nikon	1 S2	1	1	native-4608x3080	-	0	0	0	0	0	sample_needed
+02	Nikon	1 V1	1	1	native-3904x2606	nef	1	0	0	0	0	unverified
+02	Nikon	1 V2	1	1	native-4620x3084	nef	1	0	0	0	0	unverified
+02	Nikon	1 V3	1	2	native-12bit; native-5248x3504	nef	1	0	0	0	0	unverified
+02	Nikon	COOLPIX 2100	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 2100 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 2500	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 2500 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 3200	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 3200 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 3700	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 3700 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 4300	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 4300 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 4500	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 4500 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 5000	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 5400	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 5700	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 700	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 700 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 800	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 800 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 8400	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 8700	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 880	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 880 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 8800	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 900	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 900 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 950	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 950 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 990	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 990 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLPIX 995	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix 995 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix A	1	2	native-14bit; native-4992x3280	nef	1	0	0	0	0	unverified
+02	Nikon	Coolpix A1000	1	0	-	nrw	1	0	0	0	0	unverified
+02	Nikon	Coolpix B700	1	1	native-12bit	nrw	1	0	0	0	0	unverified
+02	Nikon	Coolpix E8800	0	0	-	nef	1	0	0	0	0	unverified
+02	Nikon	Coolpix P1000	1	0	-	nrw	1	0	0	0	0	unverified
+02	Nikon	COOLPIX P1100	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix P330	1	1	native-12bit	nrw	1	0	0	0	0	unverified
+02	Nikon	Coolpix P340	1	1	native-12bit	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix P6000	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix P7000	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix P7100	1	1	native-12bit	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix P7700	1	1	native-12bit	nrw	1	0	0	0	0	unverified
+02	Nikon	Coolpix P7800	1	1	native-12bit	nrw	1	0	0	0	0	unverified
+02	Nikon	Coolpix P950	1	0	-	nrw	1	0	0	0	0	unverified
+02	Nikon	COOLPIX S6	1	1	headerless-8998912	-	0	0	0	0	0	sample_needed
+02	Nikon	Coolpix S6 ("DIAG RAW" hack)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLSCAN IV ED	0	0	-	nef	1	0	0	0	0	unverified
+02	Nikon	Coolscan NEF	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	COOLSCAN V ED	0	0	-	nef	1	0	0	0	0	unverified
+02	Nikon	D1	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	D100	1	1	native-3040x2024	nef	1	0	0	0	0	unverified
+02	Nikon	D1H	1	0	-	nef	1	0	0	0	0	unverified
+02	Nikon	D1X	1	1	native-4028x1324	nef	2	0	0	0	0	unverified
+02	Nikon	D200	1	2	native-12bit; native-3904x2616	nef	1	0	0	0	0	unverified
+02	Nikon	D2H	1	2	native-12bit; native-2496x1648	nef	1	0	0	0	0	unverified
+02	Nikon	D2Hs	1	2	native-12bit; native-2496x1648	nef	2	0	0	0	0	unverified
+02	Nikon	D2X	1	2	native-12bit; native-4320x2868	nef	1	0	0	0	0	unverified
+02	Nikon	D2Xs	1	2	native-12bit; native-4320x2868	nef	2	0	0	0	0	unverified
+02	Nikon	D3	1	3	native-12bit; native-14bit; native-4288x2844	nef	6	0	0	0	0	unverified
+02	Nikon	D300	1	3	native-12bit; native-14bit; native-4352x2868	nef	6	0	0	0	0	unverified
+02	Nikon	D3000	1	2	native-12bit; native-3904x2616	nef	1	0	0	0	0	unverified
+02	Nikon	D300s	1	3	native-12bit; native-14bit; native-4352x2868	nef	6	0	0	0	0	unverified
+02	Nikon	D3100	1	2	native-12bit; native-4672x3084	nef	1	0	0	0	0	unverified
+02	Nikon	D3200	1	2	native-12bit; native-6080x4012	nef	1	0	0	0	0	unverified
+02	Nikon	D3300	1	1	native-12bit	nef	1	0	0	0	0	unverified
+02	Nikon	D3400	1	1	native-12bit	nef	1	0	0	0	0	unverified
+02	Nikon	D3500	1	1	native-12bit	nef	1	0	0	0	0	unverified
+02	Nikon	D3s	1	3	native-12bit; native-14bit; native-4288x2844	nef	6	0	0	0	0	unverified
+02	Nikon	D3X	1	1	native-14bit	-	0	0	0	0	0	sample_needed
+02	Nikon	D4	1	3	native-12bit; native-14bit; native-4992x3292	nef	6	0	0	0	0	unverified
+02	Nikon	D40	1	2	native-12bit; native-3040x2014	nef	1	0	0	0	0	unverified
+02	Nikon	D40X	1	2	native-12bit; native-3904x2616	nef	1	0	0	0	0	unverified
+02	Nikon	D4s	1	2	native-12bit; native-14bit	nef	7	0	0	0	0	unverified
+02	Nikon	D5	1	1	native-14bit	nef	2	0	0	0	0	unverified
+02	Nikon	D50	1	1	native-3040x2014	nef	1	0	0	0	0	unverified
+02	Nikon	D500	1	2	native-12bit; native-14bit	nef	8	0	0	0	0	unverified
+02	Nikon	D5000	1	2	native-12bit; native-4352x2868	nef	1	0	0	0	0	unverified
+02	Nikon	D5100	1	2	native-14bit; native-4992x3280	nef	3	0	0	0	0	unverified
+02	Nikon	D5200	1	1	native-14bit	nef	1	0	0	0	0	unverified
+02	Nikon	D5300	1	2	native-12bit; native-14bit	nef	1	0	0	0	0	unverified
+02	Nikon	D5500	1	2	native-12bit; native-14bit	nef	2	0	0	0	0	unverified
+02	Nikon	D5600	1	2	native-12bit; native-14bit	nef	2	0	0	0	0	unverified
+02	Nikon	D6	1	2	native-12bit; native-14bit	nef	6	0	0	0	0	unverified
+02	Nikon	D60	1	2	native-12bit; native-3904x2616	nef	1	0	0	0	0	unverified
+02	Nikon	D600	1	3	native-12bit; native-14bit; native-6080x4028	nef	4	0	0	0	0	unverified
+02	Nikon	D610	1	4	native-12bit; native-14bit; native-3968x2636; native-6080x4028	nef	4	0	0	0	0	unverified
+02	Nikon	D70	1	1	native-3040x2014	nef	1	0	0	0	0	unverified
+02	Nikon	D700	1	3	native-12bit; native-14bit; native-4288x2844	nef	6	0	0	0	0	unverified
+02	Nikon	D7000	1	3	native-12bit; native-14bit; native-4992x3280	nef	4	0	0	0	0	unverified
+02	Nikon	D70s	1	1	native-3040x2014	nef	1	0	0	0	0	unverified
+02	Nikon	D7100	1	2	native-12bit; native-14bit	nef	4	0	0	0	0	unverified
+02	Nikon	D7200	1	2	native-12bit; native-14bit	nef	4	0	0	0	0	unverified
+02	Nikon	D750	1	2	native-12bit; native-14bit	nef	4	0	0	0	0	unverified
+02	Nikon	D7500	1	2	native-12bit; native-14bit	nef	4	0	0	0	0	unverified
+02	Nikon	D780	1	2	native-12bit; native-14bit	nef	4	0	0	0	0	unverified
+02	Nikon	D80	1	2	native-12bit; native-3904x2616	nef	1	0	0	0	0	unverified
+02	Nikon	D800	1	3	native-12bit; native-14bit; native-7424x4924	nef	6	0	0	0	0	unverified
+02	Nikon	D800E	1	2	native-14bit; native-7424x4924	nef	2	0	0	0	0	unverified
+02	Nikon	D810	1	2	native-12bit; native-14bit	nef	7	0	0	0	0	unverified
+02	Nikon	D810A	1	0	-	nef	6	0	0	0	0	unverified
+02	Nikon	D850	1	2	native-12bit; native-14bit	nef	8	0	0	0	0	unverified
+02	Nikon	D90	1	2	native-12bit; native-4352x2868	nef	1	0	0	0	0	unverified
+02	Nikon	Df	1	3	native-12bit; native-14bit; native-4992x3292	nef	6	0	0	0	0	unverified
+02	Nikon	E2100	1	1	headerless-2940928	-	0	0	0	0	0	sample_needed
+02	Nikon	E3700	1	1	headerless-4775936	-	0	0	0	0	0	sample_needed
+02	Nikon	E4300	1	1	headerless-5869568	-	0	0	0	0	0	sample_needed
+02	Nikon	E4500	1	1	headerless-5865472	-	0	0	0	0	0	sample_needed
+02	Nikon	E5000	1	1	headerless-7438336	-	0	0	0	0	0	sample_needed
+02	Nikon	E5700	0	0	-	nef	1	0	0	0	0	unverified
+02	Nikon	E8400	0	0	-	nef	1	0	0	0	0	unverified
+02	Nikon	E900	1	1	headerless-1581060	-	0	0	0	0	0	sample_needed
+02	Nikon	E950	1	1	headerless-2465792	-	0	0	0	0	0	sample_needed
+02	Nikon	E990	1	1	headerless-4771840	-	0	0	0	0	0	sample_needed
+02	Nikon	Super COOLSCAN 5000 ED	0	0	-	nef	1	0	0	0	0	unverified
+02	Nikon	Z 30	1	2	native-12bit; native-14bit	nef	2	0	0	0	0	unverified
+02	Nikon	Z 5	1	2	native-12bit; native-14bit	nef	4	0	0	0	0	unverified
+02	Nikon	Z 5 II	0	0	-	nef	3	0	0	0	0	unverified
+02	Nikon	Z 50	1	2	native-12bit; native-14bit	nef	2	0	0	0	0	unverified
+02	Nikon	Z 50 II	0	0	-	nef	3	0	0	0	0	unverified
+02	Nikon	Z 6	1	2	native-12bit; native-14bit	nef	8	0	0	0	0	unverified
+02	Nikon	Z 6 II	1	0	-	nef	6	0	0	0	0	unverified
+02	Nikon	Z 6 III	0	0	-	nef	4	0	0	0	0	unverified
+02	Nikon	Z 6 III (HE/HE* formats are not supported yet)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Z 6_2	1	2	native-12bit; native-14bit	-	0	0	0	0	0	sample_needed
+02	Nikon	Z 7	1	2	native-12bit; native-14bit	nef	8	0	0	0	0	unverified
+02	Nikon	Z 7 II	1	0	-	nef	6	0	0	0	0	unverified
+02	Nikon	Z 7_2	1	2	native-12bit; native-14bit	-	0	0	0	0	0	sample_needed
+02	Nikon	Z 8	1	1	native-14bit	nef	1	0	0	0	0	unverified
+02	Nikon	Z 8 (HE/HE* formats are not supported yet)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Z 9	1	1	native-14bit	nef	1	0	0	0	0	unverified
+02	Nikon	Z 9 (HE/HE* formats are not supported yet)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Z f	1	1	native-14bit	nrw	3	0	0	0	0	unverified
+02	Nikon	Z f (HE/HE* formats are not supported yet)	1	0	-	-	0	0	0	0	0	sample_needed
+02	Nikon	Z fc	1	2	native-12bit; native-14bit	nef	2	0	0	0	0	unverified
+02	Nikon	Z50_2	1	1	native-14bit	-	0	0	0	0	0	sample_needed
+02	Nikon	Z5_2	1	1	native-14bit	-	0	0	0	0	0	sample_needed
+02	Nikon	Z6_3	1	1	native-14bit	-	0	0	0	0	0	sample_needed
+02	Nikon	ZR	0	0	-	nef	4	0	0	0	0	unverified
+03	Sony	5mp	1	1	headerless-9631728	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-F828	1	0	-	srf	1	0	0	0	0	unverified
+03	Sony	DSC-HX9	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-HX95	1	1	native	arw	1	0	0	0	0	unverified
+03	Sony	DSC-HX99	1	1	native	arw	1	0	0	0	0	unverified
+03	Sony	DSC-R1	1	1	native-3984x2608	sr2	1	0	0	0	0	unverified
+03	Sony	DSC-RX0	1	1	native	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX0 II	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX0M2	1	1	native	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX1	1	2	native; native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX10	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX10 II	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX10 III	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX10 IV	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX100	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX100 II	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX100 III	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX100 IV	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX100 V	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX100 VA	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX100 VI	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX100 VII	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX100M	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX100M2	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX100M3	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX100M4	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX100M5	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX100M5A	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX100M6	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX100M7	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX100M7A	1	2	native; native-5504x3672	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX10M2	1	2	native; native-5504x3672	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX10M3	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX10M4	1	1	native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX10M5	0	0	-	arw	2	0	0	0	0	unverified
+03	Sony	DSC-RX1R	1	2	native; native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	DSC-RX1R II	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSC-RX1RM2	1	2	native; native-8000x5320	arw	2	0	0	0	0	unverified
+03	Sony	DSC-RX1RM3	1	1	native-9600x6376	arw	5	0	0	0	0	unverified
+03	Sony	DSC-V3	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSLR-A	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSLR-A100	1	1	native-3881x2608	arw	1	0	0	0	0	unverified
+03	Sony	DSLR-A2	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSLR-A200	1	0	-	arw	1	0	0	0	0	unverified
+03	Sony	DSLR-A230	1	0	-	arw	1	0	0	0	0	unverified
+03	Sony	DSLR-A290	1	0	-	arw	1	0	0	0	0	unverified
+03	Sony	DSLR-A3	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSLR-A300	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSLR-A330	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSLR-A350	1	1	native-4600x3072	arw	1	0	0	0	0	unverified
+03	Sony	DSLR-A380	1	0	-	arw	1	0	0	0	0	unverified
+03	Sony	DSLR-A380 / A390	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSLR-A390	0	0	-	arw	1	0	0	0	0	unverified
+03	Sony	DSLR-A450	1	1	native	arw	1	0	0	0	0	unverified
+03	Sony	DSLR-A5	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSLR-A500	1	2	native; native-4288x2858	arw	1	0	0	0	0	unverified
+03	Sony	DSLR-A550	1	1	native	-	0	0	0	0	0	sample_needed
+03	Sony	DSLR-A560	1	1	native	arw	1	0	0	0	0	unverified
+03	Sony	DSLR-A580	1	1	native	-	0	0	0	0	0	sample_needed
+03	Sony	DSLR-A700	1	1	native-4288x2856	arw	1	0	0	0	0	unverified
+03	Sony	DSLR-A850	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	DSLR-A900	1	0	-	arw	1	0	0	0	0	unverified
+03	Sony	ILCA-68	1	2	native; native-6048x4016	arw	1	0	0	0	0	unverified
+03	Sony	ILCA-68 (A68)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCA-77M2	1	2	native; native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	ILCA-77M2 (A77-II)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCA-99M2	1	2	native; native-8000x5320	arw	1	0	0	0	0	unverified
+03	Sony	ILCA-99M2 (A99-II)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-1	1	2	native-8672x5784; native-8704x6144	arw	3	0	0	0	0	unverified
+03	Sony	ILCE-1 (A1)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-1M2	1	6	native-4608x3072; native-5632x4096; native-5664x3768; native-6144x4096; native-8672x5784; native-8704x6144	arw	8	0	0	0	0	unverified
+03	Sony	ILCE-3000	1	2	native; native-5504x3656	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-3000 / 3500	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-3500	0	0	-	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-5000	1	2	native; native-5504x3656	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-5100	1	2	native; native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-6000	1	2	native; native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-6001	0	0	-	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-6100	1	1	native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-6300	1	2	native; native-6048x4024	arw	2	0	0	0	0	unverified
+03	Sony	ILCE-6400	1	1	native-6048x4024	arw	2	0	0	0	0	unverified
+03	Sony	ILCE-6400A	1	1	native-6048x4024	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-6500	1	2	native; native-6048x4024	arw	2	0	0	0	0	unverified
+03	Sony	ILCE-6600	1	1	native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-6700	1	2	native-6272x4168; native-6656x4608	arw	3	0	0	0	0	unverified
+03	Sony	ILCE-7	1	2	native; native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-7 (A7)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7C	1	1	native-6048x4024	arw	2	0	0	0	0	unverified
+03	Sony	ILCE-7C (A7C)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7CM2	1	3	native-4736x3132; native-7040x4688; native-7168x5120	arw	5	0	0	0	0	unverified
+03	Sony	ILCE-7CM2 (A7C II)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7CR	1	4	native-5120x3584; native-6656x4608; native-9600x6376; native-9728x6656	arw	8	0	0	0	0	unverified
+03	Sony	ILCE-7CR (A7CR)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7M2	1	3	native; native-3968x2648; native-6048x4024	arw	3	0	0	0	0	unverified
+03	Sony	ILCE-7M2 (A7 II)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7M3	1	3	native; native-3968x2648; native-6048x4024	arw	3	0	0	0	0	unverified
+03	Sony	ILCE-7M3 (A7 III)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7M4	1	5	native-3584x2560; native-4736x3132; native-5120x3584; native-7040x4688; native-7168x5120	arw	9	0	0	0	0	unverified
+03	Sony	ILCE-7M4 (A7 IV)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7M5	1	4	native-15bit; native-5120x3584; native-7040x4688; native-7168x5120	arw	6	0	0	0	0	unverified
+03	Sony	ILCE-7R	1	3	native; native-4832x3224; native-7392x4920	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-7R (A7R)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7RM2	1	2	native; native-8000x5320	arw	4	0	0	0	0	unverified
+03	Sony	ILCE-7RM2 (A7R II)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7RM3	1	1	native-8000x5320	arq, arw	5	0	0	0	0	unverified
+03	Sony	ILCE-7RM3 (A7R III)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7RM3A	1	1	native-8000x5320	arw	2	0	0	0	0	unverified
+03	Sony	ILCE-7RM3A (A7R IIIA)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7RM4	1	2	native-9600x6376; native-iso160	arw	4	0	0	0	0	unverified
+03	Sony	ILCE-7RM4 (A7R IV)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7RM4A	1	2	native-9600x6376; native-iso160	arw	4	0	0	0	0	unverified
+03	Sony	ILCE-7RM4A (A7R IVA)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7RM5	1	5	native-5120x3584; native-6304x4180; native-6656x4608; native-9600x6376; native-9728x6656	arw	7	0	0	0	0	unverified
+03	Sony	ILCE-7RM5 (A7R V)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7RM6	1	0	-	arw	6	0	0	0	0	unverified
+03	Sony	ILCE-7S	1	3	native; native-2816x1872; native-4288x2848	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-7S (A7S)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7SM2	1	2	native; native-4288x2848	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-7SM2 (A7S II)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-7SM3	1	1	native-4288x2848	arw	2	0	0	0	0	unverified
+03	Sony	ILCE-7SM3 (A7S III)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-9	1	1	native-6048x4024	arw	2	0	0	0	0	unverified
+03	Sony	ILCE-9 (A9)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-9M2	1	1	native-6048x4024	arw	3	0	0	0	0	unverified
+03	Sony	ILCE-9M2 (A9 II)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-9M3	1	5	native-3072x2048; native-3968x2648; native-4096x3072; native-6048x4020; native-6144x4096	arw	8	0	0	0	0	unverified
+03	Sony	ILCE-9M3 (A9 III)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILCE-QX1	1	2	native; native-5504x3656	arw	1	0	0	0	0	unverified
+03	Sony	ILCE-QX1 / UMC-R10C	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILME-FX2	1	4	native-3584x2560; native-5120x3584; native-7040x4688; native-7168x5120	arw	5	0	0	0	0	unverified
+03	Sony	ILME-FX2 (FX2)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ILME-FX3	1	1	native-4288x2848	arw	1	0	0	0	0	unverified
+03	Sony	ILME-FX30	1	1	native-6272x4168	arw	1	0	0	0	0	unverified
+03	Sony	ILX-LR1	1	0	-	arw	5	0	0	0	0	unverified
+03	Sony	IMX	1	1	headerless-10223360	-	0	0	0	0	0	sample_needed
+03	Sony	IMX072-mipi	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	IMX135-mipi 13mp	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	IMX135-QCOM	1	1	headerless-17522688	-	0	0	0	0	0	sample_needed
+03	Sony	IMX214	1	1	headerless-26257920	-	0	0	0	0	0	sample_needed
+03	Sony	IMX219	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	IMX219-mipi 8mp	1	1	headerless-10186752	-	0	0	0	0	0	sample_needed
+03	Sony	IMX230	1	1	headerless-42923008	-	0	0	0	0	0	sample_needed
+03	Sony	IMX298-mipi 16mp	1	1	headerless-20500480	-	0	0	0	0	0	sample_needed
+03	Sony	MODEL-NAME	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	NEX-	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	NEX-3	1	1	native	-	0	0	0	0	0	sample_needed
+03	Sony	NEX-3N	1	2	native; native-4928x3276	arw	1	0	0	0	0	unverified
+03	Sony	NEX-5	1	1	native	arw	1	0	0	0	0	unverified
+03	Sony	NEX-5N	1	2	native; native-4928x3276	arw	1	0	0	0	0	unverified
+03	Sony	NEX-5R	1	2	native; native-4928x3276	-	0	0	0	0	0	sample_needed
+03	Sony	NEX-5T	1	2	native; native-4928x3276	arw	1	0	0	0	0	unverified
+03	Sony	NEX-6	1	2	native; native-4928x3276	arw	1	0	0	0	0	unverified
+03	Sony	NEX-7	1	2	native; native-6048x4024	-	0	0	0	0	0	sample_needed
+03	Sony	NEX-C3	1	1	native	arw	1	0	0	0	0	unverified
+03	Sony	NEX-F3	1	2	native; native-4928x3276	arw	1	0	0	0	0	unverified
+03	Sony	NEX-VG20	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	NEX-VG30	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	NEX-VG900	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	SLT-A	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	SLT-A33	1	1	native	arw	1	0	0	0	0	unverified
+03	Sony	SLT-A35	1	1	native	arw	1	0	0	0	0	unverified
+03	Sony	SLT-A37	1	2	native; native-4928x3276	arw	1	0	0	0	0	unverified
+03	Sony	SLT-A5	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	SLT-A55	1	1	native	arw	1	0	0	0	0	unverified
+03	Sony	SLT-A55(V)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	SLT-A57	1	2	native; native-4928x3276	arw	1	0	0	0	0	unverified
+03	Sony	SLT-A58	1	2	native; native-5504x3656	arw	1	0	0	0	0	unverified
+03	Sony	SLT-A65	1	2	native; native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	SLT-A65(V)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	SLT-A77	1	2	native; native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	SLT-A77(V)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	SLT-A99	1	2	native; native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	SLT-A99(V)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	UMC-R10C	0	0	-	arw	1	0	0	0	0	unverified
+03	Sony	XCD-SX910CR	1	2	headerless-1409024; headerless-2818048	-	0	0	0	0	0	sample_needed
+03	Sony	Xperia 1 III	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	Xperia 1 IV (XQ-CT54)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	Xperia 5 II (XQ-AS52)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	Xperia L	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ZV-1	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	ZV-1 (DCZV1/B)	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ZV-1M2	1	2	native; native-5504x3672	arw	1	0	0	0	0	unverified
+03	Sony	ZV-E1	1	1	native-4608x3072	arw	1	0	0	0	0	unverified
+03	Sony	ZV-E10	1	1	native-6048x4024	arw	1	0	0	0	0	unverified
+03	Sony	ZV-E10 II	1	0	-	-	0	0	0	0	0	sample_needed
+03	Sony	ZV-E10M2	1	2	native-6272x4168; native-6656x4608	arw	2	0	0	0	0	unverified
+04	Leica	C (Typ 112)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	C Typ 112	0	0	-	rwl	2	0	0	0	0	unverified
+04	Leica	C-Lux	1	0	-	rwl	1	0	0	0	0	unverified
+04	Leica	C-Lux / CAM-DC25	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	CL	1	0	-	dng	1	0	0	0	0	unverified
+04	Leica	D-Lux (Typ 109)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	D-LUX 3	1	1	native-4330x2439	-	0	0	0	0	0	sample_needed
+04	Leica	D-LUX 4	1	0	-	rwl	1	0	0	0	0	unverified
+04	Leica	D-LUX 5	1	0	-	rwl	4	0	0	0	0	unverified
+04	Leica	D-LUX 6	1	0	-	rwl	1	0	0	0	0	unverified
+04	Leica	D-Lux 7	1	0	-	rwl	1	0	0	0	0	unverified
+04	Leica	D-LUX Typ 109	0	0	-	rwl	4	0	0	0	0	unverified
+04	Leica	D-LUX2	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	D-LUX3	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	D-LUX4	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	D-LUX5	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	D-LUX6	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	D-LUX7	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	D-Lux8	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	Digilux 2	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	Digilux 3	1	1	native-3177x2367	raw	1	0	0	0	0	unverified
+04	Leica	Digital-Modul-R	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M (Typ 2	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M (Typ 240)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M (Typ 262)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M Monochrom	0	0	-	dng	1	0	0	0	0	unverified
+04	Leica	M Monochrom Typ 246	0	0	-	dng	1	0	0	0	0	unverified
+04	Leica	M Typ 240	0	0	-	dng	2	0	0	0	0	unverified
+04	Leica	M-D (Typ 262)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M-E	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M-P	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M10	1	0	-	dng	1	0	0	0	0	unverified
+04	Leica	M10 Monochrom	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M10-D	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M10-P	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M10-R	1	0	-	dng	1	0	0	0	0	unverified
+04	Leica	M11	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M11 Monochrom	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M8	1	0	-	dng	1	0	0	0	0	unverified
+04	Leica	M8.2	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	M9	1	0	-	dng	2	0	0	0	0	unverified
+04	Leica	Monochrom (Typ 240)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	Monochrom (Typ 246)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	Q (Typ 116)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	Q Typ 116	0	0	-	dng	1	0	0	0	0	unverified
+04	Leica	Q-P	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	Q2	1	0	-	dng	1	0	0	0	0	unverified
+04	Leica	Q2 Monochrom	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	Q3	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	Q3 43	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	R8	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	S	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	S (Typ 007)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	S2	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	S3	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	SL (Typ 601)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	SL Typ 601	0	0	-	dng	1	0	0	0	0	unverified
+04	Leica	SL2	1	1	dng-8424x5632	dng	1	0	0	0	0	unverified
+04	Leica	SL2-S	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	SL3	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	T	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	T (Typ 701)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	TL	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	TL2	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	V-Lux (Typ 114)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	V-LUX 1	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	V-LUX 4	1	0	-	rwl	1	0	0	0	0	unverified
+04	Leica	V-Lux 5	1	0	-	rwl	1	0	0	0	0	unverified
+04	Leica	V-LUX Typ 114	0	0	-	rwl	4	0	0	0	0	unverified
+04	Leica	V-LUX1	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	V-LUX2	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	V-LUX3	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	V-LUX4	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	V-LUX5	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	X	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	X (Typ 113)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	X VARIO (Typ 107)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	X-E (Typ 102)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	X-U (Typ 113)	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	X1	1	0	-	-	0	0	0	0	0	sample_needed
+04	Leica	X2	1	0	-	dng	1	0	0	0	0	unverified
+05	Fujifilm	DBP for GX680	1	1	native-5504x3856	raf	1	0	0	0	0	unverified
+05	Fujifilm	DBP for GX680 / DX-2000	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	E550	1	1	native	-	0	0	0	0	0	sample_needed
+05	Fujifilm	E900	1	1	native	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F5	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F500EXR	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F500EXR / F505EXR	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F550EXR	1	1	native-3328x2464	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F6	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F600EXR	1	1	native-3328x2464	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F600EXR / F605EXR	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F7	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F700	1	1	native	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F710	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F77	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F770EXR	1	1	native-3328x2464	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F770EXR / F775EXR	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F8	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F800EXR	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F810	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	F900EXR	1	1	native-3328x2464	-	0	0	0	0	0	sample_needed
+05	Fujifilm	FinePix F550EXR	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix F770EXR	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix HS30EXR	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix HS33EXR	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix HS50EXR	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S1	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S100FS	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S200EXR	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S2Pro	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S3Pro	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S5000	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S5200	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S5500	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S5Pro	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S6500fd	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S7000	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S9500	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix S9600	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix SL1000	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix X10	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	FinePix X100	0	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	GFX 100	1	1	native-11808x8754	raf	4	0	0	0	0	unverified
+05	Fujifilm	GFX 100 II	1	1	native-11808x8754	raf	5	0	0	0	0	unverified
+05	Fujifilm	GFX 100RF	0	0	-	raf	6	0	0	0	0	unverified
+05	Fujifilm	GFX 100S	1	1	native-11808x8754	-	0	0	0	0	0	sample_needed
+05	Fujifilm	GFX 100S II	1	1	native-11808x8754	raf	6	0	0	0	0	unverified
+05	Fujifilm	GFX 50	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	GFX 50R	1	1	native-9216x6210	raf	2	0	0	0	0	unverified
+05	Fujifilm	GFX 50S	1	1	native-9216x6210	raf	2	0	0	0	0	unverified
+05	Fujifilm	GFX 50S II	1	1	native-8472x6210	-	0	0	0	0	0	sample_needed
+05	Fujifilm	GFX100RF	1	1	native-11808x8754	-	0	0	0	0	0	sample_needed
+05	Fujifilm	GFX100S	0	0	-	raf	6	0	0	0	0	unverified
+05	Fujifilm	GFX50S II	0	0	-	raf	3	0	0	0	0	unverified
+05	Fujifilm	HS10 HS11	1	1	native	-	0	0	0	0	0	sample_needed
+05	Fujifilm	HS10/HS11	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	HS2	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	HS20EXR	1	1	native-3328x2464	-	0	0	0	0	0	sample_needed
+05	Fujifilm	HS20EXR / HS22EXR	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	HS3	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	HS30EXR / HS33EXR / HS35EXR	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	HS33EXR	1	2	native-3328x2464; native-3328x2464	-	0	0	0	0	0	sample_needed
+05	Fujifilm	HS50EXR	1	1	native-3328x2464	-	0	0	0	0	0	sample_needed
+05	Fujifilm	IS Pro	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	IS-1	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S1	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S100FS	1	1	native-5600x2060	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S20	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S200EXR	1	2	native; native-2880x2128	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S200EXR / S205EXR	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S20Pro	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S2Pro	1	2	native; native-2944x2192	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S3Pro	1	1	native-4352x1444	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S5000	1	1	native	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S5100 / S5500	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S5200 / S5600	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S5500	1	2	native; native-2304x1740	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S5600	1	2	native; native	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S5Pro	1	1	native-4352x1444	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S6	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S6000fd / S6500fd	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S6500fd	1	4	native; native; native-4224x1544; native-4224x1544	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S7000	1	1	native	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S9000 / S9500	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S9100 / S9600	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S9500	1	1	native	-	0	0	0	0	0	sample_needed
+05	Fujifilm	S9600	1	1	native	-	0	0	0	0	0	sample_needed
+05	Fujifilm	SL1000	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	X-A1	1	2	native; native-5120x3288	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-A10	1	1	native	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-A2	1	2	native; native-5120x3288	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-A20	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	X-A3	1	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-A5	1	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-A7	1	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-E1	1	2	native; native-5120x3288	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-E2	1	2	native; native-4992x3296	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-E2S	1	2	native; native-4992x3296	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-E3	1	2	native-6048x4038; native-6160x4032	raf	2	0	0	0	0	unverified
+05	Fujifilm	X-E4	1	1	native-6384x4182	raf	3	0	0	0	0	unverified
+05	Fujifilm	X-E5	1	1	native-7872x5196	raf	3	0	0	0	0	unverified
+05	Fujifilm	X-H1	1	2	native-6048x4038; native-6160x4032	raf	2	0	0	0	0	unverified
+05	Fujifilm	X-H2	1	1	native-7872x5196	raf	3	0	0	0	0	unverified
+05	Fujifilm	X-H2S	1	1	native-6336x4188	raf	3	0	0	0	0	unverified
+05	Fujifilm	X-M1	1	2	native; native-5120x3288	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-M5	1	2	native-6336x3348; native-6336x4182	raf	3	0	0	0	0	unverified
+05	Fujifilm	X-Pro1	1	2	native; native-5120x3288	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-Pro2	1	2	native-6048x4038; native-6160x4032	raf	2	0	0	0	0	unverified
+05	Fujifilm	X-Pro3	1	1	native-6384x4182	raf	2	0	0	0	0	unverified
+05	Fujifilm	X-S1	1	1	native-2944x2144	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-S10	1	1	native-6384x4182	raf	3	0	0	0	0	unverified
+05	Fujifilm	X-S20	1	1	native-6336x4182	raf	3	0	0	0	0	unverified
+05	Fujifilm	X-T1	1	2	native; native-4992x3296	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-T1 Graphite Silver	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	X-T1 IR	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	X-T10	1	2	native; native-4992x3296	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-T100	1	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-T2	1	2	native-6048x4038; native-6160x4032	raf	2	0	0	0	0	unverified
+05	Fujifilm	X-T20	1	2	native-6048x4038; native-6160x4032	raf	2	0	0	0	0	unverified
+05	Fujifilm	X-T200	1	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	X-T3	1	1	native-6384x4182	raf	2	0	0	0	0	unverified
+05	Fujifilm	X-T30	1	1	native-6384x4182	raf	2	0	0	0	0	unverified
+05	Fujifilm	X-T30 II	1	1	native-6384x4182	raf	3	0	0	0	0	unverified
+05	Fujifilm	X-T30 III	1	1	native-6336x4182	raf	6	0	0	0	0	unverified
+05	Fujifilm	X-T4	1	1	native-6384x4182	raf	2	0	0	0	0	unverified
+05	Fujifilm	X-T5	1	2	native-7872x4044; native-7872x5196	raf	3	0	0	0	0	unverified
+05	Fujifilm	X-T50	1	1	native-7872x5196	raf	3	0	0	0	0	unverified
+05	Fujifilm	X-T6	0	0	-	raf	3	0	0	0	0	unverified
+05	Fujifilm	X10	1	1	native-2944x2144	-	0	0	0	0	0	sample_needed
+05	Fujifilm	X100	1	2	native; native-4448x2870	-	0	0	0	0	0	sample_needed
+05	Fujifilm	X100F	1	2	native-6048x4038; native-6160x4032	raf	2	0	0	0	0	unverified
+05	Fujifilm	X100S	1	1	native-4992x3296	raf	1	0	0	0	0	unverified
+05	Fujifilm	X100T	1	2	native; native-4992x3296	raf	1	0	0	0	0	unverified
+05	Fujifilm	X100V	1	1	native-6384x4182	raf	2	0	0	0	0	unverified
+05	Fujifilm	X100VI	1	1	native-7872x5196	raf	3	0	0	0	0	unverified
+05	Fujifilm	X20	1	2	native; native-4096x3012	raf	1	0	0	0	0	unverified
+05	Fujifilm	X30	1	2	native; native-4096x3012	raf	1	0	0	0	0	unverified
+05	Fujifilm	X70	1	2	native; native-4992x3296	raf	1	0	0	0	0	unverified
+05	Fujifilm	XF1	1	1	native-2944x2144	raf	1	0	0	0	0	unverified
+05	Fujifilm	XF10	1	0	-	raf	1	0	0	0	0	unverified
+05	Fujifilm	XQ	1	0	-	-	0	0	0	0	0	sample_needed
+05	Fujifilm	XQ1	1	2	native; native-4096x3012	raf	1	0	0	0	0	unverified
+05	Fujifilm	XQ2	1	2	native; native-4096x3012	raf	1	0	0	0	0	unverified
+06	Adobe	Digital Negative (DNG)	1	0	-	-	0	0	0	0	0	sample_needed
+06	AgfaPhoto	DC-833m	1	2	headerless-15980544; headerless-3995136	-	0	0	0	0	0	sample_needed
+06	Alcatel	5035D	1	1	headerless-9631728	-	0	0	0	0	0	sample_needed
+06	Apple	iPad Pro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 12 Pro	1	0	-	dng	1	0	0	0	0	unverified
+06	Apple	iPhone 12 Pro Max	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 13	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 14	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 14 Plus	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 14 Pro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 14 Pro Max	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 15	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 15 Plus	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 15 Pro	1	0	-	dng	1	0	0	0	0	unverified
+06	Apple	iPhone 15 Pro Max	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 16 Pro Max	0	0	-	dng	1	0	0	0	0	unverified
+06	Apple	iPhone 6 plus	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 6s	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 6s Plus	0	0	-	dng	1	0	0	0	0	unverified
+06	Apple	iPhone 7	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone 7 plus	1	0	-	dng	1	0	0	0	0	unverified
+06	Apple	iPhone 8	1	0	-	dng	1	0	0	0	0	unverified
+06	Apple	iPhone 8 plus	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone SE	1	0	-	dng	1	0	0	0	0	unverified
+06	Apple	iPhone X	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone XS	0	0	-	dng	1	0	0	0	0	unverified
+06	Apple	iPhone10,3 back telephoto camera	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone11,6 back camera	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	iPhone11,6 back telephoto camera	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	QuickTake	1	0	-	-	0	0	0	0	0	sample_needed
+06	Apple	QuickTake 100	1	0	-	qtk	2	0	0	0	0	unverified
+06	Apple	QuickTake 150	1	0	-	qtk	1	0	0	0	0	unverified
+06	Apple	QuickTake 200	1	0	-	-	0	0	0	0	0	sample_needed
+06	Aptina	MT9J003	1	1	headerless-20137344	-	0	0	0	0	0	sample_needed
+06	Arri	Alexa 65	0	0	-	ari	1	0	0	0	0	unverified
+06	Arri	Alexa LF	0	0	-	ari	1	0	0	0	0	unverified
+06	Arri	Alexa Mini	0	0	-	ari	1	0	0	0	0	unverified
+06	Arri	Alexa SXT	0	0	-	ari	1	0	0	0	0	unverified
+06	Arri	Alexa XT	0	0	-	ari	1	0	0	0	0	unverified
+06	ASUS	ZenPhone4	1	0	-	-	0	0	0	0	0	sample_needed
+06	ASUS	ZenPhone6	1	0	-	-	0	0	0	0	0	sample_needed
+06	Autel Robotics	XB015	1	0	-	-	0	0	0	0	0	sample_needed
+06	Autel Robotics	XL720 (EVO Lite+)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Autel Robotics	XT705 (EVO II)	1	0	-	-	0	0	0	0	0	sample_needed
+06	AVT	F-080C	1	1	headerless-786432	-	0	0	0	0	0	sample_needed
+06	AVT	F-145C	1	1	headerless-1447680	-	0	0	0	0	0	sample_needed
+06	AVT	F-201C	1	1	headerless-1920000	-	0	0	0	0	0	sample_needed
+06	AVT	F-510C	1	4	headerless-10134608; headerless-10134620; headerless-5067304; headerless-5067316	-	0	0	0	0	0	sample_needed
+06	AVT	F-810C	1	1	headerless-16157136	-	0	0	0	0	0	sample_needed
+06	Baumer	TXG14	1	1	headerless-2868726	-	0	0	0	0	0	sample_needed
+06	Blackmagic	Cinema Camera	1	0	-	-	0	0	0	0	0	sample_needed
+06	Blackmagic	Micro Cinema Camera	1	0	-	-	0	0	0	0	0	sample_needed
+06	Blackmagic	Pocket Cinema Camera	1	0	-	-	0	0	0	0	0	sample_needed
+06	Blackmagic	Production Camera 4k	1	0	-	-	0	0	0	0	0	sample_needed
+06	Blackmagic	URSA	1	0	-	-	0	0	0	0	0	sample_needed
+06	Blackmagic	URSA Mini 4.6k	1	0	-	-	0	0	0	0	0	sample_needed
+06	Blackmagic	URSA Mini 4k	1	0	-	-	0	0	0	0	0	sample_needed
+06	Blackmagic	URSA Mini Pro 4.6k	1	0	-	-	0	0	0	0	0	sample_needed
+06	BQ	Aquarius U	1	0	-	-	0	0	0	0	0	sample_needed
+06	Broadcom	Pi	1	0	-	-	0	0	0	0	0	sample_needed
+06	Broadcom	RPi IMX219	1	1	native	-	0	0	0	0	0	sample_needed
+06	Broadcom	RPi OV5647	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-100	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-100F	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-100PRO	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-F1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-FC300S	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-FC400S	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-FH100	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-FH20	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-FH25	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-P505	1	1	headerless-7426656	-	0	0	0	0	0	sample_needed
+06	Casio	EX-P505 (secret menu hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-P600	1	1	headerless-9313536	-	0	0	0	0	0	sample_needed
+06	Casio	EX-P600 (secret menu hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-P700	1	1	headerless-10979200	-	0	0	0	0	0	sample_needed
+06	Casio	EX-P700 (secret menu hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-S100	1	1	headerless-4948608	-	0	0	0	0	0	sample_needed
+06	Casio	EX-S20	1	1	headerless-2937856	-	0	0	0	0	0	sample_needed
+06	Casio	EX-S20 / M20	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z1050	1	1	headerless-15499264	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z1080	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z4	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z50	1	1	headerless-7542528	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z500	1	1	headerless-7562048	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z55	1	1	headerless-7753344	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z60	1	1	headerless-7816704	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z75	1	1	headerless-10843712	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z750	1	1	headerless-10834368	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z8	1	1	headerless-12489984	-	0	0	0	0	0	sample_needed
+06	Casio	EX-Z850	1	1	headerless-12310144	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR100	1	1	headerless-18702336	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR1000	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR1100	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR1200	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR1300	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR1500	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR3000	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR3100	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR3200	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR3500	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR3600	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR3700	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR4000 / 5000	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR4100 / 5100	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR700	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR710	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR750	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR800	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	EX-ZR850	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	QV-2000UX	1	1	headerless-1976352	-	0	0	0	0	0	sample_needed
+06	Casio	QV-2000UX (secret menu hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	QV-3*00EX	1	1	headerless-3217760	-	0	0	0	0	0	sample_needed
+06	Casio	QV-3000EX (secret menu hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	QV-3500EX (secret menu hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	QV-4000	1	1	headerless-7684000	-	0	0	0	0	0	sample_needed
+06	Casio	QV-4000 (secret menu hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	QV-5700	1	1	headerless-6218368	-	0	0	0	0	0	sample_needed
+06	Casio	QV-5700 (secret menu hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Casio	QV-R41	1	1	headerless-6054400	-	0	0	0	0	0	sample_needed
+06	Casio	QV-R51	1	1	headerless-7530816	-	0	0	0	0	0	sample_needed
+06	Casio	QV-R61	1	0	-	-	0	0	0	0	0	sample_needed
+06	CINE	650	1	0	-	-	0	0	0	0	0	sample_needed
+06	CINE	660	1	0	-	-	0	0	0	0	0	sample_needed
+06	CINE	CINE	1	0	-	-	0	0	0	0	0	sample_needed
+06	Clauss	pix500	1	0	-	-	0	0	0	0	0	sample_needed
+06	Contax	N Digital	1	0	-	-	0	0	0	0	0	sample_needed
+06	Creative	PC-CAM 600	1	1	headerless-787456	-	0	0	0	0	0	sample_needed
+06	Digital Bolex	D16	1	0	-	-	0	0	0	0	0	sample_needed
+06	Digital Bolex	D16M	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	4384x3288	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Air 3s	0	0	-	dng	2	0	0	0	0	unverified
+06	DJI	FC220	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	FC350	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	FC6310	1	0	-	dng	1	0	0	0	0	unverified
+06	DJI	Inspire 3	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mavic 2 Pro	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mavic 3	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mavic 3 Classic	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mavic 3 Pro	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mavic Air	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mavic Air 2	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mavic Air 2S	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mavic Air 3	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mavic Mini 2	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mavic Mini 3	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mavic Mini 3 Pro	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Mini 3 Pro	0	0	-	dng	2	0	0	0	0	unverified
+06	DJI	Osmo Action	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Phantom4 Pro/Pro+	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Pocket	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Zenmuse X5	1	0	-	-	0	0	0	0	0	sample_needed
+06	DJI	Zenmuse X5R	1	0	-	-	0	0	0	0	0	sample_needed
+06	DxO	One	1	0	-	-	0	0	0	0	0	sample_needed
+06	Epson	R-D1	1	0	-	erf	1	0	0	0	0	unverified
+06	Epson	R-D1s	1	0	-	erf	1	0	0	0	0	unverified
+06	Epson	R-D1x	1	0	-	erf	1	0	0	0	0	unverified
+06	Eyedeas	E1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Foculus	531C	1	1	headerless-3840000	-	0	0	0	0	0	sample_needed
+06	Gione	E7	1	0	-	-	0	0	0	0	0	sample_needed
+06	Gione	E7mipi	1	1	headerless-19906560	-	0	0	0	0	0	sample_needed
+06	Gione	E7qcom	1	1	headerless-21233664	-	0	0	0	0	0	sample_needed
+06	GITUP	G3 DUO (16:9 mode only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	GITUP	G3DUO	1	0	-	-	0	0	0	0	0	sample_needed
+06	GITUP	G3DUO 16:9	1	1	headerless-18016000	-	0	0	0	0	0	sample_needed
+06	GITUP	GIT2	1	0	-	-	0	0	0	0	0	sample_needed
+06	GITUP	GIT2 16:9	1	2	headerless-23887872; headerless-23887872	-	0	0	0	0	0	sample_needed
+06	GITUP	GIT2 4:3	1	2	headerless-31850496; headerless-31850496	-	0	0	0	0	0	sample_needed
+06	GITUP	GIT2P	1	0	-	-	0	0	0	0	0	sample_needed
+06	GITUP	GIT2P 16:9	1	2	headerless-24192768; headerless-24192768	-	0	0	0	0	0	sample_needed
+06	GITUP	GIT2P 4:3	1	2	headerless-32257024; headerless-32257024	-	0	0	0	0	0	sample_needed
+06	Google	Pixel	1	0	-	-	0	0	0	0	0	sample_needed
+06	Google	Pixel 2 XL	0	0	-	dng	1	0	0	0	0	unverified
+06	Google	Pixel 3a	1	0	-	dng	1	0	0	0	0	unverified
+06	Google	Pixel 4 XL	1	0	-	dng	1	0	0	0	0	unverified
+06	Google	Pixel 4a	0	0	-	dng	1	0	0	0	0	unverified
+06	Google	Pixel 4a (5G)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Google	Pixel 5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Google	Pixel 6 Pro	1	0	-	dng	1	0	0	0	0	unverified
+06	Google	Pixel 7 Pro	1	0	-	dng	1	0	0	0	0	unverified
+06	Google	Pixel 7a	1	0	-	-	0	0	0	0	0	sample_needed
+06	Google	Pixel 8 Pro	1	0	-	dng	1	0	0	0	0	unverified
+06	Google	Pixel 9 Pro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Google	Pixel 9 Pro Fold	1	0	-	-	0	0	0	0	0	sample_needed
+06	Google	Pixel 9 Pro XL	1	0	-	-	0	0	0	0	0	sample_needed
+06	Google	Pixel XL	1	0	-	-	0	0	0	0	0	sample_needed
+06	GoPro	Fusion	1	0	-	-	0	0	0	0	0	sample_needed
+06	GoPro	HERO10	1	0	-	-	0	0	0	0	0	sample_needed
+06	GoPro	HERO10 Black	0	0	-	gpr	1	0	0	0	0	unverified
+06	GoPro	HERO11	1	0	-	-	0	0	0	0	0	sample_needed
+06	GoPro	HERO11 Black	0	0	-	gpr	1	0	0	0	0	unverified
+06	GoPro	HERO12	1	0	-	-	0	0	0	0	0	sample_needed
+06	GoPro	HERO5	1	0	-	-	0	0	0	0	0	sample_needed
+06	GoPro	HERO5 Black	1	0	-	gpr	1	0	0	0	0	unverified
+06	GoPro	HERO6	1	0	-	-	0	0	0	0	0	sample_needed
+06	GoPro	HERO6 Black	0	0	-	gpr	1	0	0	0	0	unverified
+06	GoPro	HERO7	1	0	-	-	0	0	0	0	0	sample_needed
+06	GoPro	HERO7 Black	0	0	-	gpr	1	0	0	0	0	unverified
+06	GoPro	HERO8	1	0	-	-	0	0	0	0	0	sample_needed
+06	GoPro	HERO8 Black	0	0	-	gpr	1	0	0	0	0	unverified
+06	GoPro	HERO9	1	0	-	-	0	0	0	0	0	sample_needed
+06	GoPro	HERO9 Black	0	0	-	gpr	1	0	0	0	0	unverified
+06	Hasselblad	100-17-Coated5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	100-20-Coated6	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	16-Uncoated	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	16-Uncoated-3FR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	16-Uncoated-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	22-Uncoated	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	22-Uncoated-3FR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	22-Uncoated-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	31-Uncoated	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	31-Uncoated-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	39-Coated	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	39-Coated-3FR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	39-Coated-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	39-Uncoated	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	39-Uncoated-3FR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	39-Uncoated-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	40-Coated	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	40-Coated-3FR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	40-Coated-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	40-Coated5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	40-Coated5-3FR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	40-Coated5-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	50-15-Coated5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	50-15-Coated5-II	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	50-15-Coated5-II-3FR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	50-15-Coated5-II-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	50-Coated	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	50-Coated-3FR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	50-Coated-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	50-Coated5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	50-Coated5-3FR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	50-Coated5-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	60-Coated	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	60-Coated-3FR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	A6D-100c	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	CF-22	1	1	native-4096x5456	-	0	0	0	0	0	sample_needed
+06	Hasselblad	CF-31	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	CF-39	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	CFH	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	CFV	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	CFV II 50C	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	CFV-100c	1	1	native-11904x8842	-	0	0	0	0	0	sample_needed
+06	Hasselblad	CFV-16	1	1	native-4096x4096	-	0	0	0	0	0	sample_needed
+06	Hasselblad	CFV-50	1	1	native-8282x6240	fff	1	0	0	0	0	unverified
+06	Hasselblad	CFV-50c	1	1	native-8374x6304	3fr, fff	2	0	0	0	0	unverified
+06	Hasselblad	H2D-22	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H2D-39	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H3D	0	0	-	3fr	1	0	0	0	0	unverified
+06	Hasselblad	H3D-22	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H3D-31	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H3D-39	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H3DII-22	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H3DII-31	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H3DII-39	1	1	native-7262x5456	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H3DII-50	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H4D	0	0	-	3fr	1	0	0	0	0	unverified
+06	Hasselblad	H4D-31	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H4D-40	1	1	native-7410x5586	fff	1	0	0	0	0	unverified
+06	Hasselblad	H4D-50	1	1	native-8282x6240	fff	1	0	0	0	0	unverified
+06	Hasselblad	H4D-60	1	1	native-9044x6732	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H5D-40	1	1	native-7410x5586	fff	1	0	0	0	0	unverified
+06	Hasselblad	H5D-50	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H5D-50c	1	1	native-8374x6304	fff	1	0	0	0	0	unverified
+06	Hasselblad	H5D-60	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H6D-100c	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	H6D-100cMS	1	1	native-12000x8816	fff	1	0	0	0	0	unverified
+06	Hasselblad	HV	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	L1D-20c (DJI Mavic 2 Pro)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	L1D-20c-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	L2D-20c	0	0	-	dng	1	0	0	0	0	unverified
+06	Hasselblad	L2D-20c-FFF	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	Lunar	1	2	native; native-6048x4024	arw	1	0	0	0	0	unverified
+06	Hasselblad	Lusso	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	Stellar	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	Stellar II	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	True Zoom	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	V96C	1	0	-	-	0	0	0	0	0	sample_needed
+06	Hasselblad	X1D	0	0	-	3fr	1	0	0	0	0	unverified
+06	Hasselblad	X1D II 50C	1	1	native-8384x6304	3fr	1	0	0	0	0	unverified
+06	Hasselblad	X1D-50c	1	1	native-8384x6304	-	0	0	0	0	0	sample_needed
+06	Hasselblad	X2D 100C	0	0	-	3fr, fff	2	0	0	0	0	unverified
+06	Hasselblad	X2D 100C-100c	1	1	native-11904x8842	-	0	0	0	0	0	sample_needed
+06	HTC	10	1	0	-	-	0	0	0	0	0	sample_needed
+06	HTC	MyTouch 4G	1	0	-	-	0	0	0	0	0	sample_needed
+06	HTC	MyTouch4GSlide	1	1	headerless-10782464	-	0	0	0	0	0	sample_needed
+06	HTC	One (A9)	1	0	-	-	0	0	0	0	0	sample_needed
+06	HTC	One (M9)	1	0	-	-	0	0	0	0	0	sample_needed
+06	HTC	One A9	1	0	-	-	0	0	0	0	0	sample_needed
+06	HTC	OneSV	1	1	headerless-6746112	-	0	0	0	0	0	sample_needed
+06	HTC	U12	1	0	-	-	0	0	0	0	0	sample_needed
+06	HTC	UltraPixel	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Honor 20 Pro (YAL-L41)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Honor View 10 (BKL-L09)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Honor View 20 (PCT-L29)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Honor10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Honor20	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Honor6a	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Honor7a pro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Honor8 (FRD-L09)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Honor9	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Mate10 (BLA-L29)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Mate20 Lite (SNE-LX1)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Mate20 Pro (LYA-L29)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	Mate8 (NXT-L29)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	P10 (VTR-L09)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	P10 Lite (WAS-LX1A)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	P10+ (VKY-L09)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	P20 (EML-L09)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	P20 Lite (ANE-LX1)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	P20 Pro (CLT-L29/L09)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	P30 Pro (VOG-L29)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	P8 Lite (PRA-LX1)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Huawei	P9 (EVA-L09/AL00)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ikonoskop	A-Cam dII	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ikonoskop	A-Cam dII Panchromatic	1	0	-	-	0	0	0	0	0	sample_needed
+06	Imacon	Ixpress	1	0	-	-	0	0	0	0	0	sample_needed
+06	Imacon	Ixpress 132C	1	0	-	-	0	0	0	0	0	sample_needed
+06	Imacon	Ixpress 384, 384C (single shot only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Imacon	Ixpress 528C (single shot only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Imacon	Ixpress 96, 96C	1	0	-	-	0	0	0	0	0	sample_needed
+06	IMX135	MipiL	1	1	headerless-16424960	-	0	0	0	0	0	sample_needed
+06	ISG	2020x1520	1	0	-	-	0	0	0	0	0	sample_needed
+06	I_Mobile	I_StyleQ6	1	1	headerless-3763584	-	0	0	0	0	0	sample_needed
+06	JaiPulnix	BB-500CL	1	0	-	-	0	0	0	0	0	sample_needed
+06	JaiPulnix	BB-500GE	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kandao	QooCam 8K	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kinefinity	KineMINI	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kinefinity	KineRAW Mini	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kinefinity	KineRAW S35	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	12MP	1	3	headerless-12241200; headerless-12272756; headerless-18000000	-	0	0	0	0	0	sample_needed
+06	Kodak	C330	1	4	headerless-2247168; headerless-3370752; headerless-4159302; headerless-4162462	-	0	0	0	0	0	sample_needed
+06	Kodak	C603	1	6	headerless-460800; headerless-6163328; headerless-6163328; headerless-6166488; headerless-6166488; headerless-9116448	-	0	0	0	0	0	sample_needed
+06	Kodak	DC120	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DC20	1	2	headerless-124928; headerless-62464	-	0	0	0	0	0	sample_needed
+06	Kodak	DC25	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DC40	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DC50	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS Pro 14	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS Pro 14n	1	1	native	dcr	1	0	0	0	0	unverified
+06	Kodak	DCS Pro 14nx	1	1	native	dcr	1	0	0	0	0	unverified
+06	Kodak	DCS Pro SLR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS Pro SLR/c	1	1	native	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS Pro SLR/n	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS Pro SLRc	0	0	-	dcr	1	0	0	0	0	unverified
+06	Kodak	DCS Pro SLRn	0	0	-	dcr	1	0	0	0	0	unverified
+06	Kodak	DCS200	1	1	headerless-1652736	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS315C	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS330C	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS420	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS46	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS460D	1	1	native-3072x2048	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS460M	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS465	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS520C	1	0	-	tiff	1	0	0	0	0	unverified
+06	Kodak	DCS560C	1	1	native	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS620C	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS620X	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS660C	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS660M	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS720X	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	DCS760C	1	1	native	dcr	1	0	0	0	0	unverified
+06	Kodak	DCS760M	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	EASYSHARE Z1015 IS	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	EasyShare Z981	1	1	native	kdc	1	0	0	0	0	unverified
+06	Kodak	EasyShare Z990	1	2	native; native	kdc	1	0	0	0	0	unverified
+06	Kodak	EOS DCS 3	0	0	-	tif	1	0	0	0	0	unverified
+06	Kodak	EOSDCS1B	1	1	native-3072x2048	-	0	0	0	0	0	sample_needed
+06	Kodak	EOSDCS3C	1	1	native-1280x1024	-	0	0	0	0	0	sample_needed
+06	Kodak	KAI-0340	1	1	headerless-614400	-	0	0	0	0	0	sample_needed
+06	Kodak	NC2000	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	P712	0	0	-	kdc	1	0	0	0	0	unverified
+06	Kodak	P712 ZOOM	1	1	native	-	0	0	0	0	0	sample_needed
+06	Kodak	P850	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	P880	1	0	-	kdc	1	0	0	0	0	unverified
+06	Kodak	PB645C	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	PB645H	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	PB645M	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	PIXPRO AZ901	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	PIXPRO S-1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	ProBack	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	ProBack645	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	Z1015	1	0	-	-	0	0	0	0	0	sample_needed
+06	Kodak	Z980	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	AFi 5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	AFi 54S	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	AFi 6	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	AFi 65S	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	AFi 7	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	AFi 75S	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	AFi-II 10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	AFi-II 10R	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	AFi-II 12	1	0	-	mos	1	0	0	0	0	unverified
+06	Leaf	AFi-II 6	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	AFi-II 7	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus 17	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus 22	1	1	native	mos	1	0	0	0	0	unverified
+06	Leaf	Aptus 54S	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus 65	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus 65S	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus 75	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus 75S	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus-II 10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus-II 10R	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus-II 12	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus-II 12R	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus-II 5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus-II 6	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus-II 7	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Aptus-II 8	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	C-Most	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Cantare	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Cantare XY	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	CatchLight	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	CMost	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Credo 40	1	0	-	iiq	2	0	0	0	0	unverified
+06	Leaf	Credo 50	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Credo 60	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Credo 80	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	DCB-II	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Valeo 11	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Valeo 17	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Valeo 17wi	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Valeo 22	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Valeo 22wi	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Valeo 6	1	0	-	-	0	0	0	0	0	sample_needed
+06	Leaf	Volare	1	0	-	-	0	0	0	0	0	sample_needed
+06	Lenovo	a820	1	1	headerless-15360000	-	0	0	0	0	0	sample_needed
+06	LG	G3	1	0	-	-	0	0	0	0	0	sample_needed
+06	LG	G3FrontMipi	1	1	headerless-2658304	-	0	0	0	0	0	sample_needed
+06	LG	G3FrontQCOM	1	1	headerless-2842624	-	0	0	0	0	0	sample_needed
+06	LG	G3LQCom	1	1	headerless-17326080	-	0	0	0	0	0	sample_needed
+06	LG	G3MipiL	1	1	headerless-16224256	-	0	0	0	0	0	sample_needed
+06	LG	G4	1	1	headerless-19976192	-	0	0	0	0	0	sample_needed
+06	LG	G5 (H850)	1	0	-	-	0	0	0	0	0	sample_needed
+06	LG	G6	1	0	-	-	0	0	0	0	0	sample_needed
+06	LG	LG-D855	1	0	-	-	0	0	0	0	0	sample_needed
+06	LG	V20 (F800K)	1	0	-	-	0	0	0	0	0	sample_needed
+06	LG	V20 (H910)	1	0	-	-	0	0	0	0	0	sample_needed
+06	LG	VS995	1	0	-	-	0	0	0	0	0	sample_needed
+06	Logitech	Fotoman Pixtura	1	0	-	-	0	0	0	0	0	sample_needed
+06	Mamiya	ZD	1	1	native	-	0	0	0	0	0	sample_needed
+06	Matrix	4608x3288	1	0	-	-	0	0	0	0	0	sample_needed
+06	Meizu	MX4	1	1	headerless-41312256	-	0	0	0	0	0	sample_needed
+06	Micron	2010	1	1	headerless-3884928	-	0	0	0	0	0	sample_needed
+06	Microsoft	Lumia 950 XL Dual SIM	1	0	-	-	0	0	0	0	0	sample_needed
+06	Minolta	ALPHA SWEET DIGITAL	1	0	-	mrw	1	0	0	0	0	unverified
+06	Minolta	ALPHA-7 DIGITAL	1	0	-	mrw	1	0	0	0	0	unverified
+06	Minolta	Alpha/Dynax/Maxxum 5D	1	0	-	-	0	0	0	0	0	sample_needed
+06	Minolta	Alpha/Dynax/Maxxum 7D	1	0	-	-	0	0	0	0	0	sample_needed
+06	Minolta	DiMAGE 5	1	1	native	mrw	1	0	0	0	0	unverified
+06	Minolta	DiMAGE 7	1	1	native	-	0	0	0	0	0	sample_needed
+06	Minolta	DiMAGE 7Hi	1	1	native	-	0	0	0	0	0	sample_needed
+06	Minolta	DiMAGE 7i	1	1	native	-	0	0	0	0	0	sample_needed
+06	Minolta	DiMAGE A1	1	1	native	-	0	0	0	0	0	sample_needed
+06	Minolta	DiMAGE A2	1	1	native	mrw	1	0	0	0	0	unverified
+06	Minolta	DiMAGE A200	1	1	native	-	0	0	0	0	0	sample_needed
+06	Minolta	DiMAGE G400	1	0	-	-	0	0	0	0	0	sample_needed
+06	Minolta	DiMAGE G500	1	0	-	-	0	0	0	0	0	sample_needed
+06	Minolta	DiMAGE G530	1	0	-	-	0	0	0	0	0	sample_needed
+06	Minolta	DiMAGE G600	1	0	-	mrw	1	0	0	0	0	unverified
+06	Minolta	DiMAGE Z2	1	1	headerless-5869568	-	0	0	0	0	0	sample_needed
+06	Minolta	Dynax 5D	0	0	-	mrw	1	0	0	0	0	unverified
+06	Minolta	Dynax 7D	0	0	-	mrw	1	0	0	0	0	unverified
+06	Minolta	KD-400Z	1	0	-	-	0	0	0	0	0	sample_needed
+06	Minolta	KD-510Z	1	0	-	-	0	0	0	0	0	sample_needed
+06	Minolta	Maxxum 7D	0	0	-	mrw	1	0	0	0	0	unverified
+06	Minolta	RD175	1	1	headerless-1138688	-	0	0	0	0	0	sample_needed
+06	Minolta	RD175 / Agfa ActionCam	1	0	-	-	0	0	0	0	0	sample_needed
+06	Motorola	Moto G (5S)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Motorola	Moto G7 Play	1	0	-	-	0	0	0	0	0	sample_needed
+06	Motorola	PIXL	1	0	-	-	0	0	0	0	0	sample_needed
+06	NGM	ForwardArt	1	1	headerless-9830400	-	0	0	0	0	0	sample_needed
+06	Nokia	1200x1600	1	0	-	-	0	0	0	0	0	sample_needed
+06	Nokia	7 Plus	1	0	-	-	0	0	0	0	0	sample_needed
+06	Nokia	8.3 5G	1	0	-	-	0	0	0	0	0	sample_needed
+06	Nokia	9	1	0	-	-	0	0	0	0	0	sample_needed
+06	Nokia	Lumia 1020	1	0	-	-	0	0	0	0	0	sample_needed
+06	Nokia	Lumia 1520	1	0	-	-	0	0	0	0	0	sample_needed
+06	Nokia	Lumia 930	1	0	-	-	0	0	0	0	0	sample_needed
+06	Nokia	Lumia 950 XL	1	0	-	-	0	0	0	0	0	sample_needed
+06	Nokia	N95	1	0	-	-	0	0	0	0	0	sample_needed
+06	Nokia	X2	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	AIR A01	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	AIR-A01	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C-3030Z	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C-350Z	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C-5050Z	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C-5060WZ	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C-7000Z	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C-7070WZ	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C-70Z / C-7000Z	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C-740UZ	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C-770UZ	1	1	headerless-5939200	-	0	0	0	0	0	sample_needed
+06	Olympus	C-8080WZ	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C3030Z	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C5060WZ	0	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	C7070WZ	0	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	C70Z,C7000Z	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C740UZ	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	C770UZ	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	E-1	1	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	E-10	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-20 / E-20N / E-20P	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	E-20,E-20N,E-20P	1	1	native	-	0	0	0	0	0	sample_needed
+06	Olympus	E-3	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-30	1	1	native	-	0	0	0	0	0	sample_needed
+06	Olympus	E-300	1	1	native-3360x2504	orf	1	0	0	0	0	unverified
+06	Olympus	E-330	1	1	native-3280x2450	orf	1	0	0	0	0	unverified
+06	Olympus	E-400	1	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	E-410	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-420	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-450	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-5	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-500	1	2	native; native-3360x2504	orf	1	0	0	0	0	unverified
+06	Olympus	E-510	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-520	1	1	native	-	0	0	0	0	0	sample_needed
+06	Olympus	E-600	1	1	native	-	0	0	0	0	0	sample_needed
+06	Olympus	E-620	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-M1	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-M1 Mark II	1	1	native	-	0	0	0	0	0	sample_needed
+06	Olympus	E-M1 Mark III	1	1	native	-	0	0	0	0	0	sample_needed
+06	Olympus	E-M10	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-M10 Mark II	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-M10 Mark III	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-M10 Mark IV	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-M10MarkIIIS	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-M10_M2	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	E-M10_M3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	E-M10_M4	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	E-M1MarkII	0	0	-	orf, ori	3	0	0	0	0	unverified
+06	Olympus	E-M1MarkIII	0	0	-	orf, ori	4	0	0	0	0	unverified
+06	Olympus	E-M1X	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-M1_M2	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	E-M1_M3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	E-M5	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-M5 Mark II	1	2	native; native-9280x6932	orf	2	0	0	0	0	unverified
+06	Olympus	E-M5 Mark III	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-M5_M2	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	E-M5_M3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	E-P1	1	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	E-P2	1	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	E-P3	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-P5	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-P7	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-PL1	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-PL10	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-PL1s	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	E-PL2	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-PL3	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-PL5	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-PL6	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-PL7	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-PL8	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-PL9	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-PM1	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	E-PM2	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	OM-1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	OM-1 Mark II	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	OM-3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	OM-5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	OM-5MarkII	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	Pen-F	1	1	native	orf	2	0	0	0	0	unverified
+06	Olympus	SH-2	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	SH-3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	SP-3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	SP-310	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	SP-320	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	SP-350	1	1	native	-	0	0	0	0	0	sample_needed
+06	Olympus	SP-500UZ	1	1	native	-	0	0	0	0	0	sample_needed
+06	Olympus	SP-510UZ	1	1	native	-	0	0	0	0	0	sample_needed
+06	Olympus	SP-550UZ	1	1	native	-	0	0	0	0	0	sample_needed
+06	Olympus	SP-560UZ	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	SP-565UZ	1	1	native	-	0	0	0	0	0	sample_needed
+06	Olympus	SP-570UZ	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	SP310	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	SP320	1	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	SP510UZ	0	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	SP550UZ	0	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	SP560UZ	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	SP565UZ	0	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	SP570UZ	0	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	Stylus 1s	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	Stylus1	0	0	-	orf	1	0	0	0	0	unverified
+06	Olympus	STYLUS1,1s	1	4	native; native; native-4000x2992; native-4000x2992	-	0	0	0	0	0	sample_needed
+06	Olympus	TG-	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	TG-4	1	2	native; native-4640x3472	orf	1	0	0	0	0	unverified
+06	Olympus	TG-5	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	TG-6	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	TG-7	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	X200 / D-560Z / C-350Z	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	X200,D560Z,C350Z	1	0	-	-	0	0	0	0	0	sample_needed
+06	Olympus	XZ-1	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	XZ-10	1	1	native	orf	1	0	0	0	0	unverified
+06	Olympus	XZ-2	1	1	native	orf	1	0	0	0	0	unverified
+06	OM	OM-1	0	0	-	orf	3	0	0	0	0	unverified
+06	OM	OM-1 Mark II	0	0	-	orf	3	0	0	0	0	unverified
+06	OM	OM-3	0	0	-	orf, ori	6	0	0	0	0	unverified
+06	OM	OM-5	0	0	-	orf	3	0	0	0	0	unverified
+06	OM	OM-5 Mark II	0	0	-	orf, ori	4	0	0	0	0	unverified
+06	OM	PEN	0	0	-	orf, ori	4	0	0	0	0	unverified
+06	OM	TG-7	0	0	-	orf	1	0	0	0	0	unverified
+06	OM Digital	OM-1	1	1	native	-	0	0	0	0	0	sample_needed
+06	OM Digital	OM-1MarkII	1	0	-	-	0	0	0	0	0	sample_needed
+06	OM Digital	OM-3	1	0	-	-	0	0	0	0	0	sample_needed
+06	OM Digital	OM-5	1	1	native	-	0	0	0	0	0	sample_needed
+06	OM Digital	OM-5MarkII	1	0	-	-	0	0	0	0	0	sample_needed
+06	OM Digital	Solutions OM-1	1	0	-	-	0	0	0	0	0	sample_needed
+06	OM Digital	Solutions OM-1 Mark II	1	0	-	-	0	0	0	0	0	sample_needed
+06	OM Digital	Solutions OM-5	1	0	-	-	0	0	0	0	0	sample_needed
+06	OM Digital	TG-7	1	1	native	-	0	0	0	0	0	sample_needed
+06	OmniVision	13860	1	0	-	-	0	0	0	0	0	sample_needed
+06	OmniVision	4688	1	3	headerless-5364240; headerless-5664912; headerless-5664912	-	0	0	0	0	0	sample_needed
+06	OmniVision	OmniVison	1	0	-	-	0	0	0	0	0	sample_needed
+06	OmniVision	OV5647	1	0	-	-	0	0	0	0	0	sample_needed
+06	OmniVision	OV5648	1	1	headerless-6299648	-	0	0	0	0	0	sample_needed
+06	OmniVision	OV56482	1	1	headerless-6721536	-	0	0	0	0	0	sample_needed
+06	OmniVision	OV8850	1	1	headerless-15967488	-	0	0	0	0	0	sample_needed
+06	OmniVision	UltraPixel1	1	1	headerless-5107712	-	0	0	0	0	0	sample_needed
+06	OmniVision	UltraPixel2	1	1	headerless-5382640	-	0	0	0	0	0	sample_needed
+06	OnePlus	6 (A6003)	1	0	-	-	0	0	0	0	0	sample_needed
+06	OnePlus	6T	1	0	-	-	0	0	0	0	0	sample_needed
+06	OnePlus	7 Pro (GM1913)	1	0	-	-	0	0	0	0	0	sample_needed
+06	OnePlus	8 Pro (IN2023)	1	0	-	-	0	0	0	0	0	sample_needed
+06	OnePlus	A3303	1	0	-	-	0	0	0	0	0	sample_needed
+06	OnePlus	A5000	1	0	-	-	0	0	0	0	0	sample_needed
+06	OnePlus	One	1	0	-	-	0	0	0	0	0	sample_needed
+06	OV	13860	1	1	headerless-26357760	-	0	0	0	0	0	sample_needed
+06	Panasonic	AG-GH4	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-FZ1000 II / FZ1000M2 / DC-FZ10002	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-FZ10002	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-FZ1000M2	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-FZ45	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-FZ80	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-FZ80 / FZ81 / FZ82 / FZ83 / FZ85	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-FZ82	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-FZ83	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-G100	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-G100 / G110	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-G100D	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-G110	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-G9	1	1	native-10480x7794	rw2	4	0	0	0	0	unverified
+06	Panasonic	DC-G9 Mark II	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-G90	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-G90 / G95 / G91 / G99	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-G91	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-G95	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-G95D	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-G97	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-G9M2	1	1	native-11560x8680	rw2	2	0	0	0	0	unverified
+06	Panasonic	DC-GF10	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-GF10 / GF90	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-GH5	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-GH5 Mark II	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-GH5M2	1	1	native	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-GH5S	1	1	native-iso800	rw2	4	0	0	0	0	unverified
+06	Panasonic	DC-GH6	1	1	native-11560x8680	rw2	2	0	0	0	0	unverified
+06	Panasonic	DC-GH7	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-GX7MK3	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-GX800	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-GX800 / GX850, DC-GF9	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-GX850	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-GX880	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-GX9	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-GX9 / GX7mkIII	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-L10	0	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DC-LX100M2	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DC-S1	1	1	native	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-S1H	1	1	native	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-S1M2	1	1	native	rw2	2	0	0	0	0	unverified
+06	Panasonic	DC-S1M2ES	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-S1R	1	2	native; native-8448x5632	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-S1RM2	1	1	native-14bit	rw2	3	0	0	0	0	unverified
+06	Panasonic	DC-S5	1	1	native	rw2	2	0	0	0	0	unverified
+06	Panasonic	DC-S5 MkII	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-S5D	1	1	native-14bit	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-S5M2	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-S5M2X	1	0	-	rw2	2	0	0	0	0	unverified
+06	Panasonic	DC-S9	1	0	-	rw2	3	0	0	0	0	unverified
+06	Panasonic	DC-TZ200	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-TZ202	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-TZ220D	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-TZ90	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-TZ91	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-TZ95	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-TZ95D	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-TZ96	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-ZS200 / ZS220, DC-TZ200 / TZ202 / TZ220, DC-TX2	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-ZS200D	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-ZS200D / ZS220D, DC-TZ200D / TZ202D / TZ220D	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-ZS300	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DC-ZS70, DC-TZ90 / TZ91 / TZ92 / TZ93	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DC-ZS80, DC-TZ95 / TZ96 / TZ97	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-CM1	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-FX150	1	2	native-4508x2962; native-4508x3330	rw2	3	0	0	0	0	unverified
+06	Panasonic	DMC-FX150 / FX180	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-FZ100	1	0	-	rw2	2	0	0	0	0	unverified
+06	Panasonic	DMC-FZ1000	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-FZ150	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-FZ18	1	1	native-3330x2463	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-FZ200	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-FZ2000	1	1	native-iso80	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-FZ2000 / FZ2500 / FZH1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-FZ2500	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-FZ28	1	1	native-3724x2450	rw2	3	0	0	0	0	unverified
+06	Panasonic	DMC-FZ30	1	1	native-3304x2458	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-FZ300	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-FZ300 / FZ330	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-FZ330	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-FZ35	0	0	-	rw2	3	0	0	0	0	unverified
+06	Panasonic	DMC-FZ35 / FZ38	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-FZ38	1	2	native-4060x3018; native-4060x3018	rw2	3	0	0	0	0	unverified
+06	Panasonic	DMC-FZ40 / FZ42 / FZ45	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-FZ45	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-FZ50	1	1	native-3690x2751	raw	3	0	0	0	0	unverified
+06	Panasonic	DMC-FZ70	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-FZ70 / FZ72	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-FZ72	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-FZ8	1	1	native-3130x2319	raw	1	0	0	0	0	unverified
+06	Panasonic	DMC-G1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-G10	1	1	native	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-G2	1	1	native	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-G3	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-G5	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-G6	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-G7	0	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-G7 / G70	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-G70	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-G8	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-G8 / G80 / G81 / G85	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-G80	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-G81	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-G85	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-GF1	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-GF2	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-GF3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-GF5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-GF6	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-GF7	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-GF8	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-GH1	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-GH2	1	1	native	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-GH3	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-GH4	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-GM1	0	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-GM1s	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-GM5	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-GX1	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-GX7	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-GX7MK2	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-GX8	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-GX80	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-GX80 / GX85, DMC-GX7mkII	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-GX85	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-L1	1	1	native-3177x2367	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-L10	1	2	native; native-3710x2751	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-LC1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-LF1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-LX1	1	1	native-3880x2170	raw	1	0	0	0	0	unverified
+06	Panasonic	DMC-LX10	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-LX100	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-LX15	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-LX2	1	1	native-4290x2391	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-LX3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-LX5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-LX7	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-LX9 / LX10 / LX15	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-TX1	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-TZ100	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-TZ101	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-TZ110	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-TZ60	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-TZ61	1	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-TZ70	0	0	-	rw2	4	0	0	0	0	unverified
+06	Panasonic	DMC-TZ71	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-TZ80	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-TZ81	1	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-ZS100	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-ZS100 / ZS110, DMC-TZ100 / TZ101 / TZ110, DMC-TX1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-ZS40	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-ZS40, DMC-TZ60 / TZ61	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-ZS50, DMC-TZ70 / TZ71	1	0	-	-	0	0	0	0	0	sample_needed
+06	Panasonic	DMC-ZS60	0	0	-	rw2	1	0	0	0	0	unverified
+06	Panasonic	DMC-ZS60, DMC-TZ80 / TZ81 / TZ82 / TZ85	1	0	-	-	0	0	0	0	0	sample_needed
+06	Parrot	Anafi	1	0	-	dng	1	0	0	0	0	unverified
+06	Parrot	Bebop 2	1	0	-	dng	1	0	0	0	0	unverified
+06	Parrot	Bebop Drone	1	0	-	dng	1	0	0	0	0	unverified
+06	Pentax	*ist D	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	*ist DL	1	1	native	-	0	0	0	0	0	sample_needed
+06	Pentax	*ist DL2	1	1	native	-	0	0	0	0	0	sample_needed
+06	Pentax	*ist DS	1	2	native; native-3040x2024	-	0	0	0	0	0	sample_needed
+06	Pentax	*ist DS2	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	645D	1	2	dng-7424x5552; native-7424x5552	dng, pef	2	0	0	0	0	unverified
+06	Pentax	645Z	1	0	-	dng, pef	2	0	0	0	0	unverified
+06	Pentax	GR III	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	GR IIIx	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	GX-10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	GX-1L	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	GX-1S	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	GX-20	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	GX10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	GX20	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	ist D	0	0	-	pef	1	0	0	0	0	unverified
+06	Pentax	ist DL	0	0	-	pef	1	0	0	0	0	unverified
+06	Pentax	ist DS	0	0	-	pef	1	0	0	0	0	unverified
+06	Pentax	K-01	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	K-1	1	2	native; native-7392x4950	dng, pef	4	0	0	0	0	unverified
+06	Pentax	K-1 Mark II	1	3	native; native-4832x3238; native-7392x4950	dng, pef	4	0	0	0	0	unverified
+06	Pentax	K-3	1	2	native; native-6080x4032	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K-3 II	1	2	native; native-6080x4032	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K-3 III	0	0	-	pef	3	0	0	0	0	unverified
+06	Pentax	K-3 III Monochrome	0	0	-	pef	1	0	0	0	0	unverified
+06	Pentax	K-3 Mark II	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	K-3 Mark III	1	3	native; native-6304x4224; native-6304x4224	-	0	0	0	0	0	sample_needed
+06	Pentax	K-3 Mark III Monochrome	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	K-30	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	K-5	1	3	dng-4992x3284; native; native-4992x3284	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K-5 II	1	2	dng-4992x3284; native-4992x3284	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K-5 II s	1	2	dng-4992x3284; native-4992x3284	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K-5 IIs	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	K-50	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	K-500	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	K-7	1	2	dng-4736x3136; native-4736x3136	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K-70	1	3	native; native-6080x4064; native-6080x4064	dng, pef	3	0	0	0	0	unverified
+06	Pentax	K-r	1	2	dng-4352x2868; native-4352x2868	pef	1	0	0	0	0	unverified
+06	Pentax	K-S1	1	0	-	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K-S2	1	0	-	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K-x	1	2	dng-4352x2868; native-4352x2868	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	K100D	1	1	native	pef	1	0	0	0	0	unverified
+06	Pentax	K100D Super	1	1	native	pef	1	0	0	0	0	unverified
+06	Pentax	K10D	1	2	dng-3936x2624; native-3936x2624	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K110D	1	0	-	pef	1	0	0	0	0	unverified
+06	Pentax	K2000	1	2	native-3936x2624; native-3936x2624	pef	1	0	0	0	0	unverified
+06	Pentax	K2000/K-m	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	K200D	1	2	dng-3936x2624; native-3936x2624	dng, pef	2	0	0	0	0	unverified
+06	Pentax	K20D	1	2	dng-4864x3136; native-4864x3136	dng, pef	2	0	0	0	0	unverified
+06	Pentax	KF	1	3	native; native-6080x4064; native-6080x4064	pef	1	0	0	0	0	unverified
+06	Pentax	KP	1	1	native-6112x4060	dng, pef	2	0	0	0	0	unverified
+06	Pentax	MX-1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	Optio 33WR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	Optio 33WR (secret menu or hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	Optio 750Z	1	1	headerless-10702848	-	0	0	0	0	0	sample_needed
+06	Pentax	Optio 750Z (secret menu or hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	Optio S	1	1	headerless-4841984	-	0	0	0	0	0	sample_needed
+06	Pentax	Optio S (secret menu or hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	Optio S V1.01	1	1	headerless-3178560	-	0	0	0	0	0	sample_needed
+06	Pentax	Optio S4	1	2	headerless-6114240; headerless-6114240	-	0	0	0	0	0	sample_needed
+06	Pentax	Optio S4 (secret menu or hack)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	Q	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	Q-S1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	Q10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	Q7	1	0	-	-	0	0	0	0	0	sample_needed
+06	Pentax	QS-1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	Achromatic+	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	H 10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	H 20	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	H 25	1	1	native	iiq	2	0	0	0	0	unverified
+06	Phase One	IQ140	1	0	-	iiq	4	0	0	0	0	unverified
+06	Phase One	IQ150	1	0	-	iiq	1	0	0	0	0	unverified
+06	Phase One	IQ160	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	IQ180	1	0	-	iiq	1	0	0	0	0	unverified
+06	Phase One	IQ180 IR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	IQ250	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	IQ260	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	IQ260 Achromatic	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	IQ280	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	IQ3 100MP	1	0	-	iiq	3	0	0	0	0	unverified
+06	Phase One	IQ3 100MP Trichr	1	0	-	iiq	1	0	0	0	0	unverified
+06	Phase One	IQ3 100MP Trichromatic	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	IQ3 50MP	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	IQ3 60MP	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	IQ3 80MP	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	IQ4 150MP	1	0	-	iiq	2	0	0	0	0	unverified
+06	Phase One	iXM-100	0	0	-	iiq	2	0	0	0	0	unverified
+06	Phase One	iXM-RS150F	0	0	-	iiq	1	0	0	0	0	unverified
+06	Phase One	iXU-RS1000 NIR	0	0	-	iiq	1	0	0	0	0	unverified
+06	Phase One	iXU180	0	0	-	iiq	1	0	0	0	0	unverified
+06	Phase One	LightPhase	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	P 20	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	P 20+	1	1	native	-	0	0	0	0	0	sample_needed
+06	Phase One	P 21	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	P 25	1	1	native	-	0	0	0	0	0	sample_needed
+06	Phase One	P 25+	1	1	native	-	0	0	0	0	0	sample_needed
+06	Phase One	P 30	1	1	native	-	0	0	0	0	0	sample_needed
+06	Phase One	P 30+	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	P 40+	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	P 45	1	1	native	-	0	0	0	0	0	sample_needed
+06	Phase One	P 45+	1	1	native	-	0	0	0	0	0	sample_needed
+06	Phase One	P 65	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	P 65+	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	P2	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	P20	0	0	-	iiq	2	0	0	0	0	unverified
+06	Phase One	P21+	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	P25	0	0	-	iiq	2	0	0	0	0	unverified
+06	Phase One	P25+	0	0	-	iiq	2	0	0	0	0	unverified
+06	Phase One	P30	0	0	-	iiq	1	0	0	0	0	unverified
+06	Phase One	P40	1	0	-	-	0	0	0	0	0	sample_needed
+06	Phase One	P40+	0	0	-	iiq	1	0	0	0	0	unverified
+06	Phase One	P45+	0	0	-	iiq	2	0	0	0	0	unverified
+06	Phase One	P65	0	0	-	iiq	2	0	0	0	0	unverified
+06	Photron	BC2-HD	1	2	headerless-4147200; headerless-4151666	-	0	0	0	0	0	sample_needed
+06	Pixelink	A782	1	1	headerless-13248000	-	0	0	0	0	0	sample_needed
+06	Polaroid	x530	1	0	-	-	0	0	0	0	0	sample_needed
+06	PtGrey	GRAS-50S5C	1	0	-	-	0	0	0	0	0	sample_needed
+06	RaspberryPi	Camera	1	0	-	-	0	0	0	0	0	sample_needed
+06	RaspberryPi	Camera V2	1	0	-	-	0	0	0	0	0	sample_needed
+06	RaspberryPi	HQ Camera	1	0	-	-	0	0	0	0	0	sample_needed
+06	RaspberryPi	ov5647	1	0	-	-	0	0	0	0	0	sample_needed
+06	RaspberryPi	RP_imx	1	0	-	-	0	0	0	0	0	sample_needed
+06	RaspberryPi	RP_imx477	1	0	-	-	0	0	0	0	0	sample_needed
+06	Realme	3 Pro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Red	One	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	Caplio GX100	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	Caplio GX200	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR A12 50mm F2.5 MACRO	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR Digital	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR DIGITAL 2	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR DIGITAL 3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR DIGITAL 4	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR Digital II	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR Digital III	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR Digital IV	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR II	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR III	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR IIIx	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GR IV Monochrome	0	0	-	dng	1	0	0	0	0	unverified
+06	Ricoh	GX200	1	1	dng-4096x3014	-	0	0	0	0	0	sample_needed
+06	Ricoh	GXR A12 28mm	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GXR A12 50mm	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GXR A16	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GXR GR Lens A12 28mm F2.5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GXR GR Lens A12 50mm F2.5 Macro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GXR Mount A12	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GXR P10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GXR Ricoh Lens A16 24-85mm F3.5-5.5	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GXR Ricoh Lens P10 28-300 mm F3.5-5.6 VC	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GXR Ricoh Lens S10 24-72mm F2.5-4.4 VC	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	GXR S10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Ricoh	S10 24-72mm F2.5-4.4 VC	1	0	-	-	0	0	0	0	0	sample_needed
+06	Rollei	d530flex	1	0	-	-	0	0	0	0	0	sample_needed
+06	RoverShot	3320af	1	1	headerless-6291456	-	0	0	0	0	0	sample_needed
+06	Samsung	EK-GN120	1	1	native-5546x3714	srw	1	0	0	0	0	unverified
+06	Samsung	EX1	1	2	native; native-3688x2780	srw	1	0	0	0	0	unverified
+06	Samsung	EX1 / TL500	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	EX2F	1	1	native-4176x3058	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy Nexus	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy Note 9	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy Note 9 Rear Camera	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy NX (EK-GN120)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S10 (SM-G973F)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S10+ (SM-G975U)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S22 Ultra (SM-S908B)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S23 Ultra	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S23+	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S25	0	0	-	dng	1	0	0	0	0	unverified
+06	Samsung	Galaxy S3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S6	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S6 (SM-G920F)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S7	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S7 Edge	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S8	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S8 (SM-G950U)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S9	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S9 (SM-G960F)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	Galaxy S9+ (SM-G965U / 965F)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	GX-1L	1	0	-	pef	1	0	0	0	0	unverified
+06	Samsung	GX-1S	1	0	-	pef	1	0	0	0	0	unverified
+06	Samsung	GX10	1	1	dng-3936x2624	-	0	0	0	0	0	sample_needed
+06	Samsung	GX20	1	1	dng-4864x3136	-	0	0	0	0	0	sample_needed
+06	Samsung	NX mini	1	2	native; native-5664x3710	srw	1	0	0	0	0	unverified
+06	Samsung	NX mini / NXF1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	NX1	1	1	native-14bit	srw	1	0	0	0	0	unverified
+06	Samsung	NX10	1	2	native; native-4704x3124	srw	1	0	0	0	0	unverified
+06	Samsung	NX100	1	2	native; native-4704x3124	-	0	0	0	0	0	sample_needed
+06	Samsung	NX1000	1	2	native; native-5632x3720	srw	1	0	0	0	0	unverified
+06	Samsung	NX11	1	2	native; native-4704x3124	srw	1	0	0	0	0	unverified
+06	Samsung	NX1100	1	2	native; native-5632x3720	srw	1	0	0	0	0	unverified
+06	Samsung	NX2	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	NX20	1	2	native; native-5632x3720	srw	1	0	0	0	0	unverified
+06	Samsung	NX200	1	2	native; native-5632x3720	srw	1	0	0	0	0	unverified
+06	Samsung	NX2000	1	1	native-5536x3714	srw	1	0	0	0	0	unverified
+06	Samsung	NX210	1	2	native; native-5632x3720	srw	1	0	0	0	0	unverified
+06	Samsung	NX30	1	1	native-5546x3714	srw	1	0	0	0	0	unverified
+06	Samsung	NX300	1	1	native-5546x3714	srw	1	0	0	0	0	unverified
+06	Samsung	NX3000	1	1	native-5600x3714	srw	1	0	0	0	0	unverified
+06	Samsung	NX300M	1	1	native-5546x3714	-	0	0	0	0	0	sample_needed
+06	Samsung	NX3300	1	1	native-5600x3714	srw	1	0	0	0	0	unverified
+06	Samsung	NX5	1	2	native; native-4704x3124	srw	1	0	0	0	0	unverified
+06	Samsung	NX500	1	2	native-12bit; native-14bit	srw	2	0	0	0	0	unverified
+06	Samsung	Pro815	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	S24	0	0	-	dng	3	0	0	0	0	unverified
+06	Samsung	S3	1	1	headerless-1540857	-	0	0	0	0	0	sample_needed
+06	Samsung	S85	1	2	headerless-16098048; headerless-16215552	-	0	0	0	0	0	sample_needed
+06	Samsung	S85 (hacked)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	S850 (hacked)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	SAMSUNG-SM-G930A	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	SM-G930T	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	SM-G950U	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	WB2000	1	2	native; native-3728x2781	srw	1	0	0	0	0	unverified
+06	Samsung	WB2000 / TL350	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	WB5000	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	WB5000 / HZ25W	1	0	-	-	0	0	0	0	0	sample_needed
+06	Samsung	WB550	1	3	headerless-20487168; headerless-24000000; headerless-24000000	-	0	0	0	0	0	sample_needed
+06	Samsung	WB550 / WB560 / HZ15W	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sarnoff	4096x5440	1	0	-	-	0	0	0	0	0	sample_needed
+06	Seitz	6x17	1	0	-	-	0	0	0	0	0	sample_needed
+06	Seitz	Roundshot D2X	1	0	-	-	0	0	0	0	0	sample_needed
+06	Seitz	Roundshot D2Xs	1	0	-	-	0	0	0	0	0	sample_needed
+06	Seitz	Roundshot D3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	DP	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	dp0 Quattro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	dp0 Quattro (DNG only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	DP1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	DP1 Merrill	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	dp1 Quattro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	dp1 Quattro (DNG only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	DP1S	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	DP1X	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	DP2	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	DP2 Merrill	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	dp2 Quattro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	dp2 Quattro (DNG only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	DP2S	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	DP2X	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	DP3 Merrill	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	dp3 Quattro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	dp3 Quattro (DNG only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	fp	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	fp L	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	sd Quattro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	sd Quattro (DNG only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	sd Quattro H	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	sd Quattro H (DNG only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	SD1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	SD1 Merrill	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	SD10	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	SD10 (raw decode only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	SD14	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	SD14 (raw decode only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	SD15	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	SD15 (raw decode only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	SD9	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	SD9 (raw decode only)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sigma	SIGMA fp	0	0	-	dng	7	0	0	0	0	unverified
+06	Sinar	3072x2048 (Sinarback 23)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sinar	4080x4080 (Sinarback 44)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sinar	4080x5440	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sinar	eMotion 22	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sinar	eMotion 54	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sinar	eMotion 75	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sinar	eSpirit 65	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sinar	eVolution 75	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sinar	Sinar	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sinar	Sinarback 54	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sinar	Sinarback eVolution 75	0	0	-	sti	1	0	0	0	0	unverified
+06	Sinar	Sinarback eVolution 75, Sinar p3 / f3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Sinar	STI format	1	0	-	-	0	0	0	0	0	sample_needed
+06	Skydio	2+	1	0	-	-	0	0	0	0	0	sample_needed
+06	SMaL	Ultra-Pocket 3	1	0	-	-	0	0	0	0	0	sample_needed
+06	SMaL	Ultra-Pocket 4	1	0	-	-	0	0	0	0	0	sample_needed
+06	SMaL	Ultra-Pocket 5	1	0	-	-	0	0	0	0	0	sample_needed
+06	ST Micro	STV680 VGA	1	1	headerless-311696	-	0	0	0	0	0	sample_needed
+06	STV680	VGA	1	0	-	-	0	0	0	0	0	sample_needed
+06	SVS	SVS625CL	1	0	-	-	0	0	0	0	0	sample_needed
+06	THL	5000	1	1	headerless-26023936	-	0	0	0	0	0	sample_needed
+06	Vivo	X51 5G (V2006)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	12S Ultra (2203121C)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	13 Pro (2210132G)	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	FIMI X8SE	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	HM NOTE 1LTE	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	MI 8	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	MI 9 Lite	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	MI MAX	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	MI3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	MI3wMipi	1	1	headerless-2969600	-	0	0	0	0	0	sample_needed
+06	Xiaomi	MI3wQCOM	1	1	headerless-3170304	-	0	0	0	0	0	sample_needed
+06	Xiaomi	POCO M3	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	RedMi Note 8T	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	RedMi Note3 Pro	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	RedMi Note7	1	0	-	-	0	0	0	0	0	sample_needed
+06	Xiaomi	RedmiNote3Pro	1	1	headerless-20389888	-	0	0	0	0	0	sample_needed
+06	Xiaoyi	YDXJ 2	0	0	-	dng	1	0	0	0	0	unverified
+06	Xiaoyi	YIAC 3	0	0	-	dng	1	0	0	0	0	unverified
+06	Xperia	L	1	1	headerless-10788864	-	0	0	0	0	0	sample_needed
+06	YI	M1	1	0	-	-	0	0	0	0	0	sample_needed
+06	YI	YDXJ 2	1	0	-	-	0	0	0	0	0	sample_needed
+06	YI	YIAC 3	1	0	-	-	0	0	0	0	0	sample_needed
+06	YI	YIAC3 (YI 4k)	1	0	-	-	0	0	0	0	0	sample_needed
+06	YUNEEC	CGO3	1	0	-	-	0	0	0	0	0	sample_needed
+06	YUNEEC	CGO3P	1	0	-	-	0	0	0	0	0	sample_needed
+06	YUNEEC	CGO4	1	0	-	-	0	0	0	0	0	sample_needed
+06	Zeiss	ZX1	1	0	-	-	0	0	0	0	0	sample_needed
+06	Zenit	M	1	0	-	-	0	0	0	0	0	sample_needed

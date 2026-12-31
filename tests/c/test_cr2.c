@@ -87,18 +87,116 @@ static void test_optional_metadata(lamaraw_context ctx, uint8_t *bytes, size_t n
     }
     bytes[off] = saved;
 }
+static void put16(uint8_t *p, uint16_t v) {
+    p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8);
+}
+static void put32(uint8_t *p, uint32_t v) {
+    for (unsigned i = 0; i < 4; ++i) p[i] = (uint8_t)(v >> (8 * i));
+}
+/* The primary IFD is authoritative even when another slice-tagged IFD follows.
+ * Append a structurally valid but non-JPEG secondary strip; it must not win. */
+static void test_primary_ifd(lamaraw_context ctx, const uint8_t *bytes, size_t n,
+                             uint8_t *out, size_t len, uint64_t truth) {
+    size_t raw = get32(bytes + 12);
+    if (!raw || raw > n || n - raw < 2) { expect(0, "primary fixture pointer"); return; }
+    size_t span = 2 + 12 * (size_t)get16(bytes + raw) + 4;
+    if (span > n - raw || n > UINT32_MAX - span) { expect(0, "primary fixture extent"); return; }
+    uint8_t *copy = (uint8_t *)malloc(n + span);
+    if (!copy) { expect(0, "primary test allocation"); return; }
+    memcpy(copy, bytes, n);
+    memcpy(copy + n, bytes + raw, span);
+    put32(copy + raw + span - 4, (uint32_t)n);
+    size_t so = find_tag(copy, n + span, n, 273);
+    expect(so != 0, "secondary strip tag");
+    if (so) {
+        put32(copy + so + 8, 0);
+        lamaraw_file f = lamaraw_open_memory(ctx, copy, n + span);
+        expect(f && lamaraw_decode(f, 0, 0, 0, 0, out, len) == 0 &&
+                   hash_bytes(out, len) == truth && lamaraw_check_trap() == 0,
+               "primary IFD not secondary strip");
+        if (f) lamaraw_file_destroy(f);
+    }
+    put32(copy + 12, UINT32_MAX);
+    lamaraw_file bad = lamaraw_open_memory(ctx, copy, n + span);
+    expect(!bad && lamaraw_check_trap() == 0, "invalid primary IFD rejected");
+    if (bad) lamaraw_file_destroy(bad);
+    free(copy);
+}
+/* Independent byte fixtures for each new layout, plus wrong length/version.
+ * Reuse the valid mosaic but append metadata separately from its payload. */
+static void test_color_layouts(lamaraw_context ctx, const uint8_t *bytes, size_t n) {
+    static const struct { uint16_t type, count, ver, wb, bl, white; } cases[] = {
+        {3,582,1164,0x19,0xa6,0}, {3,692,3,0x3f,0xe7,0},
+        {3,1250,6,0x3f,0x2cb,0x2d0}, {3,1337,7,0x3f,0x2cb,0x2d0},
+        {3,1312,10,0x3f,0x1f8,0x1fd}, {3,1353,14,0x3f,0x22c,0x231},
+        {7,5120,65533,0x47,0x108,0}
+    };
+    size_t exif = find_tag(bytes, n, get32(bytes + 4), 34665);
+    size_t note = exif ? find_tag(bytes, n, get32(bytes + exif + 8), 37500) : 0;
+    size_t color = note ? find_tag(bytes, n, get32(bytes + note + 8), 0x4001) : 0;
+    size_t cfa = find_tag(bytes, n, get32(bytes + 12), 50656);
+    if (!color || !cfa || n > UINT32_MAX - 5120) { expect(0, "layout fixture tags"); return; }
+    uint8_t *copy = (uint8_t *)calloc(n + 5120, 1);
+    if (!copy) { expect(0, "layout test allocation"); return; }
+    memcpy(copy, bytes, n);
+    put32(copy + color + 8, (uint32_t)n);
+    /* File tag 3 is GBRG, and tag 4 is GRBG. */
+    for (uint16_t tag = 3; tag <= 4; ++tag) {
+        uint8_t c[4] = {0}; uint32_t rows = 0, cols = 0;
+        put16(copy + cfa + 8, tag);
+        lamaraw_file f = lamaraw_open_memory(ctx, copy, n + 5120);
+        expect(f && lamaraw_file_cfa(f, &rows, &cols, c, sizeof c) == 0 &&
+                   rows == 2 && cols == 2 && c[0] == 1 && c[3] == 1 &&
+                   c[1] == (tag == 3 ? 2 : 0) && c[2] == (tag == 3 ? 0 : 2),
+               "Canon CFA tag orientation");
+        if (f) lamaraw_file_destroy(f);
+    }
+    put16(copy + cfa + 8, 1);
+    for (size_t k = 0; k < sizeof cases / sizeof cases[0]; ++k) {
+        uint8_t w[16] = {0};
+        memset(copy + n, 0, 5120);
+        put16(copy + color + 2, cases[k].type);
+        put32(copy + color + 4, cases[k].count);
+        put16(copy + n, cases[k].ver);
+        for (unsigned i = 0; i < 4; ++i) {
+            put16(copy + n + 2 * (cases[k].wb + i), (uint16_t)(1100 + i));
+            put16(copy + n + 2 * (cases[k].bl + i), (uint16_t)(120 + i));
+        }
+        if (cases[k].white) put16(copy + n + 2 * cases[k].white, 3000);
+        lamaraw_file f = lamaraw_open_memory(ctx, copy, n + 5120);
+        expect(f && lamaraw_file_camera_wb_v1(f, w, sizeof w) == 4 &&
+                   lamaraw_check_trap() == 0, "known ColorData layout WB");
+        if (f) {
+            for (unsigned i = 0; i < 4; ++i) {
+                expect(get32(w + 4 * i) == 1100 + i, "layout exact WB");
+                expect(lamaraw_file_black(f,i) == 120 + i, "layout exact black");
+            }
+            uint32_t precision = lamaraw_file_bits(f);
+            expect(lamaraw_file_white(f) == (cases[k].white ? 3000u : (1u << precision) - 1),
+                   "recorded white or precision fallback");
+            lamaraw_file_destroy(f);
+        }
+        put16(copy + n, 0x1234);
+        f = lamaraw_open_memory(ctx, copy, n + 5120);
+        expect(f && lamaraw_file_camera_wb_v1(f, w, sizeof w) == 0 &&
+                   lamaraw_check_trap() == 0, "wrong ColorData subversion stays absent");
+        if (f) lamaraw_file_destroy(f);
+    }
+    free(copy);
+}
+
 static lamaraw_context context(uint64_t limit) {
     return lamaraw_context_create(0, limit, 0, 0, 0, LAMARAW_FLAG_SAFE_MODE);
 }
 int main(int argc, char **argv) {
-    if (argc != 3 && argc != 6) {
+    if (argc != 3 && argc != 6 && argc != 11) {
         fprintf(
             stderr,
-            "usage: test_cr2 sample.cr2 expected.raw | sample.cr2 --reference width height hash\n");
+            "usage: test_cr2 sample.cr2 expected.raw | sample.cr2 --reference width height hash [CFA black0/1/2/3 white wb0/1/2/3 cropX/Y/W/H]\n");
         return 2;
     }
-    const int reference = argc == 6 && !strcmp(argv[2], "--reference");
-    if (argc == 6 && !reference)
+    const int reference = (argc == 6 || argc == 11) && !strcmp(argv[2], "--reference");
+    if (argc != 3 && !reference)
         return 2;
     size_t n = 0, expected_len = 0;
     uint8_t *bytes = read_file(argv[1], &n);
@@ -141,15 +239,36 @@ int main(int argc, char **argv) {
     uint32_t rows = 0, cols = 0, x = 0, y = 0, cw = 0, ch = 0;
     memset(wb, 0xa5, sizeof wb);
     int wb_count = lamaraw_file_camera_wb_v1(f, wb, sizeof wb);
-    expect(wb_count == 4 && lamaraw_check_trap() == 0, "native camera WB record");
+    expect((wb_count == 4 || (reference && wb_count == 0)) && lamaraw_check_trap() == 0,
+           "native camera WB record or absent");
     expect(wb[16] == 0xa5 && wb[19] == 0xa5, "WB padding preserved");
-    expect(lamaraw_file_camera_wb_v1(f, wb, 15) == -1 && lamaraw_check_trap() == 0,
-           "short WB buffer rejected");
+    expect(lamaraw_file_camera_wb_v1(f, wb, 15) == (wb_count == 4 ? -1 : 0) &&
+               lamaraw_check_trap() == 0, "WB short buffer contract");
+    if (wb_count == 0) memset(wb, 0, 16);
     expect(lamaraw_file_as_shot_neutral_v1(f, wb, sizeof wb) == 0,
            "CR2 neutral is not DNG AsShotNeutral");
-    expect(lamaraw_file_cfa(f, &rows, &cols, cfa, sizeof cfa) == 0 && rows == 2 && cols == 2 &&
-               cfa[0] == 0 && cfa[1] == 1 && cfa[2] == 1 && cfa[3] == 2,
-           "file RGGB");
+    expect(lamaraw_file_cfa(f, &rows, &cols, cfa, sizeof cfa) == 0 && rows == 2 && cols == 2,
+           "file CFA shape");
+    if (!reference)
+        expect(cfa[0] == 0 && cfa[1] == 1 && cfa[2] == 1 && cfa[3] == 2, "synthetic RGGB");
+    if (argc == 11) {
+        char label[5] = {0};
+        for (unsigned i = 0; i < 4; ++i)
+            label[i] = cfa[i] < 3 ? "RGB"[cfa[i]] : '?';
+        expect(!strcmp(label, argv[6]), "reference CFA");
+        unsigned b[4], gains[4], crop[4];
+        if (sscanf(argv[7], "%u/%u/%u/%u", &b[0], &b[1], &b[2], &b[3]) != 4 ||
+            sscanf(argv[9], "%u/%u/%u/%u", &gains[0], &gains[1], &gains[2], &gains[3]) != 4 ||
+            sscanf(argv[10], "%u/%u/%u/%u", &crop[0], &crop[1], &crop[2], &crop[3]) != 4)
+            return 2;
+        for (unsigned i = 0; i < 4; ++i) {
+            expect(lamaraw_file_black(f, i) == b[i], "reference black");
+            expect(get32(wb + 4 * i) == gains[i], "reference WB");
+        }
+        expect(lamaraw_file_white(f) == strtoul(argv[8], NULL, 10), "reference white");
+        expect(lamaraw_file_crop(f, &x, &y, &cw, &ch) == 0 &&
+                   x == crop[0] && y == crop[1] && cw == crop[2] && ch == crop[3], "reference crop");
+    }
     expect(lamaraw_file_crop(f, &x, &y, &cw, &ch) == 0 && cw && ch, "recorded sensor crop");
     if (!reference) {
         expect(get32(wb) == 1800 && get32(wb + 4) == 1024 && get32(wb + 8) == 1025 &&
@@ -193,6 +312,8 @@ int main(int argc, char **argv) {
         lamaraw_file_destroy(fm);
     if (!reference) {
         test_optional_metadata(ctx, bytes, n, out, len, hash);
+        test_primary_ifd(ctx, bytes, n, out, len, hash);
+        test_color_layouts(ctx, bytes, n);
         /* Hostile short header and truncated payload must never trap. */
         for (size_t cut = 0; cut < 12; cut++) {
             lamaraw_file tiny = lamaraw_open_memory(ctx, bytes, cut);

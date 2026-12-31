@@ -45,6 +45,10 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: Camera backlog freshness
+        shell: pwsh
+        run: ./scripts/camera_backlog.ps1 -Check
+
       - name: Set up Blood ${{ env.BLOOD_VERSION }}
         uses: ./.github/actions/setup-blood
         with:
