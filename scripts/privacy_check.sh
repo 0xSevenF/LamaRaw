@@ -132,7 +132,7 @@ if [ "$PREPUSH" -eq 1 ]; then
    [ -z "$ALLOW_OVERRIDE" ] || set -- "$@" --allow "$ALLOW_OVERRIDE"
    # The current directory is the repository root; relative denylist paths
    # must retain their original meaning.
-   (cd "$ORIG" && exec bash "$SELF" "$@") </dev/null
+   (cd "$ORIG" && exec "${BASH:-bash}" "$SELF" "$@") </dev/null
    rc=$?
    if [ "$rc" -gt "$status" ]; then status=$rc; fi
  done < "$TMP/push"
