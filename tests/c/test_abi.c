@@ -73,8 +73,8 @@ static int mem_read(void *user, uint64_t offset, void *dst, size_t len, size_t *
     return 0;
 }
 
-int main(void) {
-    const char *path = "tests/synthetic/out/uncomp16.dng";
+int main(int argc, char **argv) {
+    const char *path = argc > 1 ? argv[1] : "tests/synthetic/out/uncomp16.dng";
     size_t len = 0;
     uint8_t *bytes = read_file(path, &len);
     lamaraw_options opts;
@@ -127,6 +127,17 @@ int main(void) {
     expect(out != NULL && out_path != NULL, "alloc output");
     st = lamaraw_decode(file, 0, 0, 0, 0, out, samples * 2);
     expect(st == 0 && lamaraw_check_trap() == 0, "decode memory");
+    /* gen_uncomp16.c writes sample i as i * 17 + 3. Compare every pixel
+     * against the independent generator, not merely another decode path. */
+    if (st == 0 && samples == 32) {
+        size_t i;
+        for (i = 0; i < samples; ++i) {
+            uint16_t actual = (uint16_t)(out[i * 2] | ((uint16_t)out[i * 2 + 1] << 8));
+            expect(actual == (uint16_t)(i * 17u + 3u), "exact synthetic sample");
+        }
+    } else {
+        expect(0, "expected 32 decoded samples");
+    }
 
     {
         lamaraw_file path_file = lamaraw_open_path(ctx, path);
@@ -155,8 +166,13 @@ int main(void) {
         uint8_t region[16];
         st = lamaraw_decode(file, 2, 1, 4, 2, region, sizeof(region));
         expect(st == 0, "decode region");
-        expect(region[0] == out[(1 * 8 + 2) * 2] && region[1] == out[(1 * 8 + 2) * 2 + 1],
-               "region first sample");
+        if (st == 0) {
+            size_t y;
+            for (y = 0; y < 2; ++y) {
+                expect(memcmp(region + y * 8, out + ((y + 1) * 8 + 2) * 2, 8) == 0,
+                       "region row pixels");
+            }
+        }
     }
 
     /* Strided decode into a caller buffer with pitch 12 samples. */
@@ -165,8 +181,15 @@ int main(void) {
         memset(strided, 0xAB, sizeof(strided));
         st = lamaraw_decode_strided(file, 0, 0, 0, 0, 12, strided, sizeof(strided));
         expect(st == 0, "decode strided");
-        expect(strided[0] == out[0] && strided[1] == out[1], "strided first sample");
-        expect(strided[8 * 2] == 0xAB, "stride padding preserved");
+        if (st == 0) {
+            size_t y, x;
+            for (y = 0; y < 4; ++y) {
+                expect(memcmp(strided + y * 24, out + y * 16, 16) == 0, "strided row pixels");
+                for (x = 16; x < 24; ++x) {
+                    expect(strided[y * 24 + x] == 0xAB, "stride padding preserved");
+                }
+            }
+        }
     }
 
     expect(lamaraw_preview_count(file) == 0, "synthetic DNG has no preview");

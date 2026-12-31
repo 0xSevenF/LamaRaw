@@ -126,10 +126,11 @@ runs:
         # Blood on Windows needs clang.exe and lld-link.exe. Use PATH if present,
         # otherwise the LLVM bundled with Visual Studio, otherwise standalone LLVM.
         $haveClang = [bool](Get-Command clang.exe -ErrorAction SilentlyContinue)
+        $haveClangxx = [bool](Get-Command clang++.exe -ErrorAction SilentlyContinue)
         $haveLld = [bool](Get-Command lld-link.exe -ErrorAction SilentlyContinue)
         # scripts/check_abi.ps1 reads the PE export directory with llvm-readobj (or dumpbin).
         $haveExports = [bool](Get-Command llvm-readobj.exe -ErrorAction SilentlyContinue) -or [bool](Get-Command dumpbin.exe -ErrorAction SilentlyContinue)
-        if (-not ($haveClang -and $haveLld -and $haveExports)) {
+        if (-not ($haveClang -and $haveClangxx -and $haveLld -and $haveExports)) {
           $candidates = @()
           $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
           if (Test-Path $vswhere) {
@@ -138,7 +139,7 @@ runs:
           }
           $candidates += "C:\Program Files\LLVM\bin"
           foreach ($c in $candidates) {
-            if ((Test-Path (Join-Path $c "clang.exe")) -and (Test-Path (Join-Path $c "lld-link.exe")) -and ($haveExports -or (Test-Path (Join-Path $c "llvm-readobj.exe")))) {
+            if ((Test-Path (Join-Path $c "clang.exe")) -and (Test-Path (Join-Path $c "clang++.exe")) -and (Test-Path (Join-Path $c "lld-link.exe")) -and ($haveExports -or (Test-Path (Join-Path $c "llvm-readobj.exe")))) {
               $c | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
               $env:PATH = "$c;$env:PATH"
               Write-Host "Using LLVM tools from $c"
@@ -146,7 +147,7 @@ runs:
             }
           }
         }
-        foreach ($tool in @("clang.exe", "lld-link.exe")) {
+        foreach ($tool in @("clang.exe", "clang++.exe", "lld-link.exe")) {
           if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool not found on PATH" }
           & $tool --version | Select-Object -First 1
         }

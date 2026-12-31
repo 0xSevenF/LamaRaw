@@ -34,7 +34,7 @@ macOS (Apple Silicon only; Intel macOS is not supported): use the shell scripts.
 `test_all` runs `blood check`, builds `lamaraw-dev`, checks the importer golden files, generates synthetic DNGs, runs `blood test --release --timeout 20`, builds and runs the fuzzer, and checks the C ABI. The Linux and Windows runners differ:
 
 - Linux also generates the TIFF corpus and runs `scripts/test_c.sh` and `scripts/check_abi.sh`.
-- Windows builds the shared library with `scripts/build_lib.ps1` and runs `scripts/check_abi.ps1`. It does not generate the TIFF corpus and has no equivalent of the C ABI test program.
+- Windows generates the TIFF reference corpus, builds the DLL, checks its PE exports with `scripts/check_abi.ps1`, then compiles and runs C and C++ clients with `scripts/test_c.ps1` against an independently generated synthetic DNG.
 
 CI runs the same suites on all three platforms; see [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 

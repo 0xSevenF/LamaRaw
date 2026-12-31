@@ -172,7 +172,7 @@ Windows PowerShell:
 powershell -File scripts/test_all.ps1
 ```
 
-The Windows suite currently does not generate the TIFF corpus by itself, so its TIFF test fails unless that corpus has been generated and `LAMARAW_TIFF_CORPUS` points to it.
+The Windows suite generates the TIFF reference corpus and runs C and C++ ABI consumers against the built DLL. Install libtiff tools and development headers first; see [docs/TESTING.md](docs/TESTING.md).
 
 To run the tests manually on Linux after generating fixtures:
 
@@ -267,7 +267,7 @@ clang -std=c11 -Wall -Wextra -I include examples/c/decode.c capi/lamaraw_util.c 
 ./decode tests/synthetic/out/uncomp16.dng
 ```
 
-A caller creates a context with `lamaraw_context_create_opts`, opens a file with `lamaraw_open_path`, decodes into its own buffer with `lamaraw_decode`, and releases the handles with `lamaraw_file_destroy` and `lamaraw_context_destroy`. On Linux and macOS, `scripts/test_c.sh` builds and runs the C tests. On Windows, `powershell -File scripts/check_abi.ps1 -Lib build\lamaraw.dll` checks the exported symbols. See [docs/PACKAGING.md](docs/PACKAGING.md) for packaging.
+A caller creates a context with `lamaraw_context_create_opts`, opens a file with `lamaraw_open_path`, decodes into its own buffer with `lamaraw_decode`, and releases the handles with `lamaraw_file_destroy` and `lamaraw_context_destroy`. On Linux and macOS, `scripts/test_c.sh` builds and runs the C tests. On Windows, `powershell -File scripts/check_abi.ps1 -Lib build\lamaraw.dll` checks PE exports and `powershell -File scripts/test_c.ps1` builds and runs real C/C++ clients. See [docs/PACKAGING.md](docs/PACKAGING.md) for packaging.
 
 ## Camera database
 
