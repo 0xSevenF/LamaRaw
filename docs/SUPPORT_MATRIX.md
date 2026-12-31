@@ -28,6 +28,6 @@ Each verified physical-camera row is evidence for one exact sample and mode, not
 
 The Canon CR2 mosaic subset is exercised through the same support-matrix
 command with `-Formats cr2`. Keep full mosaic modes distinct from sRAW/mRAW,
-unsupported restart intervals and legacy CRW. [CR2.md](CR2.md) records eleven
+unsupported restart intervals and legacy CRW. [CR2.md](CR2.md) records twenty-one
 public reference-verified files, and distinguishes native metadata values
 from LibRaw's derived calibration and crop. Do not infer broader compatibility.

@@ -166,11 +166,26 @@ Probe only: RAF, CR3, JPEG (identify, do not unpack). Format branches
 
 The CR2 mosaic decoder exposes file-native SensorInfo crop, recorded
 per-site RGGB black levels, specular white level, orientation and recognized
-ColorData as-shot coefficients. `lamaraw_file_camera_wb_v1` returns four
-little-endian u32 gains in RGGB order (not normalized); zero values returned
+ColorData or recognized older PowerShot as-shot coefficients. `lamaraw_file_camera_wb_v1` returns four
+little-endian u32 gains in RGGB order (not normalized); a return count of zero
 means the file's WB record was not recognized. Insufficient buffer or invalid
 handle returns -1. This is distinct from DNG `lamaraw_file_as_shot_neutral_v1`.
 An absent black vector can fall back to a baked camera entry; absent white uses
 the coded precision range. File-native levels and crop need not equal LibRaw's
 derived visible area and effective maximum. See [CR2.md](CR2.md) for evidence
 and remaining gaps.
+
+The G9's native black level is absent (LibRaw similarly reports zero before
+unpack); do not promote a measured value to a recorded file tag.
+Metadata.optical_black holds the validated recorded sensor rectangle, or
+zero extents when absent. The additive ABI-1 functions
+lamaraw_file_optical_black_v1 and lamaraw_measure_optical_black_v1
+respectively return four u32 LE rectangle words (left/top/width/height) and
+four rounded integer means (raw TL/TR/BL/BR sites), or 0 if unavailable,
+-1 on invalid handle/size/measurement arguments. Both preserve unused
+output bytes. Measurement accepts exactly the packed full u16 LE frame
+already decoded by the caller and refuses an oversized/malformed mask.
+It never allocates another frame, changes the pixels, or implicitly
+changes lamaraw_file_black. Canon G9 and G11 reference samples both
+measure four means of 128; this is derived optical-black evidence, not a
+claim of full LibRaw effective metadata or all camera-mode parity.

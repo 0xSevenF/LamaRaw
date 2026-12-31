@@ -731,6 +731,7 @@ priv struct Cr2Layout {
     white: u32
     wb: Vec<u32>
     crop: [u32; 4]
+    optical_black: [u32; 4]
     orientation: u32
     skip: u64
 }
@@ -782,24 +783,39 @@ priv fn color_data(d: [u8], notes: [Entry]) -> (Vec<u32>, u32, Vec<u32>) {
         if e.count == 582u64 && ver == 1164u64 {
             wo = 0x0019u64
             bl = 0x00a6u64
+        } else if e.count == 796u64 && ver == 1u64 {
+            bl = 0x00c4u64
+        } else if e.count == 1227u64 && ver == 5u64 {
+            bl = 0x02b4u64
+            wh = 0x02b9u64
         } else if e.count == 692u64 && ver == 3u64 {
             bl = 0x00e7u64
         } else if (e.count == 1250u64 && ver == 6u64) || (e.count == 1337u64 && ver == 7u64) {
             bl = 0x02cbu64
             wh = 0x02d0u64
+        } else if e.count == 1273u64 && ver == 10u64 {
+            bl = 0x01dfu64
+            wh = 0x01e4u64
+        } else if e.count == 1506u64 && ver == 11u64 {
+            bl = 0x02d8u64
+            wh = 0x02ddu64
         } else if e.count == 1312u64 && ver == 10u64 {
             bl = 0x01f8u64
             wh = 0x01fdu64
         } else if e.count == 1353u64 && ver == 14u64 {
             bl = 0x022cu64
             wh = 0x0231u64
-        } else if (e.count == 1560u64 && ver == 12u64) || (e.count == 1592u64 && ver == 13u64) {
+        } else if (e.count == 1560u64 && ver == 12u64) || (e.count == 1592u64 && ver == 13u64) || (e.count == 1602u64 && ver == 15u64) {
             bl = 0x030au64
             wh = 0x030fu64
         }
     } else if e.count == 5120u64 && ver == 65533u64 {
         wo = 0x0047u64
         bl = 0x0108u64
+    } else if e.count == 5120u64 && ver == 65532u64 {
+        wo = 0x0047u64
+        bl = 0x014du64
+        wh = 0x056au64
     }
     if bl == 0u64 || (wo + 4u64) * 2u64 > bytes
         || (bl + 4u64) * 2u64 > bytes || (wh + 1u64) * 2u64 > bytes {
@@ -821,6 +837,35 @@ priv fn color_data(d: [u8], notes: [Entry]) -> (Vec<u32>, u32, Vec<u32>) {
         }
     }
     (move black, white, move wb)
+}
+
+// PowerShot G9 records preset WB gains at Canon tag 0x0029, not ColorData.
+// LibRaw 0.22.3 canon.cpp and tables/wblists.cpp (LGPL-2.1, LibRaw LLC):
+// ShotInfo index 7 selects the 32-byte preset entry after an 8-byte header.
+// The recorded word order is GRBG, converted here to the public RGGB order.
+priv fn g9_wb(d: [u8], notes: [Entry], make: str, model: str) -> Vec<u32> {
+    if make != "Canon" || !(model == "Canon PowerShot G9" || model == "PowerShot G9") { return [] }
+    let .Some(shot) = find(notes, 4u64) else { return [] }
+    let .Some(table) = find(notes, 41u64) else { return [] }
+    if shot.typ != 3u64 || shot.count != 34u64 || table.typ != 1u64 || table.count != 2048u64 { return [] }
+    let sa = data_at(d, shot)
+    let ta = data_at(d, table)
+    if !lamaraw.limits.range_ok(sa, 68u64, d.len()) || !lamaraw.limits.range_ok(ta, 2048u64, d.len()) { return [] }
+    if (u32le(d, ta) ?? 0u64) != 4u64 { return [] }
+    let idx = entry_uint(d, shot, 7u64) ?? 65535u64
+    let row = match idx {
+        0u64 => 0u64, 1u64 => 1u64, 2u64 => 2u64, 3u64 => 3u64, 4u64 => 4u64,
+        14u64 => 5u64, 5u64 => 6u64, 17u64 => 7u64, 15u64 => 8u64, 16u64 => 9u64,
+        _ => 65535u64,
+    }
+    if row > 9u64 { return [] }
+    let off = ta + 8u64 + 32u64 * row
+    let g0 = u32le(d, off) ?? 0u64
+    let r = u32le(d, off + 4u64) ?? 0u64
+    let b = u32le(d, off + 8u64) ?? 0u64
+    let g1 = u32le(d, off + 12u64) ?? 0u64
+    if r == 0u64 || g0 == 0u64 || g1 == 0u64 || b == 0u64 { return [] }
+    [r.to_u32(), g0.to_u32(), g1.to_u32(), b.to_u32()]
 }
 
 priv fn parse_cr2_layout(d: [u8]) -> Cr2Layout fails { Cr2Error } {
@@ -945,6 +990,7 @@ priv fn parse_cr2_layout(d: [u8]) -> Cr2Layout fails { Cr2Error } {
     let make = if find(ifd0, 271) is .Some(m) { entry_text(d, m) } else { "" }
     let model = if find(ifd0, 272) is .Some(m) { entry_text(d, m) } else { "" }
     let (black, white, wb) = color_data(d, notes)
+    if wb.is_empty() { wb = g9_wb(d, notes, make, model) }
     let crop: [u32; 4] = [0u32, 0u32, 0u32, 0u32]
     if find(notes, 224) is .Some(si) && si.count >= 9u64 {
         let left = entry_uint(d, si, 5u64) ?? 0u64
@@ -955,12 +1001,28 @@ priv fn parse_cr2_layout(d: [u8]) -> Cr2Layout fails { Cr2Error } {
             crop = [left.to_u32(), top.to_u32(), (right-left+1u64).to_u32(), (bottom-top+1u64).to_u32()]
         }
     }
+    // SensorInfo optical-black bounds are inclusive. Accept only nonempty
+    // rectangles inside the full sensor and disjoint from the active crop.
+    // The tag is named LeftOpticalBlack in LibRaw, but G11 places it at right.
+    let optical_black: [u32; 4] = [0u32, 0u32, 0u32, 0u32]
+    if find(notes, 224) is .Some(si) && si.typ == 3u64 && si.count >= 13u64
+        && crop[2u64] > 0u32 && crop[3u64] > 0u32 {
+        let l = entry_uint(d, si, 9u64) ?? 65535u64
+        let t = entry_uint(d, si, 10u64) ?? 65535u64
+        let r = entry_uint(d, si, 11u64) ?? 0u64
+        let b = entry_uint(d, si, 12u64) ?? 0u64
+        let disjoint = r < crop[0u64].to_u64() || l >= crop[0u64].to_u64() + crop[2u64].to_u64()
+            || b < crop[1u64].to_u64() || t >= crop[1u64].to_u64() + crop[3u64].to_u64()
+        if r > l && b > t && r < sensor_w && b < sensor_h && disjoint {
+            optical_black = [l.to_u32(), t.to_u32(), (r-l+1u64).to_u32(), (b-t+1u64).to_u32()]
+        }
+    }
     let orient = if find(ifd0, 274u64) is .Some(e) { (entry_uint(d, e, 0u64) ?? 1u64).to_u32() } else { 1u32 }
     let orientation = if orient >= 1u32 && orient <= 8u32 { orient } else { 1u32 }
     Cr2Layout {
         strip: strip, strip_len: strip_len, slices: slices, sensor_w: sensor_w, sensor_h: sensor_h,
         cfa_tag: cfa_tag, make: make, model: model, black: move black, white: white, wb: move wb,
-        crop: crop, orientation: orientation, skip: 0,
+        crop: crop, optical_black: optical_black, orientation: orientation, skip: 0,
     }
 }
 
@@ -986,6 +1048,7 @@ pub struct MosaicInfo {
     pub white: u32
     pub wb: Vec<u32>
     pub crop: [u32; 4]
+    pub optical_black: [u32; 4]
     pub orientation: u32
 }
 
@@ -1065,7 +1128,7 @@ priv fn info_for(plan: MosaicPlan) -> MosaicInfo {
         make: plan.lay.make.clone(), model: plan.lay.model.clone(),
         cfa: cfa_name(plan.lay.cfa_tag),
         black: plan.lay.black.clone(), white: plan.lay.white,
-        wb: plan.lay.wb.clone(), crop: plan.lay.crop,
+        wb: plan.lay.wb.clone(), crop: plan.lay.crop, optical_black: plan.lay.optical_black,
         orientation: plan.lay.orientation,
     }
 }
@@ -1431,4 +1494,30 @@ priv fn decode_diffs_parallel(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u
         batch_start = batch_end
     }
     done == count && pos <= total + 7
+}
+
+test "PowerShot G9 native WB preset and bounds" {
+    let data: Vec<u8> = Vec.filled(2140u64, 0u8)
+    std.bytes.store_u32_le_slice(mut data, 0u64, 16u32)
+    std.bytes.store_u32_le_slice(mut data, 4u64, 84u32)
+    let notes: Vec<Entry> = [
+        Entry { tag: 4u64, typ: 3u64, count: 34u64, field: 0u64 },
+        Entry { tag: 41u64, typ: 1u64, count: 2048u64, field: 4u64 },
+    ]
+    data[30u64] = 15u8
+    std.bytes.store_u32_le_slice(mut data, 84u64, 4u32)
+    std.bytes.store_u32_le_slice(mut data, 348u64, 848u32)
+    std.bytes.store_u32_le_slice(mut data, 352u64, 1747u32)
+    std.bytes.store_u32_le_slice(mut data, 356u64, 1676u32)
+    std.bytes.store_u32_le_slice(mut data, 360u64, 848u32)
+    let wb = g9_wb(data, notes, "Canon", "Canon PowerShot G9")
+    assert wb.len() == 4u64
+    assert wb[0u64] == 1747u32 && wb[1u64] == 848u32 && wb[2u64] == 848u32 && wb[3u64] == 1676u32
+    assert g9_wb(data[0u64..2131u64], notes, "Canon", "PowerShot G9").is_empty()
+    assert g9_wb(data, notes, "Canon", "PowerShot G10").is_empty()
+    data[30u64] = 13u8
+    assert g9_wb(data, notes, "Canon", "PowerShot G9").is_empty()
+    data[30u64] = 15u8
+    data[84u64] = 3u8
+    assert g9_wb(data, notes, "Canon", "PowerShot G9").is_empty()
 }
