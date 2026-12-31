@@ -244,6 +244,29 @@ int main(int argc, char **argv) {
     expect(st == 0, "decode io");
     expect(memcmp(out, out_path, samples * 2) == 0, "io and memory decode match");
 
+    /* Direct aligned-u16 consumer: every value equals the independent fixture.
+     * Reject short output and invalid geometry before touching caller memory. */
+    {
+        uint16_t typed[40];
+        for (size_t i=0;i<40;++i) typed[i]=0xa5a5u;
+        expect(lamaraw_decode_u16_v1(file,0,0,0,0,0,typed,31)==LAMARAW_ERR_INVALID_ARG &&
+               lamaraw_check_trap()==0, "typed short full output rejected");
+        for(size_t i=0;i<40;++i) expect(typed[i]==0xa5a5u,"short typed output untouched");
+        expect(lamaraw_decode_u16_v1(file,0,0,0,0,0,typed,40)==LAMARAW_OK &&
+               lamaraw_check_trap()==0, "typed DNG full decode");
+        for(size_t i=0;i<32;++i) expect(typed[i]==(uint16_t)(i*17u+3u),"typed independent sample");
+        for(size_t i=32;i<40;++i) expect(typed[i]==0xa5a5u,"typed trailing padding");
+        for(size_t i=0;i<40;++i) typed[i]=0xa5a5u;
+        expect(lamaraw_decode_u16_v1(file,2,1,4,2,6,typed,40)==LAMARAW_OK &&
+               lamaraw_check_trap()==0,"typed region strided");
+        for(size_t row=0;row<2;++row){
+            for(size_t col=0;col<4;++col) expect(typed[row*6+col]==(uint16_t)(((row+1)*8+col+2)*17u+3u),"typed region exact");
+            for(size_t col=4;col<6;++col) expect(typed[row*6+col]==0xa5a5u,"typed pitch unchanged");
+        }
+        expect(lamaraw_decode_u16_v1(file,UINT32_MAX,0,2,2,0,typed,40)==LAMARAW_ERR_INVALID_ARG &&
+               lamaraw_check_trap()==0, "typed overflowing region rejected");
+    }
+
     /* Region decode: 4x2 window at (2,1) */
     {
         uint8_t region[16];

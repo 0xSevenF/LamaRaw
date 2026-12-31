@@ -350,15 +350,19 @@ priv fn decode_pixels_with(bytes: [u8], parsed: DngRaw, mut dst: [u16], serial: 
     let bps = parsed.bps
     let tiles_down = (h64 + tile_h - 1u64) / tile_h
     // One uncompressed strip or full-frame tile has independent rows.
-    // Split into row bands of at least 16K samples so 4-16 threads stay busy.
+    // Split into size-adaptive row bands to balance task overhead and worker occupancy.
     // A single tile wider than the image stores tile_w samples per row, so
     // row bands must use the tile decoder path rather than image-width rows.
     let split_uncomp = compression == 1u32 && tiles_across == 1u64 && tiles_down == 1u64 && parsed.offsets.len() == 1u64 && tile_w == w64
     let band_rows = if split_uncomp {
-        if row_stride >= 16384u64 {
+        // Larger contiguous bands amortize task and per-strip setup costs,
+        // while retaining several independent bands per worker on small inputs.
+        let goal = std.num.max(1u64, std.tasks.Tasks.width() * 4u64)
+        let target = std.num.max(16384u64, std.num.min(262144u64, (total_samples + goal - 1u64) / goal))
+        if row_stride >= target {
             1u64
         } else {
-            (16384u64 + row_stride - 1u64) / row_stride
+            (target + row_stride - 1u64) / row_stride
         }
     } else if tile_h < h64 {
         tile_h

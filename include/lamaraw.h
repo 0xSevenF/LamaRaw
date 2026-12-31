@@ -164,6 +164,17 @@ int32_t lamaraw_decode_strided(
     uint8_t *out,
     size_t out_len);
 
+/* Direct decode into naturally aligned, caller-owned uint16_t samples.
+ * Full packed image (width=height=stride=0) avoids a staging frame and
+ * endian serialization. Values are native-endian uint16_t, sample_count
+ * and stride are in samples, not bytes. Cropped/strided requests retain the
+ * existing region path and preserve unused pitch. Caller must provide valid,
+ * naturally aligned memory; no ownership is transferred to the library.
+ */
+int32_t lamaraw_decode_u16_v1(lamaraw_file file, uint32_t x, uint32_t y,
+                             uint32_t width, uint32_t height, uint32_t stride,
+                             uint16_t *out, size_t sample_count);
+
 uint32_t lamaraw_preview_count(lamaraw_file file);
 int32_t lamaraw_preview_info(
     lamaraw_file file,

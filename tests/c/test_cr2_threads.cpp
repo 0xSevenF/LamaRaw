@@ -8,10 +8,10 @@
 #include <functional>
 #include <thread>
 #include <vector>
-static uint64_t fnv(const std::vector<uint8_t> &v) {
+static uint64_t fnv(const uint8_t *p, size_t n) {
     uint64_t h = UINT64_C(14695981039346656037);
-    for (uint8_t b : v)
-        h = (h ^ b) * UINT64_C(1099511628211);
+    for (size_t i = 0; i < n; ++i)
+        h = (h ^ p[i]) * UINT64_C(1099511628211);
     return h;
 }
 static void check(const char *path, uint64_t truth, std::atomic<unsigned> &fails,
@@ -22,6 +22,7 @@ static void check(const char *path, uint64_t truth, std::atomic<unsigned> &fails
     lamaraw_file f = ctx ? lamaraw_open_path(ctx, path) : 0;
     const uint32_t w = f ? lamaraw_file_width(f) : 0, h = f ? lamaraw_file_height(f) : 0;
     std::vector<uint8_t> out((size_t)w * h * 2);
+    std::vector<uint16_t> typed((size_t)w * h);
     ++ready;
     while (!go.load(std::memory_order_acquire))
         std::this_thread::yield();
@@ -30,7 +31,10 @@ static void check(const char *path, uint64_t truth, std::atomic<unsigned> &fails
     else
         for (unsigned i = 0; i < 8; ++i) {
             if (lamaraw_decode(f, 0, 0, 0, 0, out.data(), out.size()) != LAMARAW_OK ||
-                lamaraw_check_trap() != 0 || fnv(out) != truth)
+                lamaraw_check_trap() != 0 || fnv(out.data(), out.size()) != truth)
+                ++fails;
+            if (lamaraw_decode_u16_v1(f, 0, 0, 0, 0, 0, typed.data(), typed.size()) != LAMARAW_OK ||
+                lamaraw_check_trap() != 0 || fnv(reinterpret_cast<const uint8_t *>(typed.data()), typed.size() * 2) != truth)
                 ++fails;
         }
     if (f)
@@ -58,6 +62,6 @@ int main(int argc, char **argv) {
         std::fprintf(stderr, "CR2 concurrent checks failed: %u\n", fails.load());
         return 1;
     }
-    std::puts("CR2 distinct-context concurrent decode: 16/16 exact");
+    std::puts("CR2 distinct-context concurrent decode: 32/32 exact (16 byte, 16 typed)");
     return 0;
 }
