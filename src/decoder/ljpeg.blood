@@ -238,7 +238,7 @@ priv fn write_pred1_c1_row(
     let pos = r.pos
     let x: u64 = 0u64
     while x < n {
-        if bits < 24u32 {
+        if bits < 32u32 {
             let dlen = data.len()
             if !r.hit_marker && dlen >= 8u64 && pos <= dlen - 8u64 {
                 let w = std.bytes.load_u64_be(data, pos)
@@ -280,13 +280,27 @@ priv fn write_pred1_c1_row(
             bits = bits - total
             diff = entry >> 6i32
         } else {
-            r.buf = buf
-            r.bits = bits
-            r.pos = pos
-            diff = ht0.decode_diff_slow(mut r, data, entry)
-            buf = r.buf
-            bits = r.bits
-            pos = r.pos
+            // A code-only lookup hit already determines the magnitude length.
+            // Refill above ensures enough bits for any valid code + magnitude.
+            if entry != 0i32 {
+                let len = ((entry >> 1i32) & 31i32).to_u32()
+                let sym = ((entry >> 6i32) & 255i32).to_u32()
+                buf = buf << len.to_u64()
+                bits = bits - len
+                if sym > 0u32 && sym < 16u32 {
+                    diff = lamaraw.bits.extend((buf >> (64u32-sym).to_u64()).to_u32(),sym)
+                    buf = buf << sym.to_u64()
+                    bits = bits - sym
+                } else if sym == 16u32 { diff = 32768i32 }
+            } else {
+                r.buf = buf
+                r.bits = bits
+                r.pos = pos
+                diff = ht0.decode_diff_slow(mut r, data, entry)
+                buf = r.buf
+                bits = r.bits
+                pos = r.pos
+            }
         }
         cur = (cur + diff) & mask
         row[x] = cur.to_u16()
@@ -392,6 +406,27 @@ priv fn decode_pred1_c1_direct(
     }
 }
 
+/// Decode a nonzero lookup entry using the available local bit buffer.
+/// A zero entry or insufficient available bits leaves the buffer unchanged.
+@inline(always)
+@overflow(wrap)
+priv fn local_diff(entry: i32, buf: u64, bits: u32) -> (i32,u64,u32,bool) {
+    if entry == 0i32 { return (0i32,buf,bits,false) }
+    let len = ((entry >> 1i32) & 31i32).to_u32()
+    if (entry & 1i32) != 0i32 {
+        if len > bits { return (0i32,buf,bits,false) }
+        return (entry>>6i32,buf<<len.to_u64(),bits-len,true)
+    }
+    let sym = ((entry >> 6i32) & 255i32).to_u32()
+    let extra_n = if sym > 0u32 && sym < 16u32 { sym } else { 0u32 }
+    let total = len + extra_n
+    if total > bits { return (0i32,buf,bits,false) }
+    let next = buf << len.to_u64()
+    let d = if sym == 16u32 { 32768i32 } else if extra_n == 0u32 { 0i32 }
+        else { lamaraw.bits.extend((next>>(64u32-extra_n).to_u64()).to_u32(),extra_n) }
+    (d,next<<extra_n.to_u64(),bits-total,true)
+}
+
 /// Full-width predictor-1 two-component rows: keep the bit reader and both
 /// predictors in registers, with one bounds-checked destination row slice.
 @overflow(wrap)
@@ -461,24 +496,52 @@ priv fn write_pred1_c2_row(
                 buf = after0 << len1.to_u64()
                 bits -= len0 + len1
             } else {
-                r.buf = after0
-                r.bits = bits - len0
-                r.pos = pos
                 c0 = (c0 + (e0 >> 6i32)) & mask
-                c1 = (c1 + ht1.decode_diff_slow(mut r, data, e1)) & mask
+                let (d1,b1,n1,ok1) = local_diff(e1,after0,bits-len0)
+                if ok1 {
+                    c1 = (c1 + d1) & mask
+                    buf = b1
+                    bits = n1
+                } else {
+                    r.buf = after0
+                    r.bits = bits - len0
+                    r.pos = pos
+                    c1 = (c1 + ht1.decode_diff_slow(mut r, data, e1)) & mask
+                    buf = r.buf
+                    bits = r.bits
+                    pos = r.pos
+                }
+            }
+        } else {
+            let (d0,b0,n0,ok0) = local_diff(e0,buf,bits)
+            if ok0 {
+                c0 = (c0 + d0) & mask
+                let e1 = if n0 >= 11u32 { lut1[b0>>53u64] } else { 0i32 }
+                let (d1,b1,n1,ok1) = local_diff(e1,b0,n0)
+                if ok1 {
+                    c1 = (c1 + d1) & mask
+                    buf = b1
+                    bits = n1
+                } else {
+                    r.buf = b0
+                    r.bits = n0
+                    r.pos = pos
+                    if r.bits < 24u32 { r.refill(data) }
+                    c1 = (c1 + lamaraw.bits.decode_diff_ready(lut1, ht1, mut r, data)) & mask
+                    buf = r.buf
+                    bits = r.bits
+                    pos = r.pos
+                }
+            } else {
+                r.buf = buf
+                r.bits = bits
+                r.pos = pos
+                c0 = (c0 + ht0.decode_diff_slow(mut r, data, e0)) & mask
+                c1 = (c1 + lamaraw.bits.decode_diff_ready(lut1, ht1, mut r, data)) & mask
                 buf = r.buf
                 bits = r.bits
                 pos = r.pos
             }
-        } else {
-            r.buf = buf
-            r.bits = bits
-            r.pos = pos
-            c0 = (c0 + ht0.decode_diff_slow(mut r, data, e0)) & mask
-            c1 = (c1 + lamaraw.bits.decode_diff_ready(lut1, ht1, mut r, data)) & mask
-            buf = r.buf
-            bits = r.bits
-            pos = r.pos
         }
         row[x] = c0.to_u16()
         row[x+1u64] = c1.to_u16()
@@ -1383,4 +1446,67 @@ pub fn decode_tile_into(
 ) fails { lamaraw.DecodeError } {
     let td = TileDecoder.new()
     td.decode_tile_into(tile_data, mut dst, dst_base, dst_stride, tile_w, tile_h, cpp, copy_w, copy_h, curve)?
+}
+
+
+// Exercise code-only hits, long Huffman codes, signed magnitudes, stuffed FF
+// bytes and the category-16 convention in both predictor-1 row kernels.
+@overflow(wrap)
+priv fn high_magnitude_diff(i: u64) -> i32 {
+    match i % 9u64 {
+        0u64 => 2047i32,
+        1u64 => -2047i32,
+        2u64 => 1024i32,
+        3u64 => -1024i32,
+        4u64 => 1i32,
+        5u64 => -1i32,
+        6u64 => 32768i32,
+        7u64 => 0i32,
+        _ => 32767i32,
+    }
+}
+
+priv fn high_magnitude_scan(w: u64, h: u64, c: u64) -> Vec<u8> {
+    let jw = w / c
+    let out: Vec<u8> = [255u8,216u8,255u8,195u8,0u8,(8u64+3u64*c).to_u8(),16u8,
+        (h>>8u64).to_u8(),h.to_u8(),(jw>>8u64).to_u8(),jw.to_u8(),c.to_u8()]
+    for i in 0u64..c { out.push((i+1u64).to_u8()); out.push(17u8); out.push(0u8) }
+    for v in [255u8,196u8,0u8,24u8,0u8] { out.push(v) }
+    for i in 0u64..16u64 { out.push(if i<4u64 || i==11u64 { 1u8 } else { 0u8 }) }
+    for v in [11u8,1u8,16u8,0u8,15u8,255u8,218u8,0u8,(6u64+2u64*c).to_u8(),c.to_u8()] { out.push(v) }
+    for i in 0u64..c { out.push((i+1u64).to_u8()); out.push(0u8) }
+    for v in [1u8,0u8,0u8] { out.push(v) }
+    let writer = lamaraw.perf.synth.BitWriter.new(true)
+    for i in 0u64..w*h {
+        match i%9u64 {
+            0u64 => { writer.put(0u32,1u32); writer.put(2047u32,11u32) },
+            1u64 => { writer.put(0u32,1u32); writer.put(0u32,11u32) },
+            2u64 => { writer.put(0u32,1u32); writer.put(1024u32,11u32) },
+            3u64 => { writer.put(0u32,1u32); writer.put(1023u32,11u32) },
+            4u64 => { writer.put(2u32,2u32); writer.put(1u32,1u32) },
+            5u64 => { writer.put(2u32,2u32); writer.put(0u32,1u32) },
+            6u64 => { writer.put(6u32,3u32) },
+            7u64 => { writer.put(14u32,4u32) },
+            _ => { writer.put(3840u32,12u32); writer.put(32767u32,15u32) },
+        }
+    }
+    let data = writer.finish()
+    for i in 0u64..data.len()-16u64 { out.push(data[i]) }
+    out.push(255u8)
+    out.push(217u8)
+    out
+}
+
+test "predictor-1 code-only high-magnitude rows match independent recurrence" {
+    let w = 120u64
+    let h = 17u64
+    for c in 1u64..3u64 {
+        let jpeg = high_magnitude_scan(w,h,c)
+        let dst = Vec.filled<u16>(w*h,0u16)
+        decode_tile_into(jpeg.view_of(),mut dst.view_of_mut(),0u64,w,w,h,1u64,w,h,[])?
+        for i in 0u64..w*h {
+            let pred = if i%w>=c { dst[i-c].to_i32() } else if i>=w { dst[i-w].to_i32() } else { 32768i32 }
+            assert dst[i] == ((pred+high_magnitude_diff(i))&65535i32).to_u16()
+        }
+    }
 }

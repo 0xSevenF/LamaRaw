@@ -86,6 +86,20 @@ Mapped output is a real opt-in Blood API with an OS-owned uint16 buffer, measure
 
 The earlier [adaptive-band and typed C ABI measurements](bench/BASELINE.md#dng-adaptive-band-scheduling-and-typed-output-c-abi-2026-12-31) and [bounded LJ92 measurements](bench/BASELINE.md#bounded-single-strip-lossless-jpeg-dng-2026-12-31) remain recorded. The C ABI benchmark uses a different timing boundary.
 
+
+### Expanded public derived DNG benchmark (2027-01-01)
+
+Four separately SHA-verified lossless mosaic DNGs converted from CC0 RawDB RAWs, all exact against LibRaw and RawSpeed. The standalone mapped path improved on each over merged main `83d1908`.
+
+| Derived DNG | Prior main ms | LamaRaw ms | RawSpeed ms |
+| --- | ---: | ---: | ---: |
+| Canon EOS-1D X Mark II | 10.66 | **10.14** | 11.20 |
+| Canon EOS 5DS | 25.39 | **22.82** | 27.05 |
+| Panasonic DMC-GX85 | 8.88 | **8.42** | 9.02 |
+| Fujifilm X-T50 | 32.41 | 19.93 | **18.58** |
+
+Three lead RawSpeed; the X-T50 remains behind by 5.9% using the paired median ratio. See [derived DNG evidence and reproduction](bench/BASELINE.md#public-derived-lossless-dng-corpus-2027-01-01) for provenance, timings, peak memory and limitations. These are derived DNG inputs, not native RAF/RW2 support, and do not increase the native camera backlog evidence count.
+
 ### Historical DNG baseline (Milestone 1, 0.1.0)
 
 Source: [`bench/BASELINE.md`](bench/BASELINE.md). Decode time excludes file read. Median of 7 warm-cache runs, sequential on an idle CPU. LamaRaw Milestone 1 (`lamaraw 0.1.0`): Blood 0.0.28, `BLOOD_CPU=native`, `--release --opt 3 --lto thin`, 16 threads.
