@@ -601,3 +601,94 @@ using two independent host threads. Run the optional public-sample test
 with test_cr2_threads.exe <sample-a> <sample-b> <fnv-a> <fnv-b>;
 this does not require committing photos. Platform runtime/CI results are
 reported separately on the exact review head.
+
+## Demand-zero owned DNG output and direct rectangles (2026-12-31)
+
+Source: earlier review branch e944ac733632f5ccf74e298c508e15764c25d948
+and candidate ca854e651baca550697acef83ff7655df7f2bb36. Same Windows x64
+8-core/16-thread machine, Blood 0.0.28, BLOOD_CPU=native, --release --opt 3
+--lto thin. Same six public CC0 input SHA-256s and exact geometry/FNV hashes
+in the adaptive-band evidence above. Live LibRaw 0.22.3 OpenMP and RawSpeed
+develop-f04002f matched all six independently before timing, and every
+timed run preserved the agreed hash and dimensions.
+
+The previous regular CLI owned Vec pays eager single-threaded initialization
+on Windows. The new opt-in lamaraw.decode_mapped_bytes API returns a linear
+MappedRaw with an OS-owned demand-zero sample mapping. No full-frame Vec
+or output serialization is needed. Native checked LE16 bands copy directly
+from mapped input into disjoint output regions. Packed uncompressed bands
+use the existing decoder through pure per-band callbacks. Independent tiled
+LJ92 work is scheduled in small dynamic groups; full predictor-1 interleaved
+2-component tiles lend each disjoint destination row synchronously through
+a checked native rectangle trampoline, preserving bit-reader and predictor
+state in a per-tile context. No tile scratch is allocated on that row path.
+Other eligible independent tiles use at most 262144 samples (512 KiB) per
+worker of reusable scratch, checked blits and no full-frame temporary.
+Finite budgets use the original tile-row band partition and existing budget
+accounting; dense single-stream LJ92 uses the prior Vec decoder.
+
+The mapped mode owns its output, exposes metadata, sample count, hash,
+explicit copying conversions and a no-copy move to Samples. The prior
+RawImage API and existing C ABI remain unchanged. Timing starts before
+parse and allocation, stops after all decode workers finish, and excludes
+file read, hash, optional dump and release, just as ordinary bench. Do not
+compare this with earlier typed C ABI open-file timing or claim application
+upload performance, pitched output or write-combined memory compatibility.
+
+Five alternating process triples for the three dense LJ92 cases using
+ordinary bench, eleven for the three mapped cases using bench-mapped
+(candidate) and bench (earlier branch); prior/candidate/RawSpeed, reversed
+on odd pairs. Seven warm release decodes per process. Windows counters from
+the retained process handle; peak working set and peak private commit are
+whole-process MiB. All samples exact on the specified path.
+
+| Public DNG | Path | Earlier ms | Candidate ms | RawSpeed ms | Candidate/RS paired median | WS earlier / candidate / RS MiB | Private earlier / candidate / RS MiB |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| iPhone 6s Plus | mapped | 9.93 | 4.70 | 5.78 | 0.748 | 39.18 / 40.60 / 42.21 | 45.08 / 65.30 / 39.20 |
+| DJI FC6310 | mapped | 10.75 | 4.03 | 6.01 | 0.668 | 81.82 / 81.79 / 83.66 | 58.96 / 62.82 / 79.75 |
+| Leica M10-R | Vec | 92.98 | 93.02 | 182.51 | 0.510 | 139.09 / 139.09 / 137.94 | 125.76 / 125.72 / 133.96 |
+| Leica Q2 | mapped | 25.86 | 9.57 | 53.12 | 0.180 | 175.32 / 175.54 / 181.05 | 111.55 / 130.64 / 177.18 |
+| Pentax 645Z | Vec | 144.40 | 143.78 | 201.42 | 0.712 | 174.29 / 174.29 / 175.69 | 147.16 / 147.16 / 171.93 |
+| Pentax K-5 II s | Vec | 37.96 | 37.23 | 73.36 | 0.505 | 60.91 / 60.91 / 56.23 | 78.84 / 78.97 / 52.24 |
+
+All six tested public DNGs are faster than RawSpeed on their specified
+standalone API path. This is not all DNGs or all camera modes. DJI and Q2
+use less peak working set and private commit than RawSpeed in this run.
+The iPhone rectangle path has lower peak WS but higher private commit; the
+K-5 II s dense path has higher both. No universal memory win is claimed.
+
+The direct rectangle prototype replaced a dynamic tile-scratch version that
+measured 6.01 ms and 45.25 MiB WS on iPhone with 4.74 ms and 40.82 MiB WS in
+a separate five-pair screen. Per-tile Huffman pair-LUT caching was rejected
+after slower screens. On the final candidate, eleven alternating process
+pairs with --max-memory 67108864 (direct bands) vs unlimited (rectangles)
+yielded 6.75 / 4.73 ms, paired ratio 0.6924, peak WS 39.34 / 40.53 MiB,
+private commit 49.20 / 65.34 MiB. The lower-budget path is a genuine
+memory/speed tradeoff, not the same as the maximum-speed path.
+
+Ordinary compatibility Vec regression controls compared to e944ac7:
+eleven alternating process pairs, seven decodes per process, all exact.
+EOS 5DS varied by +1.28% in the first eleven-pair screen; twenty-one fresh
+alternating pairs confirmed below 1%, reported separately rather than
+discarding the first screen.
+
+| Control | Earlier ms | New ordinary ms | Paired ratio | WS earlier / new MiB | Private earlier / new MiB |
+| --- | ---: | ---: | ---: | --- | --- |
+| EOS 5DS CR2, 21-pair confirmation | 111.21 | 111.18 | 0.9964 | 241.00 / 240.95 | 245.70 / 245.35 |
+| EOS-1D X Mark II CR2 | 46.44 | 46.63 | 0.9925 | 99.60 / 99.75 | 118.85 / 119.12 |
+| iPhone 6s Plus DNG | 10.46 | 9.35 | 0.8829 | 39.08 / 39.22 | 44.86 / 45.10 |
+| DJI FC6310 DNG | 11.51 | 11.57 | 1.0078 | 81.82 / 81.82 | 58.96 / 58.94 |
+| Leica Q2 DNG | 26.73 | 26.80 | 0.9897 | 175.33 / 175.37 | 111.56 / 111.56 |
+
+The iPhone's presliced two-component row writer also improves the existing
+ordinary Vec decoder. No confirmed regression exceeds 1% in the unaffected
+controls. The original ordinary Vec path still pays Windows initialization,
+so the two newly winning mapped cases must not be presented as ordinary
+Vec wins.
+
+Reproduce with the same pinned release executables and SHA-pinned public
+inputs, replacing candidate bench with bench-mapped for the three eligible
+rows. Optional bench-mapped --dump out.raw writes actual decoded bytes
+after the timer, and take_samples transfers the mapping without copying.
+All benchmarks and private/peak memory counters use the method in the
+preceding section. No user photos or application files are required.
