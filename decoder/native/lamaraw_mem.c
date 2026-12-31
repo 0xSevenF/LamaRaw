@@ -15,6 +15,10 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #else
+#ifdef __APPLE__
+#include <sys/types.h>
+#include <sys/sysctl.h>
+#endif
 #include <sys/mman.h>
 #include <unistd.h>
 #ifndef MAP_ANONYMOUS
@@ -238,6 +242,25 @@ uint64_t lamaraw_llc_bytes(void) {
     }
     free(info);
     return llc ? llc : 8u * 1024u * 1024u;
+#elif defined(__APPLE__)
+    const char *names[3] = { "hw.l3cachesize", "hw.perflevel0.l2cachesize", "hw.l2cachesize" };
+    for (int i = 0; i < 3; i++) {
+        uint64_t cache = 0;
+        size_t size = sizeof(cache);
+        if (sysctlbyname(names[i], &cache, &size, NULL, 0) == 0) {
+            if (size == sizeof(uint32_t)) {
+                uint32_t small = 0;
+                memcpy(&small, &cache, sizeof(small));
+                cache = small;
+            } else if (size != sizeof(uint64_t)) {
+                cache = 0;
+            }
+            if (cache > 0) {
+                return cache;
+            }
+        }
+    }
+    return 8u * 1024u * 1024u;
 #else
     long l3 = sysconf(_SC_LEVEL3_CACHE_SIZE);
     if (l3 > 0) {
@@ -340,7 +363,11 @@ int lamaraw_range_resident(const uint8_t *p, size_t n) {
     if (!vec) {
         return 0;
     }
+#ifdef __APPLE__
+    int rc = mincore((void *)aligned, span, (char *)vec);
+#else
     int rc = mincore((void *)aligned, span, vec);
+#endif
     int ok = 1;
     if (rc != 0) {
         ok = 0;

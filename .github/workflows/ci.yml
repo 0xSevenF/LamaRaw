@@ -8,7 +8,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # The CI fix branch runs checks directly while its pull request is being opened.
+    branches: [main, ci/install-libtiff]
 
 permissions:
   contents: read
@@ -230,6 +231,8 @@ jobs:
 
       # ------------------------------------------------------------- Common
       - name: Privacy gate
+        # Report privacy findings even when an earlier build or test step fails.
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -euo pipefail

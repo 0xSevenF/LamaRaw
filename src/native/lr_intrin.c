@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+
 #if defined(_MSC_VER) && (defined(_M_X64) || defined(__x86_64__))
 #include <intrin.h>
 #endif
@@ -67,6 +68,14 @@ static uint32_t LR_RBIT32(uint32_t x) {
 }
 #endif
 
+#if (defined(__x86_64__) || defined(_M_X64)) && (defined(__GNUC__) || defined(__clang__))
+static void lr_cpuid(unsigned int leaf, unsigned int subleaf, unsigned int out[4]) {
+    __asm__ volatile ("cpuid"
+        : "=a"(out[0]), "=b"(out[1]), "=c"(out[2]), "=d"(out[3])
+        : "a"(leaf), "c"(subleaf));
+}
+#endif
+
 static uint32_t g_features;
 static int g_features_ready;
 static uint32_t g_forced_isa;
@@ -76,12 +85,36 @@ static int g_isa_ready;
 static void lr_detect_cpu(void) {
     uint32_t f = 0;
 #if (defined(__x86_64__) || defined(_M_X64)) && (defined(__GNUC__) || defined(__clang__))
-    __builtin_cpu_init();
-    if (__builtin_cpu_supports("sse4.1")) f |= LR_FEAT_SSE41;
-    if (__builtin_cpu_supports("avx2")) f |= LR_FEAT_AVX2;
-    if (__builtin_cpu_supports("avx512f")) f |= LR_FEAT_AVX512F;
-    if (__builtin_cpu_supports("avx512bw")) f |= LR_FEAT_AVX512BW;
-    if (__builtin_cpu_supports("bmi2")) f |= LR_FEAT_BMI2;
+    /* Query CPUID directly: some Windows linkers do not provide the compiler
+     * runtime used by __builtin_cpu_supports. */
+    unsigned int b = 0, c = 0;
+    unsigned int info[4];
+    lr_cpuid(0, 0, info);
+    unsigned int max_leaf = info[0];
+    if (max_leaf >= 1) {
+        lr_cpuid(1, 0, info);
+        b = info[1]; c = info[2];
+        if (c & (1u << 19)) f |= LR_FEAT_SSE41;
+        int osxsave = (c & (1u << 27)) != 0;
+        int avx = (c & (1u << 28)) != 0;
+        unsigned int xcr0 = 0;
+        if (osxsave) {
+            unsigned int hi = 0;
+            __asm__ volatile ("xgetbv" : "=a"(xcr0), "=d"(hi) : "c"(0));
+        }
+        if (max_leaf >= 7) {
+            lr_cpuid(7, 0, info);
+            b = info[1]; c = info[2];
+            if (b & (1u << 8)) f |= LR_FEAT_BMI2;
+            if (osxsave && avx && (xcr0 & 0x6u) == 0x6u) {
+                if (b & (1u << 5)) f |= LR_FEAT_AVX2;
+                if ((xcr0 & 0xe0u) == 0xe0u) {
+                    if (b & (1u << 16)) f |= LR_FEAT_AVX512F;
+                    if (b & (1u << 30)) f |= LR_FEAT_AVX512BW;
+                }
+            }
+        }
+    }
 #elif defined(_MSC_VER) && (defined(_M_X64) || defined(__x86_64__))
     int info[4];
     __cpuid(info, 1);

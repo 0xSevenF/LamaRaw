@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Check that a built LamaRaw library exports the stable lamaraw_* ABI.
-# Windows: llvm-nm, then dumpbin. No Python.
+# Windows: llvm-readobj (PE exports), then dumpbin. No Python.
 param(
     [string]$Lib = "build\lamaraw.dll"
 )
@@ -44,27 +44,37 @@ $Required = @(
     "lamaraw_preview_extract"
 )
 
-function Get-ExportText {
-    $llvm = Get-Command llvm-nm -ErrorAction SilentlyContinue
+function Get-ExportNames {
+    # PE/COFF release DLLs can have no COFF symbol table while still exporting
+    # their complete ABI. Read the PE export directory, not llvm-nm symbols.
+    $llvm = Get-Command llvm-readobj.exe -CommandType Application -ErrorAction SilentlyContinue
     if ($llvm) {
-        return & llvm-nm --defined-only $Lib
+        $output = & $llvm.Source --coff-exports $Lib
+        if ($LASTEXITCODE -ne 0) { throw "llvm-readobj failed for $Lib" }
+        foreach ($line in $output) {
+            if ($line -cmatch '^\s*Name:\s+(\S+)\s*$') {
+                $Matches[1]
+            }
+        }
+        return
     }
-    $dumpbin = Get-Command dumpbin -ErrorAction SilentlyContinue
+    $dumpbin = Get-Command dumpbin.exe -CommandType Application -ErrorAction SilentlyContinue
     if ($dumpbin) {
-        return & dumpbin /EXPORTS $Lib
+        $output = & $dumpbin.Source /EXPORTS $Lib
+        if ($LASTEXITCODE -ne 0) { throw "dumpbin failed for $Lib" }
+        foreach ($line in $output) {
+            if ($line -cmatch '^\s*\d+\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]+\s+(\S+)') {
+                $Matches[1]
+            }
+        }
+        return
     }
-    throw "need llvm-nm or dumpbin on PATH"
+    throw "need llvm-readobj or dumpbin on PATH"
 }
 
-$text = Get-ExportText | Out-String
-$missing = @()
-foreach ($name in $Required) {
-    if ($text -notmatch [regex]::Escape($name)) {
-        $missing += $name
-    }
-}
+$exports = @(Get-ExportNames)
+$missing = @($Required | Where-Object { $exports -cnotcontains $_ })
 if ($missing.Count -gt 0) {
-    $missing | ForEach-Object { Write-Error "missing ABI symbol: $_" }
-    exit 1
+    throw ("missing ABI symbols: " + ($missing -join ", "))
 }
 Write-Host "ABI check ok: $($Required.Count) required symbols in $Lib"
