@@ -58,7 +58,7 @@ The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw
 | Compiled camera metadata database | **available** | 1,736 provenance-tagged database records; [docs/cameras.md](docs/cameras.md) |
 | Camera and RAW-mode backlog | **tracked** | 1,929 distinct make/model labels (including aliases), 1,375 SHA-pinned public RAW samples; [camera backlog](docs/CAMERA_BACKLOG.md) |
 | CR2 public truth evidence | **21 samples exact** | Live LibRaw and RawSpeed pixel/dimension matches with partial metadata assertions; [CR2 evidence](docs/CR2.md) |
-| DNG public truth evidence | **6 samples exact** | Live LibRaw and RawSpeed pixel/dimension matches; regular CLI and typed C ABI performance measured separately; [DNG evidence](bench/BASELINE.md#dng-adaptive-band-scheduling-and-typed-output-c-abi-2026-12-31) |
+| DNG public truth evidence | **6 samples exact** | Live LibRaw and RawSpeed pixel/dimension matches; regular CLI and typed C ABI performance measured separately; [DNG evidence](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) |
 | C ABI shared library | **available** | [include/lamaraw.h](include/lamaraw.h) |
 | DNG as-shot neutral metadata | Exact tag values exposed through an additive ABI-1 accessor | Synthetic memory/path/I/O cases; not full LibRaw white-balance parity |
 | Portable SIMD unpack | **available** | [docs/SIMD.md](docs/SIMD.md) |
@@ -71,18 +71,20 @@ Lower times are faster. All measurements below are from an 8-core desktop CPU (1
 
 ### Current public DNG benchmark (0.2.0)
 
-Six SHA-verified public camera DNGs, exact against live LibRaw and RawSpeed. Sequential alternating five process pairs, seven release decodes per process; file read excluded. Prior and candidate sessions are separate; paired scheduling controls, input hashes and memory details are in [BASELINE.md](bench/BASELINE.md#dng-adaptive-band-scheduling-and-typed-output-c-abi-2026-12-31).
+Six SHA-verified public DNGs, exact against live LibRaw and RawSpeed. All six are faster using the specified standalone decoder path. Timings include parse, output allocation and decode, exclude file read, and use seven release decodes per process across alternating process triples (eleven for mapped, five for dense LJ92). The prior column is the earlier review-branch Vec decoder. See [mapped owner and rectangle proof](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) for hashes, memory and regression controls.
 
-| Public camera | Prior LamaRaw ms | Current LamaRaw ms | Current RawSpeed ms | Pixel hash |
-| --- | ---: | ---: | ---: | --- |
-| Apple iPhone 6s Plus | 10.63 | 9.97 | 6.78 | exact |
-| DJI FC6310 | 15.79 | 11.27 | 6.08 | exact |
-| Leica M10-R | 226.48 | 226.08 | 182.56 | exact |
-| Leica Q2 | 35.98 | 27.53 | 53.63 | exact |
-| Pentax 645Z | 257.49 | 257.18 | 201.01 | exact |
-| Pentax K-5 II s | 86.55 | 85.63 | 72.47 | exact |
+| Public camera | LamaRaw output path | Prior Vec ms | Current LamaRaw ms | RawSpeed ms |
+| --- | --- | ---: | ---: | ---: |
+| Apple iPhone 6s Plus | Mapped | 9.93 | **4.70** | 5.78 |
+| DJI FC6310 | Mapped | 10.75 | **4.03** | 6.01 |
+| Leica M10-R | Vec, bounded LJ92 | 92.98 | **93.02** | 182.51 |
+| Leica Q2 | Mapped | 25.86 | **9.57** | 53.12 |
+| Pentax 645Z | Vec, bounded LJ92 | 144.40 | **143.78** | 201.42 |
+| Pentax K-5 II s | Vec, bounded LJ92 | 37.96 | **37.23** | 73.36 |
 
-Regular CLI scheduling improves the uncompressed cases; compressed performance and broader DNG format coverage remain open. The new opt-in typed C ABI is up to 4.6x faster than our byte-output ABI on tested inputs, with lower memory; that is a different timing boundary, not a RawSpeed comparison.
+Mapped output is a real opt-in Blood API with an OS-owned uint16 buffer, measured through bench-mapped; it is not an implicit upgrade of every Vec or C ABI path. Dense single-strip LJ92 uses bench. All six pixel hashes match exactly, but memory varies by mode and camera. Do not infer all DNG modes, metadata parity or application/GPU integration from this subset.
+
+The earlier [adaptive-band and typed C ABI measurements](bench/BASELINE.md#dng-adaptive-band-scheduling-and-typed-output-c-abi-2026-12-31) and [bounded LJ92 measurements](bench/BASELINE.md#bounded-single-strip-lossless-jpeg-dng-2026-12-31) remain recorded. The C ABI benchmark uses a different timing boundary.
 
 ### Historical DNG baseline (Milestone 1, 0.1.0)
 

@@ -207,3 +207,65 @@ test "adaptive single-strip DNG bands cover large odd dimensions and exact tail"
         check_gradient(decode_ok(bytes.view_of())?, 1025u32, 2049u32, 1u32)
     }
 }
+
+test "mapped owner writes exact odd-sized uncompressed bands and transfers ownership" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let f = synth_strips(1025u32,2049u32,1u32,1u32)
+        let serial = decode_bytes_serial(f.view_of())?
+        let img = decode_mapped_bytes(f.view_of(), lamaraw.memory.DecodeOptions.unlimited())?
+        let meta = img.meta_of()
+        assert meta.width == 1025u32 && meta.height == 2049u32 && meta.cpp == 1u32
+        assert img.len() == serial.data.len()
+        assert img.hash() == fnv1a_u16(serial.data.view_of())
+        let owned = img.take_samples()
+        assert owned.to_vec() == serial.data
+        owned.close()
+        let required = lamaraw.memory.library_peak(serial.data.len()*2u64, std.tasks.Tasks.width(), false)
+        let bounded = decode_mapped_bytes(f.view_of(), lamaraw.memory.DecodeOptions { max_memory:required })?
+        assert bounded.hash() == fnv1a_u16(serial.data.view_of())
+        bounded.close()
+        let denied = try decode_mapped_bytes(f.view_of(), lamaraw.memory.DecodeOptions { max_memory:required-1u64 })
+        match move denied {
+            .Ok(b) => { b.close(); assert false },
+            .Err(.Limit { .. }) => {}, .Err(_) => { assert false },
+        }
+    }
+}
+
+test "mapped owner preserves tiled uncompressed edges and rejects malformed input" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let f = synth_tiled(257u32,129u32,64u32,64u32)
+        let standard = decode_bytes(f.view_of())?
+        let img = decode_mapped_bytes(f.view_of(), lamaraw.memory.DecodeOptions.unlimited())?
+        assert img.to_vec() == standard.data
+        let dump = img.to_le_bytes()
+        assert dump.len() == standard.data.len()*2u64
+        assert dump[0u64] == 3u8 && dump[1u64] == 0u8
+        img.close()
+        let cut = synth_strips(32u32,17u32,1u32,1u32)
+        let denied = try decode_mapped_bytes(cut.view_of()[0u64..cut.len()-3u64], lamaraw.memory.DecodeOptions.unlimited())
+        match move denied { .Ok(b) => { b.close(); assert false }, .Err(_) => {} }
+        let dense = synth_ljpeg_strips(32u32,17u32,1u32)
+        let unsupported = try decode_mapped_bytes(dense.view_of(), lamaraw.memory.DecodeOptions.unlimited())
+        match move unsupported { .Ok(b) => { b.close(); assert false }, .Err(_) => {} }
+    }
+}
+
+test "mapped owners are independent under concurrent decode" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let a = synth_strips(257u32,129u32,1u32,1u32)
+        let b = synth_tiled(513u32,257u32,64u32,64u32)
+        let aa = decode_bytes_serial(a.view_of())?
+        let bb = decode_bytes_serial(b.view_of())?
+        let truth: Vec<u64> = [fnv1a_u16(aa.data.view_of()),fnv1a_u16(bb.data.view_of())]
+        let files: Vec<Vec<u8>> = [move a,move b]
+        let actual = std.tasks.par_map(files.view_of()) { f =>
+            let res = try decode_mapped_bytes(f.view_of(),lamaraw.memory.DecodeOptions.unlimited())
+            match move res {
+                .Ok(img) => { let h = img.hash(); img.close(); h },
+                .Err(_) => 0u64,
+            }
+        }
+        assert actual == truth
+    }
+}

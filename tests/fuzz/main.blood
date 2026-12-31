@@ -14,6 +14,11 @@ priv fn exercise(bytes: [u8]) needs { std.tasks.Tasks, lamaraw.alloc.Mem } {
         .Ok(_) => {},
         .Err(_) => {},
     }
+    let mapped = try lamaraw.decode_mapped_bytes(bytes, lamaraw.memory.DecodeOptions { max_memory: 32u64 * 1024u64 * 1024u64 })
+    match move mapped {
+        .Ok(img) => { img.close() },
+        .Err(_) => {},
+    }
     let tiff = try lamaraw_tiff.decode_bytes(bytes)
     match tiff {
         .Ok(_) => {},

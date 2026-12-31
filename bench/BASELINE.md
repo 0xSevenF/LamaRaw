@@ -501,3 +501,194 @@ build/cabi_output_win.exe u16 <public-dng-file> <expected-fnv> 7
 ~~~
 
 Alternate byte/u16 process order in five pairs and take medians, collecting process peak working set/private usage. Existing byte ABI remains valid for unaligned byte buffers. Typed full packed output avoids a second frame; cropped/strided decode retains existing intermediate-frame policy. Further DNG work: demand-zero owned output in the regular decoder, compressed LJ92 entropy/predictor performance and broader X-Trans, multishot, JPEG XL and variant coverage. No speedup claim beyond these measured inputs and timing contracts.
+
+## Bounded single-strip lossless JPEG DNG (2026-12-31)
+
+Source: prior main 2923b5fe17003b68c03a2f333efadf2c585e98ae and candidate
+b0d66b6b3d3ad6063890421466ed1b44803d254b. Windows x64, Blood 0.0.28,
+native CPU, release opt 3, thin LTO, 8 cores / 16 threads. Same six CC0 input
+SHA-256s, geometry and reference FNV-1a hashes in the preceding table. Live
+LibRaw 0.22.3 OpenMP and RawSpeed develop-f04002f matched independently before
+timing every file. Each timed result also matched the exact hash and geometry.
+
+Direct TIFF IFD and JPEG header inspection: M10-R (7872x5208), 645Z
+(8384x6208), and K-5 II s (4992x3284) store one full-image LJ92 strip,
+two interleaved JPEG components, predictor 1, no point transform or restart,
+both components selecting DHT 0. The iPhone 6s Plus stores 64 LJ92 tiles
+(504x378); FC6310 and Q2 are uncompressed. Only the three dense streams enter
+the new fast path. It shares the existing CR2 speculative Huffman machinery
+and predictor, with explicit per-window bit position and table phase. A wave
+has at most 2 MiB of unstuffed input plus 16 real lookahead bytes, bounded
+speculative results and per-scan tables; no full compressed input allocation.
+A failed resynchronisation reruns the original decoder. The path requires
+a frame-ordered SOF3 two-component scan with unit sampling, no curve, no
+restart or transform, valid geometry and no symbol 16 (the CR2 and DNG
+symbol-16 conventions differ). Finite memory budgets use the existing path.
+
+Regular CLI timing: five alternating process triples, seven warm decodes per
+process. For even pairs order prior/candidate/RawSpeed, for odd pairs reverse.
+All timings exclude file read and include parse, output allocation and decode.
+Peak working set (WS) and peak pagefile/private commit are from the retained
+process handle, whole process, MiB. Compare same-boundary medians, not the
+typed-output ABI timings in the prior section.
+
+| Public camera | Prior ms | Candidate ms | RawSpeed ms | Candidate / RawSpeed paired median | WS prior / candidate / RS MiB | Private prior / candidate / RS MiB |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| iPhone 6s Plus | 10.36 | 10.40 | 7.57 | 1.376 | 39.28 / 39.25 / 42.18 | 45.55 / 45.09 / 39.19 |
+| DJI FC6310 | 11.17 | 11.55 | 6.30 | 1.863 | 81.78 / 81.79 / 83.66 | 58.94 / 58.94 / 79.74 |
+| Leica M10-R | 226.83 | 93.97 | 183.01 | 0.513 | 131.35 / 139.05 / 137.95 | 82.08 / 125.75 / 133.96 |
+| Leica Q2 | 26.25 | 26.37 | 53.53 | 0.493 | 175.32 / 175.34 / 181.04 | 111.54 / 111.56 / 177.18 |
+| Pentax 645Z | 258.95 | 147.18 | 202.19 | 0.727 | 166.89 / 174.24 / 175.69 | 103.22 / 147.21 / 171.91 |
+| Pentax K-5 II s | 86.16 | 38.39 | 72.78 | 0.528 | 52.85 / 60.84 / 56.23 | 35.00 / 78.89 / 52.22 |
+
+This is 2.41x, 1.76x and 2.24x faster than prior LamaRaw on M10-R,
+645Z and K-5 II s, respectively. In the three newly accelerated cases the
+working set increases by around 7–8 MiB over the serial prior decoder;
+additional private commitment includes speculative and parallel-runtime
+scratch. M10-R and 645Z private commit is lower than RawSpeed; K-5 II s
+uses more memory than RawSpeed. Do not claim universal lower memory.
+
+A rejected full-unstuff implementation was fast but peaked at 204.57,
+261.66 and 80.57 MiB WS on those three cameras (separate measured experiment);
+the bounded implementation reduces those peaks to 139.05, 174.24 and 60.84
+MiB. A 512 KiB trial was slower on all three, so the 2 MiB wave was chosen.
+These experiments do not alter the previous published measurements.
+
+Eleven process pairs, seven warm decodes per process, alternating prior and
+candidate alone for unaffected paths (all exact). The ratio is the median
+of per-pair candidate/prior ratios, not a quotient of rounded medians.
+The original CR2 full-stream resolver and ordinary tiled/packed paths
+remain intact; common helpers reside in the shared module.
+
+| Control | Prior ms | Candidate ms | Paired ratio | WS prior / candidate MiB | Private prior / candidate MiB |
+| --- | ---: | ---: | ---: | --- | --- |
+| Canon EOS 5DS CR2 | 112.39 | 112.97 | 1.0058 | 240.73 / 240.91 | 245.37 / 245.54 |
+| Canon EOS-1D X Mark II CR2 | 47.44 | 47.66 | 1.0074 | 99.64 / 99.52 | 119.13 / 118.83 |
+| iPhone 6s Plus DNG | 10.14 | 10.14 | 1.0000 | 39.25 / 39.16 | 44.99 / 45.18 |
+| DJI FC6310 DNG | 11.04 | 11.13 | 1.0027 | 81.80 / 81.80 | 58.95 / 58.95 |
+| Leica Q2 DNG | 26.21 | 26.28 | 1.0011 | 175.30 / 175.32 | 111.54 / 111.55 |
+
+All five controls have paired median differences under 1%. The earlier
+five-triple control results vary with process ordering; the eleven
+direct-pair repetitions are the regression gate, not a new speed claim.
+
+Reproduce with each pinned binary built from its exact source commit:
+BLOOD_CPU=native, blood build lamaraw_cli.main --release --opt 3 --lto thin.
+For each SHA-verified public input, use lamaraw bench --runs 7, independently
+run libraw_omp_baseline --runs 1 and rawspeed_baseline --runs 7 --cameras
+with the pinned external RawSpeed XML (runtime only), alternate complete
+process order as above, verify raw_hash/raw_width/raw_height, and query
+GetProcessMemoryInfo PeakWorkingSetSize and PeakPagefileUsage before releasing
+the process handle (see bench/run_memory.ps1). No photos, private results or
+camera XML are included.
+
+Synthetic tests validate a large two-component scan spanning multiple waves
+against an independent per-sample predictor recurrence, serial and regular
+DNG decode, finite limits, stuffing, distinct tables, malformed scan order,
+transform, symbol 16, truncated input and two concurrent dense decodes.
+Native u16 output remains in-place and is not asserted safe for
+write-combined GPU memory. This is a speed improvement for the described
+DNG subset, not new cameras, full DNG metadata parity or iOS/device runtime.
+
+Code-commit checks: 73/73 release unit tests; C/C++ consumer build and
+synthetic CR2 checks passed. All 21 documented public CR2 files were
+rechecked against live LibRaw and RawSpeed, including exact geometry,
+pixel hashes, both ABI output modes and the previously documented partial
+native metadata assertions (including G9/G11 optical black).
+The C++ distinct-context consumer completed 32/32 exact synthetic CR2 and
+32/32 exact real DNG decodes (M10-R and K-5 II s, 16 byte and 16 typed)
+using two independent host threads. Run the optional public-sample test
+with test_cr2_threads.exe <sample-a> <sample-b> <fnv-a> <fnv-b>;
+this does not require committing photos. Platform runtime/CI results are
+reported separately on the exact review head.
+
+## Demand-zero owned DNG output and direct rectangles (2026-12-31)
+
+Source: earlier review branch e944ac733632f5ccf74e298c508e15764c25d948
+and candidate ca854e651baca550697acef83ff7655df7f2bb36. Same Windows x64
+8-core/16-thread machine, Blood 0.0.28, BLOOD_CPU=native, --release --opt 3
+--lto thin. Same six public CC0 input SHA-256s and exact geometry/FNV hashes
+in the adaptive-band evidence above. Live LibRaw 0.22.3 OpenMP and RawSpeed
+develop-f04002f matched all six independently before timing, and every
+timed run preserved the agreed hash and dimensions.
+
+The previous regular CLI owned Vec pays eager single-threaded initialization
+on Windows. The new opt-in lamaraw.decode_mapped_bytes API returns a linear
+MappedRaw with an OS-owned demand-zero sample mapping. No full-frame Vec
+or output serialization is needed. Native checked LE16 bands copy directly
+from mapped input into disjoint output regions. Packed uncompressed bands
+use the existing decoder through pure per-band callbacks. Independent tiled
+LJ92 work is scheduled in small dynamic groups; full predictor-1 interleaved
+2-component tiles lend each disjoint destination row synchronously through
+a checked native rectangle trampoline, preserving bit-reader and predictor
+state in a per-tile context. No tile scratch is allocated on that row path.
+Other eligible independent tiles use at most 262144 samples (512 KiB) per
+worker of reusable scratch, checked blits and no full-frame temporary.
+Finite budgets use the original tile-row band partition and existing budget
+accounting; dense single-stream LJ92 uses the prior Vec decoder.
+
+The mapped mode owns its output, exposes metadata, sample count, hash,
+explicit copying conversions and a no-copy move to Samples. The prior
+RawImage API and existing C ABI remain unchanged. Timing starts before
+parse and allocation, stops after all decode workers finish, and excludes
+file read, hash, optional dump and release, just as ordinary bench. Do not
+compare this with earlier typed C ABI open-file timing or claim application
+upload performance, pitched output or write-combined memory compatibility.
+
+Five alternating process triples for the three dense LJ92 cases using
+ordinary bench, eleven for the three mapped cases using bench-mapped
+(candidate) and bench (earlier branch); prior/candidate/RawSpeed, reversed
+on odd pairs. Seven warm release decodes per process. Windows counters from
+the retained process handle; peak working set and peak private commit are
+whole-process MiB. All samples exact on the specified path.
+
+| Public DNG | Path | Earlier ms | Candidate ms | RawSpeed ms | Candidate/RS paired median | WS earlier / candidate / RS MiB | Private earlier / candidate / RS MiB |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| iPhone 6s Plus | mapped | 9.93 | 4.70 | 5.78 | 0.748 | 39.18 / 40.60 / 42.21 | 45.08 / 65.30 / 39.20 |
+| DJI FC6310 | mapped | 10.75 | 4.03 | 6.01 | 0.668 | 81.82 / 81.79 / 83.66 | 58.96 / 62.82 / 79.75 |
+| Leica M10-R | Vec | 92.98 | 93.02 | 182.51 | 0.510 | 139.09 / 139.09 / 137.94 | 125.76 / 125.72 / 133.96 |
+| Leica Q2 | mapped | 25.86 | 9.57 | 53.12 | 0.180 | 175.32 / 175.54 / 181.05 | 111.55 / 130.64 / 177.18 |
+| Pentax 645Z | Vec | 144.40 | 143.78 | 201.42 | 0.712 | 174.29 / 174.29 / 175.69 | 147.16 / 147.16 / 171.93 |
+| Pentax K-5 II s | Vec | 37.96 | 37.23 | 73.36 | 0.505 | 60.91 / 60.91 / 56.23 | 78.84 / 78.97 / 52.24 |
+
+All six tested public DNGs are faster than RawSpeed on their specified
+standalone API path. This is not all DNGs or all camera modes. DJI and Q2
+use less peak working set and private commit than RawSpeed in this run.
+The iPhone rectangle path has lower peak WS but higher private commit; the
+K-5 II s dense path has higher both. No universal memory win is claimed.
+
+The direct rectangle prototype replaced a dynamic tile-scratch version that
+measured 6.01 ms and 45.25 MiB WS on iPhone with 4.74 ms and 40.82 MiB WS in
+a separate five-pair screen. Per-tile Huffman pair-LUT caching was rejected
+after slower screens. On the final candidate, eleven alternating process
+pairs with --max-memory 67108864 (direct bands) vs unlimited (rectangles)
+yielded 6.75 / 4.73 ms, paired ratio 0.6924, peak WS 39.34 / 40.53 MiB,
+private commit 49.20 / 65.34 MiB. The lower-budget path is a genuine
+memory/speed tradeoff, not the same as the maximum-speed path.
+
+Ordinary compatibility Vec regression controls compared to e944ac7:
+eleven alternating process pairs, seven decodes per process, all exact.
+EOS 5DS varied by +1.28% in the first eleven-pair screen; twenty-one fresh
+alternating pairs confirmed below 1%, reported separately rather than
+discarding the first screen.
+
+| Control | Earlier ms | New ordinary ms | Paired ratio | WS earlier / new MiB | Private earlier / new MiB |
+| --- | ---: | ---: | ---: | --- | --- |
+| EOS 5DS CR2, 21-pair confirmation | 111.21 | 111.18 | 0.9964 | 241.00 / 240.95 | 245.70 / 245.35 |
+| EOS-1D X Mark II CR2 | 46.44 | 46.63 | 0.9925 | 99.60 / 99.75 | 118.85 / 119.12 |
+| iPhone 6s Plus DNG | 10.46 | 9.35 | 0.8829 | 39.08 / 39.22 | 44.86 / 45.10 |
+| DJI FC6310 DNG | 11.51 | 11.57 | 1.0078 | 81.82 / 81.82 | 58.96 / 58.94 |
+| Leica Q2 DNG | 26.73 | 26.80 | 0.9897 | 175.33 / 175.37 | 111.56 / 111.56 |
+
+The iPhone's presliced two-component row writer also improves the existing
+ordinary Vec decoder. No confirmed regression exceeds 1% in the unaffected
+controls. The original ordinary Vec path still pays Windows initialization,
+so the two newly winning mapped cases must not be presented as ordinary
+Vec wins.
+
+Reproduce with the same pinned release executables and SHA-pinned public
+inputs, replacing candidate bench with bench-mapped for the three eligible
+rows. Optional bench-mapped --dump out.raw writes actual decoded bytes
+after the timer, and take_samples transfers the mapping without copying.
+All benchmarks and private/peak memory counters use the method in the
+preceding section. No user photos or application files are required.

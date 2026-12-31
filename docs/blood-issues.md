@@ -63,3 +63,16 @@ no `Vec<u8>` to `[u16]` reinterpret, and no anonymous mmap. Until std
 grows a lazy `zeroed`/`uninit` constructor, Windows decoders stay on
 `Vec.filled`.
 
+
+## 5. Native output callback cannot provide the task service in Blood 0.0.28
+
+A demand-zero owned DNG output experiment using the existing alloc.Samples
+owner and the native with_band_in trampoline was typechecked on Windows.
+The full-frame callback was rejected by service_wiring when it tried to
+provide Mem and PoolTasks. An exported callback was also rejected as a
+function value and a mutable-slice capture exceeded the callback escape
+ceiling. No full-frame callback implementation was retained.
+The later mapped DNG owner provides services on the worker side and invokes
+pure per-band or per-rectangle-row callbacks using a per-worker opaque
+context. The existing typed caller-owned u16 ABI is unchanged.
+Do not pretend that copying a mapped result into a Vec removes the allocation.

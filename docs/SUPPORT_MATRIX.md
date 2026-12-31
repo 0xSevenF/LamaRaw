@@ -32,4 +32,4 @@ unsupported restart intervals and legacy CRW. [CR2.md](CR2.md) records twenty-on
 public reference-verified files, and distinguishes native metadata values
 from LibRaw's derived calibration and crop. Do not infer broader compatibility.
 
-The current camera evidence ledger includes six public DNG pixel-exact comparisons with live LibRaw and RawSpeed and separate CLI/typed C ABI performance measurements. See [BASELINE.md](../bench/BASELINE.md#dng-adaptive-band-scheduling-and-typed-output-c-abi-2026-12-31). No complete DNG metadata or mode-parity claim follows.
+The current camera evidence ledger includes six public DNG pixel-exact comparisons with live LibRaw and RawSpeed and separate CLI/typed C ABI performance measurements. See [combined DNG benchmark results](../bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) and the earlier typed-output ABI measurements. All six tested public DNGs are faster than RawSpeed on the specified standalone mapped or Vec path. These optimizations do not expand camera or compression coverage. No complete DNG metadata or mode-parity claim follows.
