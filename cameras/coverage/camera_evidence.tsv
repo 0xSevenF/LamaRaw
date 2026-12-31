@@ -1,0 +1,3 @@
+sha256	pixel_status	metadata_status	performance_status	actual_fnv	test_commit	platform	evidence
+3fdb8b7ada3b4a69ed5756fa814bee9bd51c1c22b40e70252a46890e2855df07	exact	partial	measured	3e2e5ff44f538920	63395b8d374a29ebc5f4bd88011ff73f755c3067	windows-x64	docs/CR2.md; bench/BASELINE.md
+2e372710d546c9b8903a343696af4e7fd245794571f64258ab607a89dfa6aa97	exact	partial	measured	f3cb78658c90f41f	63395b8d374a29ebc5f4bd88011ff73f755c3067	windows-x64	docs/CR2.md; bench/BASELINE.md

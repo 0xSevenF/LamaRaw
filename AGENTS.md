@@ -72,6 +72,14 @@ Copy this into the PR description and tick every line.
 - [ ] Branch per format/feature. PR into `main`. Never commit to `main`.
 - [ ] `blood check` and `blood test` pass. Prefer `scripts/test_all.sh` before opening a decoder PR.
 
+## Camera backlog
+
+Use [docs/CAMERA_BACKLOG.md](docs/CAMERA_BACKLOG.md) and the committed camera
+and mode TSVs for the Canon, Nikon, Sony, Leica, Fujifilm, then other-brand
+development order. Add only reproducible sample-specific results to
+cameras/coverage/camera_evidence.tsv, regenerate scripts/camera_backlog.ps1, and run
+the -Check gate. Database hints and absent samples are not coverage.
+
 ## Truth hashes
 
 Current evidence:

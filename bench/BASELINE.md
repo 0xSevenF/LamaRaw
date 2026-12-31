@@ -416,3 +416,24 @@ only for runtime reference. Repeat sequential alternating processes and
 measure operating-system peak working set as described in [MEMORY.md](../docs/MEMORY.md).
 See [CR2 scope and metadata](../docs/CR2.md) for the known differences,
 unsupported modes and standalone C ABI proof.
+
+### Camera coverage correction regression control (2026-12-31)
+
+No entropy-kernel change or speed improvement is claimed. On the same Windows
+machine, Blood 0.0.28 native CPU release build with opt 3 and thin LTO,
+sequential alternating process pairs compared the prior CR2 integration
+(63395b8) with the primary-IFD/ColorData/CFA correction. Each decoded pixel
+hash was independently checked. Each process reports the median of its
+decode runs; peak working set and peak private usage come from the Windows
+process memory counters. The table reports the median across process runs.
+
+| Input | Runs per process / pairs | Prior ms | Candidate ms | Median paired ratio (new/old) | Prior / candidate peak working set MiB | Prior / candidate peak private MiB |
+| --- | --- | --- | --- | --- | --- | --- |
+| Synthetic 8192x4096 16-bit DNG, FNV 7fa3b84c184a2325 | 11 / 15 | 26.93 | 27.28 | 1.0041 | 133.65 / 133.66 | 84.97 / 84.98 |
+| EOS 5DS native CR2, FNV 3e2e5ff44f538920 | 7 / 7 | 113.15 | 112.14 | 0.9921 | 241.50 / 241.16 | 246.23 / 246.09 |
+
+The paired median DNG difference is +0.41%, with the unpaired medians
++1.30%; this does not establish a regression beyond observed timing
+variation. The 5DS paired difference is -0.79%; that is not evidence
+of meaningful speed improvement. No broad performance claim follows.
+The CR2 correction's measured benefit is correctness and camera coverage.

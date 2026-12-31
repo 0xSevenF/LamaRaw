@@ -230,6 +230,7 @@ int main(int argc, char **argv) {
         W32(o + 4, cnt);                                                                           \
         W32(o + 8, val);                                                                           \
     } while (0)
+    W32(12, (uint32_t)raw);
     W16(ifd0, 3);
     E(ifd0 + 2, 271, 2, 6, ifd0 + 2 + 36 + 4);
     memcpy(f + ifd0 + 2 + 36 + 4, make, 6);
