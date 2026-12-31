@@ -2,66 +2,70 @@
 
 LamaRaw was formerly called RawBlood.
 
-A decode-only camera RAW library, plus TIFF/BigTIFF and JPEG decoding, written in [Blood](https://blood-lang.org/) (Blood **0.0.28**, official installer, needs Clang/LLD). Licensed **LGPL-2.1-or-later**. Copyright Hazhir Ahmadzadeh.
+A decode-only camera RAW library, plus TIFF/BigTIFF and JPEG decoding, written in [Blood](https://blood-lang.org/) (Blood **0.0.28**, needs Clang/LLD). Licensed under **LGPL-2.1-or-later**. Copyright Hazhir Ahmadzadeh.
 
-Goal: beat RawSpeed, LibRaw, rawler, RAWmakase, libjpeg-turbo and libtiff on speed, especially on large files, using CPU cache optimization, SIMD and multi-core, while keeping output **bit-exact** and memory use low.
+LamaRaw aims to decode faster than RawSpeed, LibRaw, rawler, RAWmakase, libjpeg-turbo and libtiff, especially on large files, using CPU cache optimization, SIMD and multiple cores, while keeping output **bit-exact** and memory use low.
 
-People and AI coding agents: start with [CONTRIBUTING.md](CONTRIBUTING.md). Agents should also read [AGENTS.md](AGENTS.md).
+[What it is](#what-it-is) · [Status](#status) · [Benchmarks](#benchmarks) · [Quick start](#quick-start) · [Using the C API](#using-the-c-api) · [Contributing](#contributing) · [Test data](#test-data) · [License and credits](#license-and-credits)
 
 ## What it is
 
 Decoding means:
 
-1. Parse the container (TIFF/DNG today; RAF, ARW, NEF, CR3/ISO BMFF, RW2, PEF, CR2, IIQ and the rest of the LibRaw/RawSpeed set as they land).
-2. Read the metadata needed to interpret the sensor data: dimensions, bits per sample, black and white levels, CFA pattern, crop/active area, orientation, white balance and color matrices.
-3. Decompress the sensor data into a plain array of raw CFA values.
+1. Parsing the container: DNG and generic TIFF today, with RAF, ARW, NEF, CR3, RW2, PEF, CR2, IIQ and the rest of the LibRaw/RawSpeed set as they land.
+2. Reading the metadata needed to interpret the sensor data: dimensions, bits per sample, black and white levels, CFA pattern, crop/active area, orientation, white balance and color matrices.
+3. Decompressing the sensor data into a plain array of raw pixel values.
 
-TIFF/BigTIFF and JPEG decoding are part of the same library family: bit-exact pixels, low memory, decode only.
+LamaRaw does not demosaic, convert colors, apply tone mapping or render images. It does not write image formats, apart from dumps used for verification. HEIC/HEIF is on hold.
 
-## What it is not
+The long-term goal is to support every camera that LibRaw or RawSpeed supports, including Phase One IIQ.
 
-- No demosaicing, color conversion, tone mapping or rendering.
-- No writing of output image formats, except dumps used for verification.
-- HEIC/HEIF is on hold.
+### Platforms
 
-Support target: every camera LibRaw and RawSpeed support, including Phase One IIQ.
+| Platform | Support |
+| --- | --- |
+| Linux x64 | Supported |
+| Linux arm64 | Supported |
+| Windows x64 | Supported (Blood support on native Windows is experimental) |
+| macOS on Apple Silicon | Supported |
+| macOS on Intel | Not supported |
+
+LamaRaw is distributed as a shared library only: `liblamaraw.so`, `liblamaraw.dylib` or `lamaraw.dll`. The library, tests and developer tools use no Python. See [docs/PLATFORMS.md](docs/PLATFORMS.md).
 
 ## Status
 
-`main` currently decodes DNG, ships the unified camera database, and runs local synthetic tests plus a mutation fuzzer. Other formats and tooling live on open branches until they merge. Unmerged work is listed as **in progress (branch …)**.
+The current version is **0.2.0**. `main` decodes DNG and generic TIFF CFA/LinearRaw images. Other format decoders are being merged from separate development branches.
 
-| Format / piece | Status | Where |
+| Format / feature | Status on `main` | Notes |
 | --- | --- | --- |
-| DNG uncompressed + lossless JPEG (LJ92), tiled and stripped, both byte orders | **supported** | `main` (`decoder/dng.blood`) |
-| DNG JPEG XL (compression 52546) | planned | returns unsupported on `main` |
-| Floating-point DNG | planned | returns unsupported on `main` |
-| Unified camera database | **supported** | `main` (`cameras/src/`, [`docs/cameras.md`](docs/cameras.md)) |
-| Local synthetic DNG tests + mutation fuzzer | **supported** | `main` (`scripts/test_all.sh` / `.ps1`, [`docs/TESTING.md`](docs/TESTING.md)) |
-| TIFF / BigTIFF (regular images) | in progress (`cursor/tiff-bigtiff-decoder-594b`, [PR #3](https://github.com/0xSevenF/LamaRaw/pull/3)) | `lamaraw-tiff` package on that branch |
-| JPEG (JFIF/EXIF) | in progress (`cursor/jpeg-decoder-facc`, [PR #4](https://github.com/0xSevenF/LamaRaw/pull/4)) | `decoder/jpeg/` on that branch |
-| Panasonic RW2 / Leica RWL | in progress (`fmt/rw2`) | format 4 bit-exact on the GX85 sample; other layouts implemented, untested |
-| Canon CR3 | in progress (`fmt/cr3`) | ISO-BMFF parser + CRX codec; truth hashes in that branch's tests |
-| Fujifilm RAF | planned | |
-| Sony ARW / SR2 | planned | |
-| Nikon NEF / NRW | planned | |
-| Canon CR2 / CRW | planned | |
-| Pentax PEF | planned | |
-| Phase One IIQ | planned | |
-| Other LibRaw / RawSpeed cameras | planned | |
+| DNG uncompressed + lossless JPEG (LJ92), tiled and stripped, both byte orders | **supported** | `decoder/dng.blood` |
+| Generic TIFF CFA / LinearRaw (uncompressed and LJ92) | **supported** | Uses metadata stored in the file |
+| Regular TIFF / BigTIFF images | **available** | Separate `lamaraw-tiff` package ([docs/tiff-bench.md](docs/tiff-bench.md)); not dispatched by `lamaraw.decode_bytes` |
+| DNG JPEG XL (compression 52546) | planned | Returns unsupported |
+| Floating-point DNG | planned | Returns unsupported |
+| Sony ARW / SR2 | in development | Implemented on a development branch, not yet merged |
+| Nikon NEF / NRW | in development | Implemented on a development branch, not yet merged |
+| Canon CR3 | in development | ISO-BMFF parser and CRX codec; `main` can only identify CR3 files |
+| Fujifilm RAF | in development | Implemented on a development branch; `main` can only identify RAF files |
+| Pentax PEF | in development | Implemented on a development branch, not yet merged |
+| Canon CR2 | in development | Benchmarking is not finished |
+| Panasonic RW2 / Leica RWL | in development | Format 4 verified on a GX85 sample; other layouts implemented but untested |
+| JPEG (JFIF/EXIF) | in development | `main` can only identify JPEG files |
+| Canon CRW, Phase One IIQ | planned | |
 | HEIC / HEIF | on hold | |
-| Truth harness | in progress (`test/truth`) | `tests/truth/golden.tsv` |
-| Speed lab | in progress (`perf/lab`, [PR #2](https://github.com/0xSevenF/LamaRaw/pull/2)) | |
-| Blood performance playbook | in progress (`docs/blood-perf`) | `docs/blood-perf.md` on that branch |
-| Edge-case checklist and fixtures | in progress (`hardening/edge-cases`, [PR #7](https://github.com/0xSevenF/LamaRaw/pull/7)) | `docs/EDGE-CASES.md` on that branch |
-| Portable SIMD unpack, ARM64, C ABI | in progress (`port/arm64`) | [`docs/SIMD.md`](docs/SIMD.md), [`docs/PLATFORMS.md`](docs/PLATFORMS.md) |
+| Unified camera database | **available** | 1,736 camera entries; [docs/cameras.md](docs/cameras.md) |
+| C ABI shared library | **available** | [include/lamaraw.h](include/lamaraw.h) |
+| Portable SIMD unpack | **available** | [docs/SIMD.md](docs/SIMD.md) |
 
-On `main`, `lamaraw.decode_bytes` accepts classic TIFF containers that carry a DNGVersion tag. Other TIFF-based RAW formats return unsupported until their decoders land.
+The camera database contains metadata for many more cameras than the current decoders on `main` can open. Unknown cameras can still be decoded when a DNG or generic TIFF file carries the required metadata.
 
 ## Benchmarks
 
-All numbers below are copied from [`bench/BASELINE.md`](bench/BASELINE.md). They were measured on an 8-core desktop CPU (16 threads), Windows 11 native, 2026-12-31. Decode time excludes file read. Median of 7 warm-cache runs, sequential on an idle CPU. LamaRaw build: Blood 0.0.28, `BLOOD_CPU=native`, `--release --opt 3 --lto thin`, 16 threads.
+Lower times are faster. All measurements below are from an 8-core desktop CPU (16 threads) running native Windows, recorded on 2026-12-31. Formats were benchmarked separately, so these are not results from one combined run.
 
-LamaRaw Milestone 1 (DNG, `lamaraw 0.1.0`):
+### DNG (`main`)
+
+Source: [`bench/BASELINE.md`](bench/BASELINE.md). Decode time excludes file read. Median of 7 warm-cache runs, sequential on an idle CPU. LamaRaw Milestone 1 (`lamaraw 0.1.0`): Blood 0.0.28, `BLOOD_CPU=native`, `--release --opt 3 --lto thin`, 16 threads.
 
 | File | LamaRaw (ms) | Fastest baseline (ms) | Hash match |
 | --- | ---: | --- | --- |
@@ -73,17 +77,59 @@ LamaRaw Milestone 1 (DNG, `lamaraw 0.1.0`):
 | Fujifilm X-T50 DNG | 30.03 | 16.68 (RawSpeed) | exact |
 | Panasonic DMC-GX85 DNG | 10.36 | 8.33 (RawSpeed) | exact |
 
-From that file: LamaRaw beats LibRaw (single-thread and OpenMP), rawler and RAWmakase on all 7 supported DNGs, and is the fastest decoder overall on the GFX 100 pixel-shift, iPhone 12 Pro and DJI Mavic 3 Pro files. On the four Bayer/X-Trans predictor-1 DNGs where RawSpeed is still ahead, 30–35% of LamaRaw's time is Blood 0.0.28's single-threaded `Vec.filled<u16>` zeroing on Windows (see [`docs/blood-issues.md`](docs/blood-issues.md)).
+LamaRaw beats LibRaw (single-thread and OpenMP), rawler and RAWmakase on all 7 supported DNGs, and is the fastest decoder overall on the GFX 100 pixel-shift, iPhone 12 Pro and DJI Mavic 3 Pro files. On the four Bayer/X-Trans predictor-1 DNGs where RawSpeed is still ahead, 30–35% of LamaRaw's time is Blood 0.0.28's single-threaded `Vec.filled<u16>` zeroing on Windows (see [docs/blood-issues.md](docs/blood-issues.md)).
 
 Peak memory for the same machine is also in `bench/BASELINE.md` (section "Peak memory"). On the seven supported DNGs, LamaRaw's peak working set is lower than rawler's and RAWmakase's. The 1.4 GB pixel-shift DNG is the memory outlier (4383.7 MB working set).
 
-Do not invent or round these figures. Re-measure with the bench scripts before claiming a speedup.
+### Other formats (in development)
+
+Source and measurement details: [`bench/FORMATS.md`](bench/FORMATS.md). These decoders are being merged from review branches into `main` and are not yet available on `main`. Speedup is the other library's time divided by LamaRaw's time.
+
+| Format | Camera / mode | LamaRaw (ms) | Fastest other library (ms) | Speedup | Output match |
+| --- | --- | ---: | --- | ---: | --- |
+| Sony ARW | Sony A7 III / compressed ARW2 | 7.88 | 11.45 (RawSpeed) | 1.45× | exact |
+| Sony ARW | Sony A7R IVA / uncompressed | 15.32 | 17.65 (RawSpeed) | 1.15× | exact |
+| Sony SR2 | Sony DSC-R1 / uncompressed | 2.76 | 2.91 (RAWmakase) | 1.05× | exact |
+| Nikon NEF | Nikon D7100 / 14-bit lossless Huffman | 21.65 | 50.71 (RAWmakase) | 2.34× | exact |
+| Nikon NEF | Nikon Z6 / 14-bit lossy type 2 | 21.99 | 49.26 (RAWmakase) | 2.24× | exact vs LibRaw |
+| Nikon NEF | Nikon D800 / 12-bit uncompressed | 15.82 | 29.42 (rawler) | 1.86× | exact |
+| Nikon NEF | Nikon D800 / 14-bit uncompressed | 16.81 | 23.54 (RAWmakase) | 1.40× | exact |
+| Nikon NRW | Nikon COOLPIX P7100 / 12-bit uncompressed | 3.93 | 4.70 (rawler) | 1.20× | exact |
+| Canon CR3 | Canon EOS RP / C-RAW | 52.36 | 65.28 (LibRaw OpenMP) | 1.25× | exact |
+| Canon CR3 | Canon EOS R6 Mark II / sample 1 | 52.02 | 52.27 (LibRaw OpenMP) | 1.00× | exact |
+| Canon CR3 | Canon EOS R6 Mark II / sample 2 | 46.27 | 63.36 (LibRaw OpenMP) | 1.37× | exact |
+| Canon CR3 | Canon EOS R6 Mark II / sample 3 | 47.94 | 56.65 (LibRaw OpenMP) | 1.18× | exact |
+| Pentax PEF | Pentax K-3 II / 14-bit Huffman | 34.64 | 45.70 (RAWmakase) | 1.32× | exact |
+| Pentax PEF | Pentax K-5 II s / 14-bit Huffman | 21.49 | 30.93 (RAWmakase) | 1.44× | exact |
+| Canon CR2 | Canon EOS 5D Mark IV / lossless JPEG 14-bit | in progress | 107.60 (RawSpeed) | — | — |
+| Canon CR2 | Canon EOS 5DS / lossless JPEG 14-bit | in progress | 213.67 (RawSpeed) | — | — |
+| Canon CR2 | Canon EOS-1D X / lossless JPEG 14-bit | in progress | 74.58 (RawSpeed) | — | — |
+
+#### Fujifilm RAF
+
+| Format | Camera / mode | LamaRaw (ms) | RawSpeed, same session (ms) | Speedup | Output match |
+| --- | --- | ---: | --- | ---: | --- |
+| Fujifilm RAF | Fujifilm GFX100 / compressed | 200.7 | 261.2 (RawSpeed) | 1.30× | exact |
+| Fujifilm RAF | Fujifilm X-H1 / compressed | 72.7 | 94.7 (RawSpeed) | 1.30× | exact |
+| Fujifilm RAF | Fujifilm X-T3 / compressed | 74.3 | 99.7 (RawSpeed) | 1.34× | exact |
+| Fujifilm RAF | Fujifilm GFX100 II / uncompressed | 16.1 | 30.7 (RawSpeed) | 1.91× | exact |
+| Fujifilm RAF | Fujifilm X-T5 / uncompressed | 6.8 | 12.1 (RawSpeed) | 1.78× | exact |
+| Fujifilm RAF | Fujifilm X-T2 / uncompressed | 4.8 | 7.4 (RawSpeed) | 1.54× | exact |
+| Fujifilm RAF | Fujifilm F600EXR / 12-bit packed | 1.8 | 7.8 (RawSpeed) | 4.33× | exact |
+| Fujifilm RAF | Fujifilm X100S / uncompressed | 3.4 | 5.3 (RawSpeed) | 1.56× | exact |
+| Fujifilm RAF | Fujifilm S6500fd / SuperCCD | 1.6 | 17.9 (RawSpeed) | 11.19× | exact |
+
+The Fujifilm RAF benchmark compared LamaRaw only with RawSpeed in the same session. In a separate baseline run, RawSpeed decoded GFX100 compressed in 197.81 ms and rawler decoded F600EXR in 1.38 ms, both faster than LamaRaw on those files. Several other separate baseline results were also faster than the same-session RawSpeed times; see [bench/FORMATS.md](bench/FORMATS.md) for the full comparison.
+
+Nikon Z6 output matches LibRaw; some other libraries round its lossy decompression differently. The JPEG decoder is in development and currently takes about twice as long as libjpeg-turbo.
+
+When publishing your own results, compare the same files before and after a change using the [benchmark scripts](bench/README.md), and include peak memory.
 
 ## Quick start
 
 ### Install Blood 0.0.28
 
-Linux (Clang 16+ and LLD on `PATH`):
+Linux x64/arm64 and macOS on Apple Silicon (Clang 16+ and a compatible linker on `PATH`; LLD on Linux):
 
 ```sh
 curl -fsSL https://blood-lang.org/install.sh -o /tmp/blood-install.sh
@@ -92,151 +138,215 @@ export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ```
 
-Helpers: `scripts/install_blood.sh` (Linux) and `scripts/install_blood.ps1` (Windows).
-
-Native Windows (experimental Blood support): Clang 16+, `lld-link.exe`, Visual Studio C++ tools and a Windows SDK. Installer:
+Native Windows: Clang 16+, `lld-link.exe`, Visual Studio C++ tools and a Windows SDK.
 
 ```powershell
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/anomalyco/blood/v0.0.28/tools/install/install.ps1" -OutFile "$env:TEMP\blood-install.ps1"
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/anomalyco/blood/v0.0.28/tools/install/install.ps1" -OutFile "$env:TEMP\blood-install.ps1" -UseBasicParsing
 & "$env:TEMP\blood-install.ps1" -Version 0.0.28
+$env:PATH = "$env:LOCALAPPDATA\Programs\Blood\bin;$env:PATH"
+blood --version
 ```
 
-Details: [Blood on Windows](https://github.com/anomalyco/blood/blob/dev/docs/windows-bootstrap.md). Use a native Windows prompt for official benches (`bench/BASELINE.md` was recorded with no WSL).
+See [Blood on Windows](https://github.com/anomalyco/blood/blob/dev/docs/windows-bootstrap.md) for details. Wrapper scripts are available in [scripts/install_blood.sh](scripts/install_blood.sh) and [scripts/install_blood.ps1](scripts/install_blood.ps1).
 
 ### Build and test
 
-From the repo root:
-
 ```sh
+git clone https://github.com/0xSevenF/LamaRaw.git
+cd LamaRaw
 blood check
-blood test
 ```
 
-Full local suite (synthetic DNGs, release tests, mutation fuzzer):
+The full test suite needs libtiff to generate its TIFF reference fixtures (for example `libtiff-dev` and `libtiff-tools` on Debian/Ubuntu). See [docs/TESTING.md](docs/TESTING.md).
 
 ```sh
-scripts/test_all.sh          # Linux, 30 s fuzz
+scripts/test_all.sh          # 30 s fuzz
+scripts/test_all.sh 120      # 120 s fuzz
 ```
+
+This builds the developer tools, generates synthetic fixtures, runs the release tests, fuzzes the decoder and checks the C ABI.
+
+Windows PowerShell:
 
 ```powershell
 powershell -File scripts/test_all.ps1
 ```
 
-See [`docs/TESTING.md`](docs/TESTING.md). These scripts use synthetic fixtures only. Sample-based tests read the public corpus from `$LAMARAW_SAMPLES`; see [docs/TEST_DATA.md](docs/TEST_DATA.md).
+The Windows suite currently does not generate the TIFF corpus by itself, so its TIFF test fails unless that corpus has been generated and `LAMARAW_TIFF_CORPUS` points to it.
 
-Linux build:
+To run the tests manually on Linux after generating fixtures:
+
+```sh
+blood build lamaraw_dev.main --release -o lamaraw-dev
+./lamaraw-dev gen-synthetic --out tests/synthetic/out
+./lamaraw-dev gen-tiff-corpus --out build/tiff-corpus
+export LAMARAW_ROOT="$PWD"
+export LAMARAW_SYNTH="$PWD/tests/synthetic/out"
+export LAMARAW_TIFF_CORPUS="$PWD/build/tiff-corpus"
+blood test
+```
+
+Build the command-line tool, optimized for the CPU of the machine doing the build:
 
 ```sh
 BLOOD_CPU=native blood build lamaraw_cli.main -o lamaraw --release --opt 3 --lto thin
+./lamaraw decode tests/synthetic/out/uncomp16.dng
 ```
-
-Windows build:
 
 ```powershell
 $env:BLOOD_CPU = "native"
 blood build lamaraw_cli.main -o lamaraw.exe --release --opt 3 --lto thin
+.\lamaraw.exe decode tests/synthetic/out/uncomp16.dng
 ```
 
-### `lamaraw bench`
+For a binary that runs on other CPUs, leave `BLOOD_CPU` unset or use `BLOOD_CPU=generic`. On Linux and macOS, `scripts/build_portable.sh` builds the generic version.
+
+### Command-line tool
 
 ```text
-lamaraw bench [--runs N] [--dump out.raw] <file>...
+lamaraw decode [--serial] <file>
+lamaraw bench [--runs N] [--dump out.raw] [--max-memory BYTES] [--plane N] <file>...
+lamaraw <file>
 ```
 
-Prints a TSV row per file: dimensions, levels, CFA, FNV-1a 64-bit hash of the u16 little-endian raw buffer, and median read/decode times. `lamaraw <file>` currently prints the format guessed from the extension; use `bench` to decode.
+`decode` decodes one file and prints its dimensions, sample count and hash. `bench` prints a TSV row per file with dimensions, levels, CFA, the FNV-1a 64-bit hash of the u16 little-endian raw buffer, and median read and decode times (default: 5 runs). Given only a file name, `lamaraw` prints the format guessed from the extension.
 
-Full competitor runs over the public corpus in `$LAMARAW_SAMPLES`: `powershell -File bench\run_baselines.ps1 -Runs 7`. Peak memory: `powershell -File bench\run_memory.ps1`. See [`bench/README.md`](bench/README.md).
+To compare against other libraries on the public corpus in `$LAMARAW_SAMPLES`, first build the baseline tools as described in [bench/README.md](bench/README.md), then run:
 
-### Library API
+```powershell
+powershell -File bench\run_baselines.ps1 -Runs 7
+powershell -File bench\run_memory.ps1
+```
+
+### Using the Blood API
+
+This example is a complete `main` function for a Blood package that depends on `lamaraw`, such as [cli/](cli/). It decodes a file and looks up a camera:
 
 ```blood
-provide { std.sys.Host, std.tasks.PoolTasks } {
-    let bytes = std.sys.Fs.read(path)?
-    let img = lamaraw.decode_bytes(bytes.view_of())?
-    // img.width, img.height, img.cpp, img.bps
-    // img.black, img.white, img.cfa, img.data: Vec<u16>
-    let hash = lamaraw.fnv1a_u16(img.data.view_of())
+pub fn main() fails { std.sys.IoError, lamaraw.DecodeError, lamaraw.cameras.CameraError } {
+    let path = "tests/synthetic/out/uncomp16.dng"
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let bytes = std.sys.Fs.read(path)?
+        let img = lamaraw.decode_bytes(bytes.view_of())?
+        // img.width, img.height, img.cpp, img.bps
+        // img.black, img.white, img.cfa, img.data: Vec<u16>
+        let hash = lamaraw.fnv1a_u16(img.data.view_of())
+        let db = lamaraw.cameras.open_file("cameras/cameras.rbcd")?
+        let cam = lamaraw.cameras.lookup(db, "Canon", "EOS 5D Mark IV")?
+    }
 }
 ```
 
-`decode_bytes` needs `std.tasks.Tasks` and fails with `lamaraw.DecodeError` (`Unsupported`, `Corrupt`, `Io`).
+`decode_bytes` needs `std.tasks.Tasks` and `lamaraw.alloc.Mem`, and fails with `lamaraw.DecodeError` (`Unsupported`, `Corrupt`, `Io`, `Limit`, `Invalid` or `CameraDb`). The `lamaraw.api` module also provides metadata probing, region decoding and decoding into caller-provided buffers. See [docs/API.md](docs/API.md).
 
-Camera lookup:
+## Using the C API
 
-```blood
-let db = lamaraw.cameras.open_file("cameras/cameras.rbcd")?
-let cam = lamaraw.cameras.lookup(db, "Canon", "EOS 5D Mark IV")?
+C, C++ and other languages can call LamaRaw through the C ABI in [include/lamaraw.h](include/lamaraw.h). Build the shared library.
+
+Linux:
+
+```sh
+scripts/build_lib.sh                 # -> build/liblamaraw.so
 ```
 
-## Repo layout (`main`)
+macOS on Apple Silicon:
 
-| Path | Purpose |
-| --- | --- |
-| `decoder/` | `lamaraw` library: TIFF parser, LJ92, uncompressed unpack, DNG, camera loader, public API |
-| `cabi/` | C ABI exports (`lamaraw_*`) |
-| `include/lamaraw.h` | stable C header |
-| `tiff/` | `lamaraw-tiff` package: regular TIFF / BigTIFF decode |
-| `tiffcli/` | TIFF dump and benchmark CLI |
-| `cli/` | `lamaraw-cli` (`lamaraw bench`) |
-| `cameras/` | unified camera database: TOML sources, importer, compiler, `cameras.rbcd` |
-| `docs/cameras.md` | camera database format, precedence, and licensing |
-| `docs/API.md` | public Blood API and C ABI |
-| `docs/CAMERA-UPDATES.md` | runtime camera tables and data-only releases |
-| `docs/RELEASING.md` | semver, ABI check, deprecation |
-| `docs/TESTING.md` | local synthetic tests and mutation fuzzer |
-| `docs/blood-issues.md` | Blood 0.0.28 limits observed in this repo |
-| `docs/SIMD.md` | portable SIMD unpack (in progress on `port/arm64`) |
-| `docs/PLATFORMS.md` | Blood 0.0.28 target matrix (in progress on `port/arm64`) |
-| `scripts/` | local test, fuzz, C ABI, and Blood install helpers |
-| `tools/dev/` | Blood developer tools: camera compile/import/cross-check, synthetic DNG and edge generators, fuzzer runner |
-| `tests/synthetic/` | exact-pixel tests against generated DNGs |
-| `fuzz/` | mutation-fuzzer entry point |
-| `bench/` | baseline tools and `BASELINE.md` |
-| `corpus/` | public test corpus manifest and fetch script; sample files are never committed |
-| `workspace.blood` | Blood workspace, toolchain 0.0.28 |
-| `CONTRIBUTING.md` | how to help |
-| `AGENTS.md` | machine-oriented guide for coding agents |
+```sh
+mkdir -p build
+blood build lamaraw-cabi --emit cdylib --release -o build/liblamaraw.dylib --emit-header build/lamaraw_gen.h
+```
+
+```powershell
+powershell -File scripts/build_lib.ps1   # Windows -> build\lamaraw.dll
+```
+
+Compile and run the [C example](examples/c/decode.c) on Linux:
+
+```sh
+clang -std=c11 -Wall -Wextra -I include examples/c/decode.c capi/lamaraw_util.c -L build -Wl,-rpath,"$PWD/build" -llamaraw -o decode
+./decode tests/synthetic/out/uncomp16.dng
+```
+
+A caller creates a context with `lamaraw_context_create_opts`, opens a file with `lamaraw_open_path`, decodes into its own buffer with `lamaraw_decode`, and releases the handles with `lamaraw_file_destroy` and `lamaraw_context_destroy`. On Linux and macOS, `scripts/test_c.sh` builds and runs the C tests. On Windows, `powershell -File scripts/check_abi.ps1 -Lib build\lamaraw.dll` checks the exported symbols. See [docs/PACKAGING.md](docs/PACKAGING.md) for packaging.
 
 ## Camera database
 
-One unified LamaRaw camera database lives in `cameras/src/` (one TOML file per make). Every value is tagged with its origin (`libraw`, `rawmakase` or `measured`). `lamaraw-dev import-cameras` syncs the sources from pinned LibRaw and RAWmakase releases. `lamaraw-dev compile-cameras` writes `cameras/cameras.rbcd`, a sorted, hash-indexed binary table that `lamaraw.cameras` loads. Values stated in the RAW file itself (DNG tags, maker notes) override the table. See [docs/cameras.md](docs/cameras.md).
+One unified camera database lives in [cameras/src/](cameras/src/) (one TOML file per make). Every value is tagged with its origin (`libraw`, `rawmakase` or `measured`). Build the developer tool with `blood build lamaraw_dev.main --release -o lamaraw-dev`. `lamaraw-dev import-cameras` syncs the sources from pinned LibRaw and RAWmakase releases, and `lamaraw-dev compile-cameras` writes `cameras/cameras.rbcd`, a sorted, hash-indexed binary table that `lamaraw.cameras` loads.
 
-RawSpeed `cameras.xml` is used only by `lamaraw-dev crosscheck-rawspeed` at runtime of that tool.
+Values stated in the RAW file itself (DNG tags, maker notes) override the camera table. Runtime camera table updates are described in [docs/CAMERA-UPDATES.md](docs/CAMERA-UPDATES.md). RawSpeed `cameras.xml` is used only by `lamaraw-dev crosscheck-rawspeed` to compare the two databases.
 
-## How to contribute
+## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Short version:
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. A guide for AI coding assistants is in [AGENTS.md](AGENTS.md).
 
-1. Branch per format or feature. Open a PR. Do not commit to `main`.
-2. Keep output bit-exact against the truth hashes.
-3. Speed claims need before/after medians, sequential runs, and peak memory.
-4. Never commit camera RAW files or download samples into the repo. Tests read public samples only from `$LAMARAW_SAMPLES` ([docs/TEST_DATA.md](docs/TEST_DATA.md)).
-5. Every change goes through a pull request; GitHub Actions CI (`.github/workflows/ci.yml`) must pass before merging. Local runners stay available (`scripts/test_all.sh` / `.ps1`).
-6. Malicious or truncated input must error, not crash, hang or over-allocate.
-7. Watch memory. Keep copyright notices on ported code.
+1. Create a branch for each format or feature and open a pull request. Changes reach `main` only through pull requests.
+2. Keep output bit-exact against the reference results, and add a test for each decoder fix.
+3. Support speed claims with before/after median times, sequential runs and peak memory.
+4. Keep camera RAW files and downloaded samples out of the repository.
+5. Malformed or truncated input must return an error without crashing, hanging or allocating excessive memory.
+6. Keep memory use low, and retain copyright notices on ported code.
+7. Use Blood, C/C++, Rust, shell or PowerShell. The project does not use Python, including for developer tools.
 
-The public API is documented in [docs/API.md](docs/API.md). C ABI builds use `scripts/build_lib.sh`, which builds the shared library only (`liblamaraw.so`, `liblamaraw.dylib` or `lamaraw.dll`). LamaRaw ships dynamically linked libraries only.
+### Continuous integration
 
-Supported platforms: Linux x64, Linux arm64, Windows x64 and macOS Apple Silicon. Intel macOS is not supported.
+[GitHub Actions CI](.github/workflows/ci.yml) runs on every pull request and every push to `main`, on Linux x64, Windows x64 and macOS on Apple Silicon. It builds the shared library, command-line tool and developer tools, runs importer, unit, truth-hash and edge-case tests with synthetic fixtures, runs a short fuzzing session, checks the C ABI and runs the privacy check. These checks must pass before merging. Linux arm64 tests can be run locally under QEMU with `scripts/test_arm64_qemu.sh`.
+
+Pushing a `vX.Y.Z` tag runs the [release workflow](.github/workflows/release.yml), which builds shared libraries for all four supported platforms, including Linux arm64. See [docs/RELEASING.md](docs/RELEASING.md).
+
+### Malformed input tests
+
+The edge-case suite is separate from the full test runner:
+
+```sh
+LAMARAW_ROOT="$PWD" LAMARAW_SYNTH="$PWD/tests/synthetic/out" LAMARAW_TIFF_CORPUS="$PWD/build/tiff-corpus" scripts/edge_tests.sh 5
+```
+
+It generates malformed and truncated inputs, including TIFF fixtures in `tests/edge/tiff/`. On Windows, use `powershell -File scripts/edge_tests.ps1`. See [docs/EDGE-CASES.md](docs/EDGE-CASES.md).
+
+### Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| [decoder/](decoder/) | `lamaraw` library: TIFF parser, lossless JPEG, uncompressed unpack, DNG, camera loader, public API |
+| [cabi/](cabi/), [capi/](capi/) | C ABI exports and C helper code |
+| [include/lamaraw.h](include/lamaraw.h) | Public C header |
+| [examples/c/](examples/c/) | C usage example |
+| [tiff/](tiff/), [tiffcli/](tiffcli/) | Regular TIFF / BigTIFF decoder and its command-line tool |
+| [cli/](cli/) | `lamaraw` command-line tool |
+| [src/native/](src/native/) | Portable SIMD kernels |
+| [cameras/](cameras/) | Unified camera database |
+| [tools/dev/](tools/dev/) | `lamaraw-dev`: camera database tools, fixture generators and test helpers |
+| [tests/](tests/), [fuzz/](fuzz/) | Synthetic, C ABI, edge-case and fuzz tests |
+| [bench/](bench/) | Benchmark scripts and results |
+| [corpus/](corpus/) | Public test data manifest and download scripts |
+| [scripts/](scripts/) | Build, test and installation scripts |
+| [docs/](docs/) | Reference documentation |
+| [workspace.blood](workspace.blood) | Blood workspace, toolchain 0.0.28 |
 
 ## Test data
 
-Tests and benchmarks that need camera files use the public corpus described in [docs/TEST_DATA.md](docs/TEST_DATA.md). Download it with `corpus/fetch.sh` (or `corpus/fetch.ps1` on Windows) and point `LAMARAW_SAMPLES` at the download folder. Sample files are never committed.
+Tests and benchmarks that need camera files use the public corpus described in [docs/TEST_DATA.md](docs/TEST_DATA.md). Keep downloaded files outside the repository.
+
+```sh
+export LAMARAW_SAMPLES="$HOME/lamaraw-samples"
+corpus/fetch.sh --tier ci -j 4
+```
+
+```powershell
+$env:LAMARAW_SAMPLES = Join-Path $HOME 'lamaraw-samples'
+.\corpus\fetch.ps1 -Tier ci -Jobs 4
+```
+
+The `ci` tier is the smallest download (296.1 MB); `standard` and `full` are larger. Sample files are never committed.
 
 ## License and credits
 
-LamaRaw is **LGPL-2.1-or-later**. See [LICENSE](LICENSE).
-
-## Edge cases
-
-Hand-crafted malicious inputs and the local runner are documented in `docs/EDGE-CASES.md`. Generate them with `lamaraw-dev gen-edge` and run `scripts/edge_tests.sh`. TIFF fixtures under `tests/edge/tiff/` are decoded by the TIFF/BigTIFF decoder.
-
-Third-party code and data:
+LamaRaw is licensed under the **GNU Lesser General Public License, version 2.1 or (at your option) any later version** (LGPL-2.1-or-later). See [LICENSE](LICENSE). Third-party code and data retain their own licenses.
 
 | Source | License | Use in LamaRaw |
 | --- | --- | --- |
-| [LibRaw](https://www.libraw.org/) | LGPL-2.1 / CDDL-1.0 | Porting code and camera data is allowed. Keep LibRaw copyright notices in ported files. |
-| [RawSpeed](https://github.com/darktable-org/rawspeed) | LGPL-2.1 | Porting decoder code is allowed. Keep notices. |
-| [rawler](https://github.com/dnglab/dnglab) | LGPL-2.1 | Porting is allowed with notices. Also a benchmark and correctness baseline. |
-| [RAWmakase](https://github.com/pch/rawmakase) `rawmakase-raw` | MIT | Porting is allowed if the MIT notice is kept. |
-| RawSpeed `data/cameras.xml` | **CC-BY-SA 3.0** | Runtime cross-check only. Never merge it into LamaRaw's camera database or source. The baseline build copies it locally; `.gitignore` keeps it out of git. |
+| [LibRaw](https://www.libraw.org/) | LGPL-2.1 / CDDL-1.0 | Decoder code and camera data, with original copyright notices |
+| [RawSpeed](https://github.com/darktable-org/rawspeed) | LGPL-2.1 | Decoder code, with original copyright notices; also used as a benchmark |
+| [rawler](https://github.com/dnglab/dnglab) | LGPL-2.1 | Benchmark and correctness baseline; code may be ported with its notices |
+| [RAWmakase](https://github.com/pch/rawmakase) `rawmakase-raw` | MIT | Decoder code and camera data, with the MIT notice retained |
+| RawSpeed `data/cameras.xml` | **CC-BY-SA 3.0** | Runtime cross-check only; not part of LamaRaw's camera database or source. The baseline build copies it locally, and `.gitignore` excludes it from Git. |
