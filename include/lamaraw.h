@@ -1,0 +1,171 @@
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+ *
+ * Stable C ABI for LamaRaw. Opaque integer handles, integer error codes,
+ * no Blood types. Versioned option/I/O structs carry a size field.
+ *
+ * Distinct handles may be used from different threads. Do not use one handle
+ * concurrently.
+ *
+ * After every call, check blood_last_trap_code() on the same thread. A
+ * non-zero trap is a failed call (LAMARAW_ERR_TRAP). Do not abort.
+ */
+#ifndef LAMARAW_H
+#define LAMARAW_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define LAMARAW_ABI_VERSION 1
+#define LAMARAW_VERSION_MAJOR 0
+#define LAMARAW_VERSION_MINOR 2
+#define LAMARAW_VERSION_PATCH 0
+
+#define LAMARAW_OK 0
+#define LAMARAW_ERR_INVALID_ARG 1
+#define LAMARAW_ERR_IO 2
+#define LAMARAW_ERR_UNSUPPORTED 3
+#define LAMARAW_ERR_CORRUPT 4
+#define LAMARAW_ERR_LIMIT 5
+#define LAMARAW_ERR_NOMEM 6
+#define LAMARAW_ERR_CAMERA_DB 7
+#define LAMARAW_ERR_BUSY 8
+#define LAMARAW_ERR_TRAP 9
+#define LAMARAW_ERR_NOT_FOUND 10
+#define LAMARAW_ERR_VERSION 11
+#define LAMARAW_ERR_SIGNATURE 12
+
+#define LAMARAW_FLAG_SAFE_MODE 1u
+#define LAMARAW_FLAG_REQUIRE_CAMERA_SIGNATURE 2u
+
+typedef uint64_t lamaraw_context;
+typedef uint64_t lamaraw_file;
+
+typedef struct lamaraw_options {
+    uint32_t size;
+    uint32_t abi_version;
+    uint32_t threads;
+    uint32_t flags;
+    uint64_t max_memory;
+    uint32_t max_width;
+    uint32_t max_height;
+    uint64_t max_samples;
+} lamaraw_options;
+
+typedef struct lamaraw_io {
+    uint32_t size;
+    void *user;
+    int (*size_fn)(void *user, uint64_t *out_size);
+    int (*read_fn)(void *user, uint64_t offset, void *dst, size_t len, size_t *got);
+} lamaraw_io;
+
+uint32_t lamaraw_abi_version(void);
+uint32_t lamaraw_version_packed(void);
+
+lamaraw_context lamaraw_context_create(
+    uint32_t threads,
+    uint64_t max_memory,
+    uint32_t max_width,
+    uint32_t max_height,
+    uint64_t max_samples,
+    uint32_t flags);
+int32_t lamaraw_context_destroy(lamaraw_context ctx);
+int32_t lamaraw_context_load_baked(lamaraw_context ctx, const uint8_t *bytes, size_t len);
+int32_t lamaraw_context_load_overlay(lamaraw_context ctx, const uint8_t *bytes, size_t len);
+uint32_t lamaraw_camera_count(lamaraw_context ctx);
+uint32_t lamaraw_camera_db_build(lamaraw_context ctx);
+uint32_t lamaraw_camera_format_version(lamaraw_context ctx);
+int32_t lamaraw_last_error_code(lamaraw_context ctx);
+
+int32_t lamaraw_probe_memory(
+    const uint8_t *bytes,
+    size_t len,
+    uint32_t *identifiable,
+    uint32_t *decodable);
+
+lamaraw_file lamaraw_open_memory(lamaraw_context ctx, const uint8_t *bytes, size_t len);
+lamaraw_file lamaraw_open_path(lamaraw_context ctx, const char *path);
+int32_t lamaraw_file_destroy(lamaraw_file file);
+
+uint32_t lamaraw_file_width(lamaraw_file file);
+uint32_t lamaraw_file_height(lamaraw_file file);
+uint32_t lamaraw_file_cpp(lamaraw_file file);
+uint32_t lamaraw_file_bits(lamaraw_file file);
+uint32_t lamaraw_file_white(lamaraw_file file);
+uint32_t lamaraw_file_orientation(lamaraw_file file);
+uint32_t lamaraw_file_black(lamaraw_file file, uint32_t index);
+int32_t lamaraw_file_crop(
+    lamaraw_file file,
+    uint32_t *left,
+    uint32_t *top,
+    uint32_t *width,
+    uint32_t *height);
+int32_t lamaraw_file_cfa(
+    lamaraw_file file,
+    uint32_t *rows,
+    uint32_t *cols,
+    uint8_t *out,
+    size_t out_len);
+int32_t lamaraw_file_matrix(lamaraw_file file, uint8_t *out, size_t out_len);
+int32_t lamaraw_file_make(lamaraw_file file, uint8_t *out, size_t out_len);
+int32_t lamaraw_file_model(lamaraw_file file, uint8_t *out, size_t out_len);
+
+/* Full image when width==0 && height==0. `out` receives little-endian u16 samples. */
+int32_t lamaraw_decode(
+    lamaraw_file file,
+    uint32_t x,
+    uint32_t y,
+    uint32_t width,
+    uint32_t height,
+    uint8_t *out,
+    size_t out_len);
+
+/* Same decode into caller-owned memory. `stride` is the row pitch in u16
+ * samples (0 = tightly packed width*cpp). Extra pitch bytes are left alone
+ * so a GPU staging buffer can keep its own row alignment. */
+int32_t lamaraw_decode_strided(
+    lamaraw_file file,
+    uint32_t x,
+    uint32_t y,
+    uint32_t width,
+    uint32_t height,
+    uint32_t stride,
+    uint8_t *out,
+    size_t out_len);
+
+uint32_t lamaraw_preview_count(lamaraw_file file);
+int32_t lamaraw_preview_info(
+    lamaraw_file file,
+    uint32_t index,
+    uint32_t *width,
+    uint32_t *height,
+    uint32_t *compression,
+    uint32_t *length);
+/* Returns LAMARAW_OK and writes the stored preview bytes. Length comes from
+ * lamaraw_preview_info. This copies the embedded preview; it does not decode. */
+int32_t lamaraw_preview_extract(
+    lamaraw_file file,
+    uint32_t index,
+    uint8_t *out,
+    size_t out_len);
+
+/* C helpers implemented in capi/lamaraw_util.c */
+lamaraw_context lamaraw_context_create_opts(const lamaraw_options *opts);
+lamaraw_file lamaraw_open_io(lamaraw_context ctx, const lamaraw_io *io);
+int32_t lamaraw_check_trap(void);
+
+int32_t blood_thread_enter(void);
+void blood_thread_leave(void);
+int32_t blood_last_trap_code(void);
+const char *blood_last_trap_msg(void);
+int32_t blood_cdylib_last_trap(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* LAMARAW_H */

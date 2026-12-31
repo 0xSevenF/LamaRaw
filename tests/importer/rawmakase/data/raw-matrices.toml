@@ -1,0 +1,7 @@
+# Synthetic RAWmakase matrix table for the importer golden fixture.
+
+[[matrix]]
+make = "Canon"
+model = "EOS 5D"
+xyz = [1010, -110, -55, -205, 905, 85, -45, 75, 505]
+source = "compat-observed"

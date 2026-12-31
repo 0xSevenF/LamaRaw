@@ -1,0 +1,77 @@
+# LamaRaw privacy gate allowlist.
+#
+# Format: one rule per line
+#   <category> <path-glob> [exact-value]
+#
+# - Blank lines and lines whose first non-whitespace character is # are ignored.
+# - Fields are separated by spaces or tabs. The exact value extends to the end
+#   of the line and may contain spaces. Do not put inline comments after a value.
+# - path-glob is relative to the repository root. * matches any number of
+#   characters, including /; ? matches one character. Use * for every location.
+# - Commit messages, commit metadata, tags, and branch names use the scope
+#   @commit. A global * also covers them.
+# - Content rules must name the exact detected value. Matching values is
+#   case-insensitive. There are no regular expressions or wildcard values.
+# - File rules take only a category and a path glob. They permit that file type
+#   only; the contents are still scanned, and a file over 1 MiB also needs a
+#   separate large-file rule.
+#
+# Content categories:
+#   email, commit-email, windows-path, unix-path, workspace-path,
+#   private-ip, ip-port, url-credentials, agent-id, photo-name, hardware
+#
+# File categories:
+#   binary, python-cache, raw-file, sample-manifest, benchmark-result, large-file
+#
+# Addresses ending in @users.noreply.github.com are always allowed.
+# An "email * address" rule also permits that address for commit authors and
+# committers. A "commit-email" rule permits it only in commit metadata.
+#
+# Photo-name values omit the file extension when the name matches a camera
+# naming pattern. Paths are reported with backslashes normalized to slashes.
+#
+# Secrets, credential files, and matches from LAMARAW_PRIVATE_DENYLIST cannot
+# be allowlisted. This file is public: never put private information here.
+# Use the private denylist for private identifiers.
+#
+# Examples: add active rules only for values that are intentionally public.
+#   email       LICENSE                   <public contact address>
+#   email       @commit                   <public contributor address>
+#   photo-name  tests/synthetic.blood     <synthetic camera-style name>
+#   ip-port     tests/network.blood       <test address>:<test port>
+#   large-file  cameras/generated.blood
+
+# GitHub uses this public address when it creates merge commits on the website.
+commit-email   @commit                  noreply@github.com
+
+# Intentional camera database and synthetic decoder test fixtures.
+binary         cameras/cameras.rbcd
+binary         tests/edge/*.bin
+binary         tests/fuzz-crashes/*.bin
+
+# Public contact in third-party LibRaw copyright notices.
+email          cameras/*                info@libraw.org
+email          tests/*                  info@libraw.org
+email          tools/*                  info@libraw.org
+
+# Public test corpus index: lists third-party, freely licensed files from public
+# sources (see docs/TEST_DATA.md). These are not private sample manifests.
+sample-manifest corpus/LICENSES.md
+sample-manifest corpus/generate.tsv
+sample-manifest corpus/manifest.tsv
+sample-manifest corpus/tiers/*.txt
+
+# Public corpus file names that look like camera photo names.
+photo-name      corpus/*                crw_6036
+photo-name      corpus/*                dsc06675
+photo-name      corpus/*                dsc06678
+photo-name      corpus/*                dsc06679
+photo-name      corpus/*                dsc06680
+photo-name      corpus/*                dsc06681
+photo-name      corpus/*                dscf0013
+photo-name      corpus/*                p1000213
+photo-name      corpus/*                p1010140
+photo-name      corpus/*                p1022085
+photo-name      corpus/*                p1022092
+photo-name      corpus/*                pc260001
+photo-name      corpus/*                _3160530

@@ -1,0 +1,565 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Phase One"
+
+[[camera]]
+model = "Achromatic+"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne Achromatic+", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H 10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne H 10", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H 20"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "H20", origin = "libraw" },
+  { name = "PhaseOne H 20", origin = "libraw" },
+]
+matrix = [3906, 1422, -467, -9953, 18472, 1365, -3307, 4496, 6406]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "H20", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H 25"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "H25", origin = "rawmakase" },
+  { name = "PhaseOne H 25", origin = "libraw" },
+]
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+matrix = [2905, 732, -237, -8135, 16626, 1476, -3038, 4253, 7517]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Phase One H25", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "H25", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+cfa = "GBRG"
+cfa_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "IQ140"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ140", origin = "libraw" },
+]
+matrix = [8035, 435, -962, -6001, 13872, 2320, -1159, 3065, 5434]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ140", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ150"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ150", origin = "libraw" },
+]
+matrix = [10325, 845, -604, -4113, 13385, 481, -1791, 4163, 6924]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ150", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ160"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ160", origin = "libraw" },
+]
+matrix = [8035, 435, -962, -6001, 13872, 2320, -1159, 3065, 5434]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ160", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ180"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ180", origin = "libraw" },
+]
+matrix = [6294, 686, -712, -5435, 13417, 2211, -1006, 2435, 5042]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ180", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ180 IR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ180 IR", origin = "libraw" },
+]
+matrix = [6294, 686, -712, -5435, 13417, 2211, -1006, 2435, 5042]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ250"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ250", origin = "libraw" },
+]
+matrix = [10325, 845, -604, -4113, 13385, 481, -1791, 4163, 6924]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ250", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ260"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ260", origin = "libraw" },
+]
+matrix = [8035, 435, -962, -6001, 13872, 2320, -1159, 3065, 5434]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ260", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ260 Achromatic"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ260 Achromatic", origin = "libraw" },
+]
+matrix = [8035, 435, -962, -6001, 13872, 2320, -1159, 3065, 5434]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ280"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ280", origin = "libraw" },
+]
+matrix = [6294, 686, -712, -5435, 13417, 2211, -1006, 2435, 5042]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ280", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ3 100MP"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ3 100MP", origin = "libraw" },
+]
+matrix = [10999, 354, -742, -4590, 13342, 937, -1060, 2166, 8120]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ3 100MP", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ3 100MP Trichr"
+matrix = [10999, 354, -742, -4590, 13342, 937, -1060, 2166, 8120]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ3 100MP Trichromatic"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ3 100MP Trichromatic", origin = "libraw" },
+]
+matrix = [10999, 354, -742, -4590, 13342, 937, -1060, 2166, 8120]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ3 50MP"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ3 50MP", origin = "libraw" },
+]
+matrix = [10058, 1079, -587, -4135, 12903, 944, -916, 2726, 7480]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ3 50MP", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ3 60MP"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ3 60MP", origin = "libraw" },
+]
+matrix = [8035, 435, -962, -6001, 13872, 2320, -1159, 3065, 5434]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ3 60MP", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ3 80MP"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ3 80MP", origin = "libraw" },
+]
+matrix = [6294, 686, -712, -5435, 13417, 2211, -1006, 2435, 5042]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ3 80MP", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IQ4 150MP"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne IQ4 150MP", origin = "libraw" },
+]
+matrix = [6644, -2257, -804, -6459, 14562, 2019, -1221, 1876, 6411]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IQ4 150MP", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "LightPhase"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "PhaseOne LightPhase", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "P 20"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "P20", origin = "libraw" },
+  { name = "PhaseOne P 20", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "P 20+"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "P20+", origin = "rawmakase" },
+  { name = "PhaseOne P 20+", origin = "libraw" },
+]
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+matrix = [2905, 732, -237, -8135, 16626, 1476, -3038, 4253, 7517]
+matrix_origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+cfa = "GBRG"
+cfa_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "P 21"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "P21", origin = "libraw" },
+  { name = "PhaseOne P 21", origin = "libraw" },
+]
+matrix = [6516, -2050, -507, -8217, 16703, 1479, -3492, 4741, 8489]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "P21", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "P 25"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "P25", origin = "rawmakase" },
+  { name = "PhaseOne P 25", origin = "libraw" },
+]
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+matrix = [2905, 732, -237, -8135, 16626, 1476, -3038, 4253, 7517]
+matrix_origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+cfa = "GBRG"
+cfa_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "P 25+"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "M22", origin = "libraw" },
+  { name = "P25+", origin = "rawmakase" },
+  { name = "PhaseOne P 25+", origin = "libraw" },
+]
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+matrix = [2905, 732, -237, -8135, 16626, 1476, -3038, 4253, 7517]
+matrix_origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+cfa = "GBRG"
+cfa_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "P 30"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "P30", origin = "libraw" },
+  { name = "PhaseOne P 30", origin = "libraw" },
+]
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+matrix = [4516, -244, -36, -7020, 14976, 2174, -3206, 4670, 7087]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "P30", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+cfa = "GRBG"
+cfa_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "P 30+"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "M31", origin = "libraw" },
+  { name = "P30+", origin = "libraw" },
+  { name = "PhaseOne P 30+", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "P 40+"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "P40+", origin = "libraw" },
+  { name = "PhaseOne P 40+", origin = "libraw" },
+]
+matrix = [8035, 435, -962, -6001, 13872, 2320, -1159, 3065, 5434]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "P 45"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "P45", origin = "libraw" },
+  { name = "PhaseOne P 45", origin = "libraw" },
+]
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+matrix = [5053, -24, -117, -5685, 14077, 1703, -2619, 4491, 5850]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "P45", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+cfa = "GRBG"
+cfa_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "P 45+"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "P45+", origin = "rawmakase" },
+  { name = "PhaseOne P 45+", origin = "libraw" },
+]
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+matrix = [5053, -24, -117, -5685, 14077, 1703, -2619, 4491, 5850]
+matrix_origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+cfa = "GRBG"
+cfa_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "P 65"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "P65", origin = "libraw" },
+  { name = "PhaseOne P 65", origin = "libraw" },
+]
+matrix = [8035, 435, -962, -6001, 13872, 2320, -1159, 3065, 5434]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "P65", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "P 65+"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "P65+", origin = "libraw" },
+  { name = "PhaseOne P 65+", origin = "libraw" },
+]
+matrix = [8035, 435, -962, -6001, 13872, 2320, -1159, 3065, 5434]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "P2"
+supported = false
+supported_origin = "libraw"
+matrix = [2905, 732, -237, -8134, 16626, 1476, -3038, 4253, 7517]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "P2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "P21+"
+aliases = [
+  { name = "M18", origin = "libraw" },
+  { name = "P 21+", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "P40"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "P 40", origin = "libraw" },
+]
+matrix = [8035, 435, -962, -6001, 13872, 2320, -1159, 3065, 5434]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "P40", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+

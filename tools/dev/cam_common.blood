@@ -1,0 +1,244 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Shared helpers for the LamaRaw camera database tools.
+namespace lamaraw_dev
+
+pub fn cameras_dir() -> str needs { std.sys.Env } {
+    join_path(repo_root(), "cameras")
+}
+
+pub fn src_dir() -> str needs { std.sys.Env } {
+    join_path(cameras_dir(), "src")
+}
+
+pub fn pins_path() -> str needs { std.sys.Env } {
+    join_path(cameras_dir(), "pins.toml")
+}
+
+pub fn sync_path() -> str needs { std.sys.Env } {
+    join_path(cameras_dir(), "sync-state.toml")
+}
+
+pub fn binary_path() -> str needs { std.sys.Env } {
+    join_path(cameras_dir(), "cameras.rbcd")
+}
+
+pub fn origin_code(name: str) -> u8 {
+    if name == "libraw" {
+        1u8
+    } else if name == "rawmakase" {
+        2u8
+    } else if name == "measured" {
+        3u8
+    } else {
+        0u8
+    }
+}
+
+priv fn make_alias_table() -> Vec<(str, str)> {
+    let t = Vec.new<(str, str)>()
+    t.push(("nikon corporation", "Nikon"))
+    t.push(("nikon", "Nikon"))
+    t.push(("canon", "Canon"))
+    t.push(("canon inc.", "Canon"))
+    t.push(("sony", "Sony"))
+    t.push(("fujifilm", "Fujifilm"))
+    t.push(("fuji photo film co., ltd.", "Fujifilm"))
+    t.push(("fuji photo film co., ltd", "Fujifilm"))
+    t.push(("olympus", "Olympus"))
+    t.push(("olympus corporation", "Olympus"))
+    t.push(("olympus imaging corp.", "Olympus"))
+    t.push(("om digital", "OM Digital"))
+    t.push(("om digital solutions", "OM Digital"))
+    t.push(("leica", "Leica"))
+    t.push(("leica camera ag", "Leica"))
+    t.push(("pentax", "Pentax"))
+    t.push(("pentax ricoh imaging", "Pentax"))
+    t.push(("ricoh", "Ricoh"))
+    t.push(("ricoh imaging company, ltd.", "Ricoh"))
+    t.push(("samsung", "Samsung"))
+    t.push(("samsung techwin", "Samsung"))
+    t.push(("eastman kodak", "Kodak"))
+    t.push(("eastman kodak company", "Kodak"))
+    t.push(("kodak", "Kodak"))
+    t.push(("konica minolta", "Minolta"))
+    t.push(("minolta", "Minolta"))
+    t.push(("konica", "Minolta"))
+    t.push(("huawei", "Huawei"))
+    t.push(("lg mobile", "LG"))
+    t.push(("lge", "LG"))
+    t.push(("lg", "LG"))
+    t.push(("phase one", "Phase One"))
+    t.push(("phaseone", "Phase One"))
+    t.push(("seiko epson", "Epson"))
+    t.push(("epson", "Epson"))
+    t.push(("sigma", "Sigma"))
+    t.push(("mamiya", "Mamiya"))
+    t.push(("mamiya-op", "Mamiya"))
+    t.push(("sinar", "Sinar"))
+    t.push(("xiaoyi", "YI"))
+    t.push(("yi", "YI"))
+    t.push(("yi technology", "YI"))
+    t.push(("motorola", "Motorola"))
+    t.push(("google", "Google"))
+    t.push(("hmd global", "Nokia"))
+    t.push(("nokia", "Nokia"))
+    t.push(("hasselblad", "Hasselblad"))
+    t.push(("parrot", "Parrot"))
+    t.push(("panasonic", "Panasonic"))
+    t.push(("apple", "Apple"))
+    t.push(("dji", "DJI"))
+    t.push(("gopro", "GoPro"))
+    t.push(("xiaomi", "Xiaomi"))
+    t.push(("oneplus", "OnePlus"))
+    t.push(("vivo", "Vivo"))
+    t.push(("zeiss", "Zeiss"))
+    t.push(("yuneec", "YUNEEC"))
+    t.push(("raspberrypi", "RaspberryPi"))
+    t.push(("raspberry pi", "RaspberryPi"))
+    t.push(("fuji photo film", "Fujifilm"))
+    t.push(("autelrobotics", "Autel Robotics"))
+    t.push(("autel robotics", "Autel Robotics"))
+    t.push(("omnivison", "OmniVision"))
+    t.push(("omnivision", "OmniVision"))
+    t.push(("omnivisi", "OmniVision"))
+    t.push(("meizy", "Meizu"))
+    t.push(("meizu", "Meizu"))
+    t.push(("digital bolex", "Digital Bolex"))
+    t.push(("blackmagic", "Blackmagic"))
+    t.push(("blackmagic design", "Blackmagic"))
+    t.push(("leaf", "Leaf"))
+    t.push(("mamiya leaf", "Leaf"))
+    t.push(("sigma corporation", "Sigma"))
+    t
+}
+
+pub fn norm_make(make: str) -> str {
+    let key = ascii_lower(collapse_ws(make))
+    let aliases = make_alias_table()
+    for kv in aliases {
+        if key == kv.0 {
+            return kv.1.clone()
+        }
+    }
+    // Prefix match, longest alias first.
+    let order = Vec.new<u64>()
+    let i: u64 = 0u64
+    while i < aliases.len() {
+        order.push(i)
+        i = i + 1u64
+    }
+    order.sort_by({ (a: u64, b: u64) -> Ordering =>
+        let la = aliases[a].0.len()
+        let lb = aliases[b].0.len()
+        if la > lb {
+            .Less
+        } else if la < lb {
+            .Greater
+        } else {
+            .Equal
+        }
+    })
+    for idx in order {
+        let alias = aliases[idx].0
+        if key == alias {
+            return aliases[idx].1.clone()
+        }
+        let pref = "$alias "
+        if key.starts_with(pref) {
+            return aliases[idx].1.clone()
+        }
+    }
+    collapse_ws(make)
+}
+
+pub fn strip_make_prefix(make: str, model: str) -> str {
+    let model_n = collapse_ws(model)
+    let make_n = norm_make(make)
+    let first = {
+        let parts = collapse_ws(make).split(" ")
+        if parts.len() > 0u64 { parts[0u64].clone() } else { "" }
+    }
+    let prefixes = [make.clone(), make_n.clone(), first]
+    for prefix in prefixes {
+        if prefix.is_empty() {
+            continue
+        }
+        let needle = "${ascii_lower(prefix)} "
+        if ascii_lower(model_n).starts_with(needle) {
+            return model_n[prefix.len()..].trim()
+        }
+    }
+    let mut_model = model_n
+    if make_n == "Canon" && ascii_lower(mut_model).ends_with(" digital") {
+        let cut = mut_model.len() - 8u64
+        mut_model = mut_model[0u64..cut].trim()
+    }
+    if make_n == "Fujifilm" && ascii_lower(mut_model).starts_with("finepix") {
+        let rest = mut_model[7u64..].trim()
+        if !rest.is_empty() {
+            return rest
+        }
+    }
+    mut_model
+}
+
+pub fn camera_key(make: str, model: str) -> str {
+    let make_n = norm_make(make)
+    let model_n = strip_make_prefix(make_n, model)
+    "${ascii_lower(make_n)}\t${ascii_lower(model_n)}"
+}
+
+pub fn lookup_bytes(make: str, model: str) -> Vec<u8> {
+    let make_n = norm_make(make)
+    let model_n = strip_make_prefix(make_n, model)
+    let out = std.bytes.Bytes.new()
+    let ml = ascii_lower(make_n)
+    let mdl = ascii_lower(model_n)
+    out.push_str(ml)
+    out.push_byte(0x1fu8)
+    out.push_str(mdl)
+    std.bytes.Bytes.into_vec(move out)
+}
+
+pub fn slug_make(make: str) -> str {
+    let s = ascii_lower(norm_make(make))
+    let out = ""
+    let i: u64 = 0u64
+    let mut_dash = false
+    while i < s.len() {
+        let b = s.byte(i)
+        let alnum = (b >= 97u8 && b <= 122u8) || (b >= 48u8 && b <= 57u8)
+        if alnum {
+            out.push(s[i..i + 1u64])
+            mut_dash = false
+        } else if !out.is_empty() && !mut_dash {
+            out.push("-")
+            mut_dash = true
+        }
+        i = i + 1u64
+    }
+    if out.ends_with("-") {
+        let trimmed = out[0u64..out.len() - 1u64].clone()
+        if trimmed.is_empty() { "unknown" } else { trimmed }
+    } else if out.is_empty() {
+        "unknown"
+    } else {
+        out
+    }
+}
+
+pub fn list_toml(dir: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let names = Vec.new<str>()
+    if !std.sys.Fs.exists(dir)? {
+        return names
+    }
+    let entries = std.sys.Fs.list(dir)?
+    for e in entries {
+        if e.name.ends_with(".toml") {
+            names.push(join_path(dir, e.name))
+        }
+    }
+    names.sort()
+    names
+}

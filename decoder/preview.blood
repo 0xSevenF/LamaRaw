@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Embedded preview extraction. Returns the stored preview bytes; no demosaic.
+namespace lamaraw.preview
+
+pub struct Preview {
+    pub index: u32
+    pub width: u32
+    pub height: u32
+    pub compression: u32
+    pub photometric: u32
+    pub offset: u64
+    pub length: u64
+    pub jpeg: bool
+}
+
+priv fn in_range(bytes: [u8], off: u64, len: u64) -> bool {
+    if off > bytes.len() { return false }
+    len <= bytes.len() - off
+}
+
+priv fn preview_from_ifd(tf: lamaraw.tiff.TiffFile, bytes: [u8], ifd: lamaraw.tiff.Ifd, index: u32) -> Option<Preview> {
+    let jpeg_off = lamaraw.tiff.get_u32(tf, bytes, ifd, 513u16)
+    let jpeg_len = lamaraw.tiff.get_u32(tf, bytes, ifd, 514u16)
+    match jpeg_off {
+        .Some(off) => match jpeg_len {
+            .Some(n) => {
+                if n > 0u32 && in_range(bytes, off.to_u64(), n.to_u64()) {
+                    return .Some(Preview {
+                        index: index,
+                        width: lamaraw.tiff.get_u32(tf, bytes, ifd, 256u16) ?? 0u32,
+                        height: lamaraw.tiff.get_u32(tf, bytes, ifd, 257u16) ?? 0u32,
+                        compression: 6u32,
+                        photometric: lamaraw.tiff.get_u32(tf, bytes, ifd, 262u16) ?? 0u32,
+                        offset: off.to_u64(),
+                        length: n.to_u64(),
+                        jpeg: true,
+                    })
+                }
+            },
+            .None => {},
+        },
+        .None => {},
+    }
+    let sub = lamaraw.tiff.get_u32(tf, bytes, ifd, 254u16) ?? 0u32
+    let reduced = (sub & 1u32) != 0u32
+    if !reduced { return .None }
+    let compression = lamaraw.tiff.get_u32(tf, bytes, ifd, 259u16) ?? 1u32
+    let offsets = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 273u16)
+    let counts = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 279u16)
+    if offsets.len() == 0u64 || counts.len() == 0u64 {
+        let tile_off = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 324u16)
+        let tile_cnt = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 325u16)
+        if tile_off.len() == 0u64 || tile_cnt.len() == 0u64 { return .None }
+        offsets = tile_off
+        counts = tile_cnt
+    }
+    let off = offsets[0u64].to_u64()
+    let n = counts[0u64].to_u64()
+    if n == 0u64 || !in_range(bytes, off, n) { return .None }
+    let jpeg = compression == 6u32 || compression == 7u32 || (n >= 2u64 && bytes[off] == 0xFFu8 && bytes[off + 1u64] == 0xD8u8)
+    .Some(Preview {
+        index: index,
+        width: lamaraw.tiff.get_u32(tf, bytes, ifd, 256u16) ?? 0u32,
+        height: lamaraw.tiff.get_u32(tf, bytes, ifd, 257u16) ?? 0u32,
+        compression: compression,
+        photometric: lamaraw.tiff.get_u32(tf, bytes, ifd, 262u16) ?? 0u32,
+        offset: off,
+        length: n,
+        jpeg: jpeg,
+    })
+}
+
+/// Lists embedded previews. Does not decode or demosaic them.
+pub fn list(bytes: [u8]) -> Vec<Preview> fails { lamaraw.DecodeError } {
+    let out = Vec.new<Preview>()
+    if bytes.len() < 8u64 { return out }
+    let is_tiff = (bytes[0u64] == 0x49u8 && bytes[1u64] == 0x49u8) || (bytes[0u64] == 0x4Du8 && bytes[1u64] == 0x4Du8)
+    if !is_tiff { return out }
+    let tf = lamaraw.tiff.parse(bytes)?
+    let i: u64 = 0u64
+    while i < tf.ifds.len() {
+        let p = preview_from_ifd(tf, bytes, tf.ifds[i], i.to_u32())
+        match p {
+            .Some(preview) => out.push(preview),
+            .None => {},
+        }
+        i = i + 1u64
+    }
+    out
+}
+
+/// Copies one preview's stored bytes into a caller buffer. Returns the byte count.
+pub fn extract_into(bytes: [u8], index: u32, mut out: [u8]) -> u64 fails { lamaraw.DecodeError } {
+    let previews = list(bytes)?
+    if index.to_u64() >= previews.len() {
+        fail .Invalid { msg: "preview index out of range" }
+    }
+    let p = previews[index.to_u64()]
+    if out.len() < p.length {
+        fail .Invalid { msg: "preview output buffer is too small" }
+    }
+    let i: u64 = 0u64
+    while i < p.length {
+        out[i] = bytes[p.offset + i]
+        i = i + 1u64
+    }
+    p.length
+}

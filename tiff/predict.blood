@@ -1,0 +1,433 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Predictor undo matching libtiff tif_predict.c (native-endian output).
+namespace lamaraw_tiff.predict
+
+@overflow(wrap)
+pub fn copy_bytes(src: [u8], mut dst: [u8]) {
+    let n = if src.len() < dst.len() { src.len() } else { dst.len() }
+    let s: [u8] = src[0u64..n]
+    let i: u64 = 0u64
+    while i + 8u64 <= n {
+        let w = std.bytes.load_u64_le(s, i)
+        dst[i] = w.to_u8()
+        dst[i + 1u64] = (w >> 8u64).to_u8()
+        dst[i + 2u64] = (w >> 16u64).to_u8()
+        dst[i + 3u64] = (w >> 24u64).to_u8()
+        dst[i + 4u64] = (w >> 32u64).to_u8()
+        dst[i + 5u64] = (w >> 40u64).to_u8()
+        dst[i + 6u64] = (w >> 48u64).to_u8()
+        dst[i + 7u64] = (w >> 56u64).to_u8()
+        i = i + 8u64
+    }
+    while i < n {
+        dst[i] = s[i]
+        i = i + 1u64
+    }
+}
+
+@overflow(wrap)
+pub fn swab16(mut buf: [u8]) {
+    let n = buf.len() & ~1u64
+    let i: u64 = 0u64
+    while i + 32u64 <= n {
+        let v = std.simd.u8x32.load(buf, i)
+        let idx = std.simd.u8x32.from_array([
+            1u8, 0u8, 3u8, 2u8, 5u8, 4u8, 7u8, 6u8,
+            9u8, 8u8, 11u8, 10u8, 13u8, 12u8, 15u8, 14u8,
+            17u8, 16u8, 19u8, 18u8, 21u8, 20u8, 23u8, 22u8,
+            25u8, 24u8, 27u8, 26u8, 29u8, 28u8, 31u8, 30u8,
+        ])
+        std.simd.u8x32.store(std.simd.u8x32.swizzle(v, idx), mut buf, i)
+        i = i + 32u64
+    }
+    while i < n {
+        let a = buf[i]
+        buf[i] = buf[i + 1u64]
+        buf[i + 1u64] = a
+        i = i + 2u64
+    }
+}
+
+@overflow(wrap)
+pub fn swab32(mut buf: [u8]) {
+    let n = buf.len() & ~3u64
+    let i: u64 = 0u64
+    while i + 32u64 <= n {
+        let v = std.simd.u8x32.load(buf, i)
+        let idx = std.simd.u8x32.from_array([
+            3u8, 2u8, 1u8, 0u8, 7u8, 6u8, 5u8, 4u8,
+            11u8, 10u8, 9u8, 8u8, 15u8, 14u8, 13u8, 12u8,
+            19u8, 18u8, 17u8, 16u8, 23u8, 22u8, 21u8, 20u8,
+            27u8, 26u8, 25u8, 24u8, 31u8, 30u8, 29u8, 28u8,
+        ])
+        std.simd.u8x32.store(std.simd.u8x32.swizzle(v, idx), mut buf, i)
+        i = i + 32u64
+    }
+    while i < n {
+        let a = buf[i]
+        let b = buf[i + 1u64]
+        buf[i] = buf[i + 3u64]
+        buf[i + 1u64] = buf[i + 2u64]
+        buf[i + 2u64] = b
+        buf[i + 3u64] = a
+        i = i + 4u64
+    }
+}
+
+pub fn swab_samples(mut buf: [u8], bps: u32) {
+    if bps == 16u32 {
+        swab16(mut buf)
+    } else if bps == 32u32 {
+        swab32(mut buf)
+    }
+}
+
+@overflow(wrap)
+priv fn hor_acc8(mut row: [u8], stride: u64) {
+    let cc = row.len()
+    if stride == 0u64 || cc <= stride { return }
+    if stride == 3u64 {
+        let cr: u32 = row[0u64].to_u32()
+        let cg: u32 = row[1u64].to_u32()
+        let cb: u32 = row[2u64].to_u32()
+        let i: u64 = 3u64
+        while i + 2u64 < cc {
+            cr = (cr + row[i].to_u32()) & 255u32
+            cg = (cg + row[i + 1u64].to_u32()) & 255u32
+            cb = (cb + row[i + 2u64].to_u32()) & 255u32
+            row[i] = cr.to_u8()
+            row[i + 1u64] = cg.to_u8()
+            row[i + 2u64] = cb.to_u8()
+            i = i + 3u64
+        }
+        return
+    }
+    if stride == 4u64 {
+        let c0: u32 = row[0u64].to_u32()
+        let c1: u32 = row[1u64].to_u32()
+        let c2: u32 = row[2u64].to_u32()
+        let c3: u32 = row[3u64].to_u32()
+        let i: u64 = 4u64
+        while i + 3u64 < cc {
+            c0 = (c0 + row[i].to_u32()) & 255u32
+            c1 = (c1 + row[i + 1u64].to_u32()) & 255u32
+            c2 = (c2 + row[i + 2u64].to_u32()) & 255u32
+            c3 = (c3 + row[i + 3u64].to_u32()) & 255u32
+            row[i] = c0.to_u8()
+            row[i + 1u64] = c1.to_u8()
+            row[i + 2u64] = c2.to_u8()
+            row[i + 3u64] = c3.to_u8()
+            i = i + 4u64
+        }
+        return
+    }
+    if stride == 1u64 {
+        let acc: u32 = row[0u64].to_u32()
+        let i: u64 = 1u64
+        while i < cc {
+            acc = (acc + row[i].to_u32()) & 255u32
+            row[i] = acc.to_u8()
+            i = i + 1u64
+        }
+        return
+    }
+    let i: u64 = stride
+    while i < cc {
+        row[i] = row[i].wrapping_add(row[i - stride])
+        i = i + 1u64
+    }
+}
+
+@overflow(wrap)
+priv fn hor_acc16(mut row: [u8], stride: u64) {
+    let wc = row.len() / 2u64
+    if stride == 0u64 || wc <= stride { return }
+    let i: u64 = stride
+    while i < wc {
+        let a = std.bytes.load_u16_le(row, (i - stride) * 2u64)
+        let b = std.bytes.load_u16_le(row, i * 2u64)
+        let s = a.wrapping_add(b)
+        row[i * 2u64] = s.to_u8()
+        row[i * 2u64 + 1u64] = (s >> 8u16).to_u8()
+        i = i + 1u64
+    }
+}
+
+@overflow(wrap)
+priv fn hor_acc32(mut row: [u8], stride: u64) {
+    let wc = row.len() / 4u64
+    if stride == 0u64 || wc <= stride { return }
+    let i: u64 = stride
+    while i < wc {
+        let a = std.bytes.load_u32_le(row, (i - stride) * 4u64)
+        let b = std.bytes.load_u32_le(row, i * 4u64)
+        let s = a.wrapping_add(b)
+        let p = i * 4u64
+        row[p] = s.to_u8()
+        row[p + 1u64] = (s >> 8u32).to_u8()
+        row[p + 2u64] = (s >> 16u32).to_u8()
+        row[p + 3u64] = (s >> 24u32).to_u8()
+        i = i + 1u64
+    }
+}
+
+/// Undo predictor 2 on one row already in native byte order.
+pub fn horizontal_row(mut row: [u8], bps: u32, stride: u64) {
+    if bps == 8u32 {
+        hor_acc8(mut row, stride)
+    } else if bps == 16u32 {
+        hor_acc16(mut row, stride)
+    } else if bps == 32u32 {
+        hor_acc32(mut row, stride)
+    }
+}
+
+/// Undo floating-point predictor 3 on one row; result is native little-endian.
+@overflow(wrap)
+pub fn floating_row(mut row: [u8], bps: u32, stride: u64, mut tmp: [u8]) fails { lamaraw.DecodeError } {
+    let bytes = (bps / 8u32).to_u64()
+    if bytes == 0u64 || stride == 0u64 { return }
+    let cc = row.len()
+    if cc % (bytes * stride) != 0u64 {
+        fail .Corrupt { msg: "float predictor row size mismatch" }
+    }
+    if tmp.len() < cc {
+        fail .Corrupt { msg: "float predictor scratch too small" }
+    }
+    // Byte-wise horizontal accumulation with the planar stride (spp or 1).
+    let count = cc
+    let cp: u64 = 0u64
+    while count > stride {
+        let s = stride
+        let k: u64 = 0u64
+        while k < s && cp + k + stride < cc {
+            row[cp + k + stride] = row[cp + k + stride].wrapping_add(row[cp + k])
+            k = k + 1u64
+        }
+        cp = cp + stride
+        count = count - stride
+    }
+    let i: u64 = 0u64
+    while i < cc {
+        tmp[i] = row[i]
+        i = i + 1u64
+    }
+    let wc = cc / bytes
+    let sample: u64 = 0u64
+    while sample < wc {
+        let byte: u64 = 0u64
+        while byte < bytes {
+            // Little-endian host: reverse plane order, matching libtiff fpAcc.
+            row[bytes * sample + byte] = tmp[(bytes - byte - 1u64) * wc + sample]
+            byte = byte + 1u64
+        }
+        sample = sample + 1u64
+    }
+}
+
+/// Apply predictor + optional swab to a decoded strip/tile in place.
+pub fn postprocess(
+    mut buf: [u8],
+    rowsize: u64,
+    bps: u32,
+    stride: u64,
+    predictor: u32,
+    need_swab: bool,
+    mut tmp: [u8],
+) fails { lamaraw.DecodeError } {
+    if rowsize == 0u64 { return }
+    if buf.len() % rowsize != 0u64 {
+        fail .Corrupt { msg: "decoded strip is not a whole number of rows" }
+    }
+    let nrows = buf.len() / rowsize
+    let r: u64 = 0u64
+    while r < nrows {
+        let base = r * rowsize
+        // Work on the row through indexed writes on the parent buffer.
+        if predictor == 2u32 {
+            if need_swab {
+                swab_row(mut buf, base, rowsize, bps)
+            }
+            horizontal_row_at(mut buf, base, rowsize, bps, stride)
+        } else if predictor == 3u32 {
+            floating_row_at(mut buf, base, rowsize, bps, stride, mut tmp)?
+        } else if need_swab {
+            swab_row(mut buf, base, rowsize, bps)
+        }
+        r = r + 1u64
+    }
+}
+
+@overflow(wrap)
+priv fn swab_row(mut buf: [u8], base: u64, rowsize: u64, bps: u32) {
+    if bps == 16u32 {
+        let n = rowsize & ~1u64
+        let i: u64 = 0u64
+        while i < n {
+            let a = buf[base + i]
+            buf[base + i] = buf[base + i + 1u64]
+            buf[base + i + 1u64] = a
+            i = i + 2u64
+        }
+    } else if bps == 32u32 {
+        let n = rowsize & ~3u64
+        let i: u64 = 0u64
+        while i < n {
+            let a = buf[base + i]
+            let b = buf[base + i + 1u64]
+            buf[base + i] = buf[base + i + 3u64]
+            buf[base + i + 1u64] = buf[base + i + 2u64]
+            buf[base + i + 2u64] = b
+            buf[base + i + 3u64] = a
+            i = i + 4u64
+        }
+    }
+}
+
+priv fn horizontal_row_at(mut buf: [u8], base: u64, rowsize: u64, bps: u32, stride: u64) {
+    // Copy row to a stack-like approach: operate in place with absolute indices.
+    if bps == 8u32 {
+        hor_acc8_at(mut buf, base, rowsize, stride)
+    } else if bps == 16u32 {
+        hor_acc16_at(mut buf, base, rowsize, stride)
+    } else if bps == 32u32 {
+        hor_acc32_at(mut buf, base, rowsize, stride)
+    }
+}
+
+@overflow(wrap)
+priv fn hor_acc8_at(mut buf: [u8], base: u64, cc: u64, stride: u64) {
+    if stride == 0u64 || cc <= stride { return }
+    if stride == 1u64 {
+        let acc: u32 = buf[base].to_u32()
+        let i: u64 = 1u64
+        while i < cc {
+            acc = (acc + buf[base + i].to_u32()) & 255u32
+            buf[base + i] = acc.to_u8()
+            i = i + 1u64
+        }
+        return
+    }
+    if stride == 3u64 {
+        let cr: u32 = buf[base].to_u32()
+        let cg: u32 = buf[base + 1u64].to_u32()
+        let cb: u32 = buf[base + 2u64].to_u32()
+        let i: u64 = 3u64
+        while i + 2u64 < cc {
+            cr = (cr + buf[base + i].to_u32()) & 255u32
+            cg = (cg + buf[base + i + 1u64].to_u32()) & 255u32
+            cb = (cb + buf[base + i + 2u64].to_u32()) & 255u32
+            buf[base + i] = cr.to_u8()
+            buf[base + i + 1u64] = cg.to_u8()
+            buf[base + i + 2u64] = cb.to_u8()
+            i = i + 3u64
+        }
+        return
+    }
+    let i: u64 = stride
+    while i < cc {
+        buf[base + i] = buf[base + i].wrapping_add(buf[base + i - stride])
+        i = i + 1u64
+    }
+}
+
+@overflow(wrap)
+priv fn hor_acc16_at(mut buf: [u8], base: u64, rowsize: u64, stride: u64) {
+    let wc = rowsize / 2u64
+    if stride == 0u64 || wc <= stride { return }
+    if stride == 1u64 {
+        let acc: u16 = buf[base].to_u16() | (buf[base + 1u64].to_u16() << 8u16)
+        let i: u64 = 1u64
+        while i < wc {
+            let p = base + i * 2u64
+            let b = buf[p].to_u16() | (buf[p + 1u64].to_u16() << 8u16)
+            acc = acc.wrapping_add(b)
+            buf[p] = acc.to_u8()
+            buf[p + 1u64] = (acc >> 8u16).to_u8()
+            i = i + 1u64
+        }
+        return
+    }
+    let i: u64 = stride
+    while i < wc {
+        let p0 = base + (i - stride) * 2u64
+        let p1 = base + i * 2u64
+        let a = buf[p0].to_u16() | (buf[p0 + 1u64].to_u16() << 8u16)
+        let b = buf[p1].to_u16() | (buf[p1 + 1u64].to_u16() << 8u16)
+        let s = a.wrapping_add(b)
+        buf[p1] = s.to_u8()
+        buf[p1 + 1u64] = (s >> 8u16).to_u8()
+        i = i + 1u64
+    }
+}
+
+@overflow(wrap)
+priv fn hor_acc32_at(mut buf: [u8], base: u64, rowsize: u64, stride: u64) {
+    let wc = rowsize / 4u64
+    if stride == 0u64 || wc <= stride { return }
+    let i: u64 = stride
+    while i < wc {
+        let p0 = base + (i - stride) * 4u64
+        let p1 = base + i * 4u64
+        let a = buf[p0].to_u32()
+            | (buf[p0 + 1u64].to_u32() << 8u32)
+            | (buf[p0 + 2u64].to_u32() << 16u32)
+            | (buf[p0 + 3u64].to_u32() << 24u32)
+        let b = buf[p1].to_u32()
+            | (buf[p1 + 1u64].to_u32() << 8u32)
+            | (buf[p1 + 2u64].to_u32() << 16u32)
+            | (buf[p1 + 3u64].to_u32() << 24u32)
+        let s = a.wrapping_add(b)
+        buf[p1] = s.to_u8()
+        buf[p1 + 1u64] = (s >> 8u32).to_u8()
+        buf[p1 + 2u64] = (s >> 16u32).to_u8()
+        buf[p1 + 3u64] = (s >> 24u32).to_u8()
+        i = i + 1u64
+    }
+}
+
+@overflow(wrap)
+priv fn floating_row_at(
+    mut buf: [u8],
+    base: u64,
+    cc: u64,
+    bps: u32,
+    stride: u64,
+    mut tmp: [u8],
+) fails { lamaraw.DecodeError } {
+    let bytes = (bps / 8u32).to_u64()
+    if bytes == 0u64 || stride == 0u64 { return }
+    if cc % (bytes * stride) != 0u64 {
+        fail .Corrupt { msg: "float predictor row size mismatch" }
+    }
+    if tmp.len() < cc {
+        fail .Corrupt { msg: "float predictor scratch too small" }
+    }
+    let count = cc
+    let cp: u64 = 0u64
+    while count > stride {
+        let k: u64 = 0u64
+        while k < stride && cp + k + stride < cc {
+            buf[base + cp + k + stride] = buf[base + cp + k + stride].wrapping_add(buf[base + cp + k])
+            k = k + 1u64
+        }
+        cp = cp + stride
+        count = count - stride
+    }
+    let i: u64 = 0u64
+    while i < cc {
+        tmp[i] = buf[base + i]
+        i = i + 1u64
+    }
+    let wc = cc / bytes
+    let sample: u64 = 0u64
+    while sample < wc {
+        let byte: u64 = 0u64
+        while byte < bytes {
+            buf[base + bytes * sample + byte] = tmp[(bytes - byte - 1u64) * wc + sample]
+            byte = byte + 1u64
+        }
+        sample = sample + 1u64
+    }
+}

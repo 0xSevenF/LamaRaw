@@ -1,0 +1,1092 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Hasselblad"
+
+[[camera]]
+model = "100-17-Coated5"
+supported = false
+supported_origin = "libraw"
+matrix = [5110, -1357, -308, -5573, 12835, 3077, -1279, 2025, 7010]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "100-17-Coated5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "100-20-Coated6"
+supported = false
+supported_origin = "libraw"
+matrix = [6468, -1899, -545, -4526, 12267, 2542, -388, 1276, 6096]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "100-20-Coated6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "16-Uncoated"
+supported = false
+supported_origin = "libraw"
+matrix = [8519, -3260, -280, -5081, 13459, 1738, -1449, 2960, 7809]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "16-Uncoated", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "16-Uncoated-3FR"
+supported = false
+supported_origin = "libraw"
+matrix = [8519, -3260, -280, -5081, 13459, 1738, -1449, 2960, 7809]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "16-Uncoated-3FR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "16-Uncoated-FFF"
+supported = false
+supported_origin = "libraw"
+matrix = [8068, -2959, -108, -5788, 13608, 2389, -1002, 2237, 8162]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "16-Uncoated-FFF", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "22-Uncoated"
+supported = false
+supported_origin = "libraw"
+matrix = [8519, -3260, -280, -5081, 13459, 1738, -1449, 2960, 7809]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "22-Uncoated", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "22-Uncoated-3FR"
+supported = false
+supported_origin = "libraw"
+matrix = [8523, -3257, -280, -5078, 13458, 1743, -1449, 2961, 7809]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "22-Uncoated-3FR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "22-Uncoated-FFF"
+supported = false
+supported_origin = "libraw"
+matrix = [8068, -2959, -108, -5788, 13608, 2389, -1002, 2237, 8162]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "22-Uncoated-FFF", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "31-Uncoated"
+supported = false
+supported_origin = "libraw"
+matrix = [5458, -1448, 145, -4479, 12338, 2401, -1659, 3086, 6710]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "31-Uncoated", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "31-Uncoated-FFF"
+supported = false
+supported_origin = "libraw"
+matrix = [5155, -1201, 200, -5841, 13197, 2950, -1101, 2317, 6988]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "31-Uncoated-FFF", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "39-Coated"
+supported = false
+supported_origin = "libraw"
+matrix = [3857, 452, -46, -6008, 14477, 1596, -2627, 4481, 5718]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "39-Coated", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "39-Coated-3FR"
+supported = false
+supported_origin = "libraw"
+matrix = [5427, -1147, 173, -3834, 12073, 1969, -1444, 3320, 5621]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "39-Coated-3FR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "39-Coated-FFF"
+supported = false
+supported_origin = "libraw"
+matrix = [5323, -1233, 399, -4926, 12362, 2894, -856, 2471, 5961]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "39-Coated-FFF", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "39-Uncoated"
+supported = false
+supported_origin = "libraw"
+matrix = [3894, -110, 287, -4672, 12610, 2295, -2092, 4100, 6196]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "39-Uncoated", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "39-Uncoated-3FR"
+supported = false
+supported_origin = "libraw"
+matrix = [3904, -100, 262, -4318, 12407, 2128, -1598, 3594, 6233]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "39-Uncoated-3FR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "39-Uncoated-FFF"
+supported = false
+supported_origin = "libraw"
+matrix = [4739, -932, 295, -4829, 12220, 2952, -1027, 2341, 7083]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "39-Uncoated-FFF", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "40-Coated"
+supported = false
+supported_origin = "libraw"
+matrix = [6159, -1402, -177, -5439, 12762, 3007, -955, 2200, 7104]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "40-Coated", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "40-Coated-3FR"
+supported = false
+supported_origin = "libraw"
+matrix = [6550, -1681, -399, -4626, 12598, 2257, -1807, 3354, 6486]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "40-Coated-3FR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "40-Coated-FFF"
+supported = false
+supported_origin = "libraw"
+matrix = [6041, -1375, -174, -5439, 10000, 3007, -930, 2145, 6923]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "40-Coated-FFF", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "40-Coated5"
+supported = false
+supported_origin = "libraw"
+matrix = [6159, -1402, -177, -5439, 12762, 3007, -955, 2200, 7104]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "40-Coated5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "40-Coated5-3FR"
+supported = false
+supported_origin = "libraw"
+matrix = [7014, -2067, -540, -4821, 13016, 1980, -1663, 3089, 6940]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "40-Coated5-3FR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "40-Coated5-FFF"
+supported = false
+supported_origin = "libraw"
+matrix = [5963, -1357, -172, -5439, 12762, 3007, -964, 2222, 7172]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "40-Coated5-FFF", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "50-15-Coated5"
+supported = false
+supported_origin = "libraw"
+matrix = [4932, -835, 141, -4878, 11868, 3437, -1138, 1961, 7067]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "50-15-Coated5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "50-15-Coated5-II"
+supported = false
+supported_origin = "libraw"
+matrix = [8737, -4937, 830, -2860, 9961, 3390, 51, 502, 8124]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "50-15-Coated5-II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "50-15-Coated5-II-3FR"
+supported = false
+supported_origin = "libraw"
+matrix = [10887, -6152, 1034, -3564, 12412, 4224, 63, 626, 10123]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "50-15-Coated5-II-3FR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "50-15-Coated5-II-FFF"
+supported = false
+supported_origin = "libraw"
+matrix = [4932, -835, 141, -4878, 11868, 3437, -1138, 1961, 7067]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "50-15-Coated5-II-FFF", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "50-Coated"
+supported = false
+supported_origin = "libraw"
+matrix = [5656, -659, -346, -3923, 12306, 1791, -1602, 3509, 5442]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "50-Coated", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "50-Coated-3FR"
+supported = false
+supported_origin = "libraw"
+matrix = [5656, -659, -346, -3923, 12305, 1790, -1602, 3509, 5442]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "50-Coated-3FR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "50-Coated-FFF"
+supported = false
+supported_origin = "libraw"
+matrix = [5280, -614, 39, -4950, 12426, 2843, -939, 2434, 5968]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "50-Coated-FFF", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "50-Coated5"
+supported = false
+supported_origin = "libraw"
+matrix = [5656, -659, -346, -3923, 12306, 1791, -1602, 3509, 5442]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "50-Coated5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "50-Coated5-3FR"
+supported = false
+supported_origin = "libraw"
+matrix = [5707, -693, -382, -4285, 12669, 1773, -1615, 3519, 5410]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "50-Coated5-3FR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "50-Coated5-FFF"
+supported = false
+supported_origin = "libraw"
+matrix = [5263, -612, 39, -4950, 12426, 2843, -935, 2423, 5941]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "50-Coated5-FFF", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "60-Coated"
+supported = false
+supported_origin = "libraw"
+matrix = [9662, -684, -279, -4903, 12293, 2950, -344, 1669, 6024]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "60-Coated", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "60-Coated-3FR"
+supported = false
+supported_origin = "libraw"
+matrix = [9296, 336, -1088, -6442, 14323, 2289, -1433, 2942, 5756]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "60-Coated-3FR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "A6D-100c"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad A6D-100c", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "CF-22"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Flash Sync-22", origin = "rawmakase" },
+  { name = "Hasselblad CF-22", origin = "libraw" },
+]
+crop = [0, 0, 4096, 5456]
+crop_origin = "rawmakase"
+matrix = [8523, -3257, -280, -5078, 13458, 1743, -1449, 2961, 7809]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4096x5456"
+dng = false
+raw_width = 4096
+raw_height = 5456
+visible = [0, 0, 4096, 5456]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "CF-31"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad CF-31", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "CF-39"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad CF-39", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "CFH"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad CFH", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "CFV"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad CFV", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "CFV II 50C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad CFV II 50C", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "CFV-100c"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "CFV 100C", origin = "rawmakase" },
+  { name = "Hasselblad CFV-100c", origin = "libraw" },
+]
+crop = [124, 92, 11664, 8750]
+crop_origin = "rawmakase"
+matrix = [6468, -1899, -545, -4526, 12267, 2542, -388, 1276, 6096]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-11904x8842"
+dng = false
+raw_width = 11904
+raw_height = 8842
+visible = [124, 92, 11664, 8750]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "CFV-16"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "500 mech.-16", origin = "rawmakase" },
+]
+crop = [0, 0, 4096, 4096]
+crop_origin = "rawmakase"
+matrix = [8519, -3260, -280, -5081, 13459, 1738, -1449, 2960, 7809]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4096x4096"
+dng = false
+raw_width = 4096
+raw_height = 4096
+visible = [0, 0, 4096, 4096]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "CFV-50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad CFV-50", origin = "libraw" },
+]
+crop = [42, 4, 8199, 6156]
+crop_origin = "rawmakase"
+matrix = [5280, -614, 39, -4950, 12426, 2843, -939, 2434, 5968]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8282x6240"
+dng = false
+raw_width = 8282
+raw_height = 6240
+visible = [42, 4, 8199, 6156]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "CFV-50c"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad CFV-50c", origin = "libraw" },
+]
+crop = [52, 100, 8272, 6200]
+crop_origin = "rawmakase"
+matrix = [5002, -878, 111, -4856, 11929, 3338, -1183, 2041, 7022]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8374x6304"
+dng = false
+raw_width = 8374
+raw_height = 6304
+visible = [52, 100, 8272, 6200]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "H2D-22"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H2D-22", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H2D-39"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H2D-39", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H3D-22"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H3D-22", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H3D-31"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H3D-31", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H3D-39"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H3D-39", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H3DII-22"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H3DII-22", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H3DII-31"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H3DII-31", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H3DII-39"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "H3D-39", origin = "rawmakase" },
+  { name = "Hasselblad H3DII-39", origin = "libraw" },
+]
+crop = [8, 4, 7247, 5444]
+crop_origin = "rawmakase"
+matrix = [3857, 452, -46, -6008, 14477, 1596, -2627, 4481, 5718]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-7262x5456"
+dng = false
+raw_width = 7262
+raw_height = 5456
+visible = [8, 4, 7247, 5444]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "H3DII-50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H3DII-50", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H4D-31"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H4D-31", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H4D-40"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H4D-40", origin = "libraw" },
+]
+crop = [42, 4, 7327, 5502]
+crop_origin = "rawmakase"
+matrix = [5656, -659, -346, -3923, 12306, 1791, -1602, 3509, 5442]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-7410x5586"
+dng = false
+raw_width = 7410
+raw_height = 5586
+visible = [42, 4, 7327, 5502]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "H4D-50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H4D-50", origin = "libraw" },
+]
+crop = [42, 4, 8199, 6156]
+crop_origin = "rawmakase"
+matrix = [5280, -614, 39, -4950, 12426, 2843, -939, 2434, 5968]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8282x6240"
+dng = false
+raw_width = 8282
+raw_height = 6240
+visible = [42, 4, 8199, 6156]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "H4D-60"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "H3D-60", origin = "rawmakase" },
+  { name = "Hasselblad H4D-60", origin = "libraw" },
+]
+crop = [40, 8, 8964, 6716]
+crop_origin = "rawmakase"
+matrix = [9296, 336, -1088, -6442, 14323, 2289, -1433, 2942, 5756]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-9044x6732"
+dng = false
+raw_width = 9044
+raw_height = 6732
+visible = [40, 8, 8964, 6716]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "H5D-40"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H5D-40", origin = "libraw" },
+]
+crop = [42, 4, 7327, 5502]
+crop_origin = "rawmakase"
+matrix = [5963, -1357, -172, -5439, 12762, 3007, -964, 2222, 7172]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-7410x5586"
+dng = false
+raw_width = 7410
+raw_height = 5586
+visible = [42, 4, 7327, 5502]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "H5D-50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H5D-50", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H5D-50c"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H5D-50c", origin = "libraw" },
+]
+crop = [52, 100, 8272, 6200]
+crop_origin = "rawmakase"
+matrix = [5002, -878, 111, -4856, 11929, 3338, -1183, 2041, 7022]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8374x6304"
+dng = false
+raw_width = 8374
+raw_height = 6304
+visible = [52, 100, 8272, 6200]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "H5D-60"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H5D-60", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H6D-100c"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad H6D-100c", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "H6D-100cMS"
+supported = true
+supported_origin = "rawmakase"
+crop = [64, 108, 11608, 8708]
+crop_origin = "rawmakase"
+matrix = [5656, -659, -346, -3923, 12306, 1791, -1602, 3509, 5442]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12000x8816"
+dng = false
+raw_width = 12000
+raw_height = 8816
+visible = [64, 108, 11608, 8708]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "HV"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad HV", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "L1D-20c (DJI Mavic 2 Pro)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad L1D-20c (DJI Mavic 2 Pro)", origin = "libraw" },
+]
+matrix = [7310, -2746, -646, -2991, 10847, 2469, 163, 585, 6324]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "L1D-20c-FFF"
+aliases = [
+  { name = "L1D-20c", origin = "rawmakase" },
+]
+matrix = [7310, -2746, -646, -2991, 10847, 2469, 163, 585, 6324]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "L1D-20c", origin = "libraw" },
+  { name = "canonical", value = "Hasselblad L1D-20c-FFF", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "L2D-20c-FFF"
+aliases = [
+  { name = "L2D-20c", origin = "rawmakase" },
+]
+hints = [
+  { name = "canonical", value = "Hasselblad L2D-20c-FFF", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Lunar"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad Lunar", origin = "libraw" },
+  { name = "NEX-7", origin = "rawmakase" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [5491, -1192, -363, -4951, 12342, 2948, -911, 1722, 7192]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Sony NEX-7", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Lusso"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad Lusso", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Stellar"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad Stellar", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Stellar II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad Stellar II", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "True Zoom"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad True Zoom", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "V96C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad V96C", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X1D II 50C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Hasselblad X1D II 50C", origin = "libraw" },
+]
+crop = [48, 96, 8278, 6208]
+crop_origin = "rawmakase"
+matrix = [5002, -878, 111, -4856, 11929, 3338, -1183, 2041, 7022]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8384x6304"
+dng = false
+raw_width = 8384
+raw_height = 6304
+visible = [48, 96, 8278, 6208]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X1D-50c"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "Hasselblad X1D", origin = "libraw" },
+  { name = "X1D", origin = "rawmakase" },
+  { name = "X1DM2-50c", origin = "rawmakase" },
+]
+crop = [48, 96, 8278, 6208]
+crop_origin = "rawmakase"
+matrix = [5002, -878, 111, -4856, 11929, 3338, -1183, 2041, 7022]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8384x6304"
+dng = false
+raw_width = 8384
+raw_height = 6304
+visible = [48, 96, 8278, 6208]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X2D 100C-100c"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "Hasselblad X2D 100C", origin = "libraw" },
+  { name = "X2D 100C", origin = "rawmakase" },
+]
+crop = [124, 92, 11664, 8750]
+crop_origin = "rawmakase"
+matrix = [6468, -1899, -545, -4526, 12267, 2542, -388, 1276, 6096]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-11904x8842"
+dng = false
+raw_width = 11904
+raw_height = 8842
+visible = [124, 92, 11664, 8750]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+

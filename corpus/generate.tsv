@@ -1,0 +1,115 @@
+path	kind	arguments	inputs
+jpeg/testsuite/generated/quad-420-q100.jpg	jpeg	-quality 100 -sample 2x2	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-420-q30.jpg	jpeg	-quality 30 -sample 2x2	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-420-q75.jpg	jpeg	-quality 75 -sample 2x2	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-420-q95.jpg	jpeg	-quality 95 -sample 2x2	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-422-q100.jpg	jpeg	-quality 100 -sample 2x1	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-422-q30.jpg	jpeg	-quality 30 -sample 2x1	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-422-q75.jpg	jpeg	-quality 75 -sample 2x1	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-422-q95.jpg	jpeg	-quality 95 -sample 2x1	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-444-q100.jpg	jpeg	-quality 100 -sample 1x1	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-444-q30.jpg	jpeg	-quality 30 -sample 1x1	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-444-q75.jpg	jpeg	-quality 75 -sample 1x1	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-444-q95.jpg	jpeg	-quality 95 -sample 1x1	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-arithmetic.jpg	jpeg	-quality 75 -arithmetic	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-baseline.jpg	jpeg	-quality 75	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-grayscale.jpg	jpeg	-quality 75 -grayscale	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-optimized-huffman.jpg	jpeg	-quality 75 -optimize	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-progressive-420.jpg	jpeg	-quality 75 -progressive -sample 2x2	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-progressive-444.jpg	jpeg	-quality 90 -progressive -sample 1x1	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-progressive.jpg	jpeg	-quality 75 -progressive	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-restart-444.jpg	jpeg	-quality 90 -sample 1x1 -restart 128B	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-restart-blocks-420.jpg	jpeg	-quality 75 -sample 2x2 -restart 4B	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-restart-rows.jpg	jpeg	-quality 75 -sample 2x2 -restart 1	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+jpeg/testsuite/generated/quad-rgb-colorspace.jpg	jpeg	-quality 75 -rgb	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/cramps-be-lzw.tif	tiff	-B -c lzw	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-bigtiff-deflate-pred2.tif	tiff	-8 -c zip:2	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-bigtiff-lzw-tile.tif	tiff	-8 -t -c lzw -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-bigtiff-none.tif	tiff	-8 -c none	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-deflate-pred2-strip.tif	tiff	-s -c zip:2	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-deflate-pred2-tile.tif	tiff	-t -c zip:2 -w 128 -l 128	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-deflate-strip.tif	tiff	-s -c zip	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-le-deflate.tif	tiff	-L -c zip	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-lzma-strip.tif	tiff	-s -c lzma	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-lzw-pred2-strip.tif	tiff	-s -c lzw:2	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-lzw-pred2-tile.tif	tiff	-t -c lzw:2 -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-lzw-strip.tif	tiff	-s -c lzw	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-none-strip.tif	tiff	-s -c none	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-none-tile.tif	tiff	-t -c none -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-packbits-strip.tif	tiff	-s -c packbits	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-packbits-tile.tif	tiff	-t -c packbits -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-planar-separate-lzw.tif	tiff	-p separate -c lzw	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-rps1-lzw.tif	tiff	-r 1 -c lzw	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-zstd-pred2.tif	tiff	-c zstd:2	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/cramps-zstd-strip.tif	tiff	-s -c zstd	tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/generated/depth16-deflate-pred2.tif	tiff	-s -c zip:2	tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-16.tif
+tiff/libtiff-testsuite/generated/depth16-lzw-pred2-tile.tif	tiff	-t -c lzw:2 -w 256 -l 256	tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-16.tif
+tiff/libtiff-testsuite/generated/float-deflate-pred3.tif	tiff	-c zip:3	tiff/libtiff-testsuite/pics-3.8.0/caspian.tif
+tiff/libtiff-testsuite/generated/jello-be-lzw.tif	tiff	-B -c lzw	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-bigtiff-deflate-pred2.tif	tiff	-8 -c zip:2	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-bigtiff-lzw-tile.tif	tiff	-8 -t -c lzw -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-bigtiff-none.tif	tiff	-8 -c none	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-deflate-pred2-strip.tif	tiff	-s -c zip:2	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-deflate-pred2-tile.tif	tiff	-t -c zip:2 -w 128 -l 128	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-deflate-strip.tif	tiff	-s -c zip	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-le-deflate.tif	tiff	-L -c zip	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-lzma-strip.tif	tiff	-s -c lzma	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-lzw-pred2-strip.tif	tiff	-s -c lzw:2	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-lzw-pred2-tile.tif	tiff	-t -c lzw:2 -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-lzw-strip.tif	tiff	-s -c lzw	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-none-strip.tif	tiff	-s -c none	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-none-tile.tif	tiff	-t -c none -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-packbits-strip.tif	tiff	-s -c packbits	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-packbits-tile.tif	tiff	-t -c packbits -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-planar-separate-lzw.tif	tiff	-p separate -c lzw	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-rps1-lzw.tif	tiff	-r 1 -c lzw	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-zstd-pred2.tif	tiff	-c zstd:2	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/jello-zstd-strip.tif	tiff	-s -c zstd	tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/minisblack16-bigtiff.tif	tiff	-8 -c lzw:2	tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-16.tif
+tiff/libtiff-testsuite/generated/multipage-3.tif	tiff	-c lzw	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif;tiff/libtiff-testsuite/pics-3.8.0/cramps.tif;tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/generated/multipage-bigtiff.tif	tiff	-8 -c lzw	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif;tiff/libtiff-testsuite/pics-3.8.0/oxford.tif;tiff/libtiff-testsuite/pics-3.8.0/strike.tif
+tiff/libtiff-testsuite/generated/oxford-be-lzw.tif	tiff	-B -c lzw	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-bigtiff-deflate-pred2.tif	tiff	-8 -c zip:2	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-bigtiff-lzw-tile.tif	tiff	-8 -t -c lzw -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-bigtiff-none.tif	tiff	-8 -c none	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-deflate-pred2-strip.tif	tiff	-s -c zip:2	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-deflate-pred2-tile.tif	tiff	-t -c zip:2 -w 128 -l 128	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-deflate-strip.tif	tiff	-s -c zip	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-le-deflate.tif	tiff	-L -c zip	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-lzma-strip.tif	tiff	-s -c lzma	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-lzw-pred2-strip.tif	tiff	-s -c lzw:2	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-lzw-pred2-tile.tif	tiff	-t -c lzw:2 -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-lzw-strip.tif	tiff	-s -c lzw	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-none-strip.tif	tiff	-s -c none	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-none-tile.tif	tiff	-t -c none -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-packbits-strip.tif	tiff	-s -c packbits	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-packbits-tile.tif	tiff	-t -c packbits -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-planar-separate-lzw.tif	tiff	-p separate -c lzw	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-rps1-lzw.tif	tiff	-r 1 -c lzw	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-zstd-pred2.tif	tiff	-c zstd:2	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/oxford-zstd-strip.tif	tiff	-s -c zstd	tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/generated/palette8-deflate.tif	tiff	-s -c zip	tiff/libtiff-testsuite/pics-3.8.0/depth/flower-palette-08.tif
+tiff/libtiff-testsuite/generated/palette8-tile.tif	tiff	-t -w 256 -l 256	tiff/libtiff-testsuite/pics-3.8.0/depth/flower-palette-08.tif
+tiff/libtiff-testsuite/generated/quad-jpeg-strip.tif	tiff	-s -c jpeg:5	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-jpeg-tiled.tif	tiff	-c jpeg -t -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-be-lzw.tif	tiff	-B -c lzw	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-bigtiff-deflate-pred2.tif	tiff	-8 -c zip:2	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-bigtiff-lzw-tile.tif	tiff	-8 -t -c lzw -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-bigtiff-none.tif	tiff	-8 -c none	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-deflate-pred2-strip.tif	tiff	-s -c zip:2	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-deflate-pred2-tile.tif	tiff	-t -c zip:2 -w 128 -l 128	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-deflate-strip.tif	tiff	-s -c zip	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-le-deflate.tif	tiff	-L -c zip	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzma-strip.tif	tiff	-s -c lzma	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzw-pred2-strip.tif	tiff	-s -c lzw:2	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzw-pred2-tile.tif	tiff	-t -c lzw:2 -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzw-strip.tif	tiff	-s -c lzw	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-none-strip.tif	tiff	-s -c none	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-none-tile.tif	tiff	-t -c none -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-packbits-strip.tif	tiff	-s -c packbits	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-packbits-tile.tif	tiff	-t -c packbits -w 64 -l 64	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-planar-separate-lzw.tif	tiff	-p separate -c lzw	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-rps1-lzw.tif	tiff	-r 1 -c lzw	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-webp-strip.tif	tiff	-s -c webp	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-zstd-pred2.tif	tiff	-c zstd:2	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-zstd-strip.tif	tiff	-s -c zstd	tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif

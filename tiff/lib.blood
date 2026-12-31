@@ -1,0 +1,701 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Regular TIFF / BigTIFF decoder. Output matches libtiff TIFFReadEncodedStrip/Tile
+// bytes: decompressed, predictor undone, native little-endian samples.
+namespace lamaraw_tiff
+
+pub struct Image {
+    pub width: u32
+    pub height: u32
+    pub bits_per_sample: u32
+    pub samples_per_pixel: u32
+    pub sample_format: u32
+    pub planar_config: u32
+    pub compression: u32
+    pub predictor: u32
+    pub tiled: bool
+    pub little: bool
+    pub bigtiff: bool
+    /// Concatenated decoded strip or tile payloads, libtiff order.
+    pub data: Vec<u8>
+}
+
+pub fn Image.nbytes(img: Image) -> u64 {
+    img.data.len()
+}
+
+priv struct Layout {
+    width: u64
+    height: u64
+    bps: u32
+    spp: u64
+    planar: u32
+    compression: u32
+    predictor: u32
+    fill_order: u32
+    sample_format: u32
+    tiled: bool
+    tile_w: u64
+    tile_h: u64
+    rows_per_strip: u64
+    stride: u64
+    rowsize: u64
+    offsets: Vec<u64>
+    counts: Vec<u64>
+    nstrips: u64
+    little: bool
+}
+
+priv fn ceil_div(a: u64, b: u64) -> u64 {
+    if b == 0u64 { 0u64 } else { (a + b - 1u64) / b }
+}
+
+priv fn row_bytes(width: u64, spp_in_plane: u64, bps: u32) -> u64 {
+    (width * spp_in_plane * bps.to_u64() + 7u64) / 8u64
+}
+
+priv fn pick_ifd(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> u64 fails { lamaraw.DecodeError } {
+    let n = tf.ifds.len()
+    let i: u64 = 0u64
+    while i < n {
+        let ifd = tf.ifds[i]
+        if ifd.find(256u16).is_some() && ifd.find(257u16).is_some() {
+            return i
+        }
+        i = i + 1u64
+    }
+    fail .Corrupt { msg: "TIFF has no image IFD" }
+}
+
+priv fn read_bps(tf: lamaraw.tiff.TiffFile, bytes: [u8], ifd: lamaraw.tiff.Ifd, spp: u64) -> u32 fails { lamaraw.DecodeError } {
+    let vals = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 258u16)
+    if vals.is_empty() {
+        return 1u32
+    }
+    let bps = vals[0u64]
+    let i: u64 = 1u64
+    while i < vals.len() {
+        if vals[i] != bps {
+            fail .Unsupported { msg: "mixed BitsPerSample not supported" }
+        }
+        i = i + 1u64
+    }
+    if spp > 1u64 && vals.len() > 1u64 && vals.len() != spp {
+        fail .Corrupt { msg: "BitsPerSample count does not match SamplesPerPixel" }
+    }
+    bps
+}
+
+priv fn parse_layout(bytes: [u8]) -> (lamaraw.tiff.TiffFile, Layout) fails { lamaraw.DecodeError } {
+    let tf = lamaraw.tiff.parse(bytes)?
+    if tf.ifds.is_empty() {
+        fail .Corrupt { msg: "TIFF has no IFD" }
+    }
+    let idx = pick_ifd(tf, bytes)?
+    let ifd = tf.ifds[idx]
+    let width = lamaraw.tiff.get_u64(tf, bytes, ifd, 256u16) ?? 0u64
+    let height = lamaraw.tiff.get_u64(tf, bytes, ifd, 257u16) ?? 0u64
+    if width == 0u64 || height == 0u64 {
+        fail .Corrupt { msg: "TIFF has zero dimensions" }
+    }
+    if width > 1_000_000_000u64 || height > 1_000_000_000u64 {
+        fail .Corrupt { msg: "TIFF dimensions too large" }
+    }
+    let spp = lamaraw.tiff.get_u64(tf, bytes, ifd, 277u16) ?? 1u64
+    if spp == 0u64 || spp > 64u64 {
+        fail .Corrupt { msg: "invalid SamplesPerPixel" }
+    }
+    let bps = read_bps(tf, bytes, ifd, spp)?
+    if bps != 1u32 && bps != 8u32 && bps != 16u32 && bps != 32u32 {
+        fail .Unsupported { msg: "BitsPerSample $bps not supported" }
+    }
+    let compression = (lamaraw.tiff.get_u64(tf, bytes, ifd, 259u16) ?? 1u64).to_u32()
+    if compression != 1u32 && compression != 5u32 && compression != 8u32 && compression != 32946u32 && compression != 32773u32 {
+        fail .Unsupported { msg: "compression $compression not supported" }
+    }
+    let planar = (lamaraw.tiff.get_u64(tf, bytes, ifd, 284u16) ?? 1u64).to_u32()
+    if planar != 1u32 && planar != 2u32 {
+        fail .Corrupt { msg: "invalid PlanarConfiguration" }
+    }
+    let predictor = (lamaraw.tiff.get_u64(tf, bytes, ifd, 317u16) ?? 1u64).to_u32()
+    if predictor != 1u32 && predictor != 2u32 && predictor != 3u32 {
+        fail .Unsupported { msg: "predictor $predictor not supported" }
+    }
+    let fill_order = (lamaraw.tiff.get_u64(tf, bytes, ifd, 266u16) ?? 1u64).to_u32()
+    let sample_format = (lamaraw.tiff.get_u64(tf, bytes, ifd, 339u16) ?? 1u64).to_u32()
+    if predictor == 2u32 && bps != 8u32 && bps != 16u32 && bps != 32u32 {
+        fail .Unsupported { msg: "horizontal predictor requires 8/16/32-bit samples" }
+    }
+    if predictor == 3u32 {
+        if sample_format != 3u32 {
+            fail .Unsupported { msg: "floating-point predictor requires IEEE samples" }
+        }
+        if bps != 16u32 && bps != 32u32 {
+            fail .Unsupported { msg: "floating-point predictor requires 16/32-bit samples" }
+        }
+    }
+    let tiled = ifd.find(324u16).is_some()
+    let tile_w: u64 = 0u64
+    let tile_h: u64 = 0u64
+    let rows_per_strip: u64 = 0u64
+    let offsets = Vec.new<u64>()
+    let counts = Vec.new<u64>()
+    if tiled {
+        tile_w = lamaraw.tiff.get_u64(tf, bytes, ifd, 322u16) ?? 0u64
+        tile_h = lamaraw.tiff.get_u64(tf, bytes, ifd, 323u16) ?? 0u64
+        if tile_w == 0u64 || tile_h == 0u64 {
+            fail .Corrupt { msg: "invalid tile size" }
+        }
+        offsets = lamaraw.tiff.get_u64_vec(tf, bytes, ifd, 324u16)
+        counts = lamaraw.tiff.get_u64_vec(tf, bytes, ifd, 325u16)
+        rows_per_strip = tile_h
+    } else {
+        tile_w = width
+        rows_per_strip = lamaraw.tiff.get_u64(tf, bytes, ifd, 278u16) ?? height
+        if rows_per_strip == 0u64 {
+            fail .Corrupt { msg: "RowsPerStrip is zero" }
+        }
+        if rows_per_strip > height {
+            rows_per_strip = height
+        }
+        tile_h = rows_per_strip
+        offsets = lamaraw.tiff.get_u64_vec(tf, bytes, ifd, 273u16)
+        counts = lamaraw.tiff.get_u64_vec(tf, bytes, ifd, 279u16)
+    }
+    if offsets.len() != counts.len() || offsets.is_empty() {
+        fail .Corrupt { msg: "invalid strip/tile offset table" }
+    }
+    let spp_plane = if planar == 2u32 { 1u64 } else { spp }
+    let stride = if planar == 2u32 { 1u64 } else { spp }
+    let across = if tiled { ceil_div(width, tile_w) } else { 1u64 }
+    let down = ceil_div(height, tile_h)
+    let planes = if planar == 2u32 { spp } else { 1u64 }
+    let expect_n = across * down * planes
+    if offsets.len() < expect_n {
+        fail .Corrupt { msg: "strip/tile count too small" }
+    }
+    let rowsize = if tiled {
+        row_bytes(tile_w, spp_plane, bps)
+    } else {
+        row_bytes(width, spp_plane, bps)
+    }
+    if rowsize == 0u64 {
+        fail .Corrupt { msg: "zero row size" }
+    }
+    let layout = Layout {
+        width: width,
+        height: height,
+        bps: bps,
+        spp: spp,
+        planar: planar,
+        compression: compression,
+        predictor: predictor,
+        fill_order: fill_order,
+        sample_format: sample_format,
+        tiled: tiled,
+        tile_w: tile_w,
+        tile_h: tile_h,
+        rows_per_strip: rows_per_strip,
+        stride: stride,
+        rowsize: rowsize,
+        offsets: move offsets,
+        counts: move counts,
+        nstrips: expect_n,
+        little: tf.little,
+    }
+    (tf, layout)
+}
+
+priv fn strip_decoded_size(lay: Layout, index: u64) -> u64 {
+    if lay.tiled {
+        return lay.rowsize * lay.tile_h
+    }
+    let planes = if lay.planar == 2u32 { lay.spp } else { 1u64 }
+    let strips_per_plane = ceil_div(lay.height, lay.rows_per_strip)
+    let strip_in_plane = index % strips_per_plane
+    let rows_left = lay.height - strip_in_plane * lay.rows_per_strip
+    let rows = if rows_left < lay.rows_per_strip { rows_left } else { lay.rows_per_strip }
+    let _p = planes
+    lay.rowsize * rows
+}
+
+priv fn reverse_bits(mut buf: [u8]) {
+    let lut: [u8; 16] = [
+        0x0u8, 0x8u8, 0x4u8, 0xCu8, 0x2u8, 0xAu8, 0x6u8, 0xEu8,
+        0x1u8, 0x9u8, 0x5u8, 0xDu8, 0x3u8, 0xBu8, 0x7u8, 0xFu8,
+    ]
+    let i: u64 = 0u64
+    while i < buf.len() {
+        let b = buf[i]
+        buf[i] = (lut[(b & 15u8).to_u64()] << 4u8) | lut[(b >> 4u8).to_u64()]
+        i = i + 1u64
+    }
+}
+
+priv fn inflate_into(src: [u8], want: u64, mut scratch: Vec<u8>, mut inf: std.compress.deflate.InflateScratch) fails { lamaraw.DecodeError } {
+    scratch.clear()
+    let d = std.compress.deflate.Options.default()
+    let opt = std.compress.deflate.Options { max_out: want, max_blocks: d.max_blocks, size_hint: want }
+    let zlib_ok = try {
+        let n = std.compress.deflate.inflate_zlib_with_scratch_into(src, opt, mut inf, mut scratch)?
+        n
+    } catch { _ => 0u64 }
+    if zlib_ok == want {
+        return
+    }
+    scratch.clear()
+    inf.reset()
+    let raw_ok = try {
+        let n = std.compress.deflate.inflate_with_scratch_into(src, opt, mut inf, mut scratch)?
+        n
+    } catch { _ => 0u64 }
+    if raw_ok != want {
+        fail .Corrupt { msg: "Deflate strip truncated or corrupt" }
+    }
+}
+
+priv fn decompress_into(
+    src: [u8],
+    want: u64,
+    compression: u32,
+    mut dst: [u8],
+    mut lzw: lamaraw_tiff.lzw.Tables,
+    mut inf: std.compress.deflate.InflateScratch,
+    mut tmp: Vec<u8>,
+) fails { lamaraw.DecodeError } {
+    if dst.len() != want {
+        fail .Corrupt { msg: "internal strip size mismatch" }
+    }
+    if compression == 1u32 {
+        if src.len() < want {
+            fail .Corrupt { msg: "uncompressed strip truncated" }
+        }
+        lamaraw_tiff.predict.copy_bytes(src[0u64..want], mut dst)
+        return
+    }
+    if compression == 5u32 {
+        lamaraw_tiff.lzw.decode_into(src, mut dst, mut lzw)?
+        return
+    }
+    if compression == 32773u32 {
+        lamaraw_tiff.packbits.decode_into(src, mut dst)?
+        return
+    }
+    inflate_into(src, want, mut tmp, mut inf)?
+    if tmp.len() != want {
+        fail .Corrupt { msg: "Deflate produced wrong size" }
+    }
+    lamaraw_tiff.predict.copy_bytes(tmp.view_of(), mut dst)
+}
+
+priv fn decode_one(
+    bytes: [u8],
+    lay: Layout,
+    index: u64,
+    mut dst: [u8],
+    mut lzw: lamaraw_tiff.lzw.Tables,
+    mut inf: std.compress.deflate.InflateScratch,
+    mut tmp: Vec<u8>,
+    mut fp_tmp: Vec<u8>,
+) fails { lamaraw.DecodeError } {
+    let want = dst.len()
+    let off = lay.offsets[index]
+    let cnt = lay.counts[index]
+    if off > bytes.len() || cnt > bytes.len() - off {
+        fail .Corrupt { msg: "strip/tile offset out of bounds" }
+    }
+    let src = bytes[off..off + cnt]
+    decompress_into(src, want, lay.compression, mut dst, mut lzw, mut inf, mut tmp)?
+    if lay.fill_order == 2u32 {
+        reverse_bits(mut dst)
+    }
+    let need_swab = !lay.little && lay.bps >= 16u32
+    if lay.predictor != 1u32 || need_swab {
+        lamaraw_tiff.predict.postprocess(
+            mut dst,
+            lay.rowsize,
+            lay.bps,
+            lay.stride,
+            lay.predictor,
+            need_swab,
+            mut fp_tmp.view_of_mut(),
+        )?
+    }
+}
+
+priv fn total_output_size(lay: Layout) -> u64 fails { lamaraw.DecodeError } {
+    let n = lay.nstrips
+    let total: u64 = 0u64
+    let i: u64 = 0u64
+    while i < n {
+        let sz = strip_decoded_size(lay, i)
+        if sz > 0x7FFF_FFFF_FFFF_FFFFu64 - total {
+            fail .Corrupt { msg: "decoded image too large" }
+        }
+        total = total + sz
+        i = i + 1u64
+    }
+    if total == 0u64 {
+        fail .Corrupt { msg: "decoded image is empty" }
+    }
+    total
+}
+
+priv fn strips_file_contiguous(lay: Layout) -> bool {
+    if lay.nstrips == 0u64 { return false }
+    let i: u64 = 1u64
+    while i < lay.nstrips {
+        let prev_end = lay.offsets[i - 1u64] + lay.counts[i - 1u64]
+        if lay.offsets[i] != prev_end {
+            return false
+        }
+        if lay.counts[i - 1u64] != strip_decoded_size(lay, i - 1u64) {
+            return false
+        }
+        i = i + 1u64
+    }
+    lay.counts[lay.nstrips - 1u64] == strip_decoded_size(lay, lay.nstrips - 1u64)
+}
+
+priv fn decode_serial(bytes: [u8], lay: Layout, mut out: [u8]) fails { lamaraw.DecodeError } {
+    let lzw = lamaraw_tiff.lzw.Tables.new()
+    let inf = std.compress.deflate.InflateScratch.new()
+    let tmp = Vec.new<u8>()
+    let fp_tmp = Vec.zeroed_u8(lay.rowsize)
+    let pos: u64 = 0u64
+    let i: u64 = 0u64
+    while i < lay.nstrips {
+        let sz = strip_decoded_size(lay, i)
+        decode_one(bytes, lay, i, mut out[pos..pos + sz], mut lzw, mut inf, mut tmp, mut fp_tmp)?
+        pos = pos + sz
+        i = i + 1u64
+    }
+}
+
+/// Decode a TIFF/BigTIFF file already in memory.
+pub fn decode_bytes(bytes: [u8]) -> Image needs { std.tasks.Tasks } fails { lamaraw.DecodeError } {
+    let (tf, lay) = parse_layout(bytes)?
+    let total = total_output_size(lay)?
+    // Reject absurd claimed rasters (the edge fixture is 100000x100000) while
+    // still allowing a highly compressed file to decode past 64 MiB.
+    if total > 1_000_000_000u64 {
+        fail .Corrupt { msg: "TIFF decoded size exceeds limit" }
+    }
+    let out = Vec.zeroed_u8(total)
+    decode_into_buf(bytes, lay, mut out)?
+    image_from_layout(tf, lay, move out)
+}
+
+/// Decodes TIFF pixels into a caller-provided buffer. `dst` must be at least
+/// the decoded raster size. The returned image does not keep a second copy.
+pub fn decode_into(bytes: [u8], mut dst: [u8]) -> Image needs { std.tasks.Tasks } fails { lamaraw.DecodeError } {
+    let (tf, lay) = parse_layout(bytes)?
+    let total = total_output_size(lay)?
+    if total > 1_000_000_000u64 {
+        fail .Corrupt { msg: "TIFF decoded size exceeds limit" }
+    }
+    if dst.len() < total {
+        fail .Corrupt { msg: "caller output buffer too small" }
+    }
+    decode_into_buf(bytes, lay, mut dst[0u64..total])?
+    Image {
+        width: lay.width.to_u32(),
+        height: lay.height.to_u32(),
+        bits_per_sample: lay.bps,
+        samples_per_pixel: lay.spp.to_u32(),
+        sample_format: lay.sample_format,
+        planar_config: lay.planar,
+        compression: lay.compression,
+        predictor: lay.predictor,
+        tiled: lay.tiled,
+        little: tf.little,
+        bigtiff: tf.bigtiff,
+        data: Vec.new<u8>(),
+    }
+}
+
+priv fn image_from_layout(tf: lamaraw.tiff.TiffFile, lay: Layout, move out: Vec<u8>) -> Image {
+    Image {
+        width: lay.width.to_u32(),
+        height: lay.height.to_u32(),
+        bits_per_sample: lay.bps,
+        samples_per_pixel: lay.spp.to_u32(),
+        sample_format: lay.sample_format,
+        planar_config: lay.planar,
+        compression: lay.compression,
+        predictor: lay.predictor,
+        tiled: lay.tiled,
+        little: tf.little,
+        bigtiff: tf.bigtiff,
+        data: move out,
+    }
+}
+
+priv fn decode_into_buf(bytes: [u8], lay: Layout, mut out: [u8]) needs { std.tasks.Tasks } fails { lamaraw.DecodeError } {
+    let total = out.len()
+    let need_swab = !lay.little && lay.bps >= 16u32
+    if lay.compression == 1u32 && lay.predictor == 1u32 && lay.fill_order == 1u32 && !need_swab && strips_file_contiguous(lay) {
+        let start = lay.offsets[0u64]
+        if start + total > bytes.len() {
+            fail .Corrupt { msg: "uncompressed payload truncated" }
+        }
+        let i: u64 = 0u64
+        while i < total {
+            out[i] = bytes[start + i]
+            i = i + 1u64
+        }
+    } else {
+        let threads = std.tasks.Tasks.width()
+        if threads <= 1u64 || lay.nstrips == 1u64 {
+            decode_serial(bytes, lay, mut out)?
+        } else if lay.tiled {
+            decode_tiles_parallel(bytes, lay, mut out)?
+        } else {
+            decode_strips_parallel(bytes, lay, mut out)?
+        }
+    }
+}
+
+priv fn decode_tiles_parallel(bytes: [u8], lay: Layout, mut out: [u8]) needs { std.tasks.Tasks } fails { lamaraw.DecodeError } {
+    let tile_sz = lay.rowsize * lay.tile_h
+    if tile_sz == 0u64 || out.len() != tile_sz * lay.nstrips {
+        fail .Corrupt { msg: "tile output size mismatch" }
+    }
+    let err = std.sync.Atomic.new(0u64)
+    let offsets = lay.offsets.view_of()
+    let counts = lay.counts.view_of()
+    // Copy scalar layout fields for the worker closure.
+    let compression = lay.compression
+    let fill_order = lay.fill_order
+    let predictor = lay.predictor
+    let bps = lay.bps
+    let stride = lay.stride
+    let rowsize = lay.rowsize
+    let little = lay.little
+    let nstrips = lay.nstrips
+    let out_len = out.len()
+    std.tasks.par_for_chunks_mut(mut out[0u64..out_len], tile_sz) { idx, mut chunk =>
+        if idx >= nstrips {
+            err.store(1u64, std.sync.Ordering.Release)
+        } else {
+            let lzw = lamaraw_tiff.lzw.Tables.new()
+            let inf = std.compress.deflate.InflateScratch.new()
+            let tmp = Vec.new<u8>()
+            let fp_tmp = Vec.zeroed_u8(rowsize)
+            let ok = try {
+                let off = offsets[idx]
+                let cnt = counts[idx]
+                if off > bytes.len() || cnt > bytes.len() - off {
+                    fail .Corrupt { msg: "tile offset out of bounds" }
+                }
+                decompress_into(bytes[off..off + cnt], chunk.len(), compression, mut chunk, mut lzw, mut inf, mut tmp)?
+                if fill_order == 2u32 {
+                    reverse_bits(mut chunk)
+                }
+                let need_swab = !little && bps >= 16u32
+                if predictor != 1u32 || need_swab {
+                    lamaraw_tiff.predict.postprocess(mut chunk, rowsize, bps, stride, predictor, need_swab, mut fp_tmp.view_of_mut())?
+                }
+                true
+            } catch { _ => false }
+            if !ok {
+                err.store(2u64, std.sync.Ordering.Release)
+            }
+        }
+    }
+    let ec = err.load(std.sync.Ordering.Acquire)
+    let _ = std.sync.Atomic.into_inner(move err)
+    if ec != 0u64 {
+        fail .Corrupt { msg: "tile decode failed" }
+    }
+}
+
+priv fn decode_strips_parallel(bytes: [u8], lay: Layout, mut out: [u8]) needs { std.tasks.Tasks } fails { lamaraw.DecodeError } {
+    // Strips within a plane are equal-sized except the last; decode plane by plane.
+    let planes = if lay.planar == 2u32 { lay.spp } else { 1u64 }
+    let strips_per_plane = ceil_div(lay.height, lay.rows_per_strip)
+    let full_rows = lay.rows_per_strip
+    let full_sz = lay.rowsize * full_rows
+    if full_sz == 0u64 {
+        fail .Corrupt { msg: "strip size is zero" }
+    }
+    let last_rows = lay.height - (strips_per_plane - 1u64) * lay.rows_per_strip
+    let last_sz = lay.rowsize * last_rows
+    let err = std.sync.Atomic.new(0u64)
+    let plane: u64 = 0u64
+    let out_pos: u64 = 0u64
+    while plane < planes {
+        let plane_bytes = full_sz * (strips_per_plane - 1u64) + last_sz
+        let plane_slice_end = out_pos + plane_bytes
+        if strips_per_plane == 1u64 {
+            let lzw = lamaraw_tiff.lzw.Tables.new()
+            let inf = std.compress.deflate.InflateScratch.new()
+            let tmp = Vec.new<u8>()
+            let fp_tmp = Vec.zeroed_u8(lay.rowsize)
+            let idx = plane * strips_per_plane
+            decode_one(bytes, lay, idx, mut out[out_pos..plane_slice_end], mut lzw, mut inf, mut tmp, mut fp_tmp)?
+        } else {
+            // Full strips first (uniform), then the short last strip of this plane.
+            let full_span = full_sz * (strips_per_plane - 1u64)
+            let compression = lay.compression
+            let fill_order = lay.fill_order
+            let predictor = lay.predictor
+            let bps = lay.bps
+            let stride = lay.stride
+            let rowsize = lay.rowsize
+            let little = lay.little
+            let base_index = plane * strips_per_plane
+            let offsets = lay.offsets.view_of()
+            let counts = lay.counts.view_of()
+            if full_span > 0u64 {
+                std.tasks.par_for_chunks_mut(mut out[out_pos..out_pos + full_span], full_sz) { idx, mut chunk =>
+                    let strip = base_index + idx
+                    let lzw = lamaraw_tiff.lzw.Tables.new()
+                    let inf = std.compress.deflate.InflateScratch.new()
+                    let tmp = Vec.new<u8>()
+                    let fp_tmp = Vec.zeroed_u8(rowsize)
+                    let ok = try {
+                        let off = offsets[strip]
+                        let cnt = counts[strip]
+                        if off > bytes.len() || cnt > bytes.len() - off {
+                            fail .Corrupt { msg: "strip offset out of bounds" }
+                        }
+                        decompress_into(bytes[off..off + cnt], chunk.len(), compression, mut chunk, mut lzw, mut inf, mut tmp)?
+                        if fill_order == 2u32 {
+                            reverse_bits(mut chunk)
+                        }
+                        let need_swab = !little && bps >= 16u32
+                        if predictor != 1u32 || need_swab {
+                            lamaraw_tiff.predict.postprocess(mut chunk, rowsize, bps, stride, predictor, need_swab, mut fp_tmp.view_of_mut())?
+                        }
+                        true
+                    } catch { _ => false }
+                    if !ok {
+                        err.store(2u64, std.sync.Ordering.Release)
+                    }
+                }
+            }
+            let last_index = base_index + strips_per_plane - 1u64
+            let lzw = lamaraw_tiff.lzw.Tables.new()
+            let inf = std.compress.deflate.InflateScratch.new()
+            let tmp = Vec.new<u8>()
+            let fp_tmp = Vec.zeroed_u8(lay.rowsize)
+            let last_ok = try {
+                decode_one(bytes, lay, last_index, mut out[out_pos + full_span..plane_slice_end], mut lzw, mut inf, mut tmp, mut fp_tmp)?
+                true
+            } catch { _ => false }
+            if !last_ok {
+                err.store(2u64, std.sync.Ordering.Release)
+            }
+        }
+        out_pos = plane_slice_end
+        plane = plane + 1u64
+    }
+    let ec = err.load(std.sync.Ordering.Acquire)
+    let _ = std.sync.Atomic.into_inner(move err)
+    if ec != 0u64 {
+        fail .Corrupt { msg: "strip decode failed" }
+    }
+}
+
+/// Memory-map a TIFF/BigTIFF file and decode it.
+pub fn decode_file(path: str) -> Image needs { std.sys.Fs, std.tasks.Tasks } fails { lamaraw.DecodeError } {
+    let map_res: Result<std.ReadMap, std.sys.IoError> = try std.sys.Fs.mmap_ro_os(std.path.OsPath.from_str(path))
+    let map = match move map_res {
+        .Ok(m) => m,
+        .Err(_) => fail .Io { msg: "cannot mmap TIFF" },
+    }
+    let decoded = try decode_bytes(map.view_of())
+    let closed = try std.ReadMap.close(move map)
+    match move closed {
+        .Ok(_) => {},
+        .Err(_) => {},
+    }
+    match move decoded {
+        .Ok(img) => img,
+        .Err(e) => fail e,
+    }
+}
+
+test "packbits roundtrip literals and repeats" {
+    let src: Vec<u8> = [2u8, 10u8, 11u8, 12u8, 0xFEu8, 7u8]
+    let dst = Vec.zeroed_u8(6u64)
+    let n = lamaraw_tiff.packbits.decode_into(src.view_of(), mut dst.view_of_mut())?
+    assert n == 6u64
+    assert dst[0u64] == 10u8
+    assert dst[2u64] == 12u8
+    assert dst[3u64] == 7u8
+    assert dst[5u64] == 7u8
+}
+
+priv fn t_push_u16(mut b: Vec<u8>, v: u16) {
+    b.push((v & 255u16).to_u8())
+    b.push((v >> 8u16).to_u8())
+}
+
+priv fn t_push_u32(mut b: Vec<u8>, v: u32) {
+    b.push((v & 255u32).to_u8())
+    b.push(((v >> 8u32) & 255u32).to_u8())
+    b.push(((v >> 16u32) & 255u32).to_u8())
+    b.push(((v >> 24u32) & 255u32).to_u8())
+}
+
+priv fn t_ifd(mut b: Vec<u8>, tag: u16, typ: u16, count: u32, value: u32) {
+    t_push_u16(mut b, tag)
+    t_push_u16(mut b, typ)
+    t_push_u32(mut b, count)
+    t_push_u32(mut b, value)
+}
+
+test "decode_into matches decode_bytes on a tiny uncompressed TIFF" {
+    provide { std.tasks.PoolTasks } {
+        let w: u32 = 8u32
+        let h: u32 = 4u32
+        let ifd_count: u16 = 9u16
+        let pix_off: u32 = 8u32 + 2u32 + 9u32 * 12u32 + 4u32
+        let b = Vec.new<u8>()
+        b.push(0x49u8)
+        b.push(0x49u8)
+        t_push_u16(mut b, 42u16)
+        t_push_u32(mut b, 8u32)
+        t_push_u16(mut b, ifd_count)
+        t_ifd(mut b, 256u16, 4u16, 1u32, w)
+        t_ifd(mut b, 257u16, 4u16, 1u32, h)
+        t_ifd(mut b, 258u16, 3u16, 1u32, 16u32)
+        t_ifd(mut b, 259u16, 3u16, 1u32, 1u32)
+        t_ifd(mut b, 262u16, 3u16, 1u32, 1u32)
+        t_ifd(mut b, 273u16, 4u16, 1u32, pix_off)
+        t_ifd(mut b, 277u16, 3u16, 1u32, 1u32)
+        t_ifd(mut b, 278u16, 4u16, 1u32, h)
+        t_ifd(mut b, 279u16, 4u16, 1u32, 64u32)
+        t_push_u32(mut b, 0u32)
+        let y: u32 = 0u32
+        while y < h {
+            let x: u32 = 0u32
+            while x < w {
+                t_push_u16(mut b, (x + y * 8u32).to_u16())
+                x = x + 1u32
+            }
+            y = y + 1u32
+        }
+        let img_res: Result<Image, lamaraw.DecodeError> = try decode_bytes(b.view_of())
+        let img = match move img_res {
+            .Ok(v) => v,
+            .Err(_) => {
+                assert false
+                return
+            },
+        }
+        let dst = Vec.zeroed_u8(img.data.len())
+        let into_res: Result<Image, lamaraw.DecodeError> = try decode_into(b.view_of(), mut dst.view_of_mut())
+        assert into_res.is_ok()
+        assert dst.len() == img.data.len()
+        let i: u64 = 0u64
+        while i < dst.len() {
+            assert dst[i] == img.data[i]
+            i = i + 1u64
+        }
+        assert img.data[0u64] == 0u8
+        assert img.data[2u64] == 1u8
+    }
+}

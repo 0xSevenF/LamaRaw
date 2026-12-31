@@ -1,0 +1,593 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Synthetic DNG generators. Byte-identical to the Blood tools.
+namespace lamaraw_dev
+
+pub struct BitWriter {
+    pub buf: Vec<u8>
+    pub acc: u64
+    pub n: u64
+}
+
+pub fn BitWriter.new() -> BitWriter {
+    BitWriter { buf: Vec.new<u8>(), acc: 0u64, n: 0u64 }
+}
+
+pub fn BitWriter.put(mut w: BitWriter, value: u64, nbits: u64) {
+    if nbits == 0u64 {
+        return
+    }
+    let mask = if nbits >= 64u64 { std.u64.MAX } else { (1u64 << nbits) - 1u64 }
+    w.acc = (w.acc << nbits) | (value & mask)
+    w.n = w.n + nbits
+    while w.n >= 8u64 {
+        w.n = w.n - 8u64
+        let b = ((w.acc >> w.n) & 255u64).to_u8()
+        w.buf.push(b)
+        if b == 255u8 {
+            w.buf.push(0u8)
+        }
+    }
+}
+
+pub fn BitWriter.finish(mut w: BitWriter) -> Vec<u8> {
+    if w.n > 0u64 {
+        let pad = 8u64 - w.n
+        w.put((1u64 << pad) - 1u64, pad)
+    }
+    w.buf.clone()
+}
+
+priv fn bits_needed(v0: u64) -> u64 {
+    let v = v0
+    let n: u64 = 0u64
+    while v > 0u64 {
+        n = n + 1u64
+        v = v >> 1u64
+    }
+    n
+}
+
+priv fn encode_diff(diff: i64) -> (u64, u64, u64) {
+    if diff == 0i64 {
+        (0u64, 0u64, 0u64)
+    } else if diff == -32768i64 {
+        (16u64, 0u64, 0u64)
+    } else {
+        let ad = if diff < 0i64 { (0i64 - diff).to_u64() } else { diff.to_u64() }
+        let ssss = bits_needed(ad)
+        let extra = if diff > 0i64 { diff.to_u64() } else { (diff + ((1i64 << ssss.to_i64()) - 1i64)).to_u64() }
+        (ssss, extra, ssss)
+    }
+}
+
+priv fn huff_codes() -> Vec<(u64, u64)> {
+    // 17 five-bit codes covering categories 0..16
+    let codes = Vec.filled<(u64, u64)>(17u64, (0u64, 0u64))
+    let counts = Vec.filled<u64>(16u64, 0u64)
+    counts[4u64] = 17u64
+    let code: u64 = 0u64
+    let si: u64 = 0u64
+    let length: u64 = 1u64
+    while length <= 16u64 {
+        let n = counts[length - 1u64]
+        let k: u64 = 0u64
+        while k < n {
+            codes[si] = (code, length)
+            code = code + 1u64
+            si = si + 1u64
+            k = k + 1u64
+        }
+        code = code << 1u64
+        length = length + 1u64
+    }
+    codes
+}
+
+pub fn encode_ljpeg(pixels: [u16], width: u64, height: u64, precision: u64, predictor: u64) -> Vec<u8> {
+    let bw = BitWriter.new()
+    let codes = huff_codes()
+    let mask = (1u64 << precision) - 1u64
+    let initial = 1u64 << (precision - 1u64)
+    let prev_row = Vec.filled<u16>(width, 0u16)
+    let y: u64 = 0u64
+    while y < height {
+        let row = Vec.new<u16>()
+        let x: u64 = 0u64
+        while x < width {
+            row.push((pixels[y * width + x].to_u64() & mask).to_u16())
+            x = x + 1u64
+        }
+        x = 0u64
+        while x < width {
+            let sample = row[x].to_u64()
+            let pred = if y == 0u64 && x == 0u64 {
+                initial
+            } else if x == 0u64 {
+                prev_row[0u64].to_u64()
+            } else if y == 0u64 {
+                row[x - 1u64].to_u64()
+            } else {
+                let ra = row[x - 1u64].to_u64()
+                let rb = prev_row[x].to_u64()
+                let rc = prev_row[x - 1u64].to_u64()
+                if predictor == 6u64 {
+                    rb + (((ra.to_i64() - rc.to_i64()) >> 1i64).to_u64() & mask)
+                } else {
+                    ra
+                }
+            }
+            let raw_diff = sample.to_i64() - pred.to_i64()
+            let diff = ((raw_diff + 32768i64) & 65535i64) - 32768i64
+            let enc = encode_diff(diff)
+            let code = codes[enc.0]
+            bw.put(code.0, code.1)
+            if enc.2 > 0u64 {
+                bw.put(enc.1, enc.2)
+            }
+            x = x + 1u64
+        }
+        prev_row.clear()
+        for s in row {
+            prev_row.push(s)
+        }
+        y = y + 1u64
+    }
+    let scan = bw.finish()
+    let out = std.bytes.Bytes.new()
+    out.push_byte(0xFFu8)
+    out.push_byte(0xD8u8)
+    let counts = Vec.filled<u8>(16u64, 0u8)
+    counts[4u64] = 17u8
+    let dht_len = 2u16 + 1u16 + 16u16 + 17u16
+    out.push_byte(0xFFu8)
+    out.push_byte(0xC4u8)
+    out.push_u16_be(dht_len)
+    out.push_byte(0u8)
+    for c in counts {
+        out.push_byte(c)
+    }
+    let s: u8 = 0u8
+    while s < 17u8 {
+        out.push_byte(s)
+        s = s + 1u8
+    }
+    out.push_byte(0xFFu8)
+    out.push_byte(0xC3u8)
+    out.push_u16_be(11u16)
+    out.push_byte(precision.to_u8())
+    out.push_u16_be(height.to_u16())
+    out.push_u16_be(width.to_u16())
+    out.push_byte(1u8)
+    out.push_byte(1u8)
+    out.push_byte(0x11u8)
+    out.push_byte(0u8)
+    out.push_byte(0xFFu8)
+    out.push_byte(0xDAu8)
+    out.push_u16_be(8u16)
+    out.push_byte(1u8)
+    out.push_byte(1u8)
+    out.push_byte(0u8)
+    out.push_byte(predictor.to_u8())
+    out.push_byte(0u8)
+    out.push_byte(0u8)
+    out.push_bytes(scan.view_of())
+    out.push_byte(0xFFu8)
+    out.push_byte(0xD9u8)
+    std.bytes.Bytes.into_vec(move out)
+}
+
+pub fn pack_msb(pixels: [u16], bps: u64) -> Vec<u8> {
+    let buf: u64 = 0u64
+    let bits: u64 = 0u64
+    let out = Vec.new<u8>()
+    let mask = (1u64 << bps) - 1u64
+    for p in pixels {
+        buf = (buf << bps) | (p.to_u64() & mask)
+        bits = bits + bps
+        while bits >= 8u64 {
+            bits = bits - 8u64
+            out.push(((buf >> bits) & 255u64).to_u8())
+        }
+    }
+    if bits > 0u64 {
+        out.push(((buf << (8u64 - bits)) & 255u64).to_u8())
+    }
+    out
+}
+
+pub struct IfdEnt {
+    pub tag: u16
+    pub typ: u16
+    pub count: u32
+    pub inline_v: u32
+    pub has_inline: bool
+    pub extra: Vec<u8>
+    pub has_extra: bool
+}
+
+priv fn add_long(mut entries: Vec<IfdEnt>, tag: u16, value: u32) {
+    entries.push(IfdEnt { tag: tag, typ: 4u16, count: 1u32, inline_v: value, has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+}
+
+priv fn add_short(mut entries: Vec<IfdEnt>, tag: u16, value: u16) {
+    entries.push(IfdEnt { tag: tag, typ: 3u16, count: 1u32, inline_v: value.to_u32(), has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+}
+
+priv fn add_extra(mut entries: Vec<IfdEnt>, tag: u16, typ: u16, count: u32, move extra: Vec<u8>) {
+    entries.push(IfdEnt { tag: tag, typ: typ, count: count, inline_v: 0u32, has_inline: false, extra: move extra, has_extra: true })
+}
+
+priv fn empty_tiles() -> Vec<Vec<u8>> {
+    Vec.new<Vec<u8>>()
+}
+
+priv fn empty_bytes() -> Vec<u8> {
+    Vec.new<u8>()
+}
+
+priv fn add_inline_extra(mut entries: Vec<IfdEnt>, tag: u16, typ: u16, count: u32, inline_v: u32) {
+    entries.push(IfdEnt { tag: tag, typ: typ, count: count, inline_v: inline_v, has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+}
+
+pub fn wrap_dng(
+    payload: [u8],
+    width: u32,
+    height: u32,
+    compression: u16,
+    bps: u16,
+    make: [u8],
+    model: [u8],
+    tiled: bool,
+    tile_w: u32,
+    tile_h: u32,
+    tiles: [Vec<u8>],
+) -> Vec<u8> {
+    let entries = Vec.new<IfdEnt>()
+    add_long(mut entries, 254u16, 0u32)
+    add_long(mut entries, 256u16, width)
+    add_long(mut entries, 257u16, height)
+    add_short(mut entries, 258u16, bps)
+    add_short(mut entries, 259u16, compression)
+    add_short(mut entries, 262u16, 32803u16)
+    add_extra(mut entries, 271u16, 2u16, make.len().to_u32(), make.to_vec())
+    add_extra(mut entries, 272u16, 2u16, model.len().to_u32(), model.to_vec())
+    add_short(mut entries, 277u16, 1u16)
+    add_inline_extra(mut entries, 33421u16, 3u16, 2u32, 2u32 | (2u32 << 16u32))
+    add_inline_extra(mut entries, 33422u16, 1u16, 4u32, 0u32 | (1u32 << 8u32) | (1u32 << 16u32) | (2u32 << 24u32))
+    add_inline_extra(mut entries, 50706u16, 1u16, 4u32, 1u32 | (4u32 << 8u32))
+    let white = if bps >= 16u16 { 65535u16 } else { ((1u32 << bps.to_u32()) - 1u32).to_u16() }
+    add_short(mut entries, 50717u16, white)
+    let parts = Vec.new<Vec<u8>>()
+    if tiled {
+        add_long(mut entries, 322u16, tile_w)
+        add_long(mut entries, 323u16, tile_h)
+        let z = Vec.new<u8>()
+        let i: u64 = 0u64
+        while i < tiles.len() {
+            z.push(0u8)
+            z.push(0u8)
+            z.push(0u8)
+            z.push(0u8)
+            i = i + 1u64
+        }
+        add_extra(mut entries, 324u16, 4u16, tiles.len().to_u32(), z.clone())
+        let counts = std.bytes.Bytes.new()
+        for t in tiles {
+            counts.push_u32_le(t.len().to_u32())
+            parts.push(t.clone())
+        }
+        add_extra(mut entries, 325u16, 4u16, tiles.len().to_u32(), std.bytes.Bytes.into_vec(move counts))
+    } else {
+        add_long(mut entries, 278u16, height)
+        entries.push(IfdEnt { tag: 273u16, typ: 4u16, count: 1u32, inline_v: 0u32, has_inline: false, extra: Vec.new<u8>(), has_extra: false })
+        add_long(mut entries, 279u16, payload.len().to_u32())
+        parts.push(payload.to_vec())
+    }
+    entries.sort_by({ (a: IfdEnt, b: IfdEnt) -> Ordering =>
+        if a.tag < b.tag { .Less } else if a.tag > b.tag { .Greater } else { .Equal }
+    })
+    let n_entries = entries.len()
+    let ifd_off: u64 = 8u64
+    let ifd_size = 2u64 + n_entries * 12u64 + 4u64
+    let extra_off = ifd_off + ifd_size
+    let extras = std.bytes.Bytes.new()
+    let extra_offsets = Map.new<u16, u32>()
+    for e in entries {
+        if !e.has_extra {
+            continue
+        }
+        if e.tag == 324u16 || e.tag == 325u16 {
+            continue
+        }
+        extra_offsets.insert(e.tag, (extra_off + extras.len()).to_u32())
+        extras.push_bytes(e.extra.view_of())
+        if extras.len() % 2u64 == 1u64 {
+            extras.push_byte(0u8)
+        }
+    }
+    let tile_table_off = extra_off + extras.len()
+    if tiled {
+        let zpad: u64 = 0u64
+        while zpad < parts.len() * 8u64 {
+            extras.push_byte(0u8)
+            zpad = zpad + 1u64
+        }
+        if extras.len() % 2u64 == 1u64 {
+            extras.push_byte(0u8)
+        }
+    }
+    let data_off = extra_off + extras.len()
+    let buf = std.bytes.Bytes.new()
+    buf.push_byte(73u8)
+    buf.push_byte(73u8)
+    buf.push_u16_le(42u16)
+    buf.push_u32_le(ifd_off.to_u32())
+    buf.push_u16_le(n_entries.to_u16())
+    let tile_offsets = Vec.new<u32>()
+    let cursor = data_off
+    for part in parts {
+        tile_offsets.push(cursor.to_u32())
+        cursor = cursor + part.len()
+    }
+    for e in entries {
+        let value = if e.tag == 273u16 {
+            data_off.to_u32()
+        } else if e.tag == 324u16 {
+            tile_table_off.to_u32()
+        } else if e.tag == 325u16 {
+            (tile_table_off + parts.len() * 4u64).to_u32()
+        } else if e.has_extra && e.tag != 324u16 && e.tag != 325u16 {
+            extra_offsets.get(e.tag) catch { _ => 0u32 }
+        } else {
+            e.inline_v
+        }
+        buf.push_u16_le(e.tag)
+        buf.push_u16_le(e.typ)
+        buf.push_u32_le(e.count)
+        buf.push_u32_le(value)
+    }
+    buf.push_u32_le(0u32)
+    buf.push_bytes(extras.view_of())
+    let out = std.bytes.Bytes.into_vec(move buf)
+    if tiled {
+        let start = tile_table_off
+        let i: u64 = 0u64
+        while i < tile_offsets.len() {
+            patch_u32_le(mut out, start + i * 4u64, tile_offsets[i])
+            i = i + 1u64
+        }
+        let cstart = start + tile_offsets.len() * 4u64
+        i = 0u64
+        while i < parts.len() {
+            patch_u32_le(mut out, cstart + i * 4u64, parts[i].len().to_u32())
+            i = i + 1u64
+        }
+    }
+    while out.len() < data_off {
+        out.push(0u8)
+    }
+    for part in parts {
+        for b in part {
+            out.push(b)
+        }
+    }
+    out
+}
+
+pub fn gradient(width: u64, height: u64, scale: u64, bias: u64, mask: u64) -> Vec<u16> {
+    let out = Vec.new<u16>()
+    let y: u64 = 0u64
+    while y < height {
+        let x: u64 = 0u64
+        while x < width {
+            out.push((((y * width + x) * scale + bias) & mask).to_u16())
+            x = x + 1u64
+        }
+        y = y + 1u64
+    }
+    out
+}
+
+priv fn u16le_bytes(pixels: [u16]) -> Vec<u8> {
+    let b = std.bytes.Bytes.new()
+    for p in pixels {
+        b.push_u16_le(p)
+    }
+    std.bytes.Bytes.into_vec(move b)
+}
+
+priv fn json_case(name: str, width: u64, height: u64, bps: u64, compression: u64, model: str, samples: u64) -> str {
+    "{
+  \"width\": $width,
+  \"height\": $height,
+  \"cpp\": 1,
+  \"bps\": $bps,
+  \"compression\": $compression,
+  \"make\": \"LamaRaw\",
+  \"model\": \"$model\",
+  \"file\": \"$name.dng\",
+  \"pixels_file\": \"$name.u16le\",
+  \"samples\": $samples
+}
+"
+}
+
+priv fn write_case(out_dir: str, name: str, dng: [u8], pixels: [u16], json: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    write_bytes(join_path(out_dir, "$name.dng"), dng)?
+    write_bytes(join_path(out_dir, "$name.u16le"), u16le_bytes(pixels).view_of())?
+    write_text(join_path(out_dir, "$name.json"), json)?
+}
+
+pub fn generate_synthetic(out_dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    ensure_dir(out_dir)?
+    let w: u64 = 8u64
+    let h: u64 = 4u64
+    let pix16 = gradient(w, h, 17u64, 3u64, 65535u64)
+    let raw16 = u16le_bytes(pix16.view_of())
+    let make = std.bytes.of_str("LamaRaw")
+    // make bytes are NUL-terminated
+    let make0 = Vec.new<u8>()
+    for b in make { make0.push(b) }
+    make0.push(0u8)
+    let model_cam = Vec.new<u8>()
+    for b in std.bytes.of_str("SynthCam") { model_cam.push(b) }
+    model_cam.push(0u8)
+    write_case(out_dir, "uncomp16", wrap_dng(raw16.view_of(), 8u32, 4u32, 1u16, 16u16, make0.view_of(), model_cam.view_of(), false, 0u32, 0u32, empty_tiles().view_of()).view_of(), pix16.view_of(), json_case("uncomp16", 8u64, 4u64, 16u64, 1u64, "SynthCam", 32u64))?
+
+    let pix12 = gradient(w, h, 13u64, 5u64, 4095u64)
+    let packed = Vec.new<u8>()
+    let y: u64 = 0u64
+    while y < h {
+        let row = Vec.new<u16>()
+        let x: u64 = 0u64
+        while x < w {
+            row.push(pix12[y * w + x])
+            x = x + 1u64
+        }
+        let pr = pack_msb(row.view_of(), 12u64)
+        for b in pr { packed.push(b) }
+        y = y + 1u64
+    }
+    let model12 = Vec.new<u8>()
+    for b in std.bytes.of_str("Synth12") { model12.push(b) }
+    model12.push(0u8)
+    write_case(out_dir, "uncomp12", wrap_dng(packed.view_of(), 8u32, 4u32, 1u16, 12u16, make0.view_of(), model12.view_of(), false, 0u32, 0u32, empty_tiles().view_of()).view_of(), pix12.view_of(), json_case("uncomp12", 8u64, 4u64, 12u64, 1u64, "Synth12", 32u64))?
+
+    let lj = encode_ljpeg(pix16.view_of(), w, h, 16u64, 1u64)
+    let modelj = Vec.new<u8>()
+    for b in std.bytes.of_str("SynthLJ") { modelj.push(b) }
+    modelj.push(0u8)
+    write_case(out_dir, "lj92", wrap_dng(lj.view_of(), 8u32, 4u32, 7u16, 16u16, make0.view_of(), modelj.view_of(), false, 0u32, 0u32, empty_tiles().view_of()).view_of(), pix16.view_of(), json_case("lj92", 8u64, 4u64, 16u64, 7u64, "SynthLJ", 32u64))?
+
+    let tw: u64 = 4u64
+    let th: u64 = 2u64
+    let tiles = Vec.new<Vec<u8>>()
+    let ty: u64 = 0u64
+    while ty < h {
+        let tx: u64 = 0u64
+        while tx < w {
+            let tile_pix = Vec.new<u16>()
+            let yy: u64 = 0u64
+            while yy < th {
+                let xx: u64 = 0u64
+                while xx < tw {
+                    tile_pix.push(pix16[(ty + yy) * w + (tx + xx)])
+                    xx = xx + 1u64
+                }
+                yy = yy + 1u64
+            }
+            tiles.push(u16le_bytes(tile_pix.view_of()))
+            tx = tx + tw
+        }
+        ty = ty + th
+    }
+    let modelt = Vec.new<u8>()
+    for b in std.bytes.of_str("SynthTile") { modelt.push(b) }
+    modelt.push(0u8)
+    write_case(out_dir, "tiled16", wrap_dng(empty_bytes().view_of(), 8u32, 4u32, 1u16, 16u16, make0.view_of(), modelt.view_of(), true, 4u32, 2u32, tiles.view_of()).view_of(), pix16.view_of(), json_case("tiled16", 8u64, 4u64, 16u64, 1u64, "SynthTile", 32u64))?
+
+    write_text(join_path(out_dir, "manifest.json"), "{
+  \"cases\": [
+    \"uncomp16\",
+    \"uncomp12\",
+    \"lj92\",
+    \"tiled16\"
+  ],
+  \"note\": \"synthetic DNGs generated locally; not camera photos\"
+}
+")?
+}
+
+pub fn cmd_gen_synthetic(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let out = arg_value_or(args, "--out", "tests/synthetic/out")
+    generate_synthetic(out)?
+    std.sys.Stdio.write_out("wrote 4 synthetic DNGs to $out: uncomp16, uncomp12, lj92, tiled16
+")?
+    0u8
+}
+
+priv fn write_packed_dng(path: str, w: u64, h: u64, bps: u64, scale: u64, bias: u64) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let pix = gradient(w, h, scale, bias, (1u64 << bps) - 1u64)
+    let packed = Vec.new<u8>()
+    let y: u64 = 0u64
+    while y < h {
+        let row = Vec.new<u16>()
+        let x: u64 = 0u64
+        while x < w {
+            row.push(pix[y * w + x])
+            x = x + 1u64
+        }
+        let pr = pack_msb(row.view_of(), bps)
+        for b in pr { packed.push(b) }
+        y = y + 1u64
+    }
+    let make0 = Vec.new<u8>()
+    for b in std.bytes.of_str("LamaRaw") { make0.push(b) }
+    make0.push(0u8)
+    let model = Vec.new<u8>()
+    for b in std.bytes.of_str("SynthCam") { model.push(b) }
+    model.push(0u8)
+    let dng = wrap_dng(packed.view_of(), w.to_u32(), h.to_u32(), 1u16, bps.to_u16(), make0.view_of(), model.view_of(), false, 0u32, 0u32, empty_tiles().view_of())
+    write_bytes(path, dng.view_of())?
+}
+
+pub fn cmd_gen_synth(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let out = arg_value_or(args, "--out", temp_path("synth"))
+    let width = match arg_value(args, "--width") {
+        .Some(s) => std.num.parse_u64(s) catch { _ => 4096u64 },
+        .None => 4096u64,
+    }
+    let height = match arg_value(args, "--height") {
+        .Some(s) => std.num.parse_u64(s) catch { _ => 3072u64 },
+        .None => 3072u64,
+    }
+    ensure_dir(out)?
+    let make0 = Vec.new<u8>()
+    for b in std.bytes.of_str("LamaRaw") { make0.push(b) }
+    make0.push(0u8)
+    let model = Vec.new<u8>()
+    for b in std.bytes.of_str("SynthCam") { model.push(b) }
+    model.push(0u8)
+    let w: u64 = 64u64
+    let h: u64 = 48u64
+    let pix16 = gradient(w, h, 17u64, 3u64, 65535u64)
+    write_bytes(join_path(out, "small16.dng"), wrap_dng(u16le_bytes(pix16.view_of()).view_of(), 64u32, 48u32, 1u16, 16u16, make0.view_of(), model.view_of(), false, 0u32, 0u32, empty_tiles().view_of()).view_of())?
+    write_packed_dng(join_path(out, "small12.dng"), w, h, 12u64, 13u64, 5u64)?
+    write_packed_dng(join_path(out, "small14.dng"), w, h, 14u64, 11u64, 7u64)?
+    let lj = encode_ljpeg(pix16.view_of(), w, h, 16u64, 1u64)
+    write_bytes(join_path(out, "smalllj.dng"), wrap_dng(lj.view_of(), 64u32, 48u32, 7u16, 16u16, make0.view_of(), model.view_of(), false, 0u32, 0u32, empty_tiles().view_of()).view_of())?
+    let pixb = gradient(width, height, 17u64, 3u64, 65535u64)
+    write_bytes(join_path(out, "bench16.dng"), wrap_dng(u16le_bytes(pixb.view_of()).view_of(), width.to_u32(), height.to_u32(), 1u16, 16u16, make0.view_of(), model.view_of(), false, 0u32, 0u32, empty_tiles().view_of()).view_of())?
+    write_packed_dng(join_path(out, "bench12.dng"), width, height, 12u64, 13u64, 5u64)?
+    write_packed_dng(join_path(out, "bench14.dng"), width, height, 14u64, 11u64, 7u64)?
+    let tw: u64 = 256u64
+    let th: u64 = 256u64
+    let lw: u64 = 1024u64
+    let lh: u64 = 768u64
+    let pix = gradient(lw, lh, 17u64, 3u64, 65535u64)
+    let tiles = Vec.new<Vec<u8>>()
+    let ty: u64 = 0u64
+    while ty < lh {
+        let tx: u64 = 0u64
+        while tx < lw {
+            let tile = Vec.new<u16>()
+            let yy: u64 = 0u64
+            while yy < th {
+                let xx: u64 = 0u64
+                while xx < tw {
+                    tile.push(pix[(ty + yy) * lw + (tx + xx)])
+                    xx = xx + 1u64
+                }
+                yy = yy + 1u64
+            }
+            tiles.push(encode_ljpeg(tile.view_of(), tw, th, 16u64, 1u64))
+            tx = tx + tw
+        }
+        ty = ty + th
+    }
+    write_bytes(join_path(out, "benchlj.dng"), wrap_dng(empty_bytes().view_of(), 1024u32, 768u32, 7u16, 16u16, make0.view_of(), model.view_of(), true, 256u32, 256u32, tiles.view_of()).view_of())?
+    std.sys.Stdio.write_out("wrote synthetic DNGs to $out
+")?
+    0u8
+}

@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+Package {
+    name: "lamaraw-native"
+    version: "0.1.0"
+    ffi: Ffi {
+        symbols: ["lr_*"]
+        common: Link {
+            c_sources: [
+                "lr_intrin.c",
+                "lr_simd_sse41.c",
+                "lr_simd_avx2.c",
+                "lr_simd_avx512.c",
+                "lr_simd_neon.c",
+                "lr_simd_wasm.c"
+            ]
+            include_dirs: ["."]
+            c_flags: ["-O3"]
+        }
+        linux: Link {
+            c_flags: ["-O3"]
+        }
+        macos: Link {
+            c_flags: ["-O3"]
+        }
+        windows: Link {
+            c_flags: ["-O3"]
+        }
+    }
+}

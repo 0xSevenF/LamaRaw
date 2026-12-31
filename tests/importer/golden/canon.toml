@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Canon"
+
+[[camera]]
+model = "EOS 5D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 5D", origin = "libraw" },
+  { name = "EOS 5D CLASSIC", origin = "rawmakase" },
+  { name = "EOS 5DS", origin = "rawmakase" },
+]
+crop = [2, 2, 96, 76]
+crop_origin = "rawmakase"
+matrix = [1010, -110, -55, -205, 905, 85, -45, 75, 505]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 5D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 5D", origin = "libraw" },
+  { name = "wb_scale", value = [0.96, 0.96], origin = "rawmakase" },
+  { name = "canonical", value = "Canon EOS 5D", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-100x80"
+dng = false
+raw_width = 100
+raw_height = 80
+visible = [2, 2, 96, 76]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot Fixture"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 1024, 768]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 786432, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-786432"
+raw_width = 1024
+raw_height = 768
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 1024, 768]
+crop_origin = "libraw"
+origin = "libraw"
+

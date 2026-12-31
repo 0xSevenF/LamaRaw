@@ -1,0 +1,1675 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Sync cameras/src from pinned LibRaw (LGPL-2.1/CDDL) and RAWmakase (MIT) trees.
+// Never reads RawSpeed cameras.xml (CC-BY-SA 3.0).
+namespace lamaraw_dev
+
+pub struct ImpCam {
+    pub make: str
+    pub model: str
+    pub aliases: Vec<(str, str)>
+    pub supported: Option<bool>
+    pub supported_origin: str
+    pub black: Option<i64>
+    pub black_origin: str
+    pub black_if_missing: bool
+    pub white: Option<i64>
+    pub white_origin: str
+    pub cfa: Option<str>
+    pub cfa_rows: Option<i64>
+    pub cfa_cols: Option<i64>
+    pub cfa_origin: str
+    pub crop: Option<Vec<i64>>
+    pub crop_origin: str
+    pub matrix: Option<Vec<i64>>
+    pub matrix_origin: str
+    pub hints: Vec<(str, TomlVal, str)>
+    pub modes: Vec<Vec<(str, TomlVal)>>
+}
+
+priv struct CoeffRow {
+    make: str
+    prefix: str
+    black: i64
+    maximum: i64
+    matrix: Vec<i64>
+}
+
+priv struct ConstRow {
+    fsize: i64
+    raw_width: i64
+    raw_height: i64
+    crop: Vec<i64>
+    cfa: str
+    white: i64
+    make: str
+    model: str
+}
+
+priv fn empty_cam(make: str, model: str) -> ImpCam {
+    ImpCam {
+        make: make.clone(), model: model.clone(), aliases: Vec.new<(str, str)>(),
+        supported: .None, supported_origin: "",
+        black: .None, black_origin: "", black_if_missing: false,
+        white: .None, white_origin: "",
+        cfa: .None, cfa_rows: .None, cfa_cols: .None, cfa_origin: "",
+        crop: .None, crop_origin: "", matrix: .None, matrix_origin: "",
+        hints: Vec.new<(str, TomlVal, str)>(), modes: Vec.new<Vec<(str, TomlVal)>>(),
+    }
+}
+
+priv fn read_lossy(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    let bytes = std.sys.Fs.read(path)?
+    std.text.from_utf8_lossy(bytes.view_of())
+}
+
+priv fn strip_c_comments(text: str) -> str {
+    let out = ""
+    let i: u64 = 0u64
+    while i < text.len() {
+        if i + 1u64 < text.len() && text.byte(i) == 47u8 && text.byte(i + 1u64) == 47u8 {
+            while i < text.len() && text.byte(i) != 10u8 { i = i + 1u64 }
+            out.push("\n")
+        } else if i + 1u64 < text.len() && text.byte(i) == 47u8 && text.byte(i + 1u64) == 42u8 {
+            i = i + 2u64
+            while i + 1u64 < text.len() && !(text.byte(i) == 42u8 && text.byte(i + 1u64) == 47u8) {
+                i = i + 1u64
+            }
+            i = i + 2u64
+            out.push(" ")
+        } else {
+            out.push(text[i..i + 1u64])
+            i = i + 1u64
+        }
+    }
+    out
+}
+
+priv fn parse_c_strings_from(text: str, marker: str) -> Vec<str> {
+    let out = Vec.new<str>()
+    let found = text.find(marker) catch { _ => text.len() }
+    if found >= text.len() { return out }
+    let i = found
+    while i < text.len() && text.byte(i) != 123u8 { i = i + 1u64 }
+    while i < text.len() {
+        if text[i..].starts_with("NULL") || text[i..].starts_with("nullptr") { break }
+        if text.byte(i) == 125u8 { break }
+        if text.byte(i) == 34u8 {
+            i = i + 1u64
+            let buf = ""
+            while i < text.len() {
+                if text.byte(i) == 92u8 && i + 1u64 < text.len() {
+                    buf.push(text[i + 1u64..i + 2u64])
+                    i = i + 2u64
+                    continue
+                }
+                if text.byte(i) == 34u8 { break }
+                buf.push(text[i..i + 1u64])
+                i = i + 1u64
+            }
+            out.push(buf)
+        }
+        i = i + 1u64
+    }
+    out
+}
+
+priv fn find_from(text: str, needle: str, start: u64) -> u64 {
+    if start >= text.len() { return text.len() }
+    let slice = text[start..]
+    let at = slice.find(needle) catch { _ => slice.len() }
+    if at >= slice.len() { text.len() } else { start + at }
+}
+
+priv fn parse_int_tok(tok: str) -> i64 {
+    let t = tok.trim()
+    let cut = t.find("//") catch { _ => t.len() }
+    let u = t[0u64..cut].trim()
+    if u.starts_with("0x") || u.starts_with("0X") {
+        std.num.parse_i64_radix(u[2u64..], 16u8) catch { _ => 0i64 }
+    } else {
+        std.num.parse_i64(u) catch { _ => 0i64 }
+    }
+}
+
+priv fn cfa_from_dcraw(cf: u64) -> str {
+    let filters = (0x01010101u64 * cf) & 0xFFFFFFFFu64
+    let letters = "RGBG"
+    let out = ""
+    let row: u64 = 0u64
+    while row < 2u64 {
+        let col: u64 = 0u64
+        while col < 2u64 {
+            let idx = ((((row << 1u64) & 14u64) + (col & 1u64)) << 1u64)
+            let n = (filters >> idx) & 3u64
+            out.push(letters[n..n + 1u64])
+            col = col + 1u64
+        }
+        row = row + 1u64
+    }
+    out
+}
+
+priv fn add_alias_imp(mut cam: ImpCam, name: str, origin: str) {
+    let n = name.trim()
+    if n.is_empty() { return }
+    for a in cam.aliases {
+        if ascii_lower(a.0) == ascii_lower(n) { return }
+    }
+    if ascii_lower(n) == ascii_lower(cam.model) { return }
+    cam.aliases.push((n, origin.clone()))
+}
+
+priv fn rank_of(origin: str, prefer: [str]) -> u64 {
+    let i: u64 = 0u64
+    while i < prefer.len() {
+        if prefer[i] == origin { return i }
+        i = i + 1u64
+    }
+    99u64
+}
+
+priv fn set_black(mut cam: ImpCam, value: i64, origin: str, prefer: [str]) {
+    if cam.black.is_none() || cam.black_origin.is_empty() {
+        cam.black = .Some(value)
+        cam.black_origin = origin.clone()
+        return
+    }
+    if rank_of(origin, prefer) < rank_of(cam.black_origin, prefer) {
+        cam.black = .Some(value)
+        cam.black_origin = origin.clone()
+    }
+}
+
+priv fn set_white(mut cam: ImpCam, value: i64, origin: str, prefer: [str]) {
+    if cam.white.is_none() || cam.white_origin.is_empty() {
+        cam.white = .Some(value)
+        cam.white_origin = origin.clone()
+        return
+    }
+    if rank_of(origin, prefer) < rank_of(cam.white_origin, prefer) {
+        cam.white = .Some(value)
+        cam.white_origin = origin.clone()
+    }
+}
+
+priv fn set_cfa(mut cam: ImpCam, value: str, origin: str) {
+    let prefer = ["measured", "rawmakase", "libraw"]
+    if cam.cfa.is_none() || cam.cfa_origin.is_empty() {
+        cam.cfa = .Some(value.clone())
+        cam.cfa_origin = origin.clone()
+        return
+    }
+    if rank_of(origin, prefer) < rank_of(cam.cfa_origin, prefer) {
+        cam.cfa = .Some(value.clone())
+        cam.cfa_origin = origin.clone()
+    }
+}
+
+priv fn set_crop(mut cam: ImpCam, value: Vec<i64>, origin: str) {
+    let prefer = ["measured", "rawmakase", "libraw"]
+    if cam.crop.is_none() || cam.crop_origin.is_empty() {
+        cam.crop = .Some(value.clone())
+        cam.crop_origin = origin.clone()
+        return
+    }
+    if rank_of(origin, prefer) < rank_of(cam.crop_origin, prefer) {
+        cam.crop = .Some(value.clone())
+        cam.crop_origin = origin.clone()
+    }
+}
+
+priv fn set_matrix(mut cam: ImpCam, value: Vec<i64>, origin: str, prefer: [str]) {
+    if cam.matrix.is_none() || cam.matrix_origin.is_empty() {
+        cam.matrix = .Some(value.clone())
+        cam.matrix_origin = origin.clone()
+        return
+    }
+    if rank_of(origin, prefer) < rank_of(cam.matrix_origin, prefer) {
+        cam.matrix = .Some(value.clone())
+        cam.matrix_origin = origin.clone()
+    }
+}
+
+priv fn toml_ints(v: TomlVal) -> Vec<i64> {
+    let out = Vec.new<i64>()
+    match v {
+        .Arr(xs) => { for x in xs { out.push(toml_i64(x)) } },
+        _ => {},
+    }
+    out
+}
+
+priv fn field(fields: [(str, TomlVal)], key: str) -> Option<TomlVal> {
+    toml_get(fields, key)
+}
+
+priv fn notice() -> str {
+    "# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+"
+}
+
+priv fn toml_val_text(v: TomlVal) -> str {
+    match v {
+        .Str(s) => toml_quote(s),
+        .Int(n) => i64_to_str(n),
+        .Float(s) => py_float_text(s),
+        .Bool(b) => if b { "true" } else { "false" },
+        .Arr(xs) => {
+            let parts = Vec.new<str>()
+            for x in xs { parts.push(toml_val_text(x)) }
+            let inner = std.text.join(parts, ", ")
+            "[$inner]"
+        },
+        .Table(_) => "{}",
+    }
+}
+
+priv fn write_make(path: str, make: str, mut cams: Vec<ImpCam>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    cams.sort_by({ (a: ImpCam, b: ImpCam) -> Ordering => std.text.cmp(ascii_lower(a.model), ascii_lower(b.model)) })
+    let lines = notice()
+    lines.push("
+make = ${toml_quote(make)}
+")
+    for cam in cams {
+        lines.push("
+[[camera]]
+model = ${toml_quote(cam.model)}
+")
+        match cam.supported {
+            .Some(v) => {
+                let flag = if v { "true" } else { "false" }
+                lines.push("supported = $flag
+supported_origin = ${toml_quote(cam.supported_origin)}
+")
+            },
+            .None => {},
+        }
+        if !cam.aliases.is_empty() {
+            let als = cam.aliases.clone()
+            als.sort_by({ (a: (str, str), b: (str, str)) -> Ordering => std.text.cmp(ascii_lower(a.0), ascii_lower(b.0)) })
+            lines.push("aliases = [
+")
+            for a in als {
+                lines.push("  { name = ${toml_quote(a.0)}, origin = ${toml_quote(a.1)} },
+")
+            }
+            lines.push("]
+")
+        }
+        match cam.black {
+            .Some(v) => {
+                lines.push("black = $v
+black_origin = ${toml_quote(cam.black_origin)}
+")
+                if cam.black_if_missing { lines.push("black_if_missing = true
+") }
+            },
+            .None => {},
+        }
+        match cam.white {
+            .Some(v) => lines.push("white = $v
+white_origin = ${toml_quote(cam.white_origin)}
+"),
+            .None => {},
+        }
+        match cam.cfa {
+            .Some(v) => {
+                lines.push("cfa = ${toml_quote(v)}
+")
+                match cam.cfa_rows {
+                    .Some(r) => lines.push("cfa_rows = $r
+"),
+                    .None => {},
+                }
+                match cam.cfa_cols {
+                    .Some(c) => lines.push("cfa_cols = $c
+"),
+                    .None => {},
+                }
+                lines.push("cfa_origin = ${toml_quote(cam.cfa_origin)}
+")
+            },
+            .None => {},
+        }
+        match cam.crop {
+            .Some(c) => {
+                let parts = Vec.new<str>()
+                for x in c { parts.push(i64_to_str(x)) }
+                let inner = std.text.join(parts, ", ")
+                lines.push("crop = [$inner]
+crop_origin = ${toml_quote(cam.crop_origin)}
+")
+            },
+            .None => {},
+        }
+        match cam.matrix {
+            .Some(m) => {
+                let parts = Vec.new<str>()
+                for x in m { parts.push(i64_to_str(x)) }
+                let inner = std.text.join(parts, ", ")
+                lines.push("matrix = [$inner]
+matrix_origin = ${toml_quote(cam.matrix_origin)}
+")
+            },
+            .None => {},
+        }
+        if !cam.hints.is_empty() {
+            lines.push("hints = [
+")
+            for h in cam.hints {
+                lines.push("  { name = ${toml_quote(h.0)}, value = ${toml_val_text(h.1)}, origin = ${toml_quote(h.2)} },
+")
+            }
+            lines.push("]
+")
+        }
+        for mode in cam.modes {
+            lines.push("
+[[camera.mode]]
+")
+            let keys = ["name", "dng", "raw_width", "raw_height", "bits", "iso", "iso_min", "iso_max", "black", "black_origin", "white", "white_origin", "white_max", "white_max_origin", "cfa", "cfa_origin", "crop", "crop_origin", "visible", "visible_origin", "origin"]
+            for k in keys {
+                match field(mode.view_of(), k) {
+                    .Some(v) => lines.push("$k = ${toml_val_text(v)}
+"),
+                    .None => {},
+                }
+            }
+        }
+    }
+    lines.push("\n")
+    write_text(path, lines)?
+}
+
+priv fn is_ident(b: u8) -> bool {
+    (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8) || (b >= 48u8 && b <= 57u8) || b == 95u8
+}
+
+priv fn skip_ws(text: str, start: u64) -> u64 {
+    let i = start
+    while i < text.len() {
+        let b = text.byte(i)
+        if b == 32u8 || b == 9u8 || b == 10u8 || b == 13u8 { i = i + 1u64 } else { break }
+    }
+    i
+}
+
+priv fn read_quoted(text: str, start: u64) -> (str, u64) {
+    if start >= text.len() || text.byte(start) != 34u8 { return ("", start) }
+    let i = start + 1u64
+    let buf = ""
+    while i < text.len() {
+        if text.byte(i) == 92u8 && i + 1u64 < text.len() {
+            buf.push(text[i + 1u64..i + 2u64])
+            i = i + 2u64
+            continue
+        }
+        if text.byte(i) == 34u8 { return (buf, i + 1u64) }
+        buf.push(text[i..i + 1u64])
+        i = i + 1u64
+    }
+    (buf, text.len())
+}
+
+priv fn unique_push(mut names: Vec<str>, name: str) {
+    for n in names {
+        if n == name { return }
+    }
+    names.push(name.clone())
+}
+
+priv fn sort_len_desc(mut names: Vec<str>) -> Vec<str> {
+    let order = Vec.new<u64>()
+    let i: u64 = 0u64
+    while i < names.len() {
+        order.push(i)
+        i = i + 1u64
+    }
+    order.sort_by({ (a: u64, b: u64) -> Ordering =>
+        let la = names[a].len()
+        let lb = names[b].len()
+        if la > lb { .Less } else if la < lb { .Greater } else if a < b { .Less } else if a > b { .Greater } else { .Equal }
+    })
+    let out = Vec.new<str>()
+    for idx in order { out.push(names[idx].clone()) }
+    out
+}
+
+priv fn parse_corp_names(identify: str) -> Vec<str> {
+    let out = Vec.new<str>()
+    let start = identify.find("CorpTable[]") catch { _ => identify.len() }
+    let end = find_from(identify, "};", start)
+    let block = if start < identify.len() { identify[start..end] } else { "" }
+    let i: u64 = 0u64
+    while i < block.len() {
+        let at = find_from(block, "LIBRAW_CAMERAMAKER_", i)
+        if at >= block.len() { break }
+        let q = find_from(block, "\"", at)
+        if q >= block.len() { break }
+        let got = read_quoted(block, q)
+        out.push(got.0)
+        i = got.1
+    }
+    out
+}
+
+priv fn maker_display(const_h: str, identify: str) -> Map<str, str> {
+    let corp = Map.new<str, str>()
+    let cstart = identify.find("CorpTable[]") catch { _ => identify.len() }
+    let cend = find_from(identify, "};", cstart)
+    let cblock = if cstart < identify.len() { identify[cstart..cend] } else { "" }
+    let ci: u64 = 0u64
+    while ci < cblock.len() {
+        let at = find_from(cblock, "LIBRAW_CAMERAMAKER_", ci)
+        if at >= cblock.len() { break }
+        let tok_start = at + 19u64
+        let tok_end = tok_start
+        while tok_end < cblock.len() && is_ident(cblock.byte(tok_end)) { tok_end = tok_end + 1u64 }
+        let token = cblock[tok_start..tok_end].clone()
+        let q = find_from(cblock, "\"", tok_end)
+        let got = read_quoted(cblock, q)
+        match corp.lookup(token.clone()) {
+            .Some(_) => {},
+            .None => { corp.insert(token, got.0) },
+        }
+        ci = got.1
+    }
+    let start = const_h.find("enum LibRaw_cameramaker_index") catch { _ => const_h.len() }
+    let end = find_from(const_h, "LIBRAW_CAMERAMAKER_TheLastOne", start)
+    let block = if start < const_h.len() { const_h[start..end] } else { "" }
+    let out = Map.new<str, str>()
+    let i: u64 = 0u64
+    while i < block.len() {
+        let at = find_from(block, "LIBRAW_CAMERAMAKER_", i)
+        if at >= block.len() { break }
+        let tok_start = at + 19u64
+        let tok_end = tok_start
+        while tok_end < block.len() && is_ident(block.byte(tok_end)) { tok_end = tok_end + 1u64 }
+        let token = block[tok_start..tok_end].clone()
+        if token != "Unknown" && token != "TheLastOne" {
+            match corp.lookup(token.clone()) {
+                .Some(display) => { out.insert(token, display) },
+                .None => { out.insert(token.clone(), token.replace("_", " ")) },
+            }
+        }
+        i = tok_end
+    }
+    out
+}
+
+priv fn split_libraw_name(full0: str, makes: [str]) -> (str, str) {
+    let full = collapse_ws(full0)
+    for make in makes {
+        if ascii_lower(full) == ascii_lower(make) {
+            return (norm_make(make), full)
+        }
+        let pref = "${ascii_lower(make)} "
+        if ascii_lower(full).starts_with(pref) {
+            return (norm_make(make), full[make.len()..].trim())
+        }
+    }
+    let parts = full.split(" ")
+    if parts.len() <= 1u64 {
+        return (norm_make(full), full)
+    }
+    (norm_make(parts[0u64]), full[parts[0u64].len()..].trim())
+}
+
+priv fn drop_preproc(block: str) -> str {
+    let lines = block.lines()
+    let kept = Vec.new<str>()
+    for line in lines {
+        if line.trim().starts_with("#") { continue }
+        kept.push(line.clone())
+    }
+    std.text.join(kept, "\n")
+}
+
+priv fn parse_adobe_coeff(text: str, makers: Map<str, str>) -> Vec<CoeffRow> {
+    let rows = Vec.new<CoeffRow>()
+    let start = text.find("} table[] = {") catch { _ => text.len() }
+    let end = find_from(text, "};", start)
+    let raw = if start < text.len() { text[start..end] } else { "" }
+    let block = drop_preproc(raw)
+    let i: u64 = 0u64
+    while i < block.len() {
+        let at = find_from(block, "LIBRAW_CAMERAMAKER_", i)
+        if at >= block.len() { break }
+        let tok_start = at + 19u64
+        let tok_end = tok_start
+        while tok_end < block.len() && is_ident(block.byte(tok_end)) { tok_end = tok_end + 1u64 }
+        let token = block[tok_start..tok_end].clone()
+        let q = skip_ws(block, tok_end)
+        if q >= block.len() || block.byte(q) != 44u8 { i = tok_end; continue }
+        let q2 = skip_ws(block, q + 1u64)
+        let quoted = read_quoted(block, q2)
+        let prefix = quoted.0
+        let c1 = skip_ws(block, quoted.1)
+        if c1 >= block.len() || block.byte(c1) != 44u8 { i = quoted.1; continue }
+        let b0 = skip_ws(block, c1 + 1u64)
+        let b1 = find_from(block, ",", b0)
+        if b1 >= block.len() { break }
+        let black = parse_int_tok(block[b0..b1])
+        let m0 = skip_ws(block, b1 + 1u64)
+        let m1 = find_from(block, ",", m0)
+        if m1 >= block.len() { break }
+        let maximum = parse_int_tok(block[m0..m1])
+        let brace = find_from(block, "{", m1)
+        let brace2 = find_from(block, "}", brace)
+        if brace2 >= block.len() { break }
+        let matrix = Vec.new<i64>()
+        let body = block[brace + 1u64..brace2].clone()
+        let parts = body.split(",")
+        for p in parts {
+            let t = p.trim()
+            if !t.is_empty() { matrix.push(parse_int_tok(t)) }
+        }
+        let make = match makers.lookup(token.clone()) {
+            .Some(v) => v,
+            .None => token.replace("_", " "),
+        }
+        rows.push(CoeffRow { make: make, prefix: prefix, black: black, maximum: maximum, matrix: matrix })
+        i = brace2 + 1u64
+    }
+    rows
+}
+
+priv fn extract_brace(text: str, start: u64) -> str {
+    let j = start
+    while j < text.len() && text.byte(j) != 123u8 { j = j + 1u64 }
+    if j >= text.len() { return "" }
+    let depth: i64 = 0i64
+    let i = j
+    while i < text.len() {
+        if text.byte(i) == 123u8 { depth = depth + 1i64 }
+        if text.byte(i) == 125u8 {
+            depth = depth - 1i64
+            if depth == 0i64 { return text[j..i + 1u64].clone() }
+        }
+        i = i + 1u64
+    }
+    ""
+}
+
+priv fn quoted_strings(block: str) -> Vec<str> {
+    let out = Vec.new<str>()
+    let i: u64 = 0u64
+    while i < block.len() {
+        if block.byte(i) == 34u8 {
+            let got = read_quoted(block, i)
+            out.push(got.0)
+            i = got.1
+        } else {
+            i = i + 1u64
+        }
+    }
+    out
+}
+
+priv fn parse_alias_tables(text: str) -> Vec<(str, str, str)> {
+    let tables = [
+        ("fujialias", "Fujifilm"),
+        ("kodakalias", "Kodak"),
+        ("leafalias", "Leaf"),
+        ("KonicaMinolta_aliases", "Minolta"),
+        ("nikonalias", "Nikon"),
+        ("olyalias", "Olympus"),
+        ("panalias", "Panasonic"),
+        ("phase1alias", "Phase One"),
+        ("SamsungPentax_aliases", "Pentax"),
+        ("samsungalias", "Samsung"),
+    ]
+    let out = Vec.new<(str, str, str)>()
+    for t in tables {
+        let marker = "static const char ${t.0}[]["
+        let at = text.find(marker) catch { _ => text.len() }
+        if at >= text.len() { continue }
+        let block = extract_brace(text, at)
+        let strings = quoted_strings(block)
+        let canon = ""
+        let have = false
+        for s in strings {
+            if s.starts_with("@") {
+                canon = s[1u64..].clone()
+                have = true
+            } else if have {
+                out.push((t.1.clone(), s.clone(), canon.clone()))
+            }
+        }
+    }
+    out
+}
+
+priv fn parse_unique_models(text: str) -> Vec<(str, str)> {
+    let out = Vec.new<(str, str)>()
+    let sections = [("unique[]", "Canon"), ("penique[]", "Pentax"), ("sonique[]", "Sony")]
+    for s in sections {
+        let at = text.find(s.0) catch { _ => text.len() }
+        if at >= text.len() { continue }
+        let block = extract_brace(text, at)
+        for name in quoted_strings(block) {
+            if !name.is_empty() { out.push((s.1.clone(), name.clone())) }
+        }
+    }
+    let i: u64 = 0u64
+    while i < text.len() {
+        let at = find_from(text, "OlyID_", i)
+        if at >= text.len() { break }
+        let j = at + 6u64
+        while j < text.len() && is_ident(text.byte(j)) { j = j + 1u64 }
+        j = skip_ws(text, j)
+        if j < text.len() && text.byte(j) == 44u8 { j = skip_ws(text, j + 1u64) }
+        if j < text.len() && text.byte(j) == 34u8 {
+            let got = read_quoted(text, j)
+            if !got.0.is_empty() { out.push(("Olympus", got.0)) }
+            i = got.1
+        } else {
+            i = at + 6u64
+        }
+    }
+    out
+}
+
+priv fn parse_u64_tok(tok: str) -> u64 {
+    let t = tok.trim()
+    if t.starts_with("0x") || t.starts_with("0X") {
+        std.num.parse_u64_radix(t[2u64..], 16u8) catch { _ => 0u64 }
+    } else {
+        std.num.parse_u64(t) catch { _ => 0u64 }
+    }
+}
+
+priv fn parse_const_table(identify: str) -> Vec<ConstRow> {
+    let rows = Vec.new<ConstRow>()
+    let text = strip_c_comments(identify)
+    let start = text.find("const_table[]") catch { _ => text.len() }
+    let block = extract_brace(text, start)
+    let i: u64 = 0u64
+    while i < block.len() {
+        if block.byte(i) != 123u8 { i = i + 1u64; continue }
+        let first = skip_ws(block, i + 1u64)
+        if first >= block.len() || block.byte(first) < 48u8 || block.byte(first) > 57u8 {
+            i = i + 1u64
+            continue
+        }
+        let end = find_from(block, "}", i)
+        if end >= block.len() { break }
+        let body = block[i + 1u64..end].clone()
+        let q = body.find("\"") catch { _ => body.len() }
+        if q >= body.len() { i = end + 1u64; continue }
+        let nums = body[0u64..q].clone()
+        let parts = nums.split(",")
+        let vals = Vec.new<str>()
+        for p in parts {
+            let t = p.trim()
+            if !t.is_empty() { vals.push(t.clone()) }
+        }
+        if vals.len() < 11u64 { i = end + 1u64; continue }
+        let make_q = read_quoted(body, q)
+        let q2 = find_from(body, "\"", make_q.1)
+        let model_q = read_quoted(body, q2)
+        let rw = parse_int_tok(vals[1u64])
+        let rh = parse_int_tok(vals[2u64])
+        let lm = parse_int_tok(vals[3u64])
+        let tm = parse_int_tok(vals[4u64])
+        let rm = parse_int_tok(vals[5u64])
+        let bm = parse_int_tok(vals[6u64])
+        let crop = Vec.new<i64>()
+        crop.push(lm)
+        crop.push(tm)
+        let cw = rw - lm - rm
+        let ch = rh - tm - bm
+        crop.push(if cw > 0i64 { cw } else { 0i64 })
+        crop.push(if ch > 0i64 { ch } else { 0i64 })
+        rows.push(ConstRow {
+            fsize: parse_int_tok(vals[0u64]),
+            raw_width: rw,
+            raw_height: rh,
+            crop: crop,
+            cfa: cfa_from_dcraw(parse_u64_tok(vals[8u64])),
+            white: parse_int_tok(vals[9u64]),
+            make: make_q.0,
+            model: model_q.0,
+        })
+        i = end + 1u64
+    }
+    rows
+}
+
+priv fn ensure_cam(mut cameras: Map<str, ImpCam>, mut order: Vec<str>, make: str, model: str) -> str {
+    let make_n = norm_make(make)
+    let model_n = strip_make_prefix(make_n, model)
+    let key = camera_key(make_n, model_n)
+    if !cameras.contains(key.clone()) {
+        cameras.insert(key.clone(), empty_cam(make_n, model_n))
+        order.push(key.clone())
+    }
+    key
+}
+
+priv fn take_cam(cameras: Map<str, ImpCam>, key: str) -> ImpCam {
+    cameras.get(key) catch { _ => empty_cam("unknown", "unknown") }
+}
+
+priv fn supported_true(cam: ImpCam) -> bool {
+    match cam.supported {
+        .Some(v) => v,
+        .None => false,
+    }
+}
+
+priv fn py_float_text(tok: str) -> str {
+    let f = std.num.parse_f64(tok) catch { _ => return tok.clone() }
+    let out = ""
+    std.text.push_f64_shortest(mut out, f)
+    if !out.contains(".") && !out.contains("e") && !out.contains("E") {
+        out.push(".0")
+    }
+    out
+}
+
+priv fn json_quote(s: str) -> str {
+    let out = "\""
+    let i: u64 = 0u64
+    while i < s.len() {
+        let b = s.byte(i)
+        if b == 34u8 { out.push("\\\"") }
+        else if b == 92u8 { out.push("\\\\") }
+        else if b == 10u8 { out.push("\\n") }
+        else if b == 9u8 { out.push("\\t") }
+        else { out.push(s[i..i + 1u64]) }
+        i = i + 1u64
+    }
+    out.push("\"")
+    out
+}
+
+priv fn json_dumps(v: TomlVal) -> str {
+    match v {
+        .Str(s) => json_quote(s),
+        .Int(n) => i64_to_str(n),
+        .Float(s) => py_float_text(s),
+        .Bool(b) => if b { "true" } else { "false" },
+        .Arr(xs) => {
+            let parts = Vec.new<str>()
+            for x in xs { parts.push(json_dumps(x)) }
+            let inner = std.text.join(parts, ", ")
+            "[$inner]"
+        },
+        .Table(_) => "{}",
+    }
+}
+
+priv fn hint_json_sig(h: (str, TomlVal, str)) -> str {
+    "${h.0}\n${json_dumps(h.1)}\n${h.2}"
+}
+
+priv fn mode_put(mut mode: Vec<(str, TomlVal)>, key: str, move value: TomlVal) {
+    mode.push((key.clone(), value))
+}
+
+priv fn mode_i64(mode: [(str, TomlVal)], key: str) -> i64 {
+    match field(mode, key) {
+        .Some(v) => toml_i64(v),
+        .None => 0i64,
+    }
+}
+
+priv fn mode_ints(mode: [(str, TomlVal)], key: str) -> Option<Vec<i64>> {
+    match field(mode, key) {
+        .Some(v) => .Some(toml_ints(v)),
+        .None => .None,
+    }
+}
+
+priv fn mode_str(mode: [(str, TomlVal)], key: str) -> str {
+    match field(mode, key) {
+        .Some(v) => toml_str(v),
+        .None => "",
+    }
+}
+
+priv fn merge_into(mut dst: ImpCam, src: ImpCam) -> ImpCam {
+    for alias in src.aliases {
+        add_alias_imp(mut dst, alias.0, alias.1)
+    }
+    let origin = if src.supported_origin.is_empty() { "libraw" } else { src.supported_origin.clone() }
+    add_alias_imp(mut dst, src.model.clone(), origin.clone())
+    if supported_true(src) && !supported_true(dst) {
+        dst.supported = .Some(true)
+        dst.supported_origin = origin
+    }
+    match src.black {
+        .Some(v) => set_black(mut dst, v, if src.black_origin.is_empty() { "libraw" } else { src.black_origin.clone() }, ["measured", "rawmakase", "libraw"]),
+        .None => {},
+    }
+    match src.white {
+        .Some(v) => set_white(mut dst, v, if src.white_origin.is_empty() { "libraw" } else { src.white_origin.clone() }, ["measured", "rawmakase", "libraw"]),
+        .None => {},
+    }
+    match src.cfa {
+        .Some(v) => set_cfa(mut dst, v, if src.cfa_origin.is_empty() { "libraw" } else { src.cfa_origin.clone() }),
+        .None => {},
+    }
+    match src.crop {
+        .Some(v) => set_crop(mut dst, v, if src.crop_origin.is_empty() { "libraw" } else { src.crop_origin.clone() }),
+        .None => {},
+    }
+    match src.matrix {
+        .Some(v) => set_matrix(mut dst, v, if src.matrix_origin.is_empty() { "libraw" } else { src.matrix_origin.clone() }, ["measured", "rawmakase", "libraw"]),
+        .None => {},
+    }
+    if src.cfa_rows.is_some() && dst.cfa_rows.is_none() {
+        dst.cfa_rows = src.cfa_rows
+        dst.cfa_cols = src.cfa_cols
+    }
+    for mode in src.modes { dst.modes.push(mode.clone()) }
+    for hint in src.hints { dst.hints.push(hint.clone()) }
+    if src.black_if_missing { dst.black_if_missing = true }
+    dst.clone()
+}
+
+priv fn remove_order(mut order: Vec<str>, key: str) -> Vec<str> {
+    let next = Vec.new<str>()
+    for k in order {
+        if k != key { next.push(k.clone()) }
+    }
+    next
+}
+
+priv fn merge_alias_duplicates(mut cameras: Map<str, ImpCam>, mut order: Vec<str>) -> (Map<str, ImpCam>, Vec<str>) {
+    let changed = true
+    while changed {
+        changed = false
+        let alias_owner = Map.new<str, str>()
+        for key in order {
+            let cam = take_cam(cameras, key.clone())
+            for alias in cam.aliases {
+                alias_owner.insert("${ascii_lower(cam.make)}\t${ascii_lower(alias.0)}", key.clone())
+            }
+            alias_owner.insert("${ascii_lower(cam.make)}\t${ascii_lower(cam.model)}", key.clone())
+        }
+        let snapshot = order.clone()
+        for key in snapshot {
+            if !cameras.contains(key.clone()) { continue }
+            let cam = take_cam(cameras, key.clone())
+            let look = "${ascii_lower(cam.make)}\t${ascii_lower(cam.model)}"
+            match alias_owner.lookup(look) {
+                .Some(owner) => {
+                    if owner != key && cameras.contains(owner.clone()) {
+                        let a = take_cam(cameras, owner.clone())
+                        let cam_true = supported_true(cam)
+                        let a_true = supported_true(a)
+                        let keep_cam = (cam_true && !a_true) || (cam_true == a_true && cam.model.len() > a.model.len())
+                        if keep_cam {
+                            let merged = merge_into(mut cam, a)
+                            cameras.insert(key.clone(), merged)
+                            let _ = cameras.shift_remove(owner.clone())
+                            order = remove_order(mut order, owner)
+                        } else {
+                            let merged = merge_into(mut a, cam)
+                            cameras.insert(owner.clone(), merged)
+                            let _ = cameras.shift_remove(key.clone())
+                            order = remove_order(mut order, key)
+                        }
+                        changed = true
+                        break
+                    }
+                },
+                .None => {},
+            }
+        }
+    }
+    (cameras.clone(), order.clone())
+}
+
+priv fn pick_default_crop(mut cam: ImpCam) {
+    let best = Vec.new<i64>()
+    let have = false
+    let best_origin = ""
+    let best_area: i64 = -1i64
+    for mode in cam.modes {
+        let crop = mode_ints(mode.view_of(), "crop")
+        let vis = mode_ints(mode.view_of(), "visible")
+        let chosen = match crop {
+            .Some(c) => if c.is_empty() { vis } else { Option.Some(c) },
+            .None => vis,
+        }
+        match chosen {
+            .Some(c) => {
+                if c.is_empty() { continue }
+                let area = mode_i64(mode.view_of(), "raw_width") * mode_i64(mode.view_of(), "raw_height")
+                if area >= best_area {
+                    best_area = area
+                    best = c
+                    have = true
+                    let o1 = mode_str(mode.view_of(), "crop_origin")
+                    let o2 = mode_str(mode.view_of(), "visible_origin")
+                    let o3 = mode_str(mode.view_of(), "origin")
+                    best_origin = if !o1.is_empty() { o1 } else if !o2.is_empty() { o2 } else { o3 }
+                }
+            },
+            .None => {},
+        }
+    }
+    if have && (cam.crop.is_none() || cam.crop_origin != "measured") {
+        cam.crop = .Some(best)
+        cam.crop_origin = if best_origin.is_empty() { "rawmakase" } else { best_origin }
+    }
+}
+
+priv fn cfa_from_rawmakase(vals: Vec<i64>) -> str {
+    let out = ""
+    for v in vals {
+        if v == 0i64 { out.push("R") }
+        else if v == 1i64 { out.push("G") }
+        else if v == 2i64 { out.push("B") }
+        else { out.push("?") }
+    }
+    out
+}
+
+priv fn rawmakase_origin(source: str) -> str {
+    if source == "measured" { "measured" } else { "rawmakase" }
+}
+
+priv fn load_measured(dir: str) -> Map<str, ImpCam> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let kept = Map.new<str, ImpCam>()
+    let paths = list_toml(dir)?
+    for path in paths {
+        let doc = parse_toml(std.sys.Fs.read_text(path)?) catch { _ => TomlDoc { root: Vec.new<(str, TomlVal)>(), cameras: Vec.new<TomlCam>(), arrays: Map.new<str, Vec<Vec<(str, TomlVal)>>>() } }
+        let make = toml_str(field(doc.root.view_of(), "make") ?? .Str(""))
+        for camrow in doc.cameras {
+            let model = toml_str(field(camrow.fields.view_of(), "model") ?? .Str(""))
+            let key = camera_key(make, model)
+            let slot = empty_cam(make, model)
+            let any = false
+            if toml_str(field(camrow.fields.view_of(), "supported_origin") ?? .Str("")) == "measured" {
+                slot.supported = .Some(toml_bool(field(camrow.fields.view_of(), "supported") ?? .Bool(false)))
+                slot.supported_origin = "measured"
+                any = true
+            }
+            if toml_str(field(camrow.fields.view_of(), "black_origin") ?? .Str("")) == "measured" {
+                slot.black = .Some(toml_i64(field(camrow.fields.view_of(), "black") ?? .Int(0i64)))
+                slot.black_origin = "measured"
+                any = true
+            }
+            if toml_str(field(camrow.fields.view_of(), "white_origin") ?? .Str("")) == "measured" {
+                slot.white = .Some(toml_i64(field(camrow.fields.view_of(), "white") ?? .Int(0i64)))
+                slot.white_origin = "measured"
+                any = true
+            }
+            if toml_str(field(camrow.fields.view_of(), "cfa_origin") ?? .Str("")) == "measured" {
+                slot.cfa = .Some(toml_str(field(camrow.fields.view_of(), "cfa") ?? .Str("")))
+                slot.cfa_origin = "measured"
+                match field(camrow.fields.view_of(), "cfa_rows") {
+                    .Some(v) => { slot.cfa_rows = .Some(toml_i64(v)) },
+                    .None => {},
+                }
+                match field(camrow.fields.view_of(), "cfa_cols") {
+                    .Some(v) => { slot.cfa_cols = .Some(toml_i64(v)) },
+                    .None => {},
+                }
+                any = true
+            }
+            if toml_str(field(camrow.fields.view_of(), "crop_origin") ?? .Str("")) == "measured" {
+                slot.crop = .Some(toml_ints(field(camrow.fields.view_of(), "crop") ?? .Arr(Vec.new<TomlVal>())))
+                slot.crop_origin = "measured"
+                any = true
+            }
+            if toml_str(field(camrow.fields.view_of(), "matrix_origin") ?? .Str("")) == "measured" {
+                slot.matrix = .Some(toml_ints(field(camrow.fields.view_of(), "matrix") ?? .Arr(Vec.new<TomlVal>())))
+                slot.matrix_origin = "measured"
+                any = true
+            }
+            if any { kept.insert(key, slot) }
+        }
+    }
+    kept
+}
+
+priv fn apply_measured(mut cam: ImpCam, measured: ImpCam) -> ImpCam {
+    if measured.supported_origin == "measured" {
+        cam.supported = measured.supported
+        cam.supported_origin = "measured"
+    }
+    if measured.black_origin == "measured" {
+        cam.black = measured.black
+        cam.black_origin = "measured"
+    }
+    if measured.white_origin == "measured" {
+        cam.white = measured.white
+        cam.white_origin = "measured"
+    }
+    if measured.cfa_origin == "measured" {
+        cam.cfa = measured.cfa.clone()
+        cam.cfa_origin = "measured"
+        cam.cfa_rows = measured.cfa_rows
+        cam.cfa_cols = measured.cfa_cols
+    }
+    if measured.crop_origin == "measured" {
+        cam.crop = measured.crop.clone()
+        cam.crop_origin = "measured"
+    }
+    if measured.matrix_origin == "measured" {
+        cam.matrix = measured.matrix.clone()
+        cam.matrix_origin = "measured"
+    }
+    cam.clone()
+}
+
+priv fn starts_any(model_u: str, prefixes: [str]) -> bool {
+    for p in prefixes {
+        if model_u.starts_with(p) { return true }
+    }
+    false
+}
+
+pub fn cmd_import(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Process, std.sys.Env, std.os.Libc } fails { std.sys.IoError, std.Malformed } {
+    let libraw = arg_value_or(args, "--libraw", join_path(cameras_dir(), ".cache/libraw"))
+    let rawmakase = arg_value_or(args, "--rawmakase", join_path(cameras_dir(), ".cache/rawmakase"))
+    let out = arg_value_or(args, "--out", src_dir())
+    if arg_flag(args, "--fetch") || !std.sys.Fs.exists(libraw)? {
+        ensure_dir(join_path(cameras_dir(), ".cache"))?
+        if std.sys.Fs.exists(libraw)? {
+            let _ = run_ok("git", ["-C", libraw.clone(), "fetch", "--depth", "1", "origin", "cf02d66eb5c19d4e46df7aee0582e47a4918509a"])
+            let _ = run_ok("git", ["-C", libraw.clone(), "checkout", "--detach", "cf02d66eb5c19d4e46df7aee0582e47a4918509a"])
+        } else {
+            if !run_ok("git", ["clone", "--depth", "1", "--branch", "0.22.3", "https://github.com/LibRaw/LibRaw.git", libraw.clone()]) {
+                std.sys.Stdio.eprintln("LibRaw clone failed")
+                return 1u8
+            }
+        }
+    }
+    if arg_flag(args, "--fetch") || !std.sys.Fs.exists(rawmakase)? {
+        ensure_dir(join_path(cameras_dir(), ".cache"))?
+        if !std.sys.Fs.exists(rawmakase)? {
+            if !run_ok("git", ["clone", "https://github.com/pch/rawmakase.git", rawmakase.clone()]) {
+                std.sys.Stdio.eprintln("RAWmakase clone failed")
+                return 1u8
+            }
+        }
+        let _ = run_ok("git", ["-C", rawmakase.clone(), "checkout", "--detach", "a007184046fbe5d723e8f3eaa0adf4728fbe96cf"])
+    }
+
+    let identify_raw = read_lossy(join_path(libraw, "src/metadata/identify.cpp"))?
+    let const_h = read_lossy(join_path(libraw, "libraw/libraw_const.h"))?
+    let corp_names = parse_corp_names(identify_raw)
+    let makers = maker_display(const_h, identify_raw)
+    let prefix_names = Vec.new<str>()
+    for n in corp_names { unique_push(mut prefix_names, n.clone()) }
+    for token in makers.keys_view() {
+        let display = makers.get(token.clone()) catch { _ => token.clone() }
+        unique_push(mut prefix_names, display)
+    }
+    let extras = ["Adobe", "AgfaPhoto", "Apple", "Canon", "Casio", "Fujifilm", "Hasselblad", "Kodak", "Leaf", "Mamiya", "Minolta", "Nikon", "Olympus", "Panasonic", "Pentax", "Phase One", "Ricoh", "Samsung", "Sigma", "Sony", "Xiaomi", "Xiaoyi", "Yi", "YUNEEC", "Zeiss", "Zenit", "Google", "GoPro", "DJI", "OnePlus", "Huawei", "Vivo", "RaspberryPi", "Broadcom", "GITUP", "Blackmagic", "RED", "ARRI", "Parrot", "Leica", "Epson", "Digital Bolex", "FujiFilm", "AutelRobotics", "OmniVision"]
+    for e in extras { unique_push(mut prefix_names, e.clone()) }
+    let makes = sort_len_desc(mut prefix_names)
+
+    let cameras = Map.new<str, ImpCam>()
+    let order = Vec.new<str>()
+    let cameralist = parse_c_strings_from(read_lossy(join_path(libraw, "src/tables/cameralist.cpp"))?, "static_camera_list")
+    let libraw_keys = Vec.new<str>()
+    for full0 in cameralist {
+        let split = split_libraw_name(full0, makes.view_of())
+        let key = ensure_cam(mut cameras, mut order, split.0, split.1)
+        let cam = take_cam(cameras, key.clone())
+        cam.supported = .Some(true)
+        cam.supported_origin = "libraw"
+        add_alias_imp(mut cam, collapse_ws(full0), "libraw")
+        add_alias_imp(mut cam, split.1, "libraw")
+        cameras.insert(key.clone(), move cam)
+        libraw_keys.push(camera_key(split.0, split.1))
+    }
+
+    let coeff_text = strip_c_comments(read_lossy(join_path(libraw, "src/tables/colordata.cpp"))?)
+    let coeff_rows = parse_adobe_coeff(coeff_text, makers)
+    let unmatched_coeff: u64 = 0u64
+    let list_order = order.clone()
+    for key in list_order {
+        let cam = take_cam(cameras, key.clone())
+        let matched = false
+        let hit = CoeffRow { make: "", prefix: "", black: 0i64, maximum: 0i64, matrix: Vec.new<i64>() }
+        for row in coeff_rows {
+            if norm_make(row.make) != cam.make { continue }
+            if row.prefix.is_empty() || ascii_lower(cam.model).starts_with(ascii_lower(row.prefix)) {
+                hit = row.clone()
+                matched = true
+                break
+            }
+        }
+        if !matched {
+            unmatched_coeff = unmatched_coeff + 1u64
+            continue
+        }
+        if hit.black > 0i64 {
+            set_black(mut cam, hit.black, "libraw", ["measured", "libraw", "rawmakase"])
+        } else if hit.black < 0i64 {
+            set_black(mut cam, 0i64 - hit.black, "libraw", ["measured", "libraw", "rawmakase"])
+            cam.black_if_missing = true
+        }
+        if hit.maximum != 0i64 {
+            set_white(mut cam, hit.maximum, "libraw", ["measured", "libraw", "rawmakase"])
+        }
+        if hit.matrix.len() > 0u64 && hit.matrix[0u64] != 0i64 {
+            set_matrix(mut cam, hit.matrix, "libraw", ["measured", "rawmakase", "libraw"])
+        }
+        cameras.insert(key.clone(), move cam)
+    }
+
+    for row in coeff_rows {
+        let make = norm_make(row.make)
+        let prefix = if row.prefix.is_empty() { row.make.clone() } else { row.prefix.clone() }
+        let key = ensure_cam(mut cameras, mut order, make, prefix)
+        let cam = take_cam(cameras, key.clone())
+        cam.hints.push(("libraw_coeff_prefix", .Str(prefix.clone()), "libraw"))
+        if cam.supported.is_none() {
+            cam.supported = .Some(false)
+            cam.supported_origin = "libraw"
+        }
+        if row.black > 0i64 {
+            set_black(mut cam, row.black, "libraw", ["measured", "libraw", "rawmakase"])
+        } else if row.black < 0i64 {
+            set_black(mut cam, 0i64 - row.black, "libraw", ["measured", "libraw", "rawmakase"])
+            cam.black_if_missing = true
+        }
+        if row.maximum != 0i64 {
+            set_white(mut cam, row.maximum, "libraw", ["measured", "libraw", "rawmakase"])
+        }
+        if row.matrix.len() > 0u64 && row.matrix[0u64] != 0i64 {
+            set_matrix(mut cam, row.matrix, "libraw", ["measured", "rawmakase", "libraw"])
+        }
+        cameras.insert(key.clone(), move cam)
+    }
+
+    let norm_text = strip_c_comments(read_lossy(join_path(libraw, "src/metadata/normalize_model.cpp"))?)
+    for pair in parse_alias_tables(norm_text) {
+        let key = ensure_cam(mut cameras, mut order, pair.0, pair.2)
+        let cam = take_cam(cameras, key.clone())
+        add_alias_imp(mut cam, pair.1, "libraw")
+        add_alias_imp(mut cam, pair.2, "libraw")
+        cameras.insert(key.clone(), move cam)
+    }
+    for um in parse_unique_models(norm_text) {
+        let key = ensure_cam(mut cameras, mut order, um.0, um.1)
+        let cam = take_cam(cameras, key.clone())
+        add_alias_imp(mut cam, um.1.clone(), "libraw")
+        cam.hints.push(("libraw_normalized_model", .Str(um.1.clone()), "libraw"))
+        cameras.insert(key.clone(), move cam)
+    }
+    for row in parse_const_table(identify_raw) {
+        if row.model.is_empty() { continue }
+        let key = ensure_cam(mut cameras, mut order, row.make, row.model)
+        let cam = take_cam(cameras, key.clone())
+        set_cfa(mut cam, row.cfa.clone(), "libraw")
+        cam.cfa_rows = .Some(2i64)
+        cam.cfa_cols = .Some(2i64)
+        if row.crop.len() >= 4u64 && row.crop[2u64] != 0i64 && row.crop[3u64] != 0i64 {
+            set_crop(mut cam, row.crop.clone(), "libraw")
+        }
+        if row.white != 0i64 {
+            set_white(mut cam, row.white, "libraw", ["measured", "rawmakase", "libraw"])
+        }
+        let mode = Vec.new<(str, TomlVal)>()
+        mode_put(mut mode, "name", .Str("headerless-${row.fsize}"))
+        mode_put(mut mode, "raw_width", .Int(row.raw_width))
+        mode_put(mut mode, "raw_height", .Int(row.raw_height))
+        let crop_vals = Vec.new<TomlVal>()
+        for x in row.crop { crop_vals.push(.Int(x)) }
+        mode_put(mut mode, "crop", .Arr(crop_vals))
+        mode_put(mut mode, "crop_origin", .Str("libraw"))
+        mode_put(mut mode, "cfa", .Str(row.cfa.clone()))
+        mode_put(mut mode, "cfa_origin", .Str("libraw"))
+        mode_put(mut mode, "origin", .Str("libraw"))
+        cam.modes.push(mode)
+        cam.hints.push(("headerless_file_size", .Int(row.fsize), "libraw"))
+        cameras.insert(key.clone(), move cam)
+    }
+
+    let rm_data = join_path(rawmakase, "data")
+    if !std.sys.Fs.exists(join_path(rm_data, "raw-cameras.toml"))? {
+        rm_data = join_path(rawmakase, "crates/rawmakase-raw/data")
+    }
+    let rm_path = join_path(rm_data, "raw-cameras.toml")
+    let mx_path = join_path(rm_data, "raw-matrices.toml")
+    if !std.sys.Fs.exists(rm_path)? {
+        std.sys.Stdio.eprintln("RAWmakase tables not found")
+        return 1u8
+    }
+    let rm_doc = parse_toml(std.sys.Fs.read_text(rm_path)?) catch { _ => {
+        std.sys.Stdio.eprintln("RAWmakase camera TOML parse failed")
+        return 1u8
+    } }
+    let mx_doc = parse_toml(std.sys.Fs.read_text(mx_path)?) catch { _ => {
+        std.sys.Stdio.eprintln("RAWmakase matrix TOML parse failed")
+        return 1u8
+    } }
+
+    match rm_doc.arrays.lookup("name") {
+        .Some(rows) => {
+            for row in rows {
+                let origin = rawmakase_origin(toml_str(field(row.view_of(), "source") ?? .Str("")))
+                let make = toml_str(field(row.view_of(), "make") ?? .Str(""))
+                let model_is = toml_str(field(row.view_of(), "is") ?? .Str(""))
+                let model = toml_str(field(row.view_of(), "model") ?? .Str(""))
+                let key = ensure_cam(mut cameras, mut order, make, model_is)
+                let cam = take_cam(cameras, key.clone())
+                add_alias_imp(mut cam, model, origin.clone())
+                add_alias_imp(mut cam, model_is, origin)
+                cameras.insert(key.clone(), move cam)
+            }
+        },
+        .None => {},
+    }
+    match rm_doc.arrays.lookup("canonical") {
+        .Some(rows) => {
+            for row in rows {
+                let origin = rawmakase_origin(toml_str(field(row.view_of(), "source") ?? .Str("")))
+                let make = toml_str(field(row.view_of(), "make") ?? .Str(""))
+                let model = toml_str(field(row.view_of(), "model") ?? .Str(""))
+                let canon = toml_ints_or_strs(field(row.view_of(), "canonical") ?? .Arr(Vec.new<TomlVal>()))
+                if canon.len() < 2u64 { continue }
+                let key = ensure_cam(mut cameras, mut order, canon[0u64].clone(), canon[1u64].clone())
+                let cam = take_cam(cameras, key.clone())
+                add_alias_imp(mut cam, model.clone(), origin.clone())
+                cameras.insert(key.clone(), move cam)
+                if make != canon[0u64] || model != canon[1u64] {
+                    let okey = ensure_cam(mut cameras, mut order, make, model)
+                    let other = take_cam(cameras, okey.clone())
+                    add_alias_imp(mut other, canon[1u64].clone(), origin.clone())
+                    other.hints.push(("canonical", .Str("${canon[0u64]} ${canon[1u64]}"), origin))
+                    cameras.insert(okey, move other)
+                }
+            }
+        },
+        .None => {},
+    }
+    let rm_camera_rows: u64 = 0u64
+    match rm_doc.arrays.lookup("camera") {
+        .Some(rows) => {
+            rm_camera_rows = rows.len()
+            for row in rows {
+                let origin = rawmakase_origin(toml_str(field(row.view_of(), "source") ?? .Str("")))
+                let make = toml_str(field(row.view_of(), "make") ?? .Str(""))
+                let model = toml_str(field(row.view_of(), "model") ?? .Str(""))
+                let key = ensure_cam(mut cameras, mut order, make, model)
+                let cam = take_cam(cameras, key.clone())
+                if cam.supported.is_none() {
+                    cam.supported = .Some(true)
+                    cam.supported_origin = origin.clone()
+                }
+                let mode = Vec.new<(str, TomlVal)>()
+                let bits_name = Vec.new<str>()
+                match field(row.view_of(), "dng") {
+                    .Some(v) => {
+                        let dng = toml_bool(v)
+                        mode_put(mut mode, "dng", .Bool(dng))
+                        bits_name.push(if dng { "dng" } else { "native" })
+                    },
+                    .None => {},
+                }
+                match field(row.view_of(), "raw_size") {
+                    .Some(v) => {
+                        let sz = toml_ints(v)
+                        if sz.len() >= 2u64 {
+                            mode_put(mut mode, "raw_width", .Int(sz[0u64]))
+                            mode_put(mut mode, "raw_height", .Int(sz[1u64]))
+                            bits_name.push("${sz[0u64]}x${sz[1u64]}")
+                        }
+                    },
+                    .None => {},
+                }
+                match field(row.view_of(), "bits") {
+                    .Some(v) => {
+                        let bits = toml_i64(v)
+                        mode_put(mut mode, "bits", .Int(bits))
+                        bits_name.push("${bits}bit")
+                    },
+                    .None => {},
+                }
+                let has_iso = false
+                match field(row.view_of(), "iso") {
+                    .Some(v) => {
+                        has_iso = true
+                        match v {
+                            .Arr(xs) => {
+                                if xs.len() >= 2u64 {
+                                    mode_put(mut mode, "iso_min", xs[0u64].clone())
+                                    mode_put(mut mode, "iso_max", xs[1u64].clone())
+                                    bits_name.push("iso${toml_i64(xs[0u64])}-${toml_i64(xs[1u64])}")
+                                }
+                            },
+                            _ => {
+                                mode_put(mut mode, "iso", v.clone())
+                                bits_name.push("iso${toml_i64(v)}")
+                            },
+                        }
+                    },
+                    .None => {},
+                }
+                let name = if bits_name.is_empty() { "default" } else { std.text.join(bits_name, "-") }
+                mode_put(mut mode, "name", .Str(name))
+                mode_put(mut mode, "origin", .Str(origin.clone()))
+                let has_bits = field(row.view_of(), "bits").is_some()
+                match field(row.view_of(), "black") {
+                    .Some(v) => {
+                        let black = toml_i64(v)
+                        mode_put(mut mode, "black", .Int(black))
+                        mode_put(mut mode, "black_origin", .Str(origin.clone()))
+                        if !has_iso && !has_bits {
+                            set_black(mut cam, black, origin.clone(), ["measured", "rawmakase", "libraw"])
+                        }
+                    },
+                    .None => {},
+                }
+                match field(row.view_of(), "white") {
+                    .Some(v) => {
+                        let white = toml_i64(v)
+                        mode_put(mut mode, "white", .Int(white))
+                        mode_put(mut mode, "white_origin", .Str(origin.clone()))
+                        if !has_iso {
+                            set_white(mut cam, white, origin.clone(), ["measured", "rawmakase", "libraw"])
+                        }
+                    },
+                    .None => {},
+                }
+                match field(row.view_of(), "white_max") {
+                    .Some(v) => {
+                        let wm = toml_i64(v)
+                        mode_put(mut mode, "white_max", .Int(wm))
+                        mode_put(mut mode, "white_max_origin", .Str(origin.clone()))
+                        cam.hints.push(("white_max", .Int(wm), origin.clone()))
+                    },
+                    .None => {},
+                }
+                match field(row.view_of(), "normal_white") {
+                    .Some(v) => {
+                        if toml_bool(v) { cam.hints.push(("normal_white", .Bool(true), origin.clone())) }
+                    },
+                    .None => {},
+                }
+                match field(row.view_of(), "cfa") {
+                    .Some(v) => {
+                        let label = cfa_from_rawmakase(toml_ints(v))
+                        mode_put(mut mode, "cfa", .Str(label.clone()))
+                        mode_put(mut mode, "cfa_origin", .Str(origin.clone()))
+                        set_cfa(mut cam, label, origin.clone())
+                        cam.cfa_rows = .Some(2i64)
+                        cam.cfa_cols = .Some(2i64)
+                    },
+                    .None => {},
+                }
+                match field(row.view_of(), "visible") {
+                    .Some(v) => {
+                        let vis = toml_ints(v)
+                        let arr = Vec.new<TomlVal>()
+                        for x in vis { arr.push(.Int(x)) }
+                        mode_put(mut mode, "visible", .Arr(arr))
+                        mode_put(mut mode, "visible_origin", .Str(origin.clone()))
+                        set_crop(mut cam, vis, origin.clone())
+                    },
+                    .None => {},
+                }
+                match field(row.view_of(), "frame") {
+                    .Some(v) => {
+                        let fr = toml_ints(v)
+                        let sentinel = fr.len() == 4u64 && fr[0u64] == 65535i64 && fr[1u64] == 65535i64 && fr[2u64] == 0i64 && fr[3u64] == 0i64
+                        if !sentinel {
+                            let arr = Vec.new<TomlVal>()
+                            for x in fr { arr.push(.Int(x)) }
+                            mode_put(mut mode, "crop", .Arr(arr))
+                            mode_put(mut mode, "crop_origin", .Str(origin.clone()))
+                            set_crop(mut cam, fr, origin.clone())
+                        }
+                    },
+                    .None => {},
+                }
+                match field(row.view_of(), "flip") {
+                    .Some(v) => { cam.hints.push(("flip", .Int(toml_i64(v)), origin.clone())) },
+                    .None => {},
+                }
+                match field(row.view_of(), "wb_scale") {
+                    .Some(v) => { cam.hints.push(("wb_scale", v, origin.clone())) },
+                    .None => {},
+                }
+                match field(row.view_of(), "aspect_crop") {
+                    .Some(v) => {
+                        if !toml_bool(v) { cam.hints.push(("aspect_crop", .Bool(false), origin.clone())) }
+                    },
+                    .None => {},
+                }
+                match field(row.view_of(), "note") {
+                    .Some(v) => {
+                        let note = toml_str(v)
+                        if !note.is_empty() { cam.hints.push(("note", .Str(note), origin.clone())) }
+                    },
+                    .None => {},
+                }
+                cam.modes.push(mode)
+                cameras.insert(key.clone(), move cam)
+            }
+        },
+        .None => {},
+    }
+    match rm_doc.arrays.lookup("headerless") {
+        .Some(rows) => {
+            for row in rows {
+                let origin = rawmakase_origin(toml_str(field(row.view_of(), "source") ?? .Str("")))
+                let make = toml_str(field(row.view_of(), "make") ?? .Str(""))
+                let model = toml_str(field(row.view_of(), "model") ?? .Str(""))
+                let key = ensure_cam(mut cameras, mut order, make, model)
+                let cam = take_cam(cameras, key.clone())
+                let fsize = toml_i64(field(row.view_of(), "file_size") ?? .Int(0i64))
+                cam.hints.push(("headerless_file_size", .Int(fsize), origin.clone()))
+                match field(row.view_of(), "cfa") {
+                    .Some(v) => {
+                        set_cfa(mut cam, toml_str(v), origin.clone())
+                        cam.cfa_rows = .Some(2i64)
+                        cam.cfa_cols = .Some(2i64)
+                    },
+                    .None => {},
+                }
+                match field(row.view_of(), "visible") {
+                    .Some(v) => set_crop(mut cam, toml_ints(v), origin.clone()),
+                    .None => {},
+                }
+                match field(row.view_of(), "black") {
+                    .Some(v) => set_black(mut cam, toml_i64(v), origin.clone(), ["measured", "rawmakase", "libraw"]),
+                    .None => {},
+                }
+                match field(row.view_of(), "white") {
+                    .Some(v) => set_white(mut cam, toml_i64(v), origin.clone(), ["measured", "rawmakase", "libraw"]),
+                    .None => {},
+                }
+                let sz = toml_ints(field(row.view_of(), "raw_size") ?? .Arr(Vec.new<TomlVal>()))
+                let mode = Vec.new<(str, TomlVal)>()
+                mode_put(mut mode, "name", .Str("headerless-$fsize"))
+                if sz.len() >= 2u64 {
+                    mode_put(mut mode, "raw_width", .Int(sz[0u64]))
+                    mode_put(mut mode, "raw_height", .Int(sz[1u64]))
+                }
+                mode_put(mut mode, "bits", .Int(toml_i64(field(row.view_of(), "bits") ?? .Int(0i64))))
+                mode_put(mut mode, "origin", .Str(origin))
+                cam.modes.push(mode)
+                cameras.insert(key.clone(), move cam)
+            }
+        },
+        .None => {},
+    }
+    let rm_matrix_rows: u64 = 0u64
+    match mx_doc.arrays.lookup("matrix") {
+        .Some(rows) => {
+            rm_matrix_rows = rows.len()
+            for row in rows {
+                let origin = rawmakase_origin(toml_str(field(row.view_of(), "source") ?? .Str("")))
+                let make = toml_str(field(row.view_of(), "make") ?? .Str(""))
+                let model = toml_str(field(row.view_of(), "model") ?? .Str(""))
+                let key = ensure_cam(mut cameras, mut order, make, model)
+                let cam = take_cam(cameras, key.clone())
+                match field(row.view_of(), "xyz") {
+                    .Some(v) => set_matrix(mut cam, toml_ints(v), origin, ["measured", "rawmakase", "libraw"]),
+                    .None => {},
+                }
+                cameras.insert(key.clone(), move cam)
+            }
+        },
+        .None => {},
+    }
+
+    let merged = merge_alias_duplicates(mut cameras, mut order)
+    cameras = merged.0
+    order = merged.1
+
+    if !arg_flag(args, "--overwrite-measured") {
+        let kept = load_measured(out)?
+        for key in kept.keys_view() {
+            if cameras.contains(key.clone()) {
+                let cam = take_cam(cameras, key.clone())
+                let measured = kept.get(key.clone()) catch { _ => empty_cam("", "") }
+                cameras.insert(key.clone(), apply_measured(mut cam, measured))
+            }
+        }
+    }
+
+    for key in order {
+        let cam = take_cam(cameras, key.clone())
+        let seen = Map.new<str, bool>()
+        let uniq = Vec.new<(str, TomlVal, str)>()
+        for h in cam.hints {
+            let sig = hint_json_sig(h.clone())
+            if seen.contains(sig.clone()) { continue }
+            seen.insert(sig, true)
+            uniq.push(h.clone())
+        }
+        cam.hints = uniq
+        if cam.cfa.is_some() && cam.cfa_rows.is_none() {
+            let label = match cam.cfa { .Some(v) => v, .None => "" }
+            if label.len() == 36u64 || label.starts_with("X-Trans") {
+                cam.cfa_rows = .Some(6i64)
+                cam.cfa_cols = .Some(6i64)
+            } else if label.len() == 4u64 {
+                cam.cfa_rows = .Some(2i64)
+                cam.cfa_cols = .Some(2i64)
+            }
+        }
+        pick_default_crop(mut cam)
+        if cam.make == "Fujifilm" {
+            let model_u = ascii_upper(cam.model)
+            let bayer = starts_any(model_u, ["GFX", "X-A", "X-M1", "X-T100", "X-T200", "XF1", "FINEPIX", "S"])
+            let xtrans = (!bayer) && starts_any(model_u, ["X-", "X100", "X10", "X20", "X30", "X70", "XQ", "XF"])
+            if xtrans {
+                cam.hints.push(("cfa_layout", .Str("xtrans"), "libraw"))
+                if cam.cfa.is_none() {
+                    cam.cfa = .Some("GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG")
+                    cam.cfa_rows = .Some(6i64)
+                    cam.cfa_cols = .Some(6i64)
+                    cam.cfa_origin = "libraw"
+                }
+            }
+        }
+        if cam.cfa.is_none() {
+            cam.hints.push(("cfa_from_file", .Bool(true), "libraw"))
+        }
+        cameras.insert(key.clone(), move cam)
+    }
+
+    ensure_dir(out)?
+    let existing = list_toml(out)?
+    for p in existing { std.os.unlink_quiet(p) }
+    let by_make = Map.new<str, Vec<ImpCam>>()
+    for key in order {
+        let cam = take_cam(cameras, key.clone())
+        match by_make.lookup(cam.make.clone()) {
+            .Some(_) => {},
+            .None => { by_make.insert(cam.make.clone(), Vec.new<ImpCam>()) },
+        }
+        let group = by_make.get(cam.make.clone()) catch { _ => Vec.new<ImpCam>() }
+        group.push(cam.clone())
+        by_make.insert(cam.make.clone(), move group)
+    }
+    let make_names = Vec.new<str>()
+    for mk in by_make.keys_view() { make_names.push(mk.clone()) }
+    make_names.sort_by({ (a: str, b: str) -> Ordering => std.text.cmp(ascii_lower(a), ascii_lower(b)) })
+    for mk in make_names {
+        let group = by_make.get(mk.clone()) catch { _ => Vec.new<ImpCam>() }
+        write_make(join_path(out, "${slug_make(mk)}.toml"), mk, mut group)?
+    }
+
+    let keys_now = Vec.new<str>()
+    for key in cameras.keys_view() { keys_now.push(key.clone()) }
+    keys_now.sort()
+    if out == src_dir() {
+        let prev = Vec.new<str>()
+        if std.sys.Fs.exists(sync_path())? {
+            let sync_doc = parse_toml(std.sys.Fs.read_text(sync_path())?) catch { _ => TomlDoc { root: Vec.new<(str, TomlVal)>(), cameras: Vec.new<TomlCam>(), arrays: Map.new<str, Vec<Vec<(str, TomlVal)>>>() } }
+            match field(sync_doc.root.view_of(), "cameras") {
+                .Some(.Arr(xs)) => { for x in xs { prev.push(toml_str(x)) } },
+                _ => {},
+            }
+        }
+        let new_keys = Vec.new<str>()
+        for k in keys_now {
+            let found = false
+            for p in prev { if p == k { found = true; break } }
+            if !found { new_keys.push(k.clone()) }
+        }
+        let pins = parse_toml(std.sys.Fs.read_text(pins_path())?) catch { _ => TomlDoc { root: Vec.new<(str, TomlVal)>(), cameras: Vec.new<TomlCam>(), arrays: Map.new<str, Vec<Vec<(str, TomlVal)>>>() } }
+        let lib_rev = "cf02d66eb5c19d4e46df7aee0582e47a4918509a"
+        let rm_rev = "a007184046fbe5d723e8f3eaa0adf4728fbe96cf"
+        let sync = "# Last importer sync. Used to report cameras added since the previous run.
+libraw_rev = ${toml_quote(lib_rev)}
+rawmakase_rev = ${toml_quote(rm_rev)}
+camera_count = ${cameras.len()}
+cameras = [
+"
+        for k in keys_now {
+            sync.push("  ${toml_quote(k)},
+")
+        }
+        sync.push("]
+")
+        write_text(sync_path(), sync)?
+        let _ = pins
+        std.sys.Stdio.write_out("cameras: ${cameras.len()} in ${by_make.len()} makes
+")?
+        std.sys.Stdio.write_out("new cameras since last sync: ${new_keys.len()}
+")?
+    } else {
+        std.sys.Stdio.write_out("cameras: ${cameras.len()}
+")?
+    }
+    let _ = libraw_keys
+    let _ = unmatched_coeff
+    let _ = rm_camera_rows
+    let _ = rm_matrix_rows
+    0u8
+}
+
+priv fn toml_ints_or_strs(v: TomlVal) -> Vec<str> {
+    let out = Vec.new<str>()
+    match v {
+        .Arr(xs) => { for x in xs { out.push(toml_str(x)) } },
+        _ => {},
+    }
+    out
+}
+
+priv fn ascii_upper(s: str) -> str {
+    std.text.ascii_upper_str(s)
+}

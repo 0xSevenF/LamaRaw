@@ -1,0 +1,25 @@
+namespace fmt_edge
+test "tiff edge fixtures do not trap" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let dir = "tests/edge/tiff"
+        let man = std.sys.Fs.read_text("$dir/manifest.txt")?
+        let lines = man.lines()
+        let i: u64 = 0
+        while i < lines.len() {
+            let line = lines[i].trim()
+            if !line.is_empty() {
+                let parts = line.split(" ")
+                let bytes = std.sys.Fs.read("$dir/${parts[0]}")?
+                let r = try lamaraw_tiff.decode_bytes(bytes.view_of())
+                match r {
+                    .Ok(img) => {
+                        assert parts[1] == "ok"
+                        assert img.data.len() > 0
+                    },
+                    .Err(_) => { assert parts[1] == "error" },
+                }
+            }
+            i += 1
+        }
+    }
+}

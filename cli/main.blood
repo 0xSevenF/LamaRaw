@@ -1,0 +1,233 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw_cli
+
+/// Command-line front end and benchmark runner for LamaRaw.
+pub fn usage() -> str {
+    "lamaraw - RAW decoder (decode only, no demosaic)
+
+usage:
+  lamaraw bench [--runs N] [--dump out.raw] [--max-memory BYTES] [--plane N] <file>...
+  lamaraw decode [--serial] <file>
+  lamaraw <file>
+"
+}
+
+priv fn hex16(v: u64) -> str {
+    let digits = "0123456789abcdef"
+    let out = ""
+    let shift: u64 = 60u64
+    let i: u64 = 0u64
+    while i < 16u64 {
+        let nibble = (v >> shift) & 15u64
+        out.push(digits[nibble..nibble + 1u64])
+        if shift >= 4u64 { shift = shift - 4u64 }
+        i = i + 1u64
+    }
+    out
+}
+
+priv fn fmt_ms(ns: u64) -> str {
+    let hundredths = (ns + 5000u64) / 10000u64
+    let whole = hundredths / 100u64
+    let frac = hundredths % 100u64
+    if frac < 10u64 {
+        "${whole}.0${frac}"
+    } else {
+        "${whole}.${frac}"
+    }
+}
+
+priv fn median_u64(mut xs: Vec<u64>) -> (u64, u64) {
+    xs.sort()
+    let n = xs.len()
+    let min_v = xs[0u64]
+    let med = if n % 2u64 == 1u64 {
+        xs[n / 2u64]
+    } else {
+        (xs[n / 2u64 - 1u64] + xs[n / 2u64]) / 2u64
+    }
+    (med, min_v)
+}
+
+priv fn join_black(xs: Vec<u32>) -> str {
+    let out = ""
+    let i: u64 = 0u64
+    let n = xs.len()
+    let limit = if n > 4u64 { 4u64 } else { n }
+    while i < limit {
+        if i > 0u64 { out.push("/") }
+        out.push("${xs[i]}")
+        i = i + 1u64
+    }
+    out
+}
+
+priv fn run_bench(args: [str]) needs { std.sys.Fs, std.sys.Stdio, std.tasks.Tasks, lamaraw.alloc.Mem, std.os.Libc } fails { std.sys.IoError } {
+    let runs: u64 = 5u64
+    let dump_path = ""
+    let max_memory: u64 = 0u64
+    let plane: i64 = -1i64
+    let files = Vec.new<str>()
+    let i: u64 = 0u64
+    while i < args.len() {
+        let a = args[i]
+        if a == "--runs" && i + 1u64 < args.len() {
+            let parsed = try { std.num.parse_u64(args[i + 1u64])? } catch { _ => 5u64 }
+            runs = if parsed < 1u64 { 1u64 } else { parsed }
+            i = i + 2u64
+        } else if a == "--dump" && i + 1u64 < args.len() {
+            dump_path = args[i + 1u64].clone()
+            i = i + 2u64
+        } else if a == "--max-memory" && i + 1u64 < args.len() {
+            max_memory = try { std.num.parse_u64(args[i + 1u64])? } catch { _ => 0u64 }
+            i = i + 2u64
+        } else if a == "--plane" && i + 1u64 < args.len() {
+            let parsed = try { std.num.parse_u64(args[i + 1u64])? } catch { _ => 0u64 }
+            plane = parsed.to_i64()
+            i = i + 2u64
+        } else {
+            files.push(a.clone())
+            i = i + 1u64
+        }
+    }
+
+    let threads = std.tasks.Tasks.width()
+    std.sys.Stdio.write_out("decoder	version	file	status	make	model	raw_width	raw_height	cpp	black	white	cfa	data	raw_hash	raw_samples	read_ms_median	decode_ms_median	decode_ms_min	threads	runs
+")?
+
+    let fi: u64 = 0u64
+    while fi < files.len() {
+        let path = files[fi]
+        let reads = Vec.with_capacity<u64>(runs)
+        let decs = Vec.with_capacity<u64>(runs)
+        let err_msg = ""
+        let first_img: Option<lamaraw.RawImage> = .None
+
+        let r: u64 = 0u64
+        while r < runs {
+            let tr0 = std.perf.now_ns()
+            let map_res = try lamaraw.map.map_file(path)
+            let mapped = match map_res {
+                .Ok(m) => m,
+                .Err(_) => {
+                    err_msg = "cannot map file"
+                    break
+                },
+            }
+            let tr1 = std.perf.now_ns()
+            reads.push(tr1 - tr0)
+
+            let td0 = std.perf.now_ns()
+            let opt = lamaraw.memory.DecodeOptions { max_memory: max_memory }
+            let dec_res: Result<lamaraw.RawImage, lamaraw.DecodeError> = if plane >= 0i64 {
+                try lamaraw.decode_plane_bytes(mapped.view_of(), plane.to_u32())
+            } else {
+                try lamaraw.decode_bytes_with(mapped.view_of(), opt)
+            }
+            let td1 = std.perf.now_ns()
+            let closed = try std.ReadMap.close(move mapped)
+            match closed {
+                .Ok(_) => {},
+                .Err(_) => {
+                    err_msg = "cannot unmap file"
+                    break
+                },
+            }
+            match move dec_res {
+                .Ok(img) => {
+                    decs.push(td1 - td0)
+                    if r == 0u64 {
+                        first_img = .Some(move img)
+                    }
+                },
+                .Err(e) => {
+                    err_msg = e.message()
+                    break
+                },
+            }
+            r = r + 1u64
+        }
+
+        match move first_img {
+            .Some(img) if err_msg.is_empty() => {
+                let (rm, _) = median_u64(mut reads)
+                let (dm, dmin) = median_u64(mut decs)
+                let h = lamaraw.fnv1a_u16(img.data.view_of())
+                let samples = img.data.len()
+                let cfa_str = match img.cfa {
+                    .Some(c) => c.to_label(),
+                    .None => "none",
+                }
+                let blk_str = join_black(img.black)
+                if !dump_path.is_empty() {
+                    let b = std.bytes.Bytes.with_capacity(samples * 2u64)
+                    let k: u64 = 0u64
+                    while k < samples {
+                        b.push_u16_le(img.data[k])
+                        k = k + 1u64
+                    }
+                    std.sys.Fs.write(dump_path, std.bytes.Bytes.into_vec(move b))?
+                }
+                let ver = lamaraw.version()
+                let line = "lamaraw	${ver}	${path}	ok	${img.make}	${img.model}	${img.width}	${img.height}	${img.cpp}	${blk_str}	${img.white}	${cfa_str}	u16	${hex16(h)}	${samples}	${fmt_ms(rm)}	${fmt_ms(dm)}	${fmt_ms(dmin)}	${threads}	${runs}
+"
+                std.sys.Stdio.write_out(line)?
+            },
+            _ => {
+                let ver = lamaraw.version()
+                let clean = err_msg.replace("	", " ").replace("
+", " ")
+                let line = "lamaraw	${ver}	${path}	error(${clean})															${threads}	${runs}
+"
+                std.sys.Stdio.write_out(line)?
+            },
+        }
+        fi = fi + 1u64
+    }
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem, std.os.Libc } {
+        let args = std.os.args()
+        if args.len() < 1u64 {
+            std.sys.Stdio.write_out(usage())?
+            return
+        }
+        if args[0u64] == "bench" {
+            run_bench(args.view_of()[1u64..args.len()])?
+        } else if args[0u64] == "decode" {
+            let serial = args.len() >= 3u64 && args[1u64] == "--serial"
+            let path_i = if serial { 2u64 } else { 1u64 }
+            if args.len() <= path_i {
+                std.sys.Stdio.write_out(usage())?
+                return
+            }
+            let path = args[path_i]
+            let bytes = std.sys.Fs.read(path)?
+            let dec = try {
+                if serial {
+                    lamaraw.decode_bytes_serial(bytes.view_of())?
+                } else {
+                    lamaraw.decode_bytes(bytes.view_of())?
+                }
+            }
+            match dec {
+                .Ok(img) => {
+                    let h = lamaraw.fnv1a_u16(img.data.view_of())
+                    std.sys.Stdio.write_out("ok ${img.width} ${img.height} ${img.data.len()} $h
+")?
+                },
+                .Err(e) => {
+                    std.sys.Stdio.write_out("error ${e.message()}
+")?
+                },
+            }
+        } else {
+            let name = args[0u64]
+            let f = lamaraw.format_from_name(name)
+            std.sys.Stdio.write_out("$name: ${lamaraw.format_name(f)}
+")?
+        }
+    }
+}

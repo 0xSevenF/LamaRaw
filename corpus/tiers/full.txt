@@ -1,0 +1,1630 @@
+# full: 1629 files, 47665325105 bytes
+3fr/Hasselblad/CFV-50c/CFV-50c_ISO_100_JPEG.3FR
+3fr/Hasselblad/H3D/Hasselblad H3D_ISO_50_JPEG.3FR
+3fr/Hasselblad/H4D/Hasselblad H4D_ISO_50_JPEG.3FR
+3fr/Hasselblad/X1D II 50C/X1D II 50C_ISO_100_Uncompressed.3FR
+3fr/Hasselblad/X1D/Hasselblad X1D_ISO_1600_Uncompressed.3FR
+3fr/Hasselblad/X2D 100C/X2D 100C_ISO_64.3FR
+ari/Arri/Alexa 65/Alexa_65.ari
+ari/Arri/Alexa LF/Alexa_LF.ari
+ari/Arri/Alexa Mini/Alexa_Mini.ari
+ari/Arri/Alexa SXT/Alexa_SXT.ari
+ari/Arri/Alexa XT/Alexa_XT.ari
+arq/Sony/ILCE-7RM3/Indoor_Multi-20190712-094102.ARQ
+arw/Hasselblad/Lunar/Lunar_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-HX95/DSC-HX95_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-HX99/DSC-HX99_ISO_80_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX0/DSC-RX0_ISO_125_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX0M2/DSC-RX0M2_ISO_400_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX1/DSC-RX1_ISO_100_14bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX10/DSC-RX10_ISO_320_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX100/DSC-RX100_ISO_640_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX100M2/DSC-RX100M2_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX100M3/DSC-RX100M3_ISO_125_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX100M4/DSC-RX100M4_ISO_125_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX100M5/DSC-RX100M5_ISO_125_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX100M5A/DSC-RX100M5A_ISO_125_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX100M6/DSC-RX100M6_ISO_125_12bits_Compressed RAW.ARW
+arw/Sony/DSC-RX100M7/DSC-RX100M7_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX10M3/DSC-RX10M3_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX10M4/DSC-RX10M4_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX10M5/Sony_DSC_RX10M5_lossless.ARW
+arw/Sony/DSC-RX10M5/Sony_DSC_RX10M5_lossy.ARW
+arw/Sony/DSC-RX1R/DSC-RX1R_ISO_6400_14bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX1RM2/DSC-RX1RM2_ISO_100_14bits_Compressed RAW.ARW
+arw/Sony/DSC-RX1RM2/DSC-RX1RM2_ISO_100_14bits_Uncompressed RAW.ARW
+arw/Sony/DSC-RX1RM3/Sony_DSC-RX1RM3_14bit_Lossless_L_3x2.ARW
+arw/Sony/DSC-RX1RM3/Sony_DSC-RX1RM3_14bit_compressed_3x2.ARW
+arw/Sony/DSC-RX1RM3/Sony_DSC-RX1RM3_14bit_uncompressed_3x2.ARW
+arw/Sony/DSC-RX1RM3/Sony_DSC-RX1RM3_Lossless_M_3x2.ARW
+arw/Sony/DSC-RX1RM3/Sony_DSC-RX1RM3_Lossless_S_3x2.ARW
+arw/Sony/DSLR-A100/DSLR-A100_ISO_100.ARW
+arw/Sony/DSLR-A200/DSLR-A200_ISO_800_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSLR-A230/DSLR-A230_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSLR-A290/DSLR-A290_ISO_400_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSLR-A350/DSLR-A350_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSLR-A380/DSLR-A380_ISO_400_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSLR-A390/DSLR-A390_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSLR-A450/DSLR-A450_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSLR-A500/DSLR-A500_ISO_500_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSLR-A560/DSLR-A560_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSLR-A700/DSLR-A700_ISO_200_8bits_Sony ARW Compressed.ARW
+arw/Sony/DSLR-A900/DSLR-A900_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCA-68/ILCA-68_ISO_250_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCA-77M2/ILCA-77M2_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCA-99M2/ILCA-99M2_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-1/ILCE-1_ISO_500_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-1/ILCE-1_ISO_500_14bits_Lossless Compressed RAW.ARW
+arw/Sony/ILCE-1/ILCE-1_ISO_500_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-1M2/ILCE-1M2_ISO_100_14bits_Crop_Lossy.ARW
+arw/Sony/ILCE-1M2/ILCE-1M2_ISO_100_14bits_Crop_Uncompressed RAW.ARW
+arw/Sony/ILCE-1M2/ILCE-1M2_ISO_100_14bits_Crop_medium_Lossless.ARW
+arw/Sony/ILCE-1M2/ILCE-1M2_ISO_100_14bits_Crop_small_Lossless.ARW
+arw/Sony/ILCE-1M2/ILCE-1M2_ISO_100_14bits_Lossless.ARW
+arw/Sony/ILCE-1M2/ILCE-1M2_ISO_100_14bits_Lossy.ARW
+arw/Sony/ILCE-1M2/ILCE-1M2_ISO_100_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-1M2/ILCE-1M2_ISO_100_14bits_medium_Lossless.ARW
+arw/Sony/ILCE-3000/ILCE-3000_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-3500/ILCE-3500_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-5000/ILCE-5000_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-5100/ILCE-5100_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-6000/ILCE-6000_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-6001/ILCE-6001_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-6100/ILCE-6100_ISO_100_14bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-6300/ILCE-6300_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-6300/ILCE-6300_ISO_100_14bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-6400/ILCE-6400_ISO_160_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-6400/ILCE-6400_ISO_250_12bits_Compressed RAW.ARW
+arw/Sony/ILCE-6500/ILCE-6500_ISO_100_12bits_Compressed RAW.ARW
+arw/Sony/ILCE-6500/ILCE-6500_ISO_100_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-6600/ILCE-6600_ISO_100_14bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-6700/ILCE-6700_ISO_100_12bits_Compressed.ARW
+arw/Sony/ILCE-6700/ILCE-6700_ISO_100_14bits_Compressed.ARW
+arw/Sony/ILCE-6700/ILCE-6700_ISO_100_14bits_Lossless_Compressed.ARW
+arw/Sony/ILCE-7/ILCE-7_ISO_200_14bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-7C/ILCE-7C_ISO_12800_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7C/ILCE-7C_ISO_2000_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-7CM2/ILCE-7CM2_ISO_100_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-7CM2/ILCE-7CM2_ISO_100_14bits_JPEG.ARW
+arw/Sony/ILCE-7CM2/ILCE-7CM2_ISO_100_14bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-7CM2/ILCE-7CM2_ISO_100_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7CM2/ILCE-7CM2_ISO_100_14bits_Uncompressed.ARW
+arw/Sony/ILCE-7CR/ILCE-7CR_APSC_ISO_125_14bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-7CR/ILCE-7CR_APSC_ISO_125_14bits_Uncompressed.ARW
+arw/Sony/ILCE-7CR/ILCE-7CR_APSC_M_ISO_125_14bits_JPEG.ARW
+arw/Sony/ILCE-7CR/ILCE-7CR_APSC_S_ISO_125_15bits_JPEG.ARW
+arw/Sony/ILCE-7CR/ILCE-7CR_Fullframe_ISO_125_14bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-7CR/ILCE-7CR_Fullframe_ISO_125_14bits_Uncompressed.ARW
+arw/Sony/ILCE-7CR/ILCE-7CR_Fullframe_L_ISO_125_14bits_JPEG.ARW
+arw/Sony/ILCE-7CR/ILCE-7CR_Fullframe_M_ISO_125_15bits_JPEG.ARW
+arw/Sony/ILCE-7M2/ILCE-7M2_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-7M2/ILCE-7M2_ISO_100_14bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-7M2/ILCE-7M2_ISO_100_14bits_Uncompressed.ARW
+arw/Sony/ILCE-7M3/ILCE-7M3_ISO_400_12bits_Compressed RAW.ARW
+arw/Sony/ILCE-7M3/ILCE-7M3_ISO_400_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-7M3/ILCE-7M3_ISO_400_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7M4/ILCE-7M4_DSC06675_FullFrame-LossLess-Compressed-Medium.ARW
+arw/Sony/ILCE-7M4/ILCE-7M4_DSC06678_APS-C-Raw-Uncompressed.ARW
+arw/Sony/ILCE-7M4/ILCE-7M4_DSC06679_APS-C-LossLess-Medium.ARW
+arw/Sony/ILCE-7M4/ILCE-7M4_DSC06680_APS-C-LossLess-Small.ARW
+arw/Sony/ILCE-7M4/ILCE-7M4_DSC06681_APS-C-Raw-Compressed.ARW
+arw/Sony/ILCE-7M4/ILCE-7M4_ISO_100_12bits_Compressed RAW.ARW
+arw/Sony/ILCE-7M4/ILCE-7M4_ISO_100_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-7M4/ILCE-7M4_ISO_100_14bits_Lossless Compressed RAW.ARW
+arw/Sony/ILCE-7M4/ILCE-7M4_ISO_100_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7M5/ILCE-7M5_ISO_100_14bits_APSC_ARW6.ARW
+arw/Sony/ILCE-7M5/ILCE-7M5_ISO_100_14bits_APSC_ARW6_HQ.ARW
+arw/Sony/ILCE-7M5/ILCE-7M5_ISO_100_14bits_APSC_Lossless Compressed RAW.ARW
+arw/Sony/ILCE-7M5/ILCE-7M5_ISO_100_14bits_ARW6.ARW
+arw/Sony/ILCE-7M5/ILCE-7M5_ISO_100_14bits_ARW6_HQ.ARW
+arw/Sony/ILCE-7M5/ILCE-7M5_ISO_100_14bits_Lossless Compressed RAW.ARW
+arw/Sony/ILCE-7R/ILCE-7R_ISO_50_14bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-7RM2/ILCE-7RM2_ISO_100_12bits_Compressed RAW.ARW
+arw/Sony/ILCE-7RM2/ILCE-7RM2_ISO_100_12bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7RM2/ILCE-7RM2_ISO_100_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-7RM2/ILCE-7RM2_ISO_100_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7RM3/ILCE-7RM3_ISO_100_12bits_Compressed RAW.ARW
+arw/Sony/ILCE-7RM3/ILCE-7RM3_ISO_100_12bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7RM3/ILCE-7RM3_ISO_100_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-7RM3/ILCE-7RM3_ISO_100_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7RM3A/ILCE-7RM3A_ISO_200_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7RM3A/ILCE-7RM3A_ISO_250_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-7RM4/ILCE-7RM4_ISO_50_12bits_Compressed RAW.ARW
+arw/Sony/ILCE-7RM4/ILCE-7RM4_ISO_50_12bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7RM4/ILCE-7RM4_ISO_50_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-7RM4/ILCE-7RM4_ISO_50_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7RM4A/ILCE-7RM4A_ISO_1250_12bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7RM4A/ILCE-7RM4A_ISO_125_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-7RM4A/ILCE-7RM4A_ISO_160_12bits_Compressed RAW.ARW
+arw/Sony/ILCE-7RM4A/ILCE-7RM4A_ISO_250_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7RM5/ILCE-7RM5_lossless-compr-large.arw
+arw/Sony/ILCE-7RM5/ILCE-7RM5_lossless-compr-medium.arw
+arw/Sony/ILCE-7RM5/ILCE-7RM5_lossless-compr-small.arw
+arw/Sony/ILCE-7RM5/ILCE-7RM5_lossless-uncompr.arw
+arw/Sony/ILCE-7RM5/ILCE-7RM5_lossy-compr.arw
+arw/Sony/ILCE-7RM5/Sony_7RM5_S35_Lossy.ARW
+arw/Sony/ILCE-7RM5/Sony_7RM5_S35_Uncompressed.ARW
+arw/Sony/ILCE-7RM6/ILCE-7RM6_APSC_port_RAW-C-HD.ARW
+arw/Sony/ILCE-7RM6/ILCE-7RM6_APSC_port_RAW-C.ARW
+arw/Sony/ILCE-7RM6/ILCE-7RM6_APSC_port_RAW.ARW
+arw/Sony/ILCE-7RM6/ILCE-7RM6_FF_land_RAW.ARW
+arw/Sony/ILCE-7RM6/ILCE-7RM6_FF_port_RAW-C-HD.ARW
+arw/Sony/ILCE-7RM6/ILCE-7RM6_FF_port_RAW-C.ARW
+arw/Sony/ILCE-7S/ILCE-7S_ISO_400_14bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-7SM2/ILCE-7SM2_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-7SM3/ILCE-7SM3_ISO_80_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-7SM3/ILCE-7SM3_ISO_80_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-9/ILCE-9_ISO_100_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-9/ILCE-9_ISO_100_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-9M2/ILCE-9M2_ISO_640_12bits_Compressed RAW.ARW
+arw/Sony/ILCE-9M2/ILCE-9M2_ISO_640_14bits_Compressed RAW.ARW
+arw/Sony/ILCE-9M2/ILCE-9M2_ISO_800_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-9M3/Sony_ILCE_9M3_14bits_APSC_14bits_lossless_M.ARW
+arw/Sony/ILCE-9M3/Sony_ILCE_9M3_14bits_APSC_14bits_lossless_S.ARW
+arw/Sony/ILCE-9M3/Sony_ILCE_9M3_14bits_APSC_14bits_lossy.ARW
+arw/Sony/ILCE-9M3/Sony_ILCE_9M3_14bits_APSC_14bits_uncompressed.ARW
+arw/Sony/ILCE-9M3/Sony_ILCE_9M3_14bits_lossless_L.ARW
+arw/Sony/ILCE-9M3/Sony_ILCE_9M3_14bits_lossless_M.ARW
+arw/Sony/ILCE-9M3/Sony_ILCE_9M3_14bits_lossy.ARW
+arw/Sony/ILCE-9M3/Sony_ILCE_9M3_14bits_uncompressed.ARW
+arw/Sony/ILCE-QX1/ILCE-QX1_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/ILME-FX2/ILME-FX2_ISO_100_12bits_Lossy.ARW
+arw/Sony/ILME-FX2/ILME-FX2_ISO_100_14bits_Lossless.ARW
+arw/Sony/ILME-FX2/ILME-FX2_ISO_100_14bits_Uncompressed.ARW
+arw/Sony/ILME-FX2/ILME-FX2_ISO_100_Lossless_M.ARW
+arw/Sony/ILME-FX2/ILME-FX2_ISO_100_Lossless_S.ARW
+arw/Sony/ILME-FX3/ILME-FX3_ISO_20000_14bits.ARW
+arw/Sony/ILME-FX30/ILME-FX30_ISO_125.ARW
+arw/Sony/ILX-LR1/ILX-LR1_ISO_100_Compressed.ARW
+arw/Sony/ILX-LR1/ILX-LR1_ISO_100_Lossless_L.ARW
+arw/Sony/ILX-LR1/ILX-LR1_ISO_100_Lossless_M.ARW
+arw/Sony/ILX-LR1/ILX-LR1_ISO_100_Lossless_S.ARW
+arw/Sony/ILX-LR1/ILX-LR1_ISO_100_Uncompressed.ARW
+arw/Sony/NEX-3N/NEX-3N_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/NEX-5/NEX-5_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/NEX-5N/NEX-5N_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/NEX-5T/NEX-5T_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/NEX-6/NEX-6_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/NEX-C3/NEX-C3_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/NEX-F3/NEX-F3_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/SLT-A33/SLT-A33_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/SLT-A35/SLT-A35_ISO_400_12bits_Sony ARW Compressed.ARW
+arw/Sony/SLT-A37/SLT-A37_ISO_800_12bits_Sony ARW Compressed.ARW
+arw/Sony/SLT-A55/SLT-A55V_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/SLT-A57/SLT-A57_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/SLT-A58/SLT-A58_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/SLT-A65/SLT-A65V_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/SLT-A77/SLT-A77V_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/SLT-A99/SLT-A99V_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/UMC-R10C/UMC-R10C_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/ZV-1/ZV-1_ISO_125_12bits_Sony ARW Compressed.ARW
+arw/Sony/ZV-1M2/Sony_ZV-1M2_12bit_3x2.ARW
+arw/Sony/ZV-E1/ZV-E1_ISO_200_14bits.ARW
+arw/Sony/ZV-E10/ZV-E10_ISO_400_14bits_Sony ARW Compressed.ARW
+arw/Sony/ZV-E10M2/ZV-E10M2_ISO_400_12bits_Compressed RAW.ARW
+arw/Sony/ZV-E10M2/ZV-E10M2_ISO_400_12bits_Lossless Compressed RAW.ARW
+cr2/Canon/EOS 1000D/Canon EOS 1000D_ISO_200_RAW.CR2
+cr2/Canon/EOS 100D/Canon EOS 100D_ISO_100_RAW.CR2
+cr2/Canon/EOS 1100D/Canon EOS 1100D_ISO_160_RAW.CR2
+cr2/Canon/EOS 1200D/Canon EOS 1200D_ISO_100_RAW.CR2
+cr2/Canon/EOS 1300D/Canon EOS 1300D_ISO_100_RAW.CR2
+cr2/Canon/EOS 2000D/Canon EOS 2000D_ISO_400_RAW.CR2
+cr2/Canon/EOS 200D/Canon EOS 200D_ISO_100_RAW.CR2
+cr2/Canon/EOS 20D/Canon EOS 20D_ISO_800.CR2
+cr2/Canon/EOS 30D/Canon EOS 30D_ISO_100.CR2
+cr2/Canon/EOS 350D/Canon_EOS_350D_alternate_model.CR2
+cr2/Canon/EOS 4000D/Canon EOS 4000D_ISO_100_RAW.CR2
+cr2/Canon/EOS 400D/Canon EOS 400D DIGITAL_ISO_100.CR2
+cr2/Canon/EOS 40D/Canon EOS 40D_ISO_100_RAW.CR2
+cr2/Canon/EOS 40D/Canon EOS 40D_ISO_100_sRAW.CR2
+cr2/Canon/EOS 450D/Canon EOS 450D_ISO_400_RAW.CR2
+cr2/Canon/EOS 500D/Canon EOS 500D_ISO_200_RAW.CR2
+cr2/Canon/EOS 50D/Canon EOS 50D_ISO_100_RAW.CR2
+cr2/Canon/EOS 50D/Canon EOS 50D_ISO_100_mRAW.CR2
+cr2/Canon/EOS 50D/Canon EOS 50D_ISO_100_sRAW.CR2
+cr2/Canon/EOS 550D/Canon EOS 550D_ISO_100_RAW.CR2
+cr2/Canon/EOS 5D Mark II/Canon EOS 5D Mark II_ISO_100_RAW.CR2
+cr2/Canon/EOS 5D Mark II/Canon EOS 5D Mark II_ISO_800_mRAW.CR2
+cr2/Canon/EOS 5D Mark II/Canon EOS 5D Mark II_ISO_800_sRAW.CR2
+cr2/Canon/EOS 5D Mark III/Canon EOS 5D Mark III_RAW_ISO_200.CR2
+cr2/Canon/EOS 5D Mark III/Canon EOS 5D Mark III_sRAW1_ISO_200.CR2
+cr2/Canon/EOS 5D Mark III/Canon EOS 5D Mark III_sRAW2_ISO_200.CR2
+cr2/Canon/EOS 5D Mark IV/Canon EOS 5D Mark IV_ISO_100_RAW.CR2
+cr2/Canon/EOS 5D Mark IV/Canon EOS 5D Mark IV_ISO_100_mRAW.CR2
+cr2/Canon/EOS 5D Mark IV/Canon EOS 5D Mark IV_ISO_100_sRAW.CR2
+cr2/Canon/EOS 5D/Canon EOS 5D_ISO_400.CR2
+cr2/Canon/EOS 5DS R/Canon EOS 5DS R_ISO_100_RAW.CR2
+cr2/Canon/EOS 5DS R/Canon EOS 5DS R_ISO_100_mRAW.CR2
+cr2/Canon/EOS 5DS R/Canon EOS 5DS R_ISO_100_sRAW.CR2
+cr2/Canon/EOS 5DS/Canon EOS 5DS_ISO_1000_RAW.CR2
+cr2/Canon/EOS 5DS/Canon EOS 5DS_ISO_1000_mRAW.CR2
+cr2/Canon/EOS 5DS/Canon EOS 5DS_ISO_1000_sRAW.CR2
+cr2/Canon/EOS 600D/Canon EOS 600D_ISO_200_RAW.CR2
+cr2/Canon/EOS 60D/Canon EOS 60D_ISO_100_RAW.CR2
+cr2/Canon/EOS 60D/Canon EOS 60D_ISO_100_mRAW.CR2
+cr2/Canon/EOS 60D/Canon EOS 60D_ISO_100_sRAW.CR2
+cr2/Canon/EOS 650D/Canon EOS 650D_ISO_100_RAW.CR2
+cr2/Canon/EOS 6D Mark II/Canon EOS 6D Mark II_ISO_100_RAW.CR2
+cr2/Canon/EOS 6D Mark II/Canon EOS 6D Mark II_ISO_100_mRAW.CR2
+cr2/Canon/EOS 6D Mark II/Canon EOS 6D Mark II_ISO_100_sRAW.CR2
+cr2/Canon/EOS 6D/Canon EOS 6D_ISO_100_mRAW.CR2
+cr2/Canon/EOS 6D/Canon EOS 6D_ISO_100_sRAW.CR2
+cr2/Canon/EOS 6D/Canon EOS 6D_ISO_400_RAW.CR2
+cr2/Canon/EOS 700D/Canon EOS 700D_ISO_200_RAW.CR2
+cr2/Canon/EOS 70D/Canon EOS 70D_ISO_100_RAW.CR2
+cr2/Canon/EOS 70D/Canon EOS 70D_ISO_100_mRAW.CR2
+cr2/Canon/EOS 70D/Canon EOS 70D_ISO_100_sRAW.CR2
+cr2/Canon/EOS 750D/Canon EOS 750D_ISO_100_RAW.CR2
+cr2/Canon/EOS 760D/Canon EOS 760D_ISO_200_RAW.CR2
+cr2/Canon/EOS 77D/Canon EOS 77D_ISO_3200_RAW.CR2
+cr2/Canon/EOS 7D Mark II/Canon EOS 7D Mark II_ISO_100_RAW.CR2
+cr2/Canon/EOS 7D Mark II/Canon EOS 7D Mark II_ISO_100_mRAW.CR2
+cr2/Canon/EOS 7D Mark II/Canon EOS 7D Mark II_ISO_100_sRAW.CR2
+cr2/Canon/EOS 7D/Canon EOS 7D_ISO_100_RAW.CR2
+cr2/Canon/EOS 7D/Canon EOS 7D_ISO_1250_mRAW.CR2
+cr2/Canon/EOS 7D/Canon EOS 7D_ISO_1250_sRAW.CR2
+cr2/Canon/EOS 800D/Canon EOS 800D_ISO_100_RAW.CR2
+cr2/Canon/EOS 80D/Canon EOS 80D_ISO_100_RAW.CR2
+cr2/Canon/EOS 80D/Canon EOS 80D_ISO_100_mRAW.CR2
+cr2/Canon/EOS 80D/Canon EOS 80D_ISO_100_sRAW.CR2
+cr2/Canon/EOS Digital Rebel XSi/Canon EOS DIGITAL REBEL XSi_ISO_400_RAW.CR2
+cr2/Canon/EOS Digital Rebel XT/Canon EOS DIGITAL REBEL XT_ISO_100.CR2
+cr2/Canon/EOS Digital Rebel XTi/Canon EOS DIGITAL REBEL XTi_ISO_400.CR2
+cr2/Canon/EOS Kiss Digital N/Canon EOS Kiss Digital N_ISO_100.CR2
+cr2/Canon/EOS Kiss X3/Canon EOS Kiss X3_ISO_400_RAW.CR2
+cr2/Canon/EOS Kiss X4/Canon EOS Kiss X4_ISO_100_RAW.CR2
+cr2/Canon/EOS Kiss X80/Canon EOS Kiss X80_ISO_100_RAW.CR2
+cr2/Canon/EOS Kiss X9/Canon EOS Kiss X9_ISO_6400_RAW.CR2
+cr2/Canon/EOS M/Canon EOS M_ISO_1600_RAW.CR2
+cr2/Canon/EOS M10/Canon EOS M10_ISO_200_RAW.CR2
+cr2/Canon/EOS M100/Canon EOS M100_ISO_640_RAW.CR2
+cr2/Canon/EOS M2/Canon EOS M2_ISO_500_RAW.CR2
+cr2/Canon/EOS M3/Canon EOS M3_ISO_5000_RAW.CR2
+cr2/Canon/EOS M5/Canon EOS M5_ISO_100_RAW.CR2
+cr2/Canon/EOS M6/Canon EOS M6_ISO_100_RAW.CR2
+cr2/Canon/EOS REBEL T7i/Canon EOS REBEL T7i_ISO_800_RAW.CR2
+cr2/Canon/EOS Rebel SL1/Canon EOS REBEL SL1_ISO_400_RAW.CR2
+cr2/Canon/EOS Rebel SL2/Canon EOS Rebel SL2_ISO_400_RAW.CR2
+cr2/Canon/EOS Rebel T100/Canon EOS Rebel T100_ISO_100_RAW.CR2
+cr2/Canon/EOS Rebel T1i/Canon EOS REBEL T1i_ISO_1600_RAW.CR2
+cr2/Canon/EOS Rebel T2i/Canon EOS REBEL T2i_ISO_1600_RAW.CR2
+cr2/Canon/EOS Rebel T3/Canon EOS REBEL T3_ISO_800_RAW.CR2
+cr2/Canon/EOS Rebel T3i/Canon EOS REBEL T3i_ISO_100_RAW.CR2
+cr2/Canon/EOS Rebel T4i/Canon EOS REBEL T4i_ISO_100_RAW.CR2
+cr2/Canon/EOS Rebel T5/Canon EOS REBEL T5_ISO_800_RAW.CR2
+cr2/Canon/EOS Rebel T5i/Canon EOS REBEL T5i_ISO_400_RAW.CR2
+cr2/Canon/EOS Rebel T6/Canon EOS Rebel T6_ISO_200_RAW.CR2
+cr2/Canon/EOS Rebel T6i/Canon EOS Rebel T6i_ISO_100_RAW.CR2
+cr2/Canon/EOS Rebel T6s/Canon EOS Rebel T6s_ISO_200_RAW.CR2
+cr2/Canon/EOS Rebel T7/Canon EOS Rebel T7_ISO_200_RAW.CR2
+cr2/Canon/EOS Rebel T7i/Canon EOS Rebel T7i_ISO_100_RAW.CR2
+cr2/Canon/EOS-1D Mark II N/Canon EOS-1D Mark II N_ISO_100.CR2
+cr2/Canon/EOS-1D Mark III/Canon EOS-1D Mark III_ISO_1000_RAW.CR2
+cr2/Canon/EOS-1D Mark IV/Canon EOS-1D Mark IV_ISO_400_RAW.CR2
+cr2/Canon/EOS-1D Mark IV/Canon EOS-1D Mark IV_ISO_400_mRAW.CR2
+cr2/Canon/EOS-1D Mark IV/Canon EOS-1D Mark IV_ISO_400_sRAW.CR2
+cr2/Canon/EOS-1D X Mark II/Canon EOS-1D X Mark II_ISO_500_RAW.CR2
+cr2/Canon/EOS-1D X Mark II/Canon EOS-1D X Mark II_ISO_500_mRAW.CR2
+cr2/Canon/EOS-1D X Mark II/Canon EOS-1D X Mark II_ISO_500_sRAW.CR2
+cr2/Canon/PowerShot G1 X Mark II/Canon PowerShot G1 X Mark II_ISO_100_RAW.CR2
+cr2/Canon/PowerShot G1 X Mark III/Canon PowerShot G1 X Mark III_ISO_100_RAW.CR2
+cr2/Canon/PowerShot G1 X/Canon PowerShot G1 X_ISO_100_RAW.CR2
+cr2/Canon/PowerShot G11/Canon PowerShot G11_ISO_400_RAW.CR2
+cr2/Canon/PowerShot G12/Canon PowerShot G12_ISO_200_RAW.CR2
+cr2/Canon/PowerShot G15/Canon PowerShot G15_ISO_80_RAW.CR2
+cr2/Canon/PowerShot G16/Canon PowerShot G16_ISO_80_RAW.CR2
+cr2/Canon/PowerShot G3 X/Canon PowerShot G3 X_ISO_200_RAW.CR2
+cr2/Canon/PowerShot G5 X/Canon PowerShot G5 X_ISO_400_RAW.CR2
+cr2/Canon/PowerShot G7 X Mark II/Canon PowerShot G7 X Mark II_ISO_125_RAW.CR2
+cr2/Canon/PowerShot G7 X/Canon PowerShot G7 X_ISO_125_RAW.CR2
+cr2/Canon/PowerShot G9 X Mark II/Canon PowerShot G9 X Mark II_ISO_125_RAW.CR2
+cr2/Canon/PowerShot G9 X/Canon PowerShot G9 X_ISO_640_RAW.CR2
+cr2/Canon/PowerShot G9/Canon PowerShot G9_ISO_80_RAW.CR2
+cr2/Canon/PowerShot S100/Canon PowerShot S100_ISO_80_RAW.CR2
+cr2/Canon/PowerShot S100V/Canon PowerShot S100V_ISO_200_RAW.CR2
+cr2/Canon/PowerShot S110/Canon PowerShot S110_ISO_100_RAW.CR2
+cr2/Canon/PowerShot S120/Canon PowerShot S120_ISO_250_RAW.CR2
+cr2/Canon/PowerShot S95/Canon PowerShot S95_ISO_400_RAW.CR2
+cr2/Canon/PowerShot SX40 HS/CRW_6036.CR2
+cr2/Canon/PowerShot SX50 HS/Canon PowerShot SX50 HS_ISO_80_RAW.CR2
+cr2/Canon/PowerShot SX60 HS/RAW_CANON_POWERSHOT_SX60-HS.CR2
+cr3/Canon/EOS 250D/Canon EOS 250D_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS 250D/Canon EOS 250D_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS 850D/Canon EOS 850D_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS 850D/Canon EOS 850D_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS 90D/Canon EOS 90D_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS 90D/Canon EOS 90D_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS C50/Canon_EOS_C50_CRAW.CR3
+cr3/Canon/EOS C50/Canon_EOS_C50_RAW.CR3
+cr3/Canon/EOS M200/Canon EOS M200_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS M200/Canon EOS M200_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS M50/Canon EOS M50_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS M50/Canon EOS M50_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS M50m2/Canon EOS M50m2_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS M50m2/Canon EOS M50m2_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS M6 Mark II/Canon EOS M6 Mark II_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS M6 Mark II/Canon EOS M6 Mark II_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS R/Canon EOS R_CRAW_ISO_100_crop_dual.CR3
+cr3/Canon/EOS R/Canon EOS R_CRAW_ISO_100_crop_nodual.CR3
+cr3/Canon/EOS R/Canon EOS R_CRAW_ISO_100_nocrop_dual.CR3
+cr3/Canon/EOS R/Canon EOS R_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS R/Canon EOS R_RAW_ISO_100_crop_dual.CR3
+cr3/Canon/EOS R/Canon EOS R_RAW_ISO_100_crop_nodual.CR3
+cr3/Canon/EOS R/Canon EOS R_RAW_ISO_100_nocrop_dual.CR3
+cr3/Canon/EOS R/Canon EOS R_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS R10/Canon EOS R10_BURST_ISO_100.CR3
+cr3/Canon/EOS R10/Canon EOS R10_CRAW_ISO_800.CR3
+cr3/Canon/EOS R10/Canon EOS R10_RAW_ISO_800.CR3
+cr3/Canon/EOS R100/Canon_EOS_R100_CRAW.CR3
+cr3/Canon/EOS R100/Canon_EOS_R100_RAW.CR3
+cr3/Canon/EOS R3/Canon EOS R3_CRAW_ISO_102400_crop_nodual.CR3
+cr3/Canon/EOS R3/Canon EOS R3_CRAW_ISO_204800_nocrop_nodual.CR3
+cr3/Canon/EOS R3/Canon EOS R3_RAW_ISO_2500_crop_nodual.CR3
+cr3/Canon/EOS R3/Canon EOS R3_RAW_ISO_5000_nocrop_nodual.CR3
+cr3/Canon/EOS R5 C/Canon EOS R5 C_CRAW_ISO_100_nocrop_dual.CR3
+cr3/Canon/EOS R5 C/Canon EOS R5 C_CRAW_ISO_800_nocrop_nodual_MS.CR3
+cr3/Canon/EOS R5 C/Canon EOS R5 C_RAW_ISO_100_nocrop_dual.CR3
+cr3/Canon/EOS R5 C/Canon EOS R5 C_RAW_ISO_100_nocrop_nodual_MS_BURST.CR3
+cr3/Canon/EOS R5 Mark II/Canon EOS R5m2_CRAW_ISO_125_crop.CR3
+cr3/Canon/EOS R5 Mark II/Canon EOS R5m2_CRAW_ISO_640_nocrop.CR3
+cr3/Canon/EOS R5 Mark II/Canon EOS R5m2_RAW_ISO_125_crop.CR3
+cr3/Canon/EOS R5 Mark II/Canon EOS R5m2_RAW_ISO_125_nocrop_DUSTDATA.CR3
+cr3/Canon/EOS R5/Canon EOS R5_CRAW_ISO_100_16x9_dual.CR3
+cr3/Canon/EOS R5/Canon EOS R5_CRAW_ISO_100_4x3_nodual.CR3
+cr3/Canon/EOS R5/Canon EOS R5_CRAW_ISO_100_crop_dual.CR3
+cr3/Canon/EOS R5/Canon EOS R5_CRAW_ISO_100_crop_nodual.CR3
+cr3/Canon/EOS R5/Canon EOS R5_RAW_ISO_100_16x9_dual.CR3
+cr3/Canon/EOS R5/Canon EOS R5_RAW_ISO_100_1x1_nodual.CR3
+cr3/Canon/EOS R5/Canon EOS R5_RAW_ISO_100_crop_dual.CR3
+cr3/Canon/EOS R5/Canon EOS R5_RAW_ISO_100_crop_nodual.CR3
+cr3/Canon/EOS R50 V/Canon_R50V_CRAW_ISO_100.CR3
+cr3/Canon/EOS R50 V/Canon_R50V_RAW_ISO_100.CR3
+cr3/Canon/EOS R50/Canon_R50_ISO800_CRAW_ms.CR3
+cr3/Canon/EOS R50/Canon_R50_ISO800_RAW_ms.CR3
+cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_CRAW_ISO_100_dual_crop.CR3
+cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_CRAW_ISO_100_dual_nocrop.CR3
+cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_CRAW_ISO_100_nodual_crop.CR3
+cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_CRAW_ISO_100_nodual_nocrop.CR3
+cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_RAW_ISO_100_dual_crop.CR3
+cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_RAW_ISO_100_dual_nocrop.CR3
+cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_RAW_ISO_100_nodual_crop.CR3
+cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3
+cr3/Canon/EOS R6 Mark III/R6m3_CRAW_ISO_100_nodual_crop.CR3
+cr3/Canon/EOS R6 Mark III/R6m3_CRAW_ISO_100_nodual_nocrop.CR3
+cr3/Canon/EOS R6 Mark III/R6m3_RAW_ISO_100_nodual_crop.CR3
+cr3/Canon/EOS R6 Mark III/R6m3_RAW_ISO_100_nodual_nocrop.CR3
+cr3/Canon/EOS R6/Canon EOS R6_CRAW_ISO_100_crop_nodual.CR3
+cr3/Canon/EOS R6/Canon EOS R6_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS R6/Canon EOS R6_RAW_ISO_100_crop_nodual.CR3
+cr3/Canon/EOS R6/Canon EOS R6_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS R7/Canon EOS R7_BURST_ISO_100_nodual.CR3
+cr3/Canon/EOS R7/Canon EOS R7_CRAW_ISO_800_nodual.CR3
+cr3/Canon/EOS R7/Canon EOS R7_RAW_ISO_800_dual.CR3
+cr3/Canon/EOS R7/Canon EOS R7_RAW_ISO_800_nodual.CR3
+cr3/Canon/EOS R8/Canon_EOS_R8_BURST.CR3
+cr3/Canon/EOS R8/Canon_EOS_R8_CRAW_dual.CR3
+cr3/Canon/EOS R8/Canon_EOS_R8_CRAW_nodual.CR3
+cr3/Canon/EOS R8/Canon_EOS_R8_RAW_dual.CR3
+cr3/Canon/EOS R8/Canon_EOS_R8_RAW_nodual.CR3
+cr3/Canon/EOS RP/Canon EOS RP_CRAW_ISO_100_crop_nodual.CR3
+cr3/Canon/EOS RP/Canon EOS RP_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS RP/Canon EOS RP_RAW_ISO_100_crop_nodual.CR3
+cr3/Canon/EOS RP/Canon EOS RP_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS Ra/Canon EOS Ra_CRAW_ISO_800.CR3
+cr3/Canon/EOS Ra/Canon EOS Ra_RAW_ISO_800.CR3
+cr3/Canon/EOS Rebel SL3/EOS Rebel SL3.CR3
+cr3/Canon/EOS-1D X Mark III/Canon EOS-1D X Mark III_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/EOS-1D X Mark III/Canon EOS-1D X Mark III_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/PowerShot G5 X Mark II/Canon PowerShot G5 X Mark II_CRAW_ISO_200_nocrop_nodual.CR3
+cr3/Canon/PowerShot G5 X Mark II/Canon PowerShot G5 X Mark II_RAW_ISO_200_nocrop_nodual.CR3
+cr3/Canon/PowerShot G7 X Mark III/Canon PowerShot G7 X Mark III_CRAW_ISO_200_nocrop_nodual.CR3
+cr3/Canon/PowerShot G7 X Mark III/Canon PowerShot G7 X Mark III_RAW_ISO_200_nocrop_nodual.CR3
+cr3/Canon/PowerShot SX70 HS/Canon PowerShot SX70 HS_CRAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/PowerShot SX70 HS/Canon PowerShot SX70 HS_RAW_ISO_100_nocrop_nodual.CR3
+cr3/Canon/PowerShot V1/CANON_V1_ISO_100_BURST_RAW_01.CR3
+cr3/Canon/PowerShot V1/CANON_V1_ISO_100_DP_CRAW.CR3
+cr3/Canon/PowerShot V1/CANON_V1_ISO_100_DP_RAW.CR3
+cr3/Canon/PowerShot V1/CANON_V1_ISO_MAX_F8_CRAW.CR3
+crw/Canon/EOS 10D/EOS 10D.CRW
+crw/Canon/EOS 300D/EOS 300D.CRW
+crw/Canon/EOS D30/Canon EOS D30_ISO_1600.CRW
+crw/Canon/EOS D60/Canon EOS D60_ISO_100.CRW
+crw/Canon/EOS Digital Rebel/Canon EOS DIGITAL REBEL_ISO_1600.CRW
+crw/Canon/IXY 220F/canon_ixy_220f.CRW
+crw/Canon/PowerShot A480/PowerShot A480.CRW
+crw/Canon/PowerShot A540/Canon PowerShot A540.CRW
+crw/Canon/PowerShot A550/PowerShot A550.CRW
+crw/Canon/PowerShot A570 IS/PowerShot A570 IS.CRW
+crw/Canon/PowerShot A610/Canon PowerShot A610.CRW
+crw/Canon/PowerShot A620/Powershot A620.CRW
+crw/Canon/PowerShot A640/Powershot A640.CRW
+crw/Canon/PowerShot A720 IS/Powershot A720IS.CRW
+crw/Canon/PowerShot D10/PowerShot D10.CRW
+crw/Canon/PowerShot ELPH 130 IS/Canon PowerShot ELPH 130 IS.CRW
+crw/Canon/PowerShot ELPH 180/Canon PowerShot ELPH 180.CRW
+crw/Canon/PowerShot G1/Canon PowerShot G1_ISO_50.CRW
+crw/Canon/PowerShot G5/Canon PowerShot G5_ISO_100.CRW
+crw/Canon/PowerShot G6/Canon PowerShot G6_ISO_100.CRW
+crw/Canon/PowerShot G7 X/PowerShot G7 X.CRW
+crw/Canon/PowerShot Pro70/PowerShot_Pro70.CRW
+crw/Canon/PowerShot SX110 IS/PowerShot SX110 IS.CRW
+crw/Canon/PowerShot SX150 IS/SX150IS.crw
+crw/Canon/PowerShot SX160 IS/Canon PowerShot SX160 IS.CRW
+crw/Canon/PowerShot SX20 IS/PowerShot SX20 IS.CRW
+crw/Canon/PowerShot SX220 HS/PowerShot SX220 HS.CRW
+crw/Canon/PowerShot SX260 HS/PowerShot SX260 HS.CRW
+crw/Canon/PowerShot SX710 HS/PowerShot SX710 HS.CRW
+dcr/Kodak/DCS Pro 14N/DCS Pro 14N_ISO_160_Kodak DCR Compressed.DCR
+dcr/Kodak/DCS Pro 14nx/DCS Pro 14nx_ISO_160_Kodak DCR Compressed.DCR
+dcr/Kodak/DCS Pro SLRc/DCS Pro SLRc_ISO_160_Kodak DCR Compressed.DCR
+dcr/Kodak/DCS Pro SLRn/DCS Pro SLRn_ISO_160_Kodak DCR Compressed.DCR
+dcr/Kodak/DCS760C/DCS760C.DCR
+dng/Apple/iPhone 12 Pro/iPhone_12_pro.dng
+dng/Apple/iPhone 15 Pro/Apple_iPhone15_pro_jpegxl_linear_no_opcodes.dng
+dng/Apple/iPhone 16 Pro Max/Apple_iPhone16_pro_max_ljpeg_by_procam.dng
+dng/Apple/iPhone 6s Plus/iPhone_6s_plus.dng
+dng/Apple/iPhone 7 Plus/iPhone_7_plus.dng
+dng/Apple/iPhone 8/iPhone_8.dng
+dng/Apple/iPhone SE/iPhone_SE.dng
+dng/Apple/iPhone XS/iPhone_XS.dng
+dng/Canon/EOS 5D Mark III/M24-1221_000202.dng
+dng/Canon/EOS 5D Mark III/compress.dng
+dng/Canon/EOS 5D Mark III/hdrmerge-bayer-fp16-uncompressed.dng
+dng/Canon/EOS 5D Mark III/hdrmerge-bayer-fp16-w-pred-deflate.dng
+dng/Canon/EOS 5D Mark III/hdrmerge-bayer-fp24-uncompressed.dng
+dng/Canon/EOS 5D Mark III/hdrmerge-bayer-fp24-w-pred-deflate.dng
+dng/Canon/EOS 5D Mark III/hdrmerge-bayer-fp32-uncompressed.dng
+dng/Canon/EOS 5D Mark III/hdrmerge-bayer-fp32-w-pred-deflate.dng
+dng/DJI/Air 3s/DJI-Air3s-FC9113.DNG
+dng/DJI/Air 3s/DJI-Air3s-FC9184.DNG
+dng/DJI/FC6310/DJI_FC6310_3x2_16bit.dng
+dng/DJI/Mini 3 Pro/DJI_Mini-3-Pro_fullres.dng
+dng/DJI/Mini 3 Pro/DJI_Mini-3-Pro_small.dng
+dng/Google/Pixel 2 XL/Pixel_2_xl.dng
+dng/Google/Pixel 3a/Pixel_3a.dng
+dng/Google/Pixel 4 XL/Pixel_4_xl.dng
+dng/Google/Pixel 4a/Pixel_4a.dng
+dng/Google/Pixel 6 Pro/Pixel_6_pro.dng
+dng/Google/Pixel 7 Pro/Pixel_7_pro.dng
+dng/Google/Pixel 8 Pro/Google_Pixel 8 Pro.dng
+dng/Hasselblad/L2D-20c/L2D-20c_4x3_16bit.dng
+dng/Leica/CL/Leica_CL_14bit_uncompressed_3x2.dng
+dng/Leica/M Monochrom Typ 246/Leica_M_Typ_246_Monochrom_12bit_3x2.dng
+dng/Leica/M Monochrom/Leica_M_Monochrom_16bit_3x2.dng
+dng/Leica/M Typ 240/Leica_M_Typ_240_16bit_compressed_3x2.dng
+dng/Leica/M Typ 240/Leica_M_Typ_240_16bit_uncompressed_3x2.dng
+dng/Leica/M10-R/Leica_M10-R_16bit_compressed_3x2.dng
+dng/Leica/M10/Leica_M10_16bi6_uncompressed_3x2.dng
+dng/Leica/M8/Leica_M8_8bit_uncompressed_3x2.dng
+dng/Leica/M9/Leica_M9_16bit_uncompressed.dng
+dng/Leica/M9/Leica_M9_8bit_compressed.dng
+dng/Leica/Q Typ 116/Leica_Q_Typ_116_14bit_3x2.dng
+dng/Leica/Q2/Leica_Q2_14bit_uncompressed_3x2.dng
+dng/Leica/SL Typ 601/Leica_SL_Typ_601_14bit_3x2.dng
+dng/Leica/SL2/Leica_SL2_14bit_uncompressed_3x2.dng
+dng/Leica/X2/Leica_X2_12bit_3x2.dng
+dng/Parrot/Anafi/Parrot_Anafi_16bit_4x3.dng
+dng/Parrot/Bebop 2/Parrot_Bebop 2_16bit_4x3.dng
+dng/Parrot/Bebop Drone/Parrot_Bebop_16bit_4x3.dng
+dng/Pentax/645D/PENTAX 645D_RAW_ISO_200.DNG
+dng/Pentax/645Z/PENTAX 645Z_RAW_ISO_100.DNG
+dng/Pentax/K-1 Mark II/PENTAX K-1 Mark II_RAW (pixel shift enabled)_ISO_125.DNG
+dng/Pentax/K-1 Mark II/PENTAX K-1 Mark II_RAW_ISO_125.DNG
+dng/Pentax/K-1/PENTAX K-1_RAW (pixel shift enabled)_ISO_160.DNG
+dng/Pentax/K-1/PENTAX K-1_RAW_ISO_160.DNG
+dng/Pentax/K-3 II/PENTAX K-3 II_RAW_ISO_100.DNG
+dng/Pentax/K-3/PENTAX K-3_RAW_ISO_100.DNG
+dng/Pentax/K-5 II s/PENTAX K-5 II s_RAW_ISO_400.DNG
+dng/Pentax/K-5 II/PENTAX K-5 II_RAW_ISO_500.DNG
+dng/Pentax/K-5/PENTAX K-5_RAW_ISO_160.DNG
+dng/Pentax/K-7/Pentax_K7_dng.DNG
+dng/Pentax/K-70/PENTAX K-70_RAW (pixel shift enabled)_ISO_100.DNG
+dng/Pentax/K-70/PENTAX K-70_RAW_ISO_400.DNG
+dng/Pentax/K-S1/PENTAX K-S1_RAW_ISO_200.DNG
+dng/Pentax/K-S2/PENTAX K-S2_RAW_ISO_1600.DNG
+dng/Pentax/K-x/PENTAX K-x_RAW_ISO_2000.DNG
+dng/Pentax/K10D/PENTAX K10D_RAW_ISO_100.DNG
+dng/Pentax/K200D/PENTAX K200D_RAW_ISO_100.DNG
+dng/Pentax/K20D/PENTAX K20D_RAW_ISO_400.DNG
+dng/Pentax/KP/PENTAX KP_RAW_ISO_400.DNG
+dng/Ricoh/GR IV Monochrome/GR IV Monochrome.DNG
+dng/Samsung/Galaxy S25/Samsung_Galaxy_S25.dng
+dng/Samsung/S24/Samsung_Galaxy_S24_12_MB_T_16bit_jpegxl.dng
+dng/Samsung/S24/Samsung_Galaxy_S24_24_MB_W_16bit_jpegxl.dng
+dng/Samsung/S24/Samsung_Galaxy_S24_50_MB_14bit_jpegxl.dng
+dng/Sigma/SIGMA fp/SIGMA_FP_647_20240229_000001_4k_12bit.DNG
+dng/Sigma/SIGMA fp/SIGMA_FP_648_20240229_000001_4k_10bit.DNG
+dng/Sigma/SIGMA fp/SIGMA_FP_650_20240229_000001_4k_8bit.DNG
+dng/Sigma/SIGMA fp/SIGMA_FP_651_20240229_000001_2k_12bit.DNG
+dng/Sigma/SIGMA fp/SIGMA_FP_652_20240229_000001_2k_10bit.DNG
+dng/Sigma/SIGMA fp/SIGMA_FP_653_20240229_000001_2k_8bit.DNG
+dng/Sigma/SIGMA fp/SIGMA_FP_6k_14bit.DNG
+dng/Xiaoyi/YDXJ 2/Xiaoyi_YDXJ2_16bit_4x3.dng
+dng/Xiaoyi/YIAC 3/Xiaoyi_YIAC3_16bit_4x3.dng
+erf/Epson/R-D1/R-D1_ISO_400_12bits.ERF
+erf/Epson/R-D1s/R-D1s_ISO_200_12bits.ERF
+erf/Epson/R-D1x/R-D1x_ISO_200_12bits.ERF
+fff/Hasselblad/CFV-50/Hasselblad CFV-50_ISO_50_JPEG.FFF
+fff/Hasselblad/CFV-50c/CFV-50c_ISO_100_JPEG.fff
+fff/Hasselblad/H4D-40/Hasselblad H4D-40_ISO_100_JPEG.FFF
+fff/Hasselblad/H4D-50/Hasselblad H4D-50_ISO_100_JPEG.FFF
+fff/Hasselblad/H5D-40/Hasselblad H5D-40_ISO_100_JPEG.FFF
+fff/Hasselblad/H5D-50c/Hasselblad H5D-50c_ISO_100_JPEG.FFF
+fff/Hasselblad/H6D-100cMS/Hasselblad H6D-100cMS_ISO_64_JPEG.FFF
+fff/Hasselblad/X2D 100C/X2D_100C_16bit_4x3_phocus.fff
+gpr/GoPro/HERO10 Black/HERO10 Black_16bit_4x3.GPR
+gpr/GoPro/HERO11 Black/HERO11 Black_16bit_5x4.GPR
+gpr/GoPro/HERO5 Black/HERO5 Black_16bit_4x3.GPR
+gpr/GoPro/HERO6 Black/HERO6 Black_16bit_4x3.GPR
+gpr/GoPro/HERO7 Black/HERO7 Black_16bit_4x3.GPR
+gpr/GoPro/HERO8 Black/HERO8 Black_16bit_4x3.GPR
+gpr/GoPro/HERO9 Black/HERO9_Black.GPR
+iiq/Leaf/Credo 40/Credo 40_ISO_100_IIQ L.IIQ
+iiq/Leaf/Credo 40/Credo 40_ISO_100_IIQ Sv2.IIQ
+iiq/Phase One/H 25/H 25_IIQ S_ISO_100.IIQ
+iiq/Phase One/H 25/H 25_Raw0_ISO_50.IIQ
+iiq/Phase One/IQ140/IQ140_IIQ L_ISO_200_SensorPlus.IIQ
+iiq/Phase One/IQ140/IQ140_IIQ L_ISO_50.IIQ
+iiq/Phase One/IQ140/IQ140_IIQ Sv2_ISO_200_SensorPlus.IIQ
+iiq/Phase One/IQ140/IQ140_IIQ Sv2_ISO_50.IIQ
+iiq/Phase One/IQ150/IQ150_IIQ L_ISO_400.IIQ
+iiq/Phase One/IQ180/IQ180_IIQ L_ISO_100.IIQ
+iiq/Phase One/IQ3 100MP Trichr/IQ3 100MP Trichr_L16_ISO_50.IIQ
+iiq/Phase One/IQ3 100MP/IQ3 100MP_IIQ L_ISO_50.IIQ
+iiq/Phase One/IQ3 100MP/IQ3 100MP_IIQ Sv2_ISO_50.IIQ
+iiq/Phase One/IQ3 100MP/IQ3 100MP_L16_ISO_50.IIQ
+iiq/Phase One/IQ4 150MP/IQ4 150MP_IIQ L16ex_ISO_100.IIQ
+iiq/Phase One/IQ4 150MP/IQ4 150MP_IIQ L_ISO_100.IIQ
+iiq/Phase One/P20/P20 Plus_IIQ L_ISO_50.IIQ
+iiq/Phase One/P20/P20 Plus_IIQ S_ISO_50.IIQ
+iiq/Phase One/P25+/P25+_L_4x3.IIQ
+iiq/Phase One/P25+/P25+_S_4x3.IIQ
+iiq/Phase One/P25/P25_4x3_L.IIQ
+iiq/Phase One/P25/P25_4x3_S.IIQ
+iiq/Phase One/P30/P30_IIQ L_ISO_100.IIQ
+iiq/Phase One/P40+/P40plus_L.IIQ
+iiq/Phase One/P45+/P45+_L_4x3.IIQ
+iiq/Phase One/P45+/P45+_S_4x3.IIQ
+iiq/Phase One/P65/P65 Plus_IIQ L_ISO_200.IIQ
+iiq/Phase One/P65/P65 Plus_IIQ S_ISO_200.IIQ
+iiq/Phase One/iXM-100/iXM-100_IIQ L_ISO_100.IIQ
+iiq/Phase One/iXM-100/iXM-100_IIQ Sv2_ISO_100.IIQ
+iiq/Phase One/iXM-RS150F/iXM-RS150F_IIQ Sv2_ISO_160.IIQ
+iiq/Phase One/iXU-RS1000 NIR/iXU-RS1000.IIQ
+iiq/Phase One/iXU180/cap_22908.IIQ
+kdc/Kodak/EasyShare Z981/KODAK EasyShare Z981 Digital Camera_ISO_100_JPEG.KDC
+kdc/Kodak/EasyShare Z990/KODAK EasyShare Z990 Digital Camera_ISO_125.KDC
+kdc/Kodak/P712/KODAK P712 ZOOM DIGITAL CAMERA_ISO_64_JPEG.KDC
+kdc/Kodak/P880/KODAK P880 ZOOM DIGITAL CAMERA_ISO_50_JPEG.KDC
+mos/Leaf/AFi-II 12/Leaf_AFi-II 12_4x3_16bit.mos
+mos/Leaf/Aptus 22/Aptus 22_ISO_25_16bits.MOS
+mrw/Minolta/ALPHA-7 DIGITAL/ALPHA-7 DIGITAL_ISO_200_Uncompressed.MRW
+mrw/Minolta/Alpha Sweet Digital/ALPHA_SWEET_DIGITAL_ISO_400_Uncompressed.MRW
+mrw/Minolta/DiMAGE 5/DiMAGE 5_ISO_100_Uncompressed.MRW
+mrw/Minolta/DiMAGE A2/DiMAGE A2_ISO_64_Uncompressed.MRW
+mrw/Minolta/DiMAGE G600/Minolta_DiMAGE_G600_1.MRW
+mrw/Minolta/Dynax 5D/DYNAX 5D_ISO_100_Uncompressed.MRW
+mrw/Minolta/Dynax 7D/DYNAX 7D_ISO_100_Uncompressed.MRW
+mrw/Minolta/Maxxum 7D/MAXXUM 7D_ISO_200_Uncompressed.MRW
+nef/Nikon/1 AW1/NIKON 1 AW1_ISO_160_12bits_Lossy (type 2).NEF
+nef/Nikon/1 J1/NIKON 1 J1_ISO_200_12bits_Lossy (type 2).NEF
+nef/Nikon/1 J2/NIKON 1 J2_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/1 J3/NIKON 1 J3_ISO_160_12bits_Lossy (type 2).NEF
+nef/Nikon/1 J4/1 J4_ISO_160_12bits_Lossy (type 2).NEF
+nef/Nikon/1 J5/NIKON 1 J5_ISO_6400_12bits_Lossy (type 2).NEF
+nef/Nikon/1 S1/1 S1_200_12bits__Lossy (type 2).NEF
+nef/Nikon/1 V1/NIKON 1 V1_ISO_400_12bits_Lossy (type 2).NEF
+nef/Nikon/1 V2/NIKON 1 V2_ISO_200_12bits_Lossy (type 2).NEF
+nef/Nikon/1 V3/NIKON 1 V3_ISO_160_12bits_Lossy (type 2).NEF
+nef/Nikon/COOLSCAN IV ED/NEF_from_Nikon_Scan_4.0.3_at_600dpi.nef
+nef/Nikon/COOLSCAN V ED/Coolscan_V_ED_600px.nef
+nef/Nikon/Coolpix A/COOLPIX A_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/Coolpix E8800/E8800_ISO_0_12bits_Uncompressed.NEF
+nef/Nikon/D100/NIKON D100_ISO_400_12bits_Uncompressed.NEF
+nef/Nikon/D1H/D1H_ISO_200_12bits_Uncompressed.NEF
+nef/Nikon/D1X/NIKON D1X_ISO_125_12bits_Lossy (type 1).NEF
+nef/Nikon/D1X/NIKON D1X_ISO_200_12bits_Uncompressed.NEF
+nef/Nikon/D200/NIKON D200_ISO_200_12bits_Uncompressed.NEF
+nef/Nikon/D2H/NIKON D2H_ISO_200_12bits_Lossy (type 1).NEF
+nef/Nikon/D2Hs/NIKON D2Hs_ISO_200_12bits_Uncompressed.NEF
+nef/Nikon/D2Hs/Nikon_D2Hs_wb0x206.NEF
+nef/Nikon/D2X/NIKON D2X_ISO_100_12bits_Uncompressed.NEF
+nef/Nikon/D2Xs/NIKON D2Xs_ISO_100_12bits_Lossy (type 1).NEF
+nef/Nikon/D2Xs/NIKON D2Xs_ISO_100_12bits_Uncompressed.NEF
+nef/Nikon/D3/NIKON D3_ISO_200_12bits_Lossless.NEF
+nef/Nikon/D3/NIKON D3_ISO_200_12bits_Lossy (type 2).NEF
+nef/Nikon/D3/NIKON D3_ISO_200_12bits_Uncompressed.NEF
+nef/Nikon/D3/NIKON D3_ISO_200_14bits_Lossless.NEF
+nef/Nikon/D3/NIKON D3_ISO_200_14bits_Lossy (type 2).NEF
+nef/Nikon/D3/NIKON D3_ISO_200_14bits_Uncompressed.NEF
+nef/Nikon/D300/NIKON D300_ISO_200_12bits_Lossless.NEF
+nef/Nikon/D300/NIKON D300_ISO_200_12bits_Lossy (type 2).NEF
+nef/Nikon/D300/NIKON D300_ISO_200_12bits_Uncompressed.NEF
+nef/Nikon/D300/NIKON D300_ISO_200_14bits_Lossless.NEF
+nef/Nikon/D300/NIKON D300_ISO_200_14bits_Lossy (type 2).NEF
+nef/Nikon/D300/NIKON D300_ISO_200_14bits_Uncompressed.NEF
+nef/Nikon/D3000/NIKON D3000_ISO_100_12bits_Lossy (type 1).NEF
+nef/Nikon/D300S/NIKON D300S_ISO_100_12bits_Lossless.NEF
+nef/Nikon/D300S/NIKON D300S_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/D300S/NIKON D300S_ISO_100_12bits_Uncompressed.NEF
+nef/Nikon/D300S/NIKON D300S_ISO_100_14bits_Lossless.NEF
+nef/Nikon/D300S/NIKON D300S_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/D300S/NIKON D300S_ISO_100_14bits_Uncompressed.NEF
+nef/Nikon/D3100/NIKON D3100_ISO_220_12bits_Lossy (type 2).NEF
+nef/Nikon/D3200/NIKON D3200_ISO_800_12bits_Lossy (type 2).NEF
+nef/Nikon/D3300/NIKON D3300_ISO_400_12bits_Lossy (type 2).NEF
+nef/Nikon/D3400/NIKON D3400_ISO_3200_12bits_Lossy (type 2).NEF
+nef/Nikon/D3500/NIKON D3500_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/D3S/NIKON D3S_ISO_200_12bits_Lossless.NEF
+nef/Nikon/D3S/NIKON D3S_ISO_200_12bits_Lossy (type 2).NEF
+nef/Nikon/D3S/NIKON D3S_ISO_200_12bits_Uncompressed.NEF
+nef/Nikon/D3S/NIKON D3S_ISO_200_14bits_Lossless.NEF
+nef/Nikon/D3S/NIKON D3S_ISO_200_14bits_Lossy (type 2).NEF
+nef/Nikon/D3S/NIKON D3S_ISO_200_14bits_Uncompressed.NEF
+nef/Nikon/D4/NIKON D4_ISO_400_12bits_Lossless.NEF
+nef/Nikon/D4/NIKON D4_ISO_400_12bits_Lossy (type 2).NEF
+nef/Nikon/D4/NIKON D4_ISO_400_12bits_Uncompressed.NEF
+nef/Nikon/D4/NIKON D4_ISO_400_14bits_Lossless.NEF
+nef/Nikon/D4/NIKON D4_ISO_400_14bits_Lossy (type 2).NEF
+nef/Nikon/D4/NIKON D4_ISO_400_14bits_Uncompressed.NEF
+nef/Nikon/D40/NIKON D40_ISO_200_12bits_Lossy (type 1).NEF
+nef/Nikon/D40X/NIKON D40X_ISO_250_12bits_Lossy (type 1).NEF
+nef/Nikon/D4S/NIKON D4S_ISO_280_12bits_Lossless.NEF
+nef/Nikon/D4S/NIKON D4S_ISO_280_12bits_Lossy (type 2).NEF
+nef/Nikon/D4S/NIKON D4S_ISO_280_14bits_Uncompressed.NEF
+nef/Nikon/D4S/NIKON D4S_ISO_320_12bits_Uncompressed (reduced to 12 bit).NEF
+nef/Nikon/D4S/NIKON D4S_ISO_320_14bits_Lossless.NEF
+nef/Nikon/D4S/NIKON D4S_ISO_360_12bits_Small.NEF
+nef/Nikon/D4S/NIKON D4S_ISO_360_14bits_Lossy (type 2).NEF
+nef/Nikon/D5/NIKON D5_ISO_100_14bits_Uncompressed.NEF
+nef/Nikon/D5/NIKON D5_ISO_400_14bits_Lossy (type 2).NEF
+nef/Nikon/D50/NIKON D50_ISO_200_12bits_Lossy (type 1).NEF
+nef/Nikon/D500/NIKON D500_Large_ISO_100_12bits_Lossless.NEF
+nef/Nikon/D500/NIKON D500_Large_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/D500/NIKON D500_Large_ISO_100_12bits_Uncompressed (reduced to 12 bit).NEF
+nef/Nikon/D500/NIKON D500_Large_ISO_100_14bits_Lossless.NEF
+nef/Nikon/D500/NIKON D500_Large_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/D500/NIKON D500_Large_ISO_100_14bits_Uncompressed.NEF
+nef/Nikon/D500/NIKON D500_Medium_ISO_100_12bits_Lossless.NEF
+nef/Nikon/D500/NIKON D500_Small_ISO_100_12bits_Lossless.NEF
+nef/Nikon/D5000/NIKON D5000_ISO_200_12bits_Lossy (type 2).NEF
+nef/Nikon/D5100/NIKON D5100_ISO_500_14bits_Lossless.NEF
+nef/Nikon/D5100/NIKON D5100_ISO_500_14bits_Lossy (type 2).NEF
+nef/Nikon/D5100/NIKON D5100_ISO_500_14bits_Uncompressed.NEF
+nef/Nikon/D5200/NIKON D5200_ISO_280_14bits_Lossy (type 2).NEF
+nef/Nikon/D5300/NIKON D5300_ISO_160_14bits_Lossy (type 2).NEF
+nef/Nikon/D5500/NIKON D5500_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/D5500/NIKON D5500_ISO_6400_14bits_Lossy (type 2).NEF
+nef/Nikon/D5600/NIKON D5600_ISO_12800_12bits_Lossy (type 2).NEF
+nef/Nikon/D5600/NIKON D5600_ISO_12800_14bits_Lossy (type 2).NEF
+nef/Nikon/D6/NIKON D6_ISO_100_12bits_Lossless.NEF
+nef/Nikon/D6/NIKON D6_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/D6/NIKON D6_ISO_100_12bits_Uncompressed (reduced to 12 bit).NEF
+nef/Nikon/D6/NIKON D6_ISO_100_14bits_Lossless.NEF
+nef/Nikon/D6/NIKON D6_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/D6/NIKON D6_ISO_100_14bits_Packed 14 bits.NEF
+nef/Nikon/D60/NIKON D60_ISO_100_12bits_Lossy (type 1).NEF
+nef/Nikon/D600/NIKON D600_ISO_400_12bits_Lossless.NEF
+nef/Nikon/D600/NIKON D600_ISO_400_12bits_Lossy (type 2).NEF
+nef/Nikon/D600/NIKON D600_ISO_400_14bits_Lossless.NEF
+nef/Nikon/D600/NIKON D600_ISO_400_14bits_Lossy (type 2).NEF
+nef/Nikon/D610/NIKON D610_ISO_400_12bits_Lossless.NEF
+nef/Nikon/D610/NIKON D610_ISO_400_12bits_Lossy (type 2).NEF
+nef/Nikon/D610/NIKON D610_ISO_400_14bits_Lossless.NEF
+nef/Nikon/D610/NIKON D610_ISO_400_14bits_Lossy (type 2).NEF
+nef/Nikon/D70/NIKON D70_ISO_200_12bits_Lossy (type 1).NEF
+nef/Nikon/D700/NIKON D700_ISO_100_12bits_Lossless.NEF
+nef/Nikon/D700/NIKON D700_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/D700/NIKON D700_ISO_100_12bits_Uncompressed.NEF
+nef/Nikon/D700/NIKON D700_ISO_100_14bits_Lossless.NEF
+nef/Nikon/D700/NIKON D700_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/D700/NIKON D700_ISO_100_14bits_Uncompressed.NEF
+nef/Nikon/D7000/NIKON D7000_ISO_100_12bits_Lossless.NEF
+nef/Nikon/D7000/NIKON D7000_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/D7000/NIKON D7000_ISO_100_14bits_Lossless.NEF
+nef/Nikon/D7000/NIKON D7000_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/D70s/NIKON D70s_ISO_200_12bits_Lossy (type 1).NEF
+nef/Nikon/D7100/NIKON D7100_ISO_200_12bits_Lossless.NEF
+nef/Nikon/D7100/NIKON D7100_ISO_200_12bits_Lossy (type 2).NEF
+nef/Nikon/D7100/NIKON D7100_ISO_200_14bits_Lossless.NEF
+nef/Nikon/D7100/NIKON D7100_ISO_200_14bits_Lossy (type 2).NEF
+nef/Nikon/D7200/NIKON D7200_ISO_1600_12bits_Lossless.NEF
+nef/Nikon/D7200/NIKON D7200_ISO_1600_12bits_Lossy (type 2).NEF
+nef/Nikon/D7200/NIKON D7200_ISO_1600_14bits_Lossless.NEF
+nef/Nikon/D7200/NIKON D7200_ISO_1600_14bits_Lossy (type 2).NEF
+nef/Nikon/D750/NIKON D750_ISO_100_12bits_Lossless.NEF
+nef/Nikon/D750/NIKON D750_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/D750/NIKON D750_ISO_100_14bits_Lossless.NEF
+nef/Nikon/D750/NIKON D750_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/D7500/NIKON D7500_ISO_100_12bits_Lossless.NEF
+nef/Nikon/D7500/NIKON D7500_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/D7500/NIKON D7500_ISO_100_14bits_Lossless.NEF
+nef/Nikon/D7500/NIKON D7500_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/D780/NIKON D780_ISO_100_12bits_Lossless.NEF
+nef/Nikon/D780/NIKON D780_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/D780/NIKON D780_ISO_100_14bits_Lossless.NEF
+nef/Nikon/D780/NIKON D780_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/D80/NIKON D80_ISO_100_12bits_Lossy (type 1).NEF
+nef/Nikon/D800/NIKON D800_ISO_50_12bits_Lossless.NEF
+nef/Nikon/D800/NIKON D800_ISO_50_12bits_Lossy (type 2).NEF
+nef/Nikon/D800/NIKON D800_ISO_50_12bits_Uncompressed.NEF
+nef/Nikon/D800/NIKON D800_ISO_50_14bits_Lossless.NEF
+nef/Nikon/D800/NIKON D800_ISO_50_14bits_Lossy (type 2).NEF
+nef/Nikon/D800/NIKON D800_ISO_50_14bits_Uncompressed.NEF
+nef/Nikon/D800E/NIKON D800E_ISO_100_14bits_Lossless.NEF
+nef/Nikon/D800E/NIKON D800E_ISO_560_14bits_Uncompressed.NEF
+nef/Nikon/D810/NIKON D810_ISO_100_12bits_Lossless.NEF
+nef/Nikon/D810/NIKON D810_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/D810/NIKON D810_ISO_100_12bits_Small.NEF
+nef/Nikon/D810/NIKON D810_ISO_100_12bits_Uncompressed (reduced to 12 bit).NEF
+nef/Nikon/D810/NIKON D810_ISO_100_14bits_Lossless.NEF
+nef/Nikon/D810/NIKON D810_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/D810/NIKON D810_ISO_100_14bits_Uncompressed.NEF
+nef/Nikon/D810A/D810A_Small.nef
+nef/Nikon/D810A/D810A_lossless.nef
+nef/Nikon/D810A/D810A_lossy14bits.nef
+nef/Nikon/D810A/D810A_lossy_12bits.nef
+nef/Nikon/D810A/D810A_uncompressed.nef
+nef/Nikon/D810A/D810A_uncompressed_12bits.nef
+nef/Nikon/D850/NIKON D850_Large_ISO_64_12bits_Lossless.NEF
+nef/Nikon/D850/NIKON D850_Large_ISO_64_12bits_Lossy (type 2).NEF
+nef/Nikon/D850/NIKON D850_Large_ISO_64_12bits_Uncompressed (reduced to 12 bit).NEF
+nef/Nikon/D850/NIKON D850_Large_ISO_64_14bits_Lossless.NEF
+nef/Nikon/D850/NIKON D850_Large_ISO_64_14bits_Lossy (type 2).NEF
+nef/Nikon/D850/NIKON D850_Large_ISO_64_14bits_Uncompressed.NEF
+nef/Nikon/D850/NIKON D850_Medium_ISO_64_12bits_Lossless.NEF
+nef/Nikon/D850/NIKON D850_Small_ISO_64_12bits_Lossless.NEF
+nef/Nikon/D90/NIKON D90_ISO_250_12bits_Lossy (type 2).NEF
+nef/Nikon/Df/NIKON Df_ISO_100_12bits_Lossless.NEF
+nef/Nikon/Df/NIKON Df_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/Df/NIKON Df_ISO_100_12bits_Uncompressed.NEF
+nef/Nikon/Df/NIKON Df_ISO_100_14bits_Lossless.NEF
+nef/Nikon/Df/NIKON Df_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/Df/NIKON Df_ISO_100_14bits_Uncompressed.NEF
+nef/Nikon/E5700/E5700_ISO_0_12bits_Uncompressed.NEF
+nef/Nikon/E8400/E8400_ISO_100_12bits_Uncompressed.NEF
+nef/Nikon/Super COOLSCAN 5000 ED/nikon-super-coolscan-5000-ed.nef
+nef/Nikon/Z 30/Nikon_Z30_Lossless_12bit.NEF
+nef/Nikon/Z 30/Nikon_Z30_Lossless_14bit.NEF
+nef/Nikon/Z 5 II/Z5_II_Lossless_compression_1-1.NEF
+nef/Nikon/Z 5 II/Z5_II_Lossless_compression_DX.NEF
+nef/Nikon/Z 5 II/Z5_II_Lossless_compression_FX_1.NEF
+nef/Nikon/Z 5/NIKON Z 5_Large_ISO_360_12bits_Lossy (type 2).NEF
+nef/Nikon/Z 5/NIKON Z 5_Large_ISO_360_14bits_Lossy (type 2).NEF
+nef/Nikon/Z 5/NIKON Z 5_Large_ISO_400_12bits_Lossless.NEF
+nef/Nikon/Z 5/NIKON Z 5_Large_ISO_400_14bits_Lossless.NEF
+nef/Nikon/Z 50 II/Z50II_16x9_lossless.NEF
+nef/Nikon/Z 50 II/Z50II_1x1_lossless.NEF
+nef/Nikon/Z 50 II/Z50II_DX_lossless.NEF
+nef/Nikon/Z 50/NIKON Z 50_Large_ISO_250_12bits_Lossless.NEF
+nef/Nikon/Z 50/NIKON Z 50_Large_ISO_250_14bits_Lossless.NEF
+nef/Nikon/Z 6 II/NIKON Z 6_2_Large_ISO_100_12bits_Lossless.NEF
+nef/Nikon/Z 6 II/NIKON Z 6_2_Large_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/Z 6 II/NIKON Z 6_2_Large_ISO_100_12bits_Uncompressed (reduced to 12 bit).NEF
+nef/Nikon/Z 6 II/NIKON Z 6_2_Large_ISO_100_14bits_Lossless.NEF
+nef/Nikon/Z 6 II/NIKON Z 6_2_Large_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/Z 6 II/NIKON Z 6_2_Large_ISO_100_14bits_Packed 14 bits.NEF
+nef/Nikon/Z 6 III/Nikon_Z6_3_Lossless_compressed_16_9.NEF
+nef/Nikon/Z 6 III/Nikon_Z6_3_Lossless_compressed_1_1.NEF
+nef/Nikon/Z 6 III/Nikon_Z6_3_Lossless_compressed_DX.NEF
+nef/Nikon/Z 6 III/Nikon_Z6_3_Lossless_compressed_FX.NEF
+nef/Nikon/Z 6/NIKON Z 6_Large_ISO_100_12bits_Lossless.NEF
+nef/Nikon/Z 6/NIKON Z 6_Large_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/Z 6/NIKON Z 6_Large_ISO_100_12bits_Uncompressed (reduced to 12 bit).NEF
+nef/Nikon/Z 6/NIKON Z 6_Large_ISO_100_14bits_Lossless.NEF
+nef/Nikon/Z 6/NIKON Z 6_Large_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/Z 6/NIKON Z 6_Large_ISO_100_14bits_Packed 14 bits.NEF
+nef/Nikon/Z 6/NIKON Z 6_Medium_ISO_100_12bits_Lossless.NEF
+nef/Nikon/Z 6/NIKON Z 6_Small_ISO_100_12bits_Lossless.NEF
+nef/Nikon/Z 7 II/NIKON Z 7_2_Large_ISO_100_12bits_Lossless.NEF
+nef/Nikon/Z 7 II/NIKON Z 7_2_Large_ISO_100_12bits_Lossy (type 2).NEF
+nef/Nikon/Z 7 II/NIKON Z 7_2_Large_ISO_100_12bits_Uncompressed (reduced to 12 bit).NEF
+nef/Nikon/Z 7 II/NIKON Z 7_2_Large_ISO_100_14bits_Lossless.NEF
+nef/Nikon/Z 7 II/NIKON Z 7_2_Large_ISO_100_14bits_Lossy (type 2).NEF
+nef/Nikon/Z 7 II/NIKON Z 7_2_Large_ISO_100_14bits_Packed 14 bits.NEF
+nef/Nikon/Z 7/NIKON Z 7_Large_ISO_64_12bits_Lossless.NEF
+nef/Nikon/Z 7/NIKON Z 7_Large_ISO_64_12bits_Lossy (type 2).NEF
+nef/Nikon/Z 7/NIKON Z 7_Large_ISO_64_12bits_Uncompressed (reduced to 12 bit).NEF
+nef/Nikon/Z 7/NIKON Z 7_Large_ISO_64_14bits_Lossless.NEF
+nef/Nikon/Z 7/NIKON Z 7_Large_ISO_64_14bits_Lossy (type 2).NEF
+nef/Nikon/Z 7/NIKON Z 7_Large_ISO_64_14bits_Packed 14 bits.NEF
+nef/Nikon/Z 7/NIKON Z 7_Medium_ISO_64_12bits_Lossless.NEF
+nef/Nikon/Z 7/NIKON Z 7_Small_ISO_64_12bits_Lossless.NEF
+nef/Nikon/Z 8/Nikon_Z8_raw_14_bit_lossless_compression.NEF
+nef/Nikon/Z 9/NIKON Z 9_Large_ISO_64_14bits_Lossless.NEF
+nef/Nikon/Z fc/NIKON Z fc_Large_ISO_200_14bits_Lossless.NEF
+nef/Nikon/Z fc/NIKON Z fc_Large_ISO_400_12bits_Lossless.NEF
+nef/Nikon/ZR/Nikon_ZR_DX_L.NEF
+nef/Nikon/ZR/Nikon_ZR_FX_L.NEF
+nef/Nikon/ZR/Nikon_ZR_L_16x9.NEF
+nef/Nikon/ZR/Nikon_ZR_L_1x1.NEF
+nrw/Nikon/COOLPIX A1000/COOLPIX A1000_ISO_280_12bits_Uncompressed.NRW
+nrw/Nikon/COOLPIX B700/COOLPIX B700_ISO_100_12bits_Uncompressed.NRW
+nrw/Nikon/COOLPIX P1000/COOLPIX P1000_ISO_100_12bits_Uncompressed.NRW
+nrw/Nikon/COOLPIX P950/COOLPIX P950_ISO_100_12bits_Uncompressed.NRW
+nrw/Nikon/Coolpix P330/COOLPIX P330_ISO_80_12bits_Uncompressed.NRW
+nrw/Nikon/Coolpix P7700/COOLPIX P7700_ISO_80_12bits_Uncompressed.NRW
+nrw/Nikon/Coolpix P7800/COOLPIX P7800_ISO_80_12bits_Uncompressed.NRW
+nrw/Nikon/Z f/NIKON Z f_ISO_160_14bits_Lossless.NRW
+nrw/Nikon/Z f/NIKON Z f_ISO_220_14bits_High Efficiency_.NRW
+nrw/Nikon/Z f/NIKON Z f_ISO_250_14bits_High Efficiency.NRW
+orf/OM/OM-1 Mark II/OM-1-Mark-II_16bits_handheld_hires.ORF
+orf/OM/OM-1 Mark II/OM-1-Mark-II_16bits_normal.ORF
+orf/OM/OM-1 Mark II/OM-1-Mark-II_16bits_tripod_hires.ORF
+orf/OM/OM-1/OM-1_ISO_200_16bits_handheld_hires.ORF
+orf/OM/OM-1/OM-1_ISO_200_16bits_normal.ORF
+orf/OM/OM-1/OM-1_ISO_200_16bits_tripod_hires.ORF
+orf/OM/OM-3/OM-3_20mp_12bit.ORF
+orf/OM/OM-3/OM-3_Handheld_50mp_12bit.ORF
+orf/OM/OM-3/OM-3_Handheld_50mp_14bit.ORF
+orf/OM/OM-3/OM-3_Tripod_80mp_12bit.ORF
+orf/OM/OM-3/OM-3_Tripod_80mp_14bit.ORF
+orf/OM/OM-5 Mark II/OM-5II_ISO_100_16bits_handheld_hires.ORF
+orf/OM/OM-5 Mark II/OM-5II_ISO_100_16bits_normal.ORF
+orf/OM/OM-5 Mark II/OM-5II_ISO_100_16bits_tripod_hires.ORF
+orf/OM/OM-5/OM-5_ISO_100_16bits_handheld_hires.ORF
+orf/OM/OM-5/OM-5_ISO_100_16bits_normal.ORF
+orf/OM/OM-5/OM-5_ISO_100_16bits_tripod_hires.ORF
+orf/OM/PEN/OM_PEN_ISO200.ORF
+orf/OM/PEN/OM_PEN_ISO200_80MP.ORF
+orf/OM/PEN/OM_PEN_ISO250_hires_handheld.ORF
+orf/OM/TG-7/TG-7_ISO_100_16bits.ORF
+orf/Olympus/C5060WZ/C5060WZ_ISO_80.ORF
+orf/Olympus/C7070WZ/C7070WZ_ISO_80.ORF
+orf/Olympus/E-1/E-1_ISO_100.ORF
+orf/Olympus/E-10/E-10_ISO_80.ORF
+orf/Olympus/E-3/E-3_ISO_100.ORF
+orf/Olympus/E-300/E-300_ISO_400.ORF
+orf/Olympus/E-330/E-330_ISO_100.ORF
+orf/Olympus/E-400/E-400_ISO_200.ORF
+orf/Olympus/E-410/E-410_ISO_400.ORF
+orf/Olympus/E-420/E-420_ISO_100.ORF
+orf/Olympus/E-450/E-450_ISO_200.ORF
+orf/Olympus/E-5/E-5_ISO_200.ORF
+orf/Olympus/E-500/E-500_ISO_400.ORF
+orf/Olympus/E-510/E-510_ISO_100.ORF
+orf/Olympus/E-620/E-620_ISO_200.ORF
+orf/Olympus/E-M1/E-M1_ISO_200.ORF
+orf/Olympus/E-M10 Mark II/E-M10MarkII_ISO_3200.ORF
+orf/Olympus/E-M10 Mark III/E-M10 Mark III_ISO_100.ORF
+orf/Olympus/E-M10 Mark IV/E-M10MarkIV_ISO_100_StackedMode_No.ORF
+orf/Olympus/E-M10/E-M10_ISO_200.ORF
+orf/Olympus/E-M10MarkIIIS/E-M10MarkIIIS_ISO_200.ORF
+orf/Olympus/E-M1MarkII/Olympus_EM1mk2_Standard_20MP_ColorChecker.ORF
+orf/Olympus/E-M1MarkII/Olympus_EM1mk2__HIRES_50MP.ORF
+orf/Olympus/E-M1MarkIII/E-M1MarkIII_ISO_200_StackedMode_Hand-held high resolution.ORF
+orf/Olympus/E-M1MarkIII/E-M1MarkIII_ISO_200_StackedMode_No.ORF
+orf/Olympus/E-M1MarkIII/E-M1MarkIII_ISO_200_StackedMode_Tripod high resolution.ORF
+orf/Olympus/E-M1X/E-M1X_ISO_1600.ORF
+orf/Olympus/E-M5 Mark II/E-M5MarkII_ISO_200_StackedMode_No.ORF
+orf/Olympus/E-M5 Mark II/E-M5MarkII_ISO_200_StackedMode_Tripod high resolution.ORF
+orf/Olympus/E-M5 Mark III/E-M5MarkIII_ISO_200.ORF
+orf/Olympus/E-M5/E-M5_ISO_200.ORF
+orf/Olympus/E-P1/E-P1_ISO_100.ORF
+orf/Olympus/E-P2/E-P2_ISO_800.ORF
+orf/Olympus/E-P3/E-P3_ISO_200.ORF
+orf/Olympus/E-P5/E-P5_ISO_200.ORF
+orf/Olympus/E-P7/Olympus_E-P7_16bit_4x3.ORF
+orf/Olympus/E-PL1/E-PL1_ISO_1600.ORF
+orf/Olympus/E-PL10/E-PL10_ISO_1000.ORF
+orf/Olympus/E-PL2/E-PL2_ISO_200.ORF
+orf/Olympus/E-PL3/E-PL3_ISO_200.ORF
+orf/Olympus/E-PL5/E-PL5_ISO_320.ORF
+orf/Olympus/E-PL6/E-PL6_ISO_200.ORF
+orf/Olympus/E-PL7/E-PL7_ISO_200.ORF
+orf/Olympus/E-PL8/E-PL8_ISO_200.ORF
+orf/Olympus/E-PL9/E-PL9_ISO_200.ORF
+orf/Olympus/E-PM1/E-PM1_ISO_200.ORF
+orf/Olympus/E-PM2/E-PM2_ISO_200.ORF
+orf/Olympus/PEN-F/PEN-F_ISO_200_StackedMode_No.ORF
+orf/Olympus/PEN-F/PEN-F_ISO_200_StackedMode_Tripod high resolution.ORF
+orf/Olympus/SH-2/SH-2_ISO_125.ORF
+orf/Olympus/SP320/Olympus_SP320.ORF
+orf/Olympus/SP510UZ/SP510UZ_ISO_50.ORF
+orf/Olympus/SP550UZ/Olympus_SP550UZ_12bit_4x3.ORF
+orf/Olympus/SP565UZ/SP565UZ_ISO_64.ORF
+orf/Olympus/SP570UZ/Olympus_SP570UZ_12bit.ORF
+orf/Olympus/Stylus1/STYLUS1_ISO_100.ORF
+orf/Olympus/TG-4/TG-4_ISO_100.ORF
+orf/Olympus/TG-5/TG-5_ISO_100.ORF
+orf/Olympus/TG-6/TG-6_ISO_100.ORF
+orf/Olympus/XZ-1/XZ-1_ISO_100.ORF
+orf/Olympus/XZ-10/XZ-10_ISO_100.ORF
+orf/Olympus/XZ-2/XZ-2_ISO_100.ORF
+ori/OM/OM-3/OM-3_Tripod_20mp_12bit.ORI
+ori/OM/OM-5 Mark II/OM-5II_ISO_100_16bits_tripod_hires.ORI
+ori/OM/PEN/OM_PEN_ISO200_80MP_firstframe.ORI
+ori/Olympus/E-M1MarkII/Olympus_EM1mk2__HIRES_25MP.ORI
+ori/Olympus/E-M1MarkIII/_3160530.ORI
+pef/Pentax/645D/PENTAX 645D_RAW_ISO_200.PEF
+pef/Pentax/645Z/PENTAX 645Z_RAW_ISO_100.PEF
+pef/Pentax/K-1 Mark II/PENTAX K-1 Mark II_RAW (pixel shift enabled)_ISO_125.PEF
+pef/Pentax/K-1 Mark II/PENTAX K-1 Mark II_RAW_ISO_125.PEF
+pef/Pentax/K-1/PENTAX K-1_RAW (pixel shift enabled)_ISO_160.PEF
+pef/Pentax/K-1/PENTAX K-1_RAW_ISO_160.PEF
+pef/Pentax/K-3 II/PENTAX K-3 II_RAW_ISO_100.PEF
+pef/Pentax/K-3 III Monochrome/PENTAX K-3 Mark III Monochrome_ISO_200_14bits.PEF
+pef/Pentax/K-3 III/PENTAX K-3 Mark III_ISO_800_14bits_automode.PEF
+pef/Pentax/K-3 III/PENTAX K-3 Mark III_ISO_800_14bits_hdr_advanced.PEF
+pef/Pentax/K-3 III/PENTAX K-3 Mark III_ISO_800_14bits_pixelshift_with_motion_corr.PEF
+pef/Pentax/K-3/PENTAX K-3_RAW_ISO_100.PEF
+pef/Pentax/K-5 II s/PENTAX K-5 II s_RAW_ISO_200.PEF
+pef/Pentax/K-5 II/PENTAX K-5 II_RAW_ISO_500.PEF
+pef/Pentax/K-5/PENTAX K-5_RAW_ISO_160.PEF
+pef/Pentax/K-7/PENTAX K-7_RAW_ISO_3200.PEF
+pef/Pentax/K-70/PENTAX K-70_RAW_ISO_400.PEF
+pef/Pentax/K-S1/PENTAX K-S1_RAW_ISO_100.PEF
+pef/Pentax/K-S2/PENTAX K-S2_RAW_ISO_1250.PEF
+pef/Pentax/K-r/PENTAX K-r_RAW_ISO_200.PEF
+pef/Pentax/K-x/PENTAX K-x_RAW_ISO_2000.PEF
+pef/Pentax/K100D Super/PENTAX K100D Super_RAW_ISO_200.PEF
+pef/Pentax/K100D/PENTAX K100D_RAW_ISO_200.PEF
+pef/Pentax/K10D/PENTAX K10D_RAW_ISO_100.PEF
+pef/Pentax/K110D/PENTAX K110D_RAW_ISO_200.PEF
+pef/Pentax/K2000/PENTAX K2000_ISO_100_12bits.PEF
+pef/Pentax/K200D/PENTAX K200D_RAW_ISO_100.PEF
+pef/Pentax/K20D/PENTAX K20D_RAW_ISO_200.PEF
+pef/Pentax/KP/PENTAX KP_RAW_ISO_400.PEF
+pef/Pentax/Kf/PENTAX KF_ISO_200_14bits.PEF
+pef/Pentax/ist D/PENTAX ist D_RAW_ISO_200.PEF
+pef/Pentax/ist DL/PENTAX ist DL_RAW_ISO_200.PEF
+pef/Pentax/ist DS/PENTAX ist DS_RAW_ISO_200.PEF
+pef/Samsung/GX-1L/GX-1L_ISO_200_12bits.PEF
+pef/Samsung/GX-1S/Samsung_GX-1S.PEF
+qtk/Apple/QuickTake 100/Apple_QuickTake_100_320x240.qtk
+qtk/Apple/QuickTake 100/Apple_QuickTake_100_480x640.qtk
+qtk/Apple/QuickTake 150/Apple_QuickTake_150_480x640.qtk
+raf/Fujifilm/DBP for GX680/DBP for GX680_ISO_100.RAF
+raf/Fujifilm/FinePix F550EXR/FinePix F550EXR_ISO_400.RAF
+raf/Fujifilm/FinePix F770EXR/FinePix F770EXR_ISO_100.RAF
+raf/Fujifilm/FinePix HS30EXR/FinePix HS30EXR_ISO_400.RAF
+raf/Fujifilm/FinePix HS33EXR/FinePix HS33EXR_ISO_100.RAF
+raf/Fujifilm/FinePix HS50EXR/FinePix HS50EXR_ISO_100.RAF
+raf/Fujifilm/FinePix S1/FinePix S1_ISO_200.RAF
+raf/Fujifilm/FinePix S100FS/FinePix S100FS_ISO_100.RAF
+raf/Fujifilm/FinePix S200EXR/FinePix S200EXR_ISO_100.RAF
+raf/Fujifilm/FinePix S2Pro/FinePixS2Pro_ISO_100.RAF
+raf/Fujifilm/FinePix S3Pro/FinePix S3Pro_ISO_100.RAF
+raf/Fujifilm/FinePix S5000/FinePix S5000_ISO_200.RAF
+raf/Fujifilm/FinePix S5200/FinePix S5200_ISO_64.RAF
+raf/Fujifilm/FinePix S5500/FinePix S5500_ISO_100.RAF
+raf/Fujifilm/FinePix S5Pro/FinePix S5Pro_ISO_100.RAF
+raf/Fujifilm/FinePix S6500fd/FinePix S6500fd_ISO_100.RAF
+raf/Fujifilm/FinePix S7000/FinePix S7000_ISO_200.RAF
+raf/Fujifilm/FinePix S9500/FinePix S9500_ISO_80.RAF
+raf/Fujifilm/FinePix S9600/FinePix S9600_ISO_200.RAF
+raf/Fujifilm/FinePix SL1000/FinePix SL1000_ISO_100_12bits.RAF
+raf/Fujifilm/FinePix X10/X10_ISO_200.RAF
+raf/Fujifilm/FinePix X100/FinePix X100_ISO_400.RAF
+raf/Fujifilm/GFX 100 II/GFX100_II_14bits_lossless_4x3.RAF
+raf/Fujifilm/GFX 100 II/GFX100_II_14bits_lossy_4x3.RAF
+raf/Fujifilm/GFX 100 II/GFX100_II_14bits_uncompressed_4x3.RAF
+raf/Fujifilm/GFX 100 II/GFX100_II_16bits_lossless_4x3.RAF
+raf/Fujifilm/GFX 100 II/GFX100_II_16bits_lossy_4x3.RAF
+raf/Fujifilm/GFX 100/GFX 100_ISO_100_Bitdepth_14_101 MiB.RAF
+raf/Fujifilm/GFX 100/GFX 100_ISO_100_Bitdepth_14_200 MiB.RAF
+raf/Fujifilm/GFX 100/GFX 100_ISO_100_Bitdepth_16_124 MiB.RAF
+raf/Fujifilm/GFX 100/GFX 100_ISO_100_Bitdepth_16_200 MiB.RAF
+raf/Fujifilm/GFX 100RF/GFX100RF_14bit_lossless.RAF
+raf/Fujifilm/GFX 100RF/GFX100RF_14bit_lossy.RAF
+raf/Fujifilm/GFX 100RF/GFX100RF_14bit_uncompressed.RAF
+raf/Fujifilm/GFX 100RF/GFX100RF_16bit_lossless.RAF
+raf/Fujifilm/GFX 100RF/GFX100RF_16bit_lossy.RAF
+raf/Fujifilm/GFX 100RF/GFX100RF_16bit_uncompressed.RAF
+raf/Fujifilm/GFX 100S II/GFX100SII_14bit_lossless.RAF
+raf/Fujifilm/GFX 100S II/GFX100SII_14bit_lossy.RAF
+raf/Fujifilm/GFX 100S II/GFX100SII_14bit_uncompressed.RAF
+raf/Fujifilm/GFX 100S II/GFX100SII_16bit_lossless.RAF
+raf/Fujifilm/GFX 100S II/GFX100SII_16bit_lossy.RAF
+raf/Fujifilm/GFX 100S II/GFX100SII_16bit_uncompressed.RAF
+raf/Fujifilm/GFX 50R/GFX 50R_ISO_100_Bitdepth_14_112 MiB.RAF
+raf/Fujifilm/GFX 50R/GFX 50R_ISO_100_Bitdepth_14_50 MiB.RAF
+raf/Fujifilm/GFX 50S/GFX 50S_ISO_100_Bitdepth_14_111 MiB.RAF
+raf/Fujifilm/GFX 50S/GFX 50S_ISO_100_Bitdepth_14_48 MiB.RAF
+raf/Fujifilm/GFX100S/Fujifilm-GFX100S-14bits-compress-4_3.RAF
+raf/Fujifilm/GFX100S/Fujifilm-GFX100S-14bits-losslescompressed-4_3.RAF
+raf/Fujifilm/GFX100S/Fujifilm-GFX100S-14bits-uncompress-4_3.RAF
+raf/Fujifilm/GFX100S/Fujifilm-GFX100S-16bits-compress-4_3.RAF
+raf/Fujifilm/GFX100S/Fujifilm-GFX100S-16bits-losslesscompressed-4_3.RAF
+raf/Fujifilm/GFX100S/Fujifilm-GFX100S-16bits-uncompress-4_3.RAF
+raf/Fujifilm/GFX50S II/Fuji_GFX50S_II_-_Compressed.RAF
+raf/Fujifilm/GFX50S II/Fuji_GFX50S_II_-_Lossless_Compressed.RAF
+raf/Fujifilm/GFX50S II/Fuji_GFX50S_II_-_Uncompressed.RAF
+raf/Fujifilm/X-A1/X-A1_ISO_1000.RAF
+raf/Fujifilm/X-A10/X-A10_ISO_200.RAF
+raf/Fujifilm/X-A2/X-A2_ISO_200.RAF
+raf/Fujifilm/X-A3/X-A3_ISO_400.RAF
+raf/Fujifilm/X-A5/X-A5_ISO_200.RAF
+raf/Fujifilm/X-A7/X-A7_ISO_200.RAF
+raf/Fujifilm/X-E1/X-E1_ISO_500.RAF
+raf/Fujifilm/X-E2/X-E2_ISO_200.RAF
+raf/Fujifilm/X-E2S/X-E2S_ISO_400.RAF
+raf/Fujifilm/X-E3/X-E3_ISO_250_Bitdepth_14_27 MiB.RAF
+raf/Fujifilm/X-E3/X-E3_ISO_250_Bitdepth_14_48 MiB.RAF
+raf/Fujifilm/X-E4/fuji_xe4_32_lossless.RAF
+raf/Fujifilm/X-E4/fuji_xe4_32_lossy.RAF
+raf/Fujifilm/X-E4/fuji_xe4_32_uncompressed.RAF
+raf/Fujifilm/X-E5/X-E5_lossless_14bit.RAF
+raf/Fujifilm/X-E5/X-E5_lossy_14bit.RAF
+raf/Fujifilm/X-E5/X-E5_uncompressed_14bit.RAF
+raf/Fujifilm/X-H1/fuji_xh1_compressed.RAF
+raf/Fujifilm/X-H1/fuji_xh1_uncompressed.RAF
+raf/Fujifilm/X-H2/Fujifilm_X-H2_14bit_lossless.raf
+raf/Fujifilm/X-H2/Fujifilm_X-H2_14bit_lossy.raf
+raf/Fujifilm/X-H2/Fujifilm_X-H2_14bit_uncompressed.raf
+raf/Fujifilm/X-H2S/Fujifilm_X-H2S_14bit_lossless.raf
+raf/Fujifilm/X-H2S/Fujifilm_X-H2S_14bit_lossy.raf
+raf/Fujifilm/X-H2S/Fujifilm_X-H2S_14bit_uncompressed.raf
+raf/Fujifilm/X-M1/X-M1_ISO_200.RAF
+raf/Fujifilm/X-M5/fujifilm_X-M5_ISO100_lossless_compressed.RAF
+raf/Fujifilm/X-M5/fujifilm_X-M5_ISO100_lossy_compressed.RAF
+raf/Fujifilm/X-M5/fujifilm_X-M5_ISO100_uncompressed.RAF
+raf/Fujifilm/X-Pro1/X-Pro1_ISO_200.RAF
+raf/Fujifilm/X-Pro2/X-Pro2_ISO_500_Bitdepth_14_26 MiB.RAF
+raf/Fujifilm/X-Pro2/X-Pro2_ISO_500_Bitdepth_14_48 MiB.RAF
+raf/Fujifilm/X-Pro3/X-Pro3_ISO_640_Bitdepth_14_29 MiB.RAF
+raf/Fujifilm/X-Pro3/X-Pro3_ISO_640_Bitdepth_14_54 MiB.RAF
+raf/Fujifilm/X-S1/X-S1_ISO_400.RAF
+raf/Fujifilm/X-S10/Fujifilm-X-S10-compressed.RAF
+raf/Fujifilm/X-S10/Fujifilm-X-S10-lossless-compressed.RAF
+raf/Fujifilm/X-S10/Fujifilm-X-S10-uncompressed.RAF
+raf/Fujifilm/X-S20/X-S20_ISO_160_14bits_Lossless.RAF
+raf/Fujifilm/X-S20/X-S20_ISO_160_14bits_Lossy.RAF
+raf/Fujifilm/X-S20/X-S20_ISO_160_14bits_uncompressed.RAF
+raf/Fujifilm/X-T1/X-T1_ISO_200.RAF
+raf/Fujifilm/X-T10/X-T10_ISO_4000.RAF
+raf/Fujifilm/X-T100/X-T100_ISO_200.RAF
+raf/Fujifilm/X-T2/X-T2_ISO_200_Bitdepth_14_48 MiB.RAF
+raf/Fujifilm/X-T2/X-T2_ISO_400_Bitdepth_14_22 MiB.RAF
+raf/Fujifilm/X-T20/X-T20_ISO_200_Bitdepth_14_24 MiB.RAF
+raf/Fujifilm/X-T20/X-T20_ISO_200_Bitdepth_14_48 MiB.RAF
+raf/Fujifilm/X-T200/X-T200_ISO_200.RAF
+raf/Fujifilm/X-T3/X-T3_ISO_160_Bitdepth_14_26 MiB.RAF
+raf/Fujifilm/X-T3/X-T3_ISO_160_Bitdepth_14_53 MiB.RAF
+raf/Fujifilm/X-T30 II/X-T30-II-14-bits-lossless.RAF
+raf/Fujifilm/X-T30 II/X-T30-II-14-bits-lossy.RAF
+raf/Fujifilm/X-T30 II/X-T30-II-14-bits-uncompressed.RAF
+raf/Fujifilm/X-T30 III/FUJIFILM_XT30III_ISO_100_COMPRESSED.RAF
+raf/Fujifilm/X-T30 III/FUJIFILM_XT30III_ISO_100_LOSSLESS_COMPRESSED.RAF
+raf/Fujifilm/X-T30 III/FUJIFILM_XT30III_ISO_100_UNCOMPRESSED.RAF
+raf/Fujifilm/X-T30 III/FUJIFILM_XT30III_ISO_160_BURST_CROP_COMPRESSED.RAF
+raf/Fujifilm/X-T30 III/FUJIFILM_XT30III_ISO_160_BURST_CROP_LOSSLESS_COMPRESSED.RAF
+raf/Fujifilm/X-T30 III/FUJIFILM_XT30III_ISO_160_BURST_CROP_UNCOMPRESSED.RAF
+raf/Fujifilm/X-T30/X-T30_ISO_100_Bitdepth_14_30 MiB.RAF
+raf/Fujifilm/X-T30/X-T30_ISO_100_Bitdepth_14_54 MiB.RAF
+raf/Fujifilm/X-T4/X-T4_ISO_160_Bitdepth_14_26 MiB.RAF
+raf/Fujifilm/X-T4/X-T4_ISO_160_Bitdepth_14_55 MiB.RAF
+raf/Fujifilm/X-T5/X-T5_ISO_125_Bitdepth_14_lossless.RAF
+raf/Fujifilm/X-T5/X-T5_ISO_125_Bitdepth_14_lossy.RAF
+raf/Fujifilm/X-T5/X-T5_ISO_125_Bitdepth_14_uncompressed.RAF
+raf/Fujifilm/X-T50/XT50_14bit_lossless.RAF
+raf/Fujifilm/X-T50/XT50_14bit_lossy.RAF
+raf/Fujifilm/X-T50/XT50_14bit_uncompressed.RAF
+raf/Fujifilm/X-T6/X-T6_ISO_125_Compressed.RAF
+raf/Fujifilm/X-T6/X-T6_ISO_125_Lossless.RAF
+raf/Fujifilm/X-T6/X-T6_ISO_125_Uncompressed.RAF
+raf/Fujifilm/X100F/X100F_lossless_compressed_raw_Temple.RAF
+raf/Fujifilm/X100F/X100F_uncompressed_raw_Temple.RAF
+raf/Fujifilm/X100S/X100S_ISO_200_Bitdepth_14.RAF
+raf/Fujifilm/X100T/X100T_ISO_400_Bitdepth_14.RAF
+raf/Fujifilm/X100V/X100V_ISO_160_Bitdepth_14_31 MiB.RAF
+raf/Fujifilm/X100V/X100V_ISO_160_Bitdepth_14_56 MiB.RAF
+raf/Fujifilm/X100VI/X100VI_14bits_3x2_lossless.RAF
+raf/Fujifilm/X100VI/X100VI_14bits_3x2_lossy.RAF
+raf/Fujifilm/X100VI/X100VI_14bits_3x2_uncompressed.RAF
+raf/Fujifilm/X20/X20_ISO_200.RAF
+raf/Fujifilm/X30/X30_ISO_100.RAF
+raf/Fujifilm/X70/X70_ISO_6400.RAF
+raf/Fujifilm/XF1/XF1_ISO_1250.RAF
+raf/Fujifilm/XF10/XF10_ISO_200.RAF
+raf/Fujifilm/XQ1/XQ1_ISO_400.RAF
+raf/Fujifilm/XQ2/XQ2_ISO_100.RAF
+raw/Leica/Digilux 3/DIGILUX 3_ISO_100.RAW
+raw/Panasonic/DMC-FZ50/DMC-FZ50_ISO_100_Panasonic RAW 3_3648x2052.RAW
+raw/Panasonic/DMC-FZ50/DMC-FZ50_ISO_100_Panasonic RAW 3_3648x2424.RAW
+raw/Panasonic/DMC-FZ50/DMC-FZ50_ISO_100_Panasonic RAW 3_3648x2736.RAW
+raw/Panasonic/DMC-FZ8/DMC-FZ8_ISO_100_Panasonic RAW 1_3072x2304.RAW
+raw/Panasonic/DMC-LX1/DMC-LX1_ISO_100_Panasonic RAW 3_3840x2160.RAW
+rw2/Panasonic/DC-FZ10002/DC-FZ10002_ISO_250_4fmt_4x3.RW2
+rw2/Panasonic/DC-FZ45/DC-FZ45_ISO_160_4x3.RW2
+rw2/Panasonic/DC-FZ80/DC-FZ80_ISO_80_4fmt_1x1.RW2
+rw2/Panasonic/DC-FZ82/DC-FZ82_ISO_80_4fmt_16x9.RW2
+rw2/Panasonic/DC-FZ83/DC-FZ83_4x3.RW2
+rw2/Panasonic/DC-G100/DC-G100_ISO_200_4fmt_4x3.RW2
+rw2/Panasonic/DC-G110/DC-G110_ISO_400_4fmt_1x1.RW2
+rw2/Panasonic/DC-G9/DC-G9_ISO_200_4fmt_3x2.RW2
+rw2/Panasonic/DC-G9/DC-G9_ISO_200_5fmt_4x3_hires_secondary.RW2
+rw2/Panasonic/DC-G9/DC-G9_ISO_200_5fmt_80mp_hires.RW2
+rw2/Panasonic/DC-G9/DC-G9_ISO_3200_4fmt_4x3_SH2-Burst.RW2
+rw2/Panasonic/DC-G90/DC-G90_ISO_200_4fmt_4x3.RW2
+rw2/Panasonic/DC-G91/DC-G91_ISO_200_4fmt_4x3.RW2
+rw2/Panasonic/DC-G95/DC-G95_ISO_400_4fmt_4x3.RW2
+rw2/Panasonic/DC-G97/DC-G97_ISO200_4x3.RW2
+rw2/Panasonic/DC-G9M2/DC-G9M2_ISO_100_8fmt_11552x8672.RW2
+rw2/Panasonic/DC-G9M2/DC-G9M2_ISO_100_8fmt_5776x4336.RW2
+rw2/Panasonic/DC-GF10/P1010140.RW2
+rw2/Panasonic/DC-GH5/DC-GH5_ISO_400_4fmt_4x3.RW2
+rw2/Panasonic/DC-GH5M2/DC-GH5M2_colortarget.RW2
+rw2/Panasonic/DC-GH5S/DC-GH5S_ISO_800_Panasonic RAW 1_3840x2560.RW2
+rw2/Panasonic/DC-GH5S/DC-GH5S_ISO_800_Panasonic RAW 1_4016x2256.RW2
+rw2/Panasonic/DC-GH5S/P1022085.RW2
+rw2/Panasonic/DC-GH5S/P1022092.RW2
+rw2/Panasonic/DC-GH6/DC-GH6_ISO_800_8fmt_1x1_hires.RW2
+rw2/Panasonic/DC-GH6/DC-GH6_ISO_800_8fmt_4x3.RW2
+rw2/Panasonic/DC-GH7/DC-GH7_ISO_100_8fmt_16x9.RW2
+rw2/Panasonic/DC-GX7MK3/DC-GX7MK3_ISO_1600_Panasonic RAW 1_5184x3888.RW2
+rw2/Panasonic/DC-GX800/DC-GX800_ISO_200_4fmt_1x1.RW2
+rw2/Panasonic/DC-GX850/DC-GX850_ISO_2000_4fmt_4x3.RW2
+rw2/Panasonic/DC-GX880/DC-GX880_ISO_1250_4fmt_4x3.RW2
+rw2/Panasonic/DC-GX9/DC-GX9_ISO_200_4fmt_16x9.RW2
+rw2/Panasonic/DC-L10/Lumix DC-10_16x9.RW2
+rw2/Panasonic/DC-L10/Lumix DC-10_1x1.RW2
+rw2/Panasonic/DC-L10/Lumix DC-10_3x2.RW2
+rw2/Panasonic/DC-L10/Lumix DC-10_4x3.RW2
+rw2/Panasonic/DC-LX100M2/DC-LX100M2_ISO_200_Panasonic RAW 1_3552x3552.RW2
+rw2/Panasonic/DC-LX100M2/DC-LX100M2_ISO_200_Panasonic RAW 1_4736x3552.RW2
+rw2/Panasonic/DC-LX100M2/DC-LX100M2_ISO_200_Panasonic RAW 1_4928x3288.RW2
+rw2/Panasonic/DC-LX100M2/DC-LX100M2_ISO_200_Panasonic RAW 1_5152x2904.RW2
+rw2/Panasonic/DC-S1/DC-S1_ISO_800_6fmt_6000x4000.RW2
+rw2/Panasonic/DC-S1H/DC-S1H_ISO_100_6fmt_6000x4000.RW2
+rw2/Panasonic/DC-S1M2/DC-S1M2_3x2.RW2
+rw2/Panasonic/DC-S1M2/DC-S1M2_hires_3x2.RW2
+rw2/Panasonic/DC-S1M2ES/DC-S1M2ES_3x2.RW2
+rw2/Panasonic/DC-S1R/DC-S1R_ISO_100_6fmt_8368x5584.RW2
+rw2/Panasonic/DC-S1RM2/DC-S1RM2_12bit_burst_electronic.RW2
+rw2/Panasonic/DC-S1RM2/DC-S1RM2_hires_standard.RW2
+rw2/Panasonic/DC-S1RM2/DC-S1RM2_live_composite_mode.RW2
+rw2/Panasonic/DC-S5/DC-S5_ISO_640_6fmt_6000x4000.RW2
+rw2/Panasonic/DC-S5/DC-S5_ISO_640_7fmt_12000x8000.RW2
+rw2/Panasonic/DC-S5D/P1000213.RW2
+rw2/Panasonic/DC-S5M2/DC-S5M2_3x2.RW2
+rw2/Panasonic/DC-S5M2X/DC-S5M2X_3x2_12bits_burst.RW2
+rw2/Panasonic/DC-S5M2X/DC-S5M2X_3x2_sensorshift_96MP.RW2
+rw2/Panasonic/DC-S9/DC-S9_ISO400_HiRes-LL.RW2
+rw2/Panasonic/DC-S9/DC-S9_ISO400_Medium.RW2
+rw2/Panasonic/DC-S9/DC-S9_ISO6400.RW2
+rw2/Panasonic/DC-TZ200/DC-TZ202_ISO_125_4fmt_16x9.RW2
+rw2/Panasonic/DC-TZ202/DC-TZ202_ISO_200_4fmt_4x3.RW2
+rw2/Panasonic/DC-TZ220D/panasonic_dc-tz220d_iso100_3x2_2.RW2
+rw2/Panasonic/DC-TZ90/DC-TZ90_ISO_160_4fmt_5184x3888.RW2
+rw2/Panasonic/DC-TZ91/DC-TZ91_ISO_80_4fmt_5184x3888.RW2
+rw2/Panasonic/DC-TZ95/DC-TZ95_ISO_80_Panasonic RAW 1_5184x3888.RW2
+rw2/Panasonic/DC-TZ96/DC-TZ96_ISO_80_4fmt_3x2.RW2
+rw2/Panasonic/DC-ZS300/Panasonic_ZS300_3x2.RW2
+rw2/Panasonic/DMC-CM1/DMC-CM1_ISO_125_Panasonic RAW 1_3648x3648.RW2
+rw2/Panasonic/DMC-CM1/DMC-CM1_ISO_125_Panasonic RAW 1_4864x3648.RW2
+rw2/Panasonic/DMC-CM1/DMC-CM1_ISO_125_Panasonic RAW 1_5472x3080.RW2
+rw2/Panasonic/DMC-CM1/DMC-CM1_ISO_125_Panasonic RAW 1_5472x3648.RW2
+rw2/Panasonic/DMC-FX150/DMC-FX150_16x9.RW2
+rw2/Panasonic/DMC-FX150/DMC-FX150_3x2.RW2
+rw2/Panasonic/DMC-FX150/DMC-FX150_4x3.RW2
+rw2/Panasonic/DMC-FZ100/DMC-FZ100_ISO_320_Panasonic RAW 1_4320x2880.RW2
+rw2/Panasonic/DMC-FZ100/DMC-FZ100_ISO_800_Panasonic RAW 1_4320x2432.RW2
+rw2/Panasonic/DMC-FZ1000/DMC-FZ1000_ISO_640_4fmt_4864x3648.RW2
+rw2/Panasonic/DMC-FZ1000/DMC-FZ1000_ISO_640_4fmt_5472x3080.RW2
+rw2/Panasonic/DMC-FZ1000/DMC-FZ1000_ISO_640_4fmt_5472x3648.RW2
+rw2/Panasonic/DMC-FZ1000/DMC-FZ1000_ISO_800_4fmt_3648x3648.RW2
+rw2/Panasonic/DMC-FZ150/DMC-FZ150_ISO_100_Panasonic RAW 1_2992x2992.RW2
+rw2/Panasonic/DMC-FZ150/DMC-FZ150_ISO_100_Panasonic RAW 1_4000x2248.RW2
+rw2/Panasonic/DMC-FZ150/DMC-FZ150_ISO_100_Panasonic RAW 1_4000x2672.RW2
+rw2/Panasonic/DMC-FZ150/DMC-FZ150_ISO_100_Panasonic RAW 1_4000x3000.RW2
+rw2/Panasonic/DMC-FZ2000/DMC-FZ2000_ISO_80_4fmt_4x3.RW2
+rw2/Panasonic/DMC-FZ2500/DMC-FZ2500_ISO_125_4fmt_1x1.RW2
+rw2/Panasonic/DMC-FZ28/DMC-FZ28_ISO_100_4fmt_3648x2736.RW2
+rw2/Panasonic/DMC-FZ28/DMC-FZ28_ISO_400_4fmt_3648x2056.RW2
+rw2/Panasonic/DMC-FZ28/DMC-FZ28_ISO_400_4fmt_3648x2432.RW2
+rw2/Panasonic/DMC-FZ300/DMC-FZ300_ISO_100_4fmt_3x2.RW2
+rw2/Panasonic/DMC-FZ330/DMC-FZ330_ISO_100_4fmt_4x3.RW2
+rw2/Panasonic/DMC-FZ35/DMC-FZ35_ISO_80_Panasonic RAW 1_4000x2248.RW2
+rw2/Panasonic/DMC-FZ35/DMC-FZ35_ISO_80_Panasonic RAW 1_4000x2672.RW2
+rw2/Panasonic/DMC-FZ35/DMC-FZ35_ISO_80_Panasonic RAW 1_4000x3000.RW2
+rw2/Panasonic/DMC-FZ38/DMC-FZ38_ISO_80_Panasonic RAW 1_4000x2248.RW2
+rw2/Panasonic/DMC-FZ38/DMC-FZ38_ISO_80_Panasonic RAW 1_4000x2672.RW2
+rw2/Panasonic/DMC-FZ38/DMC-FZ38_ISO_80_Panasonic RAW 1_4000x3000.RW2
+rw2/Panasonic/DMC-FZ45/DMC-FZ45_ISO_400_Panasonic RAW 1_4320x3240.RW2
+rw2/Panasonic/DMC-FZ45/DMC-FZ45_ISO_500_Panasonic RAW 1_3232x3234.RW2
+rw2/Panasonic/DMC-FZ45/DMC-FZ45_ISO_500_Panasonic RAW 1_4320x2436.RW2
+rw2/Panasonic/DMC-FZ45/DMC-FZ45_ISO_500_Panasonic RAW 1_4320x2880.RW2
+rw2/Panasonic/DMC-FZ70/DMC-FZ70_ISO_100_Panasonic RAW 1_4608x3456.RW2
+rw2/Panasonic/DMC-G10/DMC-G10_ISO_200_Panasonic RAW 1_2992x2992.RW2
+rw2/Panasonic/DMC-G10/DMC-G10_ISO_200_Panasonic RAW 1_4000x2248.RW2
+rw2/Panasonic/DMC-G10/DMC-G10_ISO_200_Panasonic RAW 1_4000x2672.RW2
+rw2/Panasonic/DMC-G10/DMC-G10_ISO_200_Panasonic RAW 1_4000x3000.RW2
+rw2/Panasonic/DMC-G2/DMC-G2_ISO_400_4fmt_19x9.RW2
+rw2/Panasonic/DMC-G3/DMC-G3_ISO_640_Panasonic RAW 1_3424x3424.RW2
+rw2/Panasonic/DMC-G3/DMC-G3_ISO_640_Panasonic RAW 1_4576x2576.RW2
+rw2/Panasonic/DMC-G3/DMC-G3_ISO_640_Panasonic RAW 1_4576x3056.RW2
+rw2/Panasonic/DMC-G3/DMC-G3_ISO_640_Panasonic RAW 1_4592x3448.RW2
+rw2/Panasonic/DMC-G5/DMC-G5_ISO_160_Panasonic RAW 1_4608x3456.RW2
+rw2/Panasonic/DMC-G6/DMC-G6_ISO_160_Panasonic RAW 1_3456x3456.RW2
+rw2/Panasonic/DMC-G6/DMC-G6_ISO_160_Panasonic RAW 1_4608x2592.RW2
+rw2/Panasonic/DMC-G6/DMC-G6_ISO_160_Panasonic RAW 1_4608x3072.RW2
+rw2/Panasonic/DMC-G6/DMC-G6_ISO_160_Panasonic RAW 1_4608x3456.RW2
+rw2/Panasonic/DMC-G7/DMC-G7_ISO_200_4fmt_16x9.RW2
+rw2/Panasonic/DMC-G7/DMC-G7_ISO_200_4fmt_1x1.RW2
+rw2/Panasonic/DMC-G7/DMC-G7_ISO_200_4fmt_3x2.RW2
+rw2/Panasonic/DMC-G7/DMC-G7_ISO_200_4fmt_4x3_GBRG.RW2
+rw2/Panasonic/DMC-G70/DMC-G70_ISO_100_4fmt_4592x3448.RW2
+rw2/Panasonic/DMC-G8/DMC-G8_ISO_100_4fmt_3x2.RW2
+rw2/Panasonic/DMC-G80/DMC-G80_ISO_200_4fmt_1x1.RW2
+rw2/Panasonic/DMC-G81/DMC-G81_ISO_400_4fmt_1x1.RW2
+rw2/Panasonic/DMC-G85/DMC-G85_ISO_320_4fmt_16x9.RW2
+rw2/Panasonic/DMC-GF1/DMC-GF1_ISO_100_Panasonic RAW 1_2992x2992.RW2
+rw2/Panasonic/DMC-GF1/DMC-GF1_ISO_100_Panasonic RAW 1_4000x2248.RW2
+rw2/Panasonic/DMC-GF1/DMC-GF1_ISO_100_Panasonic RAW 1_4000x2672.RW2
+rw2/Panasonic/DMC-GF1/DMC-GF1_ISO_100_Panasonic RAW 1_4000x3000.RW2
+rw2/Panasonic/DMC-GF2/DMC-GF2_ISO_100_Panasonic RAW 1_2992x2992.RW2
+rw2/Panasonic/DMC-GF2/DMC-GF2_ISO_100_Panasonic RAW 1_4000x2248.RW2
+rw2/Panasonic/DMC-GF2/DMC-GF2_ISO_100_Panasonic RAW 1_4000x2672.RW2
+rw2/Panasonic/DMC-GF2/DMC-GF2_ISO_100_Panasonic RAW 1_4000x3000.RW2
+rw2/Panasonic/DMC-GF6/DMC-GF6_ISO_160_Panasonic RAW 1_3424x3424.RW2
+rw2/Panasonic/DMC-GF6/DMC-GF6_ISO_160_Panasonic RAW 1_4592x2584.RW2
+rw2/Panasonic/DMC-GF6/DMC-GF6_ISO_160_Panasonic RAW 1_4592x3064.RW2
+rw2/Panasonic/DMC-GF6/DMC-GF6_ISO_160_Panasonic RAW 1_4592x3448.RW2
+rw2/Panasonic/DMC-GF7/DMC-GF7_ISO_200_Panasonic RAW 1_3424x3424.RW2
+rw2/Panasonic/DMC-GF7/DMC-GF7_ISO_200_Panasonic RAW 1_4592x2584.RW2
+rw2/Panasonic/DMC-GF7/DMC-GF7_ISO_200_Panasonic RAW 1_4592x3064.RW2
+rw2/Panasonic/DMC-GF7/DMC-GF7_ISO_200_Panasonic RAW 1_4592x3448.RW2
+rw2/Panasonic/DMC-GF8/DMC-GF8_ISO_200_4fmt_3424x3424.RW2
+rw2/Panasonic/DMC-GF8/DMC-GF8_ISO_200_4fmt_4592x2584.RW2
+rw2/Panasonic/DMC-GF8/DMC-GF8_ISO_200_4fmt_4592x3064.RW2
+rw2/Panasonic/DMC-GF8/DMC-GF8_ISO_200_4fmt_4592x3448.RW2
+rw2/Panasonic/DMC-GH1/DMC-GH1_ISO_100_Panasonic RAW 1_2992x2992.RW2
+rw2/Panasonic/DMC-GH1/DMC-GH1_ISO_100_Panasonic RAW 1_4000x3000.RW2
+rw2/Panasonic/DMC-GH1/DMC-GH1_ISO_100_Panasonic RAW 1_4128x2752.RW2
+rw2/Panasonic/DMC-GH1/DMC-GH1_ISO_100_Panasonic RAW 1_4352x2448.RW2
+rw2/Panasonic/DMC-GH2/DMC-GH2_ISO_160_Panasonic RAW 1_4608x3456.RW2
+rw2/Panasonic/DMC-GH3/DMC-GH3_ISO_400_Panasonic RAW 1_3456x3456.RW2
+rw2/Panasonic/DMC-GH3/DMC-GH3_ISO_400_Panasonic RAW 1_4608x2592.RW2
+rw2/Panasonic/DMC-GH3/DMC-GH3_ISO_400_Panasonic RAW 1_4608x3072.RW2
+rw2/Panasonic/DMC-GH3/DMC-GH3_ISO_400_Panasonic RAW 1_4608x3456.RW2
+rw2/Panasonic/DMC-GH4/DMC-GH4_ISO_400_Panasonic RAW 1_3456x3456.RW2
+rw2/Panasonic/DMC-GH4/DMC-GH4_ISO_400_Panasonic RAW 1_4608x2592.RW2
+rw2/Panasonic/DMC-GH4/DMC-GH4_ISO_400_Panasonic RAW 1_4608x3072.RW2
+rw2/Panasonic/DMC-GH4/DMC-GH4_ISO_400_Panasonic RAW 1_4608x3456.RW2
+rw2/Panasonic/DMC-GM1/DMC-GM1_ISO_200_4fmt_3424x3424.RW2
+rw2/Panasonic/DMC-GM1/DMC-GM1_ISO_200_4fmt_4592x2584.RW2
+rw2/Panasonic/DMC-GM1/DMC-GM1_ISO_200_4fmt_4592x3064.RW2
+rw2/Panasonic/DMC-GM1/DMC-GM1_ISO_200_4fmt_4592x3448.RW2
+rw2/Panasonic/DMC-GM1S/DMC-GM1S_ISO_100_16x9.RW2
+rw2/Panasonic/DMC-GM1S/DMC-GM1S_ISO_100_1x1.RW2
+rw2/Panasonic/DMC-GM1S/DMC-GM1S_ISO_100_3x2.RW2
+rw2/Panasonic/DMC-GM1S/DMC-GM1S_ISO_100_4x3.RW2
+rw2/Panasonic/DMC-GM5/DMC-GM5_ISO_400_Panasonic RAW 1_3424x3424.RW2
+rw2/Panasonic/DMC-GM5/DMC-GM5_ISO_400_Panasonic RAW 1_4592x2584.RW2
+rw2/Panasonic/DMC-GM5/DMC-GM5_ISO_400_Panasonic RAW 1_4592x3064.RW2
+rw2/Panasonic/DMC-GM5/DMC-GM5_ISO_400_Panasonic RAW 1_4592x3448.RW2
+rw2/Panasonic/DMC-GX1/DMC-GX1_ISO_320_Panasonic RAW 1_4576x3056.RW2
+rw2/Panasonic/DMC-GX7MK2/DMC-GX7MK2_ISO_2500_4fmt_3x2.RW2
+rw2/Panasonic/DMC-GX8/DMC-GX8_ISO_200_4fmt_1x1.RW2
+rw2/Panasonic/DMC-GX80/DMC-GX80_ISO_200_4fmt_1x1.RW2
+rw2/Panasonic/DMC-GX85/DMC-GX85_ISO_200_4fmt_16x9.RW2
+rw2/Panasonic/DMC-LX10/DMC-LX10_ISO_160_1x1.RW2
+rw2/Panasonic/DMC-LX100/DMC-LX100_ISO_500_Panasonic RAW 1_3088x3088.RW2
+rw2/Panasonic/DMC-LX100/DMC-LX100_ISO_500_Panasonic RAW 1_4112x3088.RW2
+rw2/Panasonic/DMC-LX100/DMC-LX100_ISO_500_Panasonic RAW 1_4272x2856.RW2
+rw2/Panasonic/DMC-LX100/DMC-LX100_ISO_500_Panasonic RAW 1_4480x2520.RW2
+rw2/Panasonic/DMC-LX15/DMC-LX15_ISO_125_4fmt_4x3.RW2
+rw2/Panasonic/DMC-LX7/DMC-LX7_ISO_100_Panasonic RAW 1_2736x2736.RW2
+rw2/Panasonic/DMC-LX7/DMC-LX7_ISO_100_Panasonic RAW 1_3648x2736.RW2
+rw2/Panasonic/DMC-LX7/DMC-LX7_ISO_100_Panasonic RAW 1_3776x2520.RW2
+rw2/Panasonic/DMC-LX7/DMC-LX7_ISO_100_Panasonic RAW 1_3968x2232.RW2
+rw2/Panasonic/DMC-TX1/DMC-TX1_ISO_125_4fmt_16x9.RW2
+rw2/Panasonic/DMC-TZ100/DMC-TZ100_ISO_640_4fmt_16x9.RW2
+rw2/Panasonic/DMC-TZ101/DMC-TZ101_ISO_125_4fmt_5472x3648.RW2
+rw2/Panasonic/DMC-TZ110/DMC-TZ110_ISO_200_4fmt_16x9.RW2
+rw2/Panasonic/DMC-TZ60/DMC-TZ60_ISO_200_Panasonic RAW 1_4896x3672.RW2
+rw2/Panasonic/DMC-TZ61/DMC-TZ61_ISO_400_Panasonic RAW 1_3672x3672.RW2
+rw2/Panasonic/DMC-TZ61/DMC-TZ61_ISO_400_Panasonic RAW 1_4896x2754.RW2
+rw2/Panasonic/DMC-TZ61/DMC-TZ61_ISO_400_Panasonic RAW 1_4896x3264.RW2
+rw2/Panasonic/DMC-TZ61/DMC-TZ61_ISO_400_Panasonic RAW 1_4896x3672.RW2
+rw2/Panasonic/DMC-TZ70/DMC-TZ70_ISO_80_Panasonic RAW 1_2992x2992.RW2
+rw2/Panasonic/DMC-TZ70/DMC-TZ70_ISO_80_Panasonic RAW 1_4000x2248.RW2
+rw2/Panasonic/DMC-TZ70/DMC-TZ70_ISO_80_Panasonic RAW 1_4000x2672.RW2
+rw2/Panasonic/DMC-TZ70/DMC-TZ70_ISO_80_Panasonic RAW 1_4000x3000.RW2
+rw2/Panasonic/DMC-TZ80/DMC-TZ80_ISO_1600_4fmt_4x3.RW2
+rw2/Panasonic/DMC-TZ81/DMC-TZ81_ISO_80_4fmt_4x3.RW2
+rw2/Panasonic/DMC-ZS100/DMC-ZS100_ISO_125_4fmt_4x3.RW2
+rw2/Panasonic/DMC-ZS40/DMC-ZS40_ISO_100_Panasonic RAW 1_4896x3672.RW2
+rw2/Panasonic/DMC-ZS60/DMC-ZS60_ISO_400_Panasonic RAW 1_4896x3672.RW2
+rwl/Leica/C Typ 112/C Typ 112_ISO_640_4fmt_4x3.RWL
+rwl/Leica/C Typ 112/C Typ 112_ISO_80_4fmt_3x2.RWL
+rwl/Leica/C-Lux/C-Lux_ISO_125_4fmt_5472x3648.RWL
+rwl/Leica/D-LUX 4/D-LUX 4_ISO_80_4fmt_3x2.RWL
+rwl/Leica/D-LUX 5/D-LUX 5_ISO_80_4fmt_16x9.RWL
+rwl/Leica/D-LUX 5/D-LUX 5_ISO_80_4fmt_1x1.RWL
+rwl/Leica/D-LUX 5/D-LUX 5_ISO_80_4fmt_3x2.RWL
+rwl/Leica/D-LUX 5/D-LUX 5_ISO_80_4fmt_4x3.RWL
+rwl/Leica/D-LUX 6/D-LUX 6_ISO_250_4fmt_16x9.RWL
+rwl/Leica/D-LUX 7/D-Lux 7_ISO_200_4fmt_4x3.RWL
+rwl/Leica/D-LUX Typ 109/D-LUX Typ 109_ISO_500_4fmt_16x9.RWL
+rwl/Leica/D-LUX Typ 109/D-LUX Typ 109_ISO_500_4fmt_3x2.RWL
+rwl/Leica/D-LUX Typ 109/D-LUX Typ 109_ISO_640_4fmt_1x1.RWL
+rwl/Leica/D-LUX Typ 109/D-LUX Typ 109_ISO_640_4fmt_4x3.RWL
+rwl/Leica/V-LUX 4/V-LUX 4_ISO_100_4fmt_4000x3000.RWL
+rwl/Leica/V-LUX 5/V-Lux 5_ISO_125_4fmt_5472x3648.RWL
+rwl/Leica/V-LUX Typ 114/V-LUX Typ 114_ISO_125_4fmt_16x9.RWL
+rwl/Leica/V-LUX Typ 114/V-LUX Typ 114_ISO_125_4fmt_1x1.RWL
+rwl/Leica/V-LUX Typ 114/V-LUX Typ 114_ISO_125_4fmt_3x2.RWL
+rwl/Leica/V-LUX Typ 114/V-LUX Typ 114_ISO_125_4fmt_4x3.RWL
+sr2/Sony/DSC-R1/DSC-R1_ISO_160_14bits_Uncompressed.SR2
+srf/Sony/DSC-F828/DSC-F828_ISO_64_14 14 14bits_Uncompressed.SRF
+srw/Samsung/EK-GN120/EK-GN120_ISO_100_Samsung SRW Compressed.srw
+srw/Samsung/EX1/EX1_ISO_80_Packed RAW.SRW
+srw/Samsung/NX mini/NX mini_ISO_1000_Samsung SRW Compressed 2.SRW
+srw/Samsung/NX1/NX1_ISO_400_PackBits.SRW
+srw/Samsung/NX10/Samsung_NX10.SRW
+srw/Samsung/NX1000/NX1000_ISO_400_Samsung SRW Compressed.SRW
+srw/Samsung/NX11/Samsung_NX11.SRW
+srw/Samsung/NX1100/NX1100_ISO_200_Samsung SRW Compressed.SRW
+srw/Samsung/NX20/NX20_ISO_200_Samsung SRW Compressed.SRW
+srw/Samsung/NX200/NX200_ISO_200_Samsung SRW Compressed.SRW
+srw/Samsung/NX2000/NX2000_ISO_320_Samsung SRW Compressed.SRW
+srw/Samsung/NX210/NX210_ISO_100_Samsung SRW Compressed.SRW
+srw/Samsung/NX30/NX30_ISO_800_Samsung SRW Compressed.SRW
+srw/Samsung/NX300/NX300_ISO_100_Samsung SRW Compressed.SRW
+srw/Samsung/NX3000/NX3000_ISO_100_Samsung SRW Compressed 2.SRW
+srw/Samsung/NX3300/NX3300_12bits.SRW
+srw/Samsung/NX5/Samsung_NX5.SRW
+srw/Samsung/NX500/NX500_ISO_100_12bits_normal_compression.SRW
+srw/Samsung/NX500/NX500_ISO_100_14bits_normal_compression.SRW
+srw/Samsung/WB2000/WB2000_ISO_80_Packed RAW.SRW
+sti/Sinar/Sinarback eVolution 75/Sinarback eVolution 75_4x3_16bit.sti
+tif/Canon/EOS-1D/Canon EOS-1D_ISO_200.TIF
+tif/Canon/EOS-1Ds/Canon EOS-1DS_ISO_100.TIF
+tif/Kodak/EOS DCS 3/EOS DCS 3.TIF
+tiff/Kodak/DCS520C/DCS520C.TIFF
+jpeg/testsuite/generated/quad-420-q100.jpg
+jpeg/testsuite/generated/quad-420-q30.jpg
+jpeg/testsuite/generated/quad-420-q75.jpg
+jpeg/testsuite/generated/quad-420-q95.jpg
+jpeg/testsuite/generated/quad-422-q100.jpg
+jpeg/testsuite/generated/quad-422-q30.jpg
+jpeg/testsuite/generated/quad-422-q75.jpg
+jpeg/testsuite/generated/quad-422-q95.jpg
+jpeg/testsuite/generated/quad-444-q100.jpg
+jpeg/testsuite/generated/quad-444-q30.jpg
+jpeg/testsuite/generated/quad-444-q75.jpg
+jpeg/testsuite/generated/quad-444-q95.jpg
+jpeg/testsuite/generated/quad-arithmetic.jpg
+jpeg/testsuite/generated/quad-baseline.jpg
+jpeg/testsuite/generated/quad-gray-from-pgm.jpg
+jpeg/testsuite/generated/quad-grayscale.jpg
+jpeg/testsuite/generated/quad-lzw-source-cmyk.jpg
+jpeg/testsuite/generated/quad-optimized-huffman.jpg
+jpeg/testsuite/generated/quad-progressive-420.jpg
+jpeg/testsuite/generated/quad-progressive-444.jpg
+jpeg/testsuite/generated/quad-progressive.jpg
+jpeg/testsuite/generated/quad-restart-444.jpg
+jpeg/testsuite/generated/quad-restart-blocks-420.jpg
+jpeg/testsuite/generated/quad-restart-rows.jpg
+jpeg/testsuite/generated/quad-rgb-colorspace.jpg
+jpeg/testsuite/ijg/testimg.jpg
+jpeg/testsuite/ijg/testimgp.jpg
+jpeg/testsuite/ijg/testorig.jpg
+jpeg/testsuite/ijg/testprog.jpg
+jpeg/testsuite/libjpeg-turbo/monkey12.jpg
+jpeg/testsuite/libjpeg-turbo/testimgari.jpg
+jpeg/testsuite/libjpeg-turbo/testimgint.jpg
+jpeg/testsuite/libjpeg-turbo/testorig.jpg
+jpeg/wikimedia-large/(Albi) Musée Toulouse-Lautrec - Deux chevaux menés en main - Toulouse-Lautrec 1882.jpg
+jpeg/wikimedia-large/Abbotsford House Study Room.jpg
+jpeg/wikimedia-large/Altar of the Chair of Saint Peter 3.jpg
+jpeg/wikimedia-large/Autumn treetops over a residential district, Quebec City.jpg
+jpeg/wikimedia-large/Base de plein air de Sainte-Foy, Lacs Laberge 002.jpg
+jpeg/wikimedia-large/Basílica de San Pedro, Ciudad del Vaticano low light.jpg
+jpeg/wikimedia-large/Bruges City Hall Interior.jpg
+jpeg/wikimedia-large/Catedral da Sé, São Paulo, Brasil.jpg
+jpeg/wikimedia-large/Cavern in Arraial do Cabo.jpg
+jpeg/wikimedia-large/Church in snow near Universite Laval.jpg
+jpeg/wikimedia-large/Coleus scutellarioides (cultivars) - Jardin universitaire Roger-Van den Hende, Quebec 36.jpg
+jpeg/wikimedia-large/Constitution of the United States - DPLA - 9ca804144bd5965e992ae3528bc3c6a3 (page 1).jpg
+jpeg/wikimedia-large/Cour Marly, Musée du Louvre from Paris.jpg
+jpeg/wikimedia-large/Feuille E Monografie de la Cathedrale de Chartres - Atlas - Vitrail de la vie de Jesus Christ - Restored Version 74--2.jpg
+jpeg/wikimedia-large/Hasegawa Tohaku - Pine Trees (Shōrin-zu byōbu) - right hand screen.jpg
+jpeg/wikimedia-large/Hôtel Le Concorde Québec.jpg
+jpeg/wikimedia-large/Ipanema and Leblon as seen from Morro Dois Irmãos, with Lagoa and Cantagalo in the background, Rio de Janeiro, Brazil.jpg
+jpeg/wikimedia-large/Jacques-Cartier River rapids below the Montagne de la Sautauriski.jpg
+jpeg/wikimedia-large/Laocoön and his sons group.jpg
+jpeg/wikimedia-large/Moscow 2026-07-17 013.jpg
+jpeg/wikimedia-large/Moscow 2026-07-22 05.jpg
+jpeg/wikimedia-large/Parc de la Chute-Montmorency 001.jpg
+jpeg/wikimedia-large/Parc publique du Bois-de-Coulonge, Quebec ville, Canada.jpg
+jpeg/wikimedia-large/Paysage hauteurs des Orres (Hautes-Alpes) en mai 2021 (3).jpg
+jpeg/wikimedia-large/Raja Ravi Varma, Vasantika (oleographic print).jpg
+jpeg/wikimedia-large/Raphael, The Alba Madonna, c. 1510, NGA 26.jpg
+jpeg/wikimedia-large/Snow-covered Saint-Charles Cemetery 6.jpg
+jpeg/wikimedia-large/Triumph of St. Ignatius of Loyola, ceiling fresco by Andrea Pozzo.jpg
+jpeg/wikimedia-large/Vieux Limoilou, Quebec city, Canada snow.jpg
+jpeg/wikimedia-large/Wells Cathedral Nave.jpg
+jpeg/wikimedia-large/Église Saint-Charles-Borromée de Québec, Canada 01.jpg
+jpeg/wikimedia-large/Église Saint-Charles-Borromée de Québec.jpg
+tiff/libtiff-testsuite/generated/cramps-be-lzw.tif
+tiff/libtiff-testsuite/generated/cramps-bigtiff-deflate-pred2.tif
+tiff/libtiff-testsuite/generated/cramps-bigtiff-lzw-tile.tif
+tiff/libtiff-testsuite/generated/cramps-bigtiff-none.tif
+tiff/libtiff-testsuite/generated/cramps-deflate-pred2-strip.tif
+tiff/libtiff-testsuite/generated/cramps-deflate-pred2-tile.tif
+tiff/libtiff-testsuite/generated/cramps-deflate-strip.tif
+tiff/libtiff-testsuite/generated/cramps-le-deflate.tif
+tiff/libtiff-testsuite/generated/cramps-lzma-strip.tif
+tiff/libtiff-testsuite/generated/cramps-lzw-pred2-strip.tif
+tiff/libtiff-testsuite/generated/cramps-lzw-pred2-tile.tif
+tiff/libtiff-testsuite/generated/cramps-lzw-strip.tif
+tiff/libtiff-testsuite/generated/cramps-none-strip.tif
+tiff/libtiff-testsuite/generated/cramps-none-tile.tif
+tiff/libtiff-testsuite/generated/cramps-packbits-strip.tif
+tiff/libtiff-testsuite/generated/cramps-packbits-tile.tif
+tiff/libtiff-testsuite/generated/cramps-planar-separate-lzw.tif
+tiff/libtiff-testsuite/generated/cramps-rps1-lzw.tif
+tiff/libtiff-testsuite/generated/cramps-zstd-pred2.tif
+tiff/libtiff-testsuite/generated/cramps-zstd-strip.tif
+tiff/libtiff-testsuite/generated/depth16-deflate-pred2.tif
+tiff/libtiff-testsuite/generated/depth16-lzw-pred2-tile.tif
+tiff/libtiff-testsuite/generated/float-deflate-pred3.tif
+tiff/libtiff-testsuite/generated/jello-be-lzw.tif
+tiff/libtiff-testsuite/generated/jello-bigtiff-deflate-pred2.tif
+tiff/libtiff-testsuite/generated/jello-bigtiff-lzw-tile.tif
+tiff/libtiff-testsuite/generated/jello-bigtiff-none.tif
+tiff/libtiff-testsuite/generated/jello-deflate-pred2-strip.tif
+tiff/libtiff-testsuite/generated/jello-deflate-pred2-tile.tif
+tiff/libtiff-testsuite/generated/jello-deflate-strip.tif
+tiff/libtiff-testsuite/generated/jello-le-deflate.tif
+tiff/libtiff-testsuite/generated/jello-lzma-strip.tif
+tiff/libtiff-testsuite/generated/jello-lzw-pred2-strip.tif
+tiff/libtiff-testsuite/generated/jello-lzw-pred2-tile.tif
+tiff/libtiff-testsuite/generated/jello-lzw-strip.tif
+tiff/libtiff-testsuite/generated/jello-none-strip.tif
+tiff/libtiff-testsuite/generated/jello-none-tile.tif
+tiff/libtiff-testsuite/generated/jello-packbits-strip.tif
+tiff/libtiff-testsuite/generated/jello-packbits-tile.tif
+tiff/libtiff-testsuite/generated/jello-planar-separate-lzw.tif
+tiff/libtiff-testsuite/generated/jello-rps1-lzw.tif
+tiff/libtiff-testsuite/generated/jello-zstd-pred2.tif
+tiff/libtiff-testsuite/generated/jello-zstd-strip.tif
+tiff/libtiff-testsuite/generated/minisblack16-bigtiff.tif
+tiff/libtiff-testsuite/generated/multipage-3.tif
+tiff/libtiff-testsuite/generated/multipage-bigtiff.tif
+tiff/libtiff-testsuite/generated/oxford-be-lzw.tif
+tiff/libtiff-testsuite/generated/oxford-bigtiff-deflate-pred2.tif
+tiff/libtiff-testsuite/generated/oxford-bigtiff-lzw-tile.tif
+tiff/libtiff-testsuite/generated/oxford-bigtiff-none.tif
+tiff/libtiff-testsuite/generated/oxford-deflate-pred2-strip.tif
+tiff/libtiff-testsuite/generated/oxford-deflate-pred2-tile.tif
+tiff/libtiff-testsuite/generated/oxford-deflate-strip.tif
+tiff/libtiff-testsuite/generated/oxford-le-deflate.tif
+tiff/libtiff-testsuite/generated/oxford-lzma-strip.tif
+tiff/libtiff-testsuite/generated/oxford-lzw-pred2-strip.tif
+tiff/libtiff-testsuite/generated/oxford-lzw-pred2-tile.tif
+tiff/libtiff-testsuite/generated/oxford-lzw-strip.tif
+tiff/libtiff-testsuite/generated/oxford-none-strip.tif
+tiff/libtiff-testsuite/generated/oxford-none-tile.tif
+tiff/libtiff-testsuite/generated/oxford-packbits-strip.tif
+tiff/libtiff-testsuite/generated/oxford-packbits-tile.tif
+tiff/libtiff-testsuite/generated/oxford-planar-separate-lzw.tif
+tiff/libtiff-testsuite/generated/oxford-rps1-lzw.tif
+tiff/libtiff-testsuite/generated/oxford-zstd-pred2.tif
+tiff/libtiff-testsuite/generated/oxford-zstd-strip.tif
+tiff/libtiff-testsuite/generated/palette8-deflate.tif
+tiff/libtiff-testsuite/generated/palette8-tile.tif
+tiff/libtiff-testsuite/generated/quad-jpeg-strip.tif
+tiff/libtiff-testsuite/generated/quad-jpeg-tiled.tif
+tiff/libtiff-testsuite/generated/quad-lzw-be-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-bigtiff-deflate-pred2.tif
+tiff/libtiff-testsuite/generated/quad-lzw-bigtiff-lzw-tile.tif
+tiff/libtiff-testsuite/generated/quad-lzw-bigtiff-none.tif
+tiff/libtiff-testsuite/generated/quad-lzw-deflate-pred2-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-deflate-pred2-tile.tif
+tiff/libtiff-testsuite/generated/quad-lzw-deflate-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-le-deflate.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzma-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzw-pred2-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzw-pred2-tile.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzw-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-none-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-none-tile.tif
+tiff/libtiff-testsuite/generated/quad-lzw-packbits-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-packbits-tile.tif
+tiff/libtiff-testsuite/generated/quad-lzw-planar-separate-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-rps1-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-webp-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-zstd-pred2.tif
+tiff/libtiff-testsuite/generated/quad-lzw-zstd-strip.tif
+tiff/libtiff-testsuite/pics-3.8.0/caspian.tif
+tiff/libtiff-testsuite/pics-3.8.0/cramps-tile.tif
+tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-02.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-04.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-06.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-10.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-12.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-14.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-24.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-32.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-palette-02.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-palette-04.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-palette-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-palette-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-02.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-04.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-10.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-12.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-14.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-24.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-32.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-02.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-04.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-10.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-12.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-14.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-24.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-32.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-separated-contig-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-separated-contig-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-separated-planar-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-separated-planar-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/dscf0013.tif
+tiff/libtiff-testsuite/pics-3.8.0/fax2d.tif
+tiff/libtiff-testsuite/pics-3.8.0/g3test.tif
+tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/pics-3.8.0/jim___ah.tif
+tiff/libtiff-testsuite/pics-3.8.0/jim___cg.tif
+tiff/libtiff-testsuite/pics-3.8.0/jim___dg.tif
+tiff/libtiff-testsuite/pics-3.8.0/jim___gg.tif
+tiff/libtiff-testsuite/pics-3.8.0/ladoga.tif
+tiff/libtiff-testsuite/pics-3.8.0/off_l16.tif
+tiff/libtiff-testsuite/pics-3.8.0/off_luv24.tif
+tiff/libtiff-testsuite/pics-3.8.0/off_luv32.tif
+tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/pics-3.8.0/pc260001.tif
+tiff/libtiff-testsuite/pics-3.8.0/quad-jpeg.tif
+tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/pics-3.8.0/quad-tile.tif
+tiff/libtiff-testsuite/pics-3.8.0/smallliz.tif
+tiff/libtiff-testsuite/pics-3.8.0/strike.tif
+tiff/libtiff-testsuite/pics-3.8.0/text.tif
+tiff/libtiff-testsuite/pics-3.8.0/ycbcr-cat.tif
+tiff/libtiff-testsuite/pics-3.8.0/zackthecat.tif
+tiff/libtiff-testsuite/test-images-corpus/complex-big-endian.tif
+tiff/libtiff-testsuite/test-images-corpus/external-overview.tif
+tiff/libtiff-testsuite/test-images-corpus/orientation-alpha.tif
+tiff/libtiff-testsuite/test-images-corpus/packed-fax.tif
+tiff/libtiff-testsuite/test-images-corpus/pyramid-mask.tif
+tiff/libtiff-testsuite/test-images/32bpp-None-jpeg.tiff
+tiff/libtiff-testsuite/test-images/32bpp-None.tiff
+tiff/libtiff-testsuite/test-images/custom_dir_EXIF_GPS.tiff
+tiff/libtiff-testsuite/test-images/deflate-last-strip-extra-data.tiff
+tiff/libtiff-testsuite/test-images/logluv-3c-16b.tiff
+tiff/libtiff-testsuite/test-images/lzw-single-strip.tiff
+tiff/libtiff-testsuite/test-images/minisblack-1c-16b.tiff
+tiff/libtiff-testsuite/test-images/minisblack-1c-8b.tiff
+tiff/libtiff-testsuite/test-images/minisblack-2c-8b-alpha.tiff
+tiff/libtiff-testsuite/test-images/miniswhite-1c-1b.tiff
+tiff/libtiff-testsuite/test-images/ojpeg_chewey_subsamp21_multi_strip.tiff
+tiff/libtiff-testsuite/test-images/ojpeg_separate_planes_missing_sos.tiff
+tiff/libtiff-testsuite/test-images/ojpeg_single_strip_no_rowsperstrip.tiff
+tiff/libtiff-testsuite/test-images/ojpeg_zackthecat_subsamp22_single_strip.tiff
+tiff/libtiff-testsuite/test-images/palette-1c-1b.tiff
+tiff/libtiff-testsuite/test-images/palette-1c-4b.tiff
+tiff/libtiff-testsuite/test-images/palette-1c-8b.tiff
+tiff/libtiff-testsuite/test-images/quad-lzw-compat.tiff
+tiff/libtiff-testsuite/test-images/quad-tile.jpg.tiff
+tiff/libtiff-testsuite/test-images/rgb-3c-16b.tiff
+tiff/libtiff-testsuite/test-images/rgb-3c-8b.tiff
+tiff/libtiff-testsuite/test-images/test_float64_predictor2_be_lzw.tif
+tiff/libtiff-testsuite/test-images/test_float64_predictor2_le_lzw.tif
+tiff/libtiff-testsuite/test-images/test_ifd_loop_subifd.tif
+tiff/libtiff-testsuite/test-images/test_ifd_loop_to_first.tif
+tiff/libtiff-testsuite/test-images/test_ifd_loop_to_self.tif
+tiff/libtiff-testsuite/test-images/test_two_ifds.tif
+tiff/libtiff-testsuite/test-images/testfax3_bug54_1dnoEOL.tif
+tiff/libtiff-testsuite/test-images/testfax3_bug_513.tiff
+tiff/libtiff-testsuite/test-images/testfax4.tiff
+tiff/libtiff-testsuite/test-images/tiff_with_subifd_chain.tif
+tiff/libtiff-testsuite/test-images/webp_lossless_rgba_alpha_fully_opaque.tif

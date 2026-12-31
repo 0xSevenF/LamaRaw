@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Compare the LamaRaw camera database with RawSpeed cameras.xml.
+// cameras.xml is CC-BY-SA 3.0. Read at runtime only; never written back.
+namespace lamaraw_dev
+
+priv fn xml_attr(tag: str, name: str) -> str {
+    let key = "$name=\""
+    let at = tag.find(key) catch { _ => tag.len() }
+    if at >= tag.len() { return "" }
+    let start = at + key.len()
+    let end = start
+    while end < tag.len() && tag.byte(end) != 34u8 { end = end + 1u64 }
+    tag[start..end].clone()
+}
+
+pub fn cmd_crosscheck(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError, std.Malformed } {
+    if args.len() < 1u64 {
+        std.sys.Stdio.eprintln("usage: lamaraw-dev crosscheck-rawspeed CAMERAS_XML")
+        return 2u8
+    }
+    let xml_path = args[0u64]
+    if !std.sys.Fs.exists(xml_path)? {
+        std.sys.Stdio.eprintln("cameras.xml not found: $xml_path")
+        return 2u8
+    }
+    let src = arg_value_or(args, "--src", src_dir())
+    let limit = match arg_value(args, "--limit") {
+        .Some(s) => std.num.parse_u64(s) catch { _ => 40u64 },
+        .None => 40u64,
+    }
+    let db = Map.new<str, str>()
+    let paths = list_toml(src)?
+    let db_count: u64 = 0u64
+    for path in paths {
+        let doc = parse_toml(std.sys.Fs.read_text(path)?) catch { _ => {
+            std.sys.Stdio.eprintln("toml parse failed $path")
+            return 1u8
+        } }
+        let make = toml_str(toml_get(doc.root.view_of(), "make") ?? .Str(""))
+        for cam in doc.cameras {
+            let model = toml_str(toml_get(cam.fields.view_of(), "model") ?? .Str(""))
+            db.insert(camera_key(make, model), "$make $model")
+            db_count = db_count + 1u64
+            match toml_get(cam.fields.view_of(), "aliases") {
+                .Some(.Arr(xs)) => {
+                    for x in xs {
+                        match x {
+                            .Table(t) => {
+                                let an = toml_str(toml_get(t.view_of(), "name") ?? .Str(""))
+                                let key = camera_key(make, an)
+                                if !db.contains(key) {
+                                    db.insert(key, "$make $model")
+                                }
+                            },
+                            _ => {},
+                        }
+                    }
+                },
+                _ => {},
+            }
+        }
+    }
+    let xml = std.sys.Fs.read_text(xml_path)?
+    let rs_count: u64 = 0u64
+    let matched: u64 = 0u64
+    let only_rs = Vec.new<str>()
+    let i: u64 = 0u64
+    while i < xml.len() {
+        let at = find_xml_camera(xml, i)
+        if at >= xml.len() { break }
+        let end = xml[at..].find(">") catch { _ => 0u64 }
+        let tag = xml[at..at + end + 1u64]
+        let make = xml_attr(tag, "make")
+        let model = xml_attr(tag, "model")
+        rs_count = rs_count + 1u64
+        let key = camera_key(make, model)
+        if db.contains(key) {
+            matched = matched + 1u64
+        } else {
+            only_rs.push("$make $model")
+        }
+        i = at + 7u64
+    }
+    std.sys.Stdio.write_out("RawSpeed cameras.xml cross-check (CC-BY-SA 3.0 data read at runtime only)
+")?
+    std.sys.Stdio.write_out("RawSpeed cameras: $rs_count
+")?
+    std.sys.Stdio.write_out("LamaRaw cameras: $db_count
+")?
+    std.sys.Stdio.write_out("matched by make/model or alias: $matched
+")?
+    std.sys.Stdio.write_out("only in RawSpeed: ${only_rs.len()}
+")?
+    let shown: u64 = 0u64
+    for name in only_rs {
+        if shown >= limit { break }
+        std.sys.Stdio.write_out("  $name
+")?
+        shown = shown + 1u64
+    }
+    0u8
+}
+
+priv fn find_xml_camera(xml: str, start: u64) -> u64 {
+    let needle = "<Camera"
+    let i = start
+    while i + needle.len() <= xml.len() {
+        if xml[i..i + needle.len()] == needle {
+            return i
+        }
+        i = i + 1u64
+    }
+    xml.len()
+}

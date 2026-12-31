@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Memory-mapped RAW input. Sniff a short prefix before mapping the whole file.
+namespace lamaraw.map
+
+/// Bytes mapped for a format sniff. Long enough for TIFF/RAF/CR3 magic.
+pub const SNIFF_LEN: u64 = 16u64
+
+/// Reads a magic prefix without mapping a large unsupported file.
+pub fn sniff_prefix(path: str) -> std.ReadMap needs { std.os.Libc } fails { lamaraw.DecodeError } {
+    let prefix = try std.os.mmap_ro_prefix(path, SNIFF_LEN)
+    match prefix {
+        .Ok(m) => m,
+        .Err(_) => {
+            let whole = try std.os.mmap_ro(path)
+            match whole {
+                .Ok(m) => m,
+                .Err(_) => fail .Io { msg: "cannot map file" },
+            }
+        },
+    }
+}
+
+/// Maps a regular file read-only. Caller must `ReadMap.close`.
+pub fn map_file(path: str) -> std.ReadMap needs { std.os.Libc } fails { lamaraw.DecodeError } {
+    let mapped = try std.os.mmap_ro(path)
+    match mapped {
+        .Ok(m) => m,
+        .Err(_) => fail .Io { msg: "cannot map file" },
+    }
+}
+
+/// True when the prefix is a container LamaRaw currently refuses without a full map.
+pub fn prefix_unsupported(bytes: [u8]) -> bool {
+    if bytes.len() >= 8u64 {
+        // Fujifilm RAF
+        if bytes[0u64] == 0x46u8 && bytes[1u64] == 0x55u8 && bytes[2u64] == 0x4Au8 && bytes[3u64] == 0x49u8 && bytes[4u64] == 0x46u8 && bytes[5u64] == 0x49u8 && bytes[6u64] == 0x4Cu8 && bytes[7u64] == 0x4Du8 {
+            return true
+        }
+    }
+    if bytes.len() >= 8u64 {
+        // ISO BMFF / CR3: 'ftyp' at offset 4
+        if bytes[4u64] == 0x66u8 && bytes[5u64] == 0x74u8 && bytes[6u64] == 0x79u8 && bytes[7u64] == 0x70u8 {
+            return true
+        }
+    }
+    false
+}
+
+test "RAF and CR3 prefixes are rejected without claiming DNG" {
+    let raf: Vec<u8> = [0x46u8, 0x55u8, 0x4Au8, 0x49u8, 0x46u8, 0x49u8, 0x4Cu8, 0x4Du8]
+    assert prefix_unsupported(raf.view_of())
+    let cr3: Vec<u8> = [0u8, 0u8, 0u8, 0x18u8, 0x66u8, 0x74u8, 0x79u8, 0x70u8]
+    assert prefix_unsupported(cr3.view_of())
+    let tiff: Vec<u8> = [0x49u8, 0x49u8, 0x2Au8, 0x00u8, 0x08u8, 0x00u8, 0x00u8, 0x00u8]
+    assert !prefix_unsupported(tiff.view_of())
+}

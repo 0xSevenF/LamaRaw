@@ -1,0 +1,4318 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Sony"
+
+[[camera]]
+model = "5mp"
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2532, 1902]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 9631728, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-9631728"
+raw_width = 2532
+raw_height = 1902
+cfa = "GRBG"
+cfa_origin = "libraw"
+crop = [0, 0, 2532, 1902]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "DSC-F828"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-F828", origin = "libraw" },
+]
+matrix = [7924, -1910, -777, -8226, 15459, 2998, -1517, 2199, 6818, -7242, 11401, 3481]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-F828", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-HX9"
+supported = false
+supported_origin = "libraw"
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+matrix = [13076, -5686, -1481, -4027, 12851, 1251, -167, 725, 4937]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-HX9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-HX95"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-HX95", origin = "libraw" },
+]
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+white = 16300
+white_origin = "rawmakase"
+matrix = [13076, -5686, -1481, -4027, 12851, 1251, -167, 725, 4937]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSC-HX95", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-HX99"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-HX99", origin = "libraw" },
+]
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+white = 16300
+white_origin = "rawmakase"
+matrix = [13076, -5686, -1481, -4027, 12851, 1251, -167, 725, 4937]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSC-HX99", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-R1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-R1", origin = "libraw" },
+]
+crop = [0, 0, 3925, 2608]
+crop_origin = "rawmakase"
+matrix = [8512, -2641, -694, -8041, 15670, 2526, -1820, 2117, 7414]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-R1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSC-R1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3984x2608"
+dng = false
+raw_width = 3984
+raw_height = 2608
+visible = [0, 0, 3925, 2608]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX0"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX0", origin = "libraw" },
+]
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+white = 16300
+white_origin = "rawmakase"
+matrix = [9396, -3507, -843, -2497, 11111, 1572, -343, 1355, 5089]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-RX0", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSC-RX0", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX0 II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX0 II", origin = "libraw" },
+]
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+matrix = [9396, -3507, -843, -2497, 11111, 1572, -343, 1355, 5089]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX0M2"
+supported = true
+supported_origin = "rawmakase"
+white = 16300
+white_origin = "rawmakase"
+matrix = [9396, -3507, -843, -2497, 11111, 1572, -343, 1355, 5089]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSC-RX0M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX1", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6018, 4024]
+crop_origin = "rawmakase"
+matrix = [6344, -1612, -462, -4863, 12477, 2681, -865, 1786, 6899]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-RX1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSC-RX1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6018, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX10", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [6679, -1825, -745, -5047, 13256, 1953, -1580, 2422, 5183]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-RX10", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSC-RX10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX10 II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX10 II", origin = "libraw" },
+]
+matrix = [6679, -1825, -745, -5047, 13256, 1953, -1580, 2422, 5183]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX10 III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX10 III", origin = "libraw" },
+]
+matrix = [6679, -1825, -745, -5047, 13256, 1953, -1580, 2422, 5183]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX10 IV"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX10 IV", origin = "libraw" },
+]
+matrix = [6679, -1825, -745, -5047, 13256, 1953, -1580, 2422, 5183]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX100", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [8651, -2754, -1057, -3464, 12207, 1373, -568, 1398, 4434]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-RX100", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSC-RX100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX100 II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX100 II", origin = "libraw" },
+]
+matrix = [8651, -2754, -1057, -3464, 12207, 1373, -568, 1398, 4434]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX100 III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX100 III", origin = "libraw" },
+]
+matrix = [8651, -2754, -1057, -3464, 12207, 1373, -568, 1398, 4434]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX100 IV"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX100 IV", origin = "libraw" },
+]
+matrix = [8651, -2754, -1057, -3464, 12207, 1373, -568, 1398, 4434]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX100 V"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX100 V", origin = "libraw" },
+]
+matrix = [8651, -2754, -1057, -3464, 12207, 1373, -568, 1398, 4434]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX100 VA"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX100 VA", origin = "libraw" },
+]
+matrix = [8651, -2754, -1057, -3464, 12207, 1373, -568, 1398, 4434]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX100 VI"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX100 VI", origin = "libraw" },
+]
+matrix = [8651, -2754, -1057, -3464, 12207, 1373, -568, 1398, 4434]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX100 VII"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX100 VII", origin = "libraw" },
+]
+matrix = [8651, -2754, -1057, -3464, 12207, 1373, -568, 1398, 4434]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX100M"
+supported = false
+supported_origin = "libraw"
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+matrix = [6596, -2079, -562, -4782, 13016, 1933, -970, 1581, 5181]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-RX100M", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX100M2"
+supported = true
+supported_origin = "rawmakase"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [6596, -2079, -562, -4782, 13016, 1933, -970, 1581, 5181]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSC-RX100M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX100M3"
+supported = true
+supported_origin = "rawmakase"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [6596, -2079, -562, -4782, 13016, 1933, -970, 1581, 5181]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSC-RX100M3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX100M4"
+supported = true
+supported_origin = "rawmakase"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [6596, -2079, -562, -4782, 13016, 1933, -970, 1581, 5181]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSC-RX100M4", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX100M5"
+supported = true
+supported_origin = "rawmakase"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [6596, -2079, -562, -4782, 13016, 1933, -970, 1581, 5181]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSC-RX100M5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX100M5A"
+supported = false
+supported_origin = "libraw"
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [11176, -4700, -965, -4004, 12184, 2032, -763, 1726, 5876]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-RX100M5A", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSC-RX100M5A", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX100M6"
+supported = false
+supported_origin = "libraw"
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [7325, -2321, -596, -3494, 11674, 2055, -668, 1562, 5031]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-RX100M6", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSC-RX100M6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX100M7"
+supported = false
+supported_origin = "libraw"
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [10315, -4390, -937, -4859, 12734, 2365, -734, 1537, 5997]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-RX100M7", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSC-RX100M7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX100M7A"
+supported = true
+supported_origin = "rawmakase"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [10315, -4390, -937, -4859, 12734, 2365, -734, 1537, 5997]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX10M2"
+supported = true
+supported_origin = "rawmakase"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [6679, -1825, -745, -5047, 13256, 1953, -1580, 2422, 5183]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSC-RX10M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX10M3"
+supported = true
+supported_origin = "rawmakase"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [6679, -1825, -745, -5047, 13256, 1953, -1580, 2422, 5183]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSC-RX10M3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX10M4"
+supported = false
+supported_origin = "libraw"
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [7699, -2566, -629, -2967, 11270, 1928, -378, 1286, 4807]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-RX10M4", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSC-RX10M4", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX1R"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX1R", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6018, 4024]
+crop_origin = "rawmakase"
+matrix = [6344, -1612, -462, -4863, 12477, 2681, -865, 1786, 6899]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-RX1R", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSC-RX1R", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6018, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX1R II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-RX1R II", origin = "libraw" },
+]
+matrix = [6344, -1612, -462, -4863, 12477, 2681, -865, 1786, 6899]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSC-RX1RM2"
+supported = false
+supported_origin = "libraw"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 7968, 5320]
+crop_origin = "rawmakase"
+matrix = [6629, -1900, -483, -4618, 12349, 2550, -622, 1381, 6514]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-RX1RM2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSC-RX1RM2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8000x5320"
+dng = false
+raw_width = 8000
+raw_height = 5320
+visible = [0, 0, 7968, 5320]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-RX1RM3"
+supported = true
+supported_origin = "rawmakase"
+crop = [0, 0, 9568, 6376]
+crop_origin = "rawmakase"
+matrix = [9034, -3490, -777, -4004, 11841, 2448, -484, 1352, 5552]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-9600x6376"
+dng = false
+raw_width = 9600
+raw_height = 6376
+visible = [0, 0, 9568, 6376]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSC-V3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSC-V3", origin = "libraw" },
+]
+matrix = [7511, -2571, -692, -7894, 15088, 3060, -948, 1111, 8128]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSC-V3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A"
+supported = false
+supported_origin = "libraw"
+matrix = [5209, -1072, -397, -8845, 16120, 2919, -1618, 1803, 8654]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A100", origin = "libraw" },
+]
+white = 4075
+white_origin = "libraw"
+crop = [0, 0, 3881, 2607]
+crop_origin = "rawmakase"
+matrix = [9437, -2812, -774, -8405, 16215, 2291, -709, 596, 7181]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A100", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSLR-A100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3881x2608"
+dng = false
+raw_width = 3881
+raw_height = 2608
+visible = [0, 0, 3881, 2607]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSLR-A2"
+supported = false
+supported_origin = "libraw"
+matrix = [9847, -3091, -928, -8485, 16345, 2225, -715, 595, 7103]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A200", origin = "libraw" },
+]
+matrix = [9847, -3091, -929, -8485, 16346, 2225, -714, 595, 7103]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSLR-A200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A230"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A230", origin = "libraw" },
+]
+matrix = [9847, -3091, -929, -8485, 16346, 2225, -714, 595, 7103]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSLR-A230", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A290"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A290", origin = "libraw" },
+]
+matrix = [6038, -1484, -579, -9145, 16746, 2512, -875, 746, 7218]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A290", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSLR-A290", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A3"
+supported = false
+supported_origin = "libraw"
+matrix = [6038, -1484, -579, -9145, 16746, 2512, -875, 746, 7218]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A300"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A300", origin = "libraw" },
+]
+matrix = [9847, -3091, -929, -8485, 16346, 2225, -714, 595, 7103]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A300", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSLR-A300", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A330"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A330", origin = "libraw" },
+]
+matrix = [9847, -3091, -929, -8485, 16346, 2225, -714, 595, 7103]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A330", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSLR-A330", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A350"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A350", origin = "libraw" },
+]
+crop = [0, 0, 4600, 3068]
+crop_origin = "rawmakase"
+matrix = [6038, -1484, -579, -9145, 16746, 2512, -875, 746, 7218]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSLR-A350", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4600x3072"
+dng = false
+raw_width = 4600
+raw_height = 3072
+visible = [0, 0, 4600, 3068]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSLR-A380"
+aliases = [
+  { name = "DSLR-A390", origin = "rawmakase" },
+]
+matrix = [6038, -1484, -579, -9145, 16746, 2512, -875, 746, 7218]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSLR-A380", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A380 / A390"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A380 / A390", origin = "libraw" },
+]
+matrix = [6038, -1484, -579, -9145, 16746, 2512, -875, 746, 7218]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A450"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A450", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+matrix = [4950, -580, -103, -5228, 12542, 3029, -709, 1435, 7371]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A450", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSLR-A450", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSLR-A5"
+supported = false
+supported_origin = "libraw"
+white = 16596
+white_origin = "libraw"
+matrix = [4950, -580, -103, -5228, 12542, 3029, -709, 1435, 7371]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A500", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 4256, 2858]
+crop_origin = "rawmakase"
+matrix = [6046, -1127, -278, -5574, 13076, 2786, -691, 1419, 7625]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A500", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSLR-A500", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4288x2858"
+dng = false
+raw_width = 4288
+raw_height = 2858
+visible = [0, 0, 4256, 2858]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSLR-A550"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A550", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+matrix = [4950, -580, -103, -5228, 12542, 3029, -709, 1435, 7371]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSLR-A550", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSLR-A560"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A560", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+matrix = [4950, -580, -103, -5228, 12542, 3029, -709, 1435, 7371]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "DSLR-A560", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSLR-A580"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A580", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+matrix = [5932, -1492, -411, -4813, 12285, 2856, -741, 1524, 6739]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A580", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSLR-A580", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSLR-A700"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A700", origin = "libraw" },
+]
+crop = [0, 0, 4256, 2856]
+crop_origin = "rawmakase"
+matrix = [5775, -805, -359, -8573, 16294, 2391, -1943, 2342, 7249]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A700", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSLR-A700", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4288x2856"
+dng = false
+raw_width = 4288
+raw_height = 2856
+visible = [0, 0, 4256, 2856]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DSLR-A850"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A850", origin = "libraw" },
+]
+matrix = [5413, -1162, -365, -5665, 13098, 2866, -608, 1179, 8440]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A850", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSLR-A850", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DSLR-A900"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony DSLR-A900", origin = "libraw" },
+]
+matrix = [5209, -1072, -397, -8845, 16121, 2919, -1618, 1802, 8654]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DSLR-A900", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "DSLR-A900", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCA-68"
+supported = false
+supported_origin = "libraw"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4016]
+crop_origin = "rawmakase"
+matrix = [6435, -1903, -536, -4722, 12449, 2550, -663, 1363, 6517]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCA-68", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCA-68", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4016"
+dng = false
+raw_width = 6048
+raw_height = 4016
+visible = [0, 0, 6024, 4016]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCA-68 (A68)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCA-68 (A68)", origin = "libraw" },
+]
+matrix = [6435, -1903, -536, -4722, 12449, 2550, -663, 1363, 6517]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCA-77M2"
+supported = false
+supported_origin = "libraw"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [5991, -1732, -443, -4100, 11989, 2381, -704, 1467, 5992]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCA-77M2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCA-77M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCA-77M2 (A77-II)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCA-77M2 (A77-II)", origin = "libraw" },
+]
+matrix = [5991, -1732, -443, -4100, 11989, 2381, -704, 1467, 5992]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCA-99M2"
+supported = false
+supported_origin = "libraw"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 7968, 5320]
+crop_origin = "rawmakase"
+matrix = [6660, -1918, -471, -4613, 12398, 2485, -649, 1433, 6447]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCA-99M2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCA-99M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8000x5320"
+dng = false
+raw_width = 8000
+raw_height = 5320
+visible = [0, 0, 7968, 5320]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCA-99M2 (A99-II)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCA-99M2 (A99-II)", origin = "libraw" },
+]
+matrix = [6660, -1918, -471, -4613, 12398, 2485, -649, 1433, 6447]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-"
+supported = false
+supported_origin = "libraw"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-1"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 8660, 5784]
+crop_origin = "rawmakase"
+matrix = [8161, -2947, -739, -4811, 12668, 2389, -437, 1229, 6524]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8672x5784"
+dng = false
+raw_width = 8672
+raw_height = 5784
+visible = [0, 0, 8660, 5784]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-8704x6144"
+dng = false
+raw_width = 8704
+raw_height = 6144
+visible = [0, 0, 8660, 5784]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-1 (A1)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-1 (A1)", origin = "libraw" },
+]
+matrix = [8161, -2947, -739, -4811, 12668, 2389, -437, 1229, 6524]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-1M2"
+supported = true
+supported_origin = "rawmakase"
+crop = [0, 0, 8660, 5784]
+crop_origin = "rawmakase"
+matrix = [10058, -4074, -932, -4777, 12731, 2274, -544, 1282, 6102]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4608x3072"
+dng = false
+raw_width = 4608
+raw_height = 3072
+visible = [0, 0, 4332, 2892]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-5632x4096"
+dng = false
+raw_width = 5632
+raw_height = 4096
+visible = [0, 0, 5628, 3756]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-5664x3768"
+dng = false
+raw_width = 5664
+raw_height = 3768
+visible = [0, 0, 5636, 3768]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6144x4096"
+dng = false
+raw_width = 6144
+raw_height = 4096
+visible = [0, 0, 5636, 3768]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-8672x5784"
+dng = false
+raw_width = 8672
+raw_height = 5784
+visible = [0, 0, 8660, 5784]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-8704x6144"
+dng = false
+raw_width = 8704
+raw_height = 6144
+visible = [0, 0, 8660, 5784]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-3000"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "ILCE-3500", origin = "rawmakase" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5472, 3656]
+crop_origin = "rawmakase"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "ILCE-3000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3656"
+dng = false
+raw_width = 5504
+raw_height = 3656
+visible = [0, 0, 5472, 3656]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-3000 / 3500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-3000 / 3500", origin = "libraw" },
+]
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-5000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-5000", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5472, 3656]
+crop_origin = "rawmakase"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "ILCE-5000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3656"
+dng = false
+raw_width = 5504
+raw_height = 3656
+visible = [0, 0, 5472, 3656]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-5100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-5100", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "ILCE-5100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-6000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "ILCE-6001", origin = "rawmakase" },
+  { name = "Sony ILCE-6000", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "ILCE-6000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-6100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-6100", origin = "libraw" },
+]
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [7657, -2847, -607, -4083, 11966, 2389, -684, 1418, 5844]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-6100", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-6100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-6300"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-6300", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [5973, -1695, -419, -3826, 11797, 2293, -639, 1398, 5789]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-6300", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-6300", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-6400"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-6400", origin = "libraw" },
+]
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [7657, -2847, -607, -4083, 11966, 2389, -684, 1418, 5844]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-6400", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-6400", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-6400A"
+supported = true
+supported_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [7657, -2847, -607, -4083, 11966, 2389, -684, 1418, 5844]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-6500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-6500", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [5973, -1695, -419, -3826, 11797, 2293, -639, 1398, 5789]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-6500", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-6500", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-6600"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-6600", origin = "libraw" },
+]
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [7657, -2847, -607, -4083, 11966, 2389, -684, 1418, 5844]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-6600", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-6600", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-6700"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-6700", origin = "libraw" },
+]
+crop = [0, 0, 6240, 4168]
+crop_origin = "rawmakase"
+matrix = [6972, -2408, -600, -4330, 12101, 2515, -388, 1277, 5847]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-6700", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-6700", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6272x4168"
+dng = false
+raw_width = 6272
+raw_height = 4168
+visible = [0, 0, 6240, 4168]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6656x4608"
+dng = false
+raw_width = 6656
+raw_height = 4608
+visible = [0, 0, 6240, 4168]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7"
+supported = false
+supported_origin = "libraw"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [5271, -712, -347, -6153, 13653, 2763, -1601, 2366, 7242]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7 (A7)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7 (A7)", origin = "libraw" },
+]
+matrix = [5271, -712, -347, -6153, 13653, 2763, -1601, 2366, 7242]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7C"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [7374, -2389, -551, -5435, 13162, 2519, -1006, 1795, 6552]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7C", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7C", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7C (A7C)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7C (A7C)", origin = "libraw" },
+]
+matrix = [7374, -2389, -551, -5435, 13162, 2519, -1006, 1795, 6552]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7CM2"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 7028, 4688]
+crop_origin = "rawmakase"
+matrix = [7460, -2365, -588, -5687, 13442, 2474, -624, 1156, 6584]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7CM2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7CM2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4736x3132"
+dng = false
+raw_width = 4736
+raw_height = 3132
+visible = [0, 0, 4692, 3132]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7040x4688"
+dng = false
+raw_width = 7040
+raw_height = 4688
+visible = [0, 0, 7028, 4688]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7168x5120"
+dng = false
+raw_width = 7168
+raw_height = 5120
+visible = [0, 0, 7028, 4688]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7CM2 (A7C II)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7CM2 (A7C II)", origin = "libraw" },
+]
+matrix = [7460, -2365, -588, -5687, 13442, 2474, -624, 1156, 6584]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7CR"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 9566, 6374]
+crop_origin = "rawmakase"
+matrix = [8200, -2976, -719, -4296, 12053, 2532, -429, 1282, 5774]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7CR", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7CR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5120x3584"
+dng = false
+raw_width = 5120
+raw_height = 3584
+visible = [0, 0, 4776, 3180]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6656x4608"
+dng = false
+raw_width = 6656
+raw_height = 4608
+visible = [0, 0, 6272, 4180]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-9600x6376"
+dng = false
+raw_width = 9600
+raw_height = 6376
+visible = [0, 0, 9564, 6376]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-9728x6656"
+dng = false
+raw_width = 9728
+raw_height = 6656
+visible = [0, 0, 9566, 6374]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7CR (A7CR)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7CR (A7CR)", origin = "libraw" },
+]
+matrix = [8200, -2976, -719, -4296, 12053, 2532, -429, 1282, 5774]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7M2"
+supported = true
+supported_origin = "rawmakase"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [5271, -712, -347, -6153, 13653, 2763, -1601, 2366, 7242]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "ILCE-7M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3968x2648"
+dng = false
+raw_width = 3968
+raw_height = 2648
+visible = [0, 0, 3936, 2648]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7M2 (A7 II)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7M2 (A7 II)", origin = "libraw" },
+]
+matrix = [5271, -712, -347, -6153, 13653, 2763, -1601, 2366, 7242]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7M3"
+supported = false
+supported_origin = "libraw"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [7374, -2389, -551, -5435, 13162, 2519, -1006, 1795, 6552]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7M3", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7M3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3968x2648"
+dng = false
+raw_width = 3968
+raw_height = 2648
+visible = [0, 0, 3936, 2648]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7M3 (A7 III)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7M3 (A7 III)", origin = "libraw" },
+]
+matrix = [7374, -2389, -551, -5435, 13162, 2519, -1006, 1795, 6552]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7M4"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 7028, 4688]
+crop_origin = "rawmakase"
+matrix = [7460, -2365, -588, -5687, 13442, 2474, -624, 1156, 6584]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7M4", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7M4", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3584x2560"
+dng = false
+raw_width = 3584
+raw_height = 2560
+visible = [0, 0, 3516, 2344]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4736x3132"
+dng = false
+raw_width = 4736
+raw_height = 3132
+visible = [0, 0, 4692, 3132]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-5120x3584"
+dng = false
+raw_width = 5120
+raw_height = 3584
+visible = [0, 0, 4624, 3080]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7040x4688"
+dng = false
+raw_width = 7040
+raw_height = 4688
+visible = [0, 0, 7028, 4688]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7168x5120"
+dng = false
+raw_width = 7168
+raw_height = 5120
+visible = [0, 0, 7028, 4688]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7M4 (A7 IV)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7M4 (A7 IV)", origin = "libraw" },
+]
+matrix = [7460, -2365, -588, -5687, 13442, 2474, -624, 1156, 6584]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7M5"
+supported = true
+supported_origin = "rawmakase"
+white = 32800
+white_origin = "rawmakase"
+crop = [0, 0, 7028, 4688]
+crop_origin = "rawmakase"
+matrix = [9089, -3577, -787, -3563, 11326, 2557, -114, 928, 5904]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5120x3584"
+dng = false
+raw_width = 5120
+raw_height = 3584
+visible = [0, 0, 4624, 3080]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7040x4688"
+dng = false
+raw_width = 7040
+raw_height = 4688
+visible = [0, 0, 7028, 4688]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7168x5120"
+dng = false
+raw_width = 7168
+raw_height = 5120
+visible = [0, 0, 7028, 4688]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-15bit"
+dng = false
+bits = 15
+white = 32800
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7R"
+supported = false
+supported_origin = "libraw"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 7362, 4920]
+crop_origin = "rawmakase"
+matrix = [4913, -541, -202, -6130, 13513, 2906, -1564, 2151, 7183]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7R", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7R", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4832x3224"
+dng = false
+raw_width = 4832
+raw_height = 3224
+visible = [0, 0, 4800, 3224]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7392x4920"
+dng = false
+raw_width = 7392
+raw_height = 4920
+visible = [0, 0, 7362, 4920]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7R (A7R)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7R (A7R)", origin = "libraw" },
+]
+matrix = [4913, -541, -202, -6130, 13513, 2906, -1564, 2151, 7183]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7RM2"
+supported = false
+supported_origin = "libraw"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 7968, 5320]
+crop_origin = "rawmakase"
+matrix = [6629, -1900, -483, -4618, 12349, 2550, -622, 1381, 6514]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7RM2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7RM2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8000x5320"
+dng = false
+raw_width = 8000
+raw_height = 5320
+visible = [0, 0, 7968, 5320]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7RM2 (A7R II)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7RM2 (A7R II)", origin = "libraw" },
+]
+matrix = [6629, -1900, -483, -4618, 12349, 2550, -622, 1381, 6514]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7RM3"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 7968, 5320]
+crop_origin = "rawmakase"
+matrix = [6640, -1847, -503, -5238, 13010, 2474, -993, 1673, 6527]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7RM3", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7RM3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8000x5320"
+dng = false
+raw_width = 8000
+raw_height = 5320
+visible = [0, 0, 7968, 5320]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7RM3 (A7R III)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7RM3 (A7R III)", origin = "libraw" },
+]
+matrix = [6640, -1847, -503, -5238, 13010, 2474, -993, 1673, 6527]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7RM3A"
+supported = true
+supported_origin = "rawmakase"
+crop = [0, 0, 7968, 5320]
+crop_origin = "rawmakase"
+matrix = [6640, -1847, -503, -5238, 13010, 2474, -993, 1673, 6527]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "ILCE-7RM3A", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8000x5320"
+dng = false
+raw_width = 8000
+raw_height = 5320
+visible = [0, 0, 7968, 5320]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7RM3A (A7R IIIA)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7RM3A (A7R IIIA)", origin = "libraw" },
+]
+matrix = [6640, -1847, -503, -5238, 13010, 2474, -993, 1673, 6527]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7RM4"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 9568, 6376]
+crop_origin = "rawmakase"
+matrix = [7662, -2686, -660, -5240, 12965, 2530, -796, 1508, 6167]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7RM4", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7RM4", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-9600x6376"
+dng = false
+raw_width = 9600
+raw_height = 6376
+visible = [0, 0, 9568, 6376]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso160"
+dng = false
+iso = 160
+white = 15000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7RM4 (A7R IV)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7RM4 (A7R IV)", origin = "libraw" },
+]
+matrix = [7662, -2686, -660, -5240, 12965, 2530, -796, 1508, 6167]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7RM4A"
+supported = true
+supported_origin = "rawmakase"
+crop = [0, 0, 9568, 6376]
+crop_origin = "rawmakase"
+matrix = [7662, -2686, -660, -5240, 12965, 2530, -796, 1508, 6167]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "ILCE-7RM4A", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-9600x6376"
+dng = false
+raw_width = 9600
+raw_height = 6376
+visible = [0, 0, 9568, 6376]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso160"
+dng = false
+iso = 160
+white = 15000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7RM4A (A7R IVA)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7RM4A (A7R IVA)", origin = "libraw" },
+]
+matrix = [7662, -2686, -660, -5240, 12965, 2530, -796, 1508, 6167]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7RM5"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 9566, 6374]
+crop_origin = "rawmakase"
+matrix = [8200, -2976, -719, -4296, 12053, 2532, -429, 1282, 5774]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7RM5", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7RM5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5120x3584"
+dng = false
+raw_width = 5120
+raw_height = 3584
+visible = [0, 0, 4776, 3180]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6304x4180"
+dng = false
+raw_width = 6304
+raw_height = 4180
+visible = [0, 0, 6272, 4180]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6656x4608"
+dng = false
+raw_width = 6656
+raw_height = 4608
+visible = [0, 0, 6272, 4180]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-9600x6376"
+dng = false
+raw_width = 9600
+raw_height = 6376
+visible = [0, 0, 9564, 6376]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-9728x6656"
+dng = false
+raw_width = 9728
+raw_height = 6656
+visible = [0, 0, 9566, 6374]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7RM5 (A7R V)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7RM5 (A7R V)", origin = "libraw" },
+]
+matrix = [8200, -2976, -719, -4296, 12053, 2532, -429, 1282, 5774]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7RM6"
+matrix = [11765, -5595, -1192, -3689, 11507, 2485, 51, 681, 5731]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7S"
+supported = false
+supported_origin = "libraw"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 4256, 2848]
+crop_origin = "rawmakase"
+matrix = [5838, -1430, -246, -3497, 11477, 2297, -748, 1885, 5778]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7S", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7S", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2816x1872"
+dng = false
+raw_width = 2816
+raw_height = 1872
+visible = [0, 0, 2784, 1872]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4288x2848"
+dng = false
+raw_width = 4288
+raw_height = 2848
+visible = [0, 0, 4256, 2848]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7S (A7S)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7S (A7S)", origin = "libraw" },
+]
+matrix = [5838, -1430, -246, -3497, 11477, 2297, -748, 1885, 5778]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7SM2"
+supported = true
+supported_origin = "rawmakase"
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 4256, 2848]
+crop_origin = "rawmakase"
+matrix = [5838, -1430, -246, -3497, 11477, 2297, -748, 1885, 5778]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "ILCE-7SM2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4288x2848"
+dng = false
+raw_width = 4288
+raw_height = 2848
+visible = [0, 0, 4256, 2848]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7SM2 (A7S II)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7SM2 (A7S II)", origin = "libraw" },
+]
+matrix = [5838, -1430, -246, -3497, 11477, 2297, -748, 1885, 5778]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-7SM3"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 4256, 2848]
+crop_origin = "rawmakase"
+matrix = [6912, -2127, -469, -4470, 12175, 2587, -398, 1478, 6492]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-7SM3", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-7SM3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4288x2848"
+dng = false
+raw_width = 4288
+raw_height = 2848
+visible = [0, 0, 4256, 2848]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-7SM3 (A7S III)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-7SM3 (A7S III)", origin = "libraw" },
+]
+matrix = [6912, -2127, -469, -4470, 12175, 2587, -398, 1478, 6492]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-9"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [6389, -1703, -378, -4562, 12265, 2587, -670, 1489, 6550]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-9", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-9 (A9)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-9 (A9)", origin = "libraw" },
+]
+matrix = [6389, -1703, -378, -4562, 12265, 2587, -670, 1489, 6550]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-9M2"
+supported = true
+supported_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [6389, -1703, -378, -4562, 12265, 2587, -670, 1489, 6550]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "ILCE-9M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-9M2 (A9 II)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-9M2 (A9 II)", origin = "libraw" },
+]
+matrix = [6389, -1703, -378, -4562, 12265, 2587, -670, 1489, 6550]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-9M3"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 6012, 4020]
+crop_origin = "rawmakase"
+matrix = [9811, -3908, -752, -3704, 11577, 2417, -73, 950, 5980]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILCE-9M3", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILCE-9M3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3072x2048"
+dng = false
+raw_width = 3072
+raw_height = 2048
+visible = [0, 0, 3016, 2008]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3968x2648"
+dng = false
+raw_width = 3968
+raw_height = 2648
+visible = [0, 0, 3948, 2648]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4096x3072"
+dng = false
+raw_width = 4096
+raw_height = 3072
+visible = [0, 0, 3944, 2644]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6048x4020"
+dng = false
+raw_width = 6048
+raw_height = 4020
+visible = [0, 0, 6012, 4020]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6144x4096"
+dng = false
+raw_width = 6144
+raw_height = 4096
+visible = [0, 0, 6012, 4020]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-9M3 (A9 III)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-9M3 (A9 III)", origin = "libraw" },
+]
+matrix = [9811, -3908, -752, -3704, 11577, 2417, -73, 950, 5980]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILCE-QX1"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "UMC-R10C", origin = "rawmakase" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5472, 3656]
+crop_origin = "rawmakase"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "ILCE-QX1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3656"
+dng = false
+raw_width = 5504
+raw_height = 3656
+visible = [0, 0, 5472, 3656]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILCE-QX1 / UMC-R10C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILCE-QX1 / UMC-R10C", origin = "libraw" },
+]
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILME-FX2"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 7028, 4688]
+crop_origin = "rawmakase"
+matrix = [7460, -2365, -588, -5687, 13442, 2474, -624, 1156, 6584]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILME-FX2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILME-FX2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3584x2560"
+dng = false
+raw_width = 3584
+raw_height = 2560
+visible = [0, 0, 3516, 2344]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-5120x3584"
+dng = false
+raw_width = 5120
+raw_height = 3584
+visible = [0, 0, 4624, 3080]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7040x4688"
+dng = false
+raw_width = 7040
+raw_height = 4688
+visible = [0, 0, 7028, 4688]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7168x5120"
+dng = false
+raw_width = 7168
+raw_height = 5120
+visible = [0, 0, 7028, 4688]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILME-FX2 (FX2)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILME-FX2 (FX2)", origin = "libraw" },
+]
+matrix = [7460, -2365, -588, -5687, 13442, 2474, -624, 1156, 6584]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ILME-FX3"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 4256, 2848]
+crop_origin = "rawmakase"
+matrix = [6912, -2127, -469, -4470, 12175, 2587, -398, 1478, 6492]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILME-FX3", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILME-FX3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4288x2848"
+dng = false
+raw_width = 4288
+raw_height = 2848
+visible = [0, 0, 4256, 2848]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILME-FX30"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 6240, 4168]
+crop_origin = "rawmakase"
+matrix = [6972, -2408, -600, -4330, 12101, 2515, -388, 1277, 5847]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILME-FX30", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILME-FX30", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6272x4168"
+dng = false
+raw_width = 6272
+raw_height = 4168
+visible = [0, 0, 6240, 4168]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ILX-LR1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ILX-LR1", origin = "libraw" },
+]
+matrix = [8200, -2976, -719, -4296, 12053, 2532, -429, 1282, 5774]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ILX-LR1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ILX-LR1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IMX"
+cfa = "BGGR"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2608, 1944]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 10223360, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-10223360"
+raw_width = 2608
+raw_height = 1944
+cfa = "BGGR"
+cfa_origin = "libraw"
+crop = [0, 0, 2608, 1944]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "IMX072-mipi"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony IMX072-mipi", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IMX135-mipi 13mp"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony IMX135-mipi 13mp", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IMX135-QCOM"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony IMX135-QCOM", origin = "libraw" },
+]
+cfa = "BGGR"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 4212, 3120]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 17522688, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-17522688"
+raw_width = 4212
+raw_height = 3120
+cfa = "BGGR"
+cfa_origin = "libraw"
+crop = [0, 0, 4212, 3120]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "IMX214"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony IMX214", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 4208, 3120]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 26257920, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-26257920"
+raw_width = 4208
+raw_height = 3120
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 4208, 3120]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "IMX219"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony IMX219", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IMX219-mipi 8mp"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony IMX219-mipi 8mp", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 3264, 2448]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 10186752, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-10186752"
+raw_width = 3264
+raw_height = 2448
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 3264, 2448]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "IMX230"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony IMX230", origin = "libraw" },
+]
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 5344, 4016]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 42923008, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-42923008"
+raw_width = 5344
+raw_height = 4016
+cfa = "GRBG"
+cfa_origin = "libraw"
+crop = [0, 0, 5344, 4016]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "IMX298-mipi 16mp"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony IMX298-mipi 16mp", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 4656, 3496]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 20500480, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-20500480"
+raw_width = 4656
+raw_height = 3496
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 4656, 3496]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "MODEL-NAME"
+supported = false
+supported_origin = "libraw"
+matrix = [5491, -1192, -363, -4951, 12342, 2948, -911, 1722, 7192]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "MODEL-NAME", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "NEX-"
+supported = false
+supported_origin = "libraw"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NEX-", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "NEX-3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-3", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+matrix = [6549, -1550, -436, -4880, 12435, 2753, -854, 1868, 6976]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NEX-3", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "NEX-3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "NEX-3N"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-3N", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 4920, 3276]
+crop_origin = "rawmakase"
+matrix = [6129, -1545, -418, -4930, 12490, 2743, -977, 1693, 6615]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NEX-3N", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "NEX-3N", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4928x3276"
+dng = false
+raw_width = 4928
+raw_height = 3276
+visible = [0, 0, 4920, 3276]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "NEX-5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-5", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+matrix = [6549, -1550, -436, -4880, 12435, 2753, -854, 1868, 6976]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NEX-5", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "NEX-5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "NEX-5N"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-5N", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 4920, 3276]
+crop_origin = "rawmakase"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NEX-5N", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "NEX-5N", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4928x3276"
+dng = false
+raw_width = 4928
+raw_height = 3276
+visible = [0, 0, 4920, 3276]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "NEX-5R"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-5R", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 4920, 3276]
+crop_origin = "rawmakase"
+matrix = [6129, -1545, -418, -4930, 12490, 2743, -977, 1693, 6615]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NEX-5R", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "NEX-5R", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4928x3276"
+dng = false
+raw_width = 4928
+raw_height = 3276
+visible = [0, 0, 4920, 3276]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "NEX-5T"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-5T", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 4920, 3276]
+crop_origin = "rawmakase"
+matrix = [6129, -1545, -418, -4930, 12490, 2743, -977, 1693, 6615]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NEX-5T", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "NEX-5T", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4928x3276"
+dng = false
+raw_width = 4928
+raw_height = 3276
+visible = [0, 0, 4920, 3276]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "NEX-6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-6", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 4920, 3276]
+crop_origin = "rawmakase"
+matrix = [6129, -1545, -418, -4930, 12490, 2743, -977, 1693, 6615]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NEX-6", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "NEX-6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4928x3276"
+dng = false
+raw_width = 4928
+raw_height = 3276
+visible = [0, 0, 4920, 3276]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "NEX-7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Lunar", origin = "rawmakase" },
+  { name = "Sony NEX-7", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [5491, -1192, -363, -4951, 12342, 2948, -911, 1722, 7192]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NEX-7", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "NEX-7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "NEX-C3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-C3", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "NEX-C3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "NEX-F3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-F3", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 4920, 3276]
+crop_origin = "rawmakase"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "NEX-F3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4928x3276"
+dng = false
+raw_width = 4928
+raw_height = 3276
+visible = [0, 0, 4920, 3276]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "NEX-VG20"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-VG20", origin = "libraw" },
+]
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_normalized_model", value = "NEX-VG20", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "NEX-VG30"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-VG30", origin = "libraw" },
+]
+matrix = [6129, -1545, -418, -4930, 12490, 2743, -977, 1693, 6615]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NEX-VG30", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "NEX-VG30", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "NEX-VG900"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony NEX-VG900", origin = "libraw" },
+]
+matrix = [6344, -1612, -462, -4863, 12477, 2681, -865, 1786, 6899]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NEX-VG900", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "NEX-VG900", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SLT-A"
+supported = false
+supported_origin = "libraw"
+matrix = [5986, -1618, -415, -4557, 11820, 3120, -681, 1404, 6971]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SLT-A", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SLT-A33"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony SLT-A33", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+matrix = [6069, -1221, -366, -5221, 12779, 2734, -1024, 2066, 6834]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SLT-A33", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SLT-A33", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SLT-A35"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony SLT-A35", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+matrix = [5986, -1618, -415, -4557, 11820, 3120, -681, 1404, 6971]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SLT-A35", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SLT-A35", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SLT-A37"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony SLT-A37", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 4920, 3276]
+crop_origin = "rawmakase"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SLT-A37", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SLT-A37", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4928x3276"
+dng = false
+raw_width = 4928
+raw_height = 3276
+visible = [0, 0, 4920, 3276]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SLT-A5"
+supported = false
+supported_origin = "libraw"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SLT-A5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SLT-A55"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "SLT-A55V", origin = "rawmakase" },
+]
+white = 16300
+white_origin = "rawmakase"
+matrix = [5932, -1492, -411, -4813, 12285, 2856, -741, 1524, 6739]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SLT-A55", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SLT-A55", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SLT-A55(V)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony SLT-A55(V)", origin = "libraw" },
+]
+matrix = [5932, -1492, -411, -4813, 12285, 2856, -741, 1524, 6739]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SLT-A57"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony SLT-A57", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 4920, 3276]
+crop_origin = "rawmakase"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "SLT-A57", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4928x3276"
+dng = false
+raw_width = 4928
+raw_height = 3276
+visible = [0, 0, 4920, 3276]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SLT-A58"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony SLT-A58", origin = "libraw" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5472, 3656]
+crop_origin = "rawmakase"
+matrix = [5991, -1456, -455, -4764, 12135, 2980, -707, 1425, 6701]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "SLT-A58", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3656"
+dng = false
+raw_width = 5504
+raw_height = 3656
+visible = [0, 0, 5472, 3656]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SLT-A65"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "SLT-A65V", origin = "rawmakase" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [5491, -1192, -363, -4951, 12342, 2948, -911, 1722, 7192]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SLT-A65", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SLT-A65", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SLT-A65(V)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony SLT-A65(V)", origin = "libraw" },
+]
+matrix = [5491, -1192, -363, -4951, 12342, 2948, -911, 1722, 7192]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SLT-A77"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "SLT-A77V", origin = "rawmakase" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [5491, -1192, -363, -4951, 12342, 2948, -911, 1722, 7192]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SLT-A77", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SLT-A77", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SLT-A77(V)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony SLT-A77(V)", origin = "libraw" },
+]
+matrix = [5491, -1192, -363, -4951, 12342, 2948, -911, 1722, 7192]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SLT-A99"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "SLT-A99V", origin = "rawmakase" },
+]
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 6018, 4024]
+crop_origin = "rawmakase"
+matrix = [6344, -1612, -462, -4863, 12477, 2681, -865, 1786, 6899]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SLT-A99", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SLT-A99", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6018, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SLT-A99(V)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony SLT-A99(V)", origin = "libraw" },
+]
+matrix = [6344, -1612, -462, -4863, 12477, 2681, -865, 1786, 6899]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "XCD-SX910CR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony XCD-SX910CR", origin = "libraw" },
+]
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 1375, 1024]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 1409024, origin = "libraw" },
+  { name = "headerless_file_size", value = 2818048, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-1409024"
+raw_width = 1376
+raw_height = 1024
+cfa = "GBRG"
+cfa_origin = "libraw"
+crop = [0, 0, 1375, 1024]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-2818048"
+raw_width = 1376
+raw_height = 1024
+cfa = "GBRG"
+cfa_origin = "libraw"
+crop = [0, 0, 1375, 1024]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "Xperia 1 III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony Xperia 1 III", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Xperia 1 IV (XQ-CT54)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony Xperia 1 IV (XQ-CT54)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Xperia 5 II (XQ-AS52)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony Xperia 5 II (XQ-AS52)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Xperia L"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony Xperia L", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ZV-1"
+supported = false
+supported_origin = "libraw"
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [8280, -2987, -703, -3531, 11645, 2133, -550, 1542, 5312]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ZV-1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ZV-1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ZV-1 (DCZV1/B)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ZV-1 (DCZV1/B)", origin = "libraw" },
+]
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8280, -2987, -703, -3531, 11645, 2133, -550, 1542, 5312]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ZV-1M2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ZV-1M2", origin = "libraw" },
+]
+black = 800
+black_origin = "libraw"
+black_if_missing = true
+white = 16300
+white_origin = "rawmakase"
+crop = [0, 0, 5496, 3672]
+crop_origin = "rawmakase"
+matrix = [8280, -2987, -703, -3531, 11645, 2133, -550, 1542, 5312]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "ZV-1M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3672"
+dng = false
+raw_width = 5504
+raw_height = 3672
+visible = [0, 0, 5496, 3672]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ZV-E1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ZV-E1", origin = "libraw" },
+]
+crop = [0, 0, 4256, 2846]
+crop_origin = "rawmakase"
+matrix = [6912, -2127, -469, -4470, 12175, 2587, -398, 1478, 6492]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ZV-E1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ZV-E1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4608x3072"
+dng = false
+raw_width = 4608
+raw_height = 3072
+visible = [0, 0, 4256, 2846]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ZV-E10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ZV-E10", origin = "libraw" },
+]
+crop = [0, 0, 6024, 4024]
+crop_origin = "rawmakase"
+matrix = [6355, -2067, -490, -3653, 11542, 2400, -406, 1258, 5506]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ZV-E10", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ZV-E10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4024"
+dng = false
+raw_width = 6048
+raw_height = 4024
+visible = [0, 0, 6024, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "ZV-E10 II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sony ZV-E10 II", origin = "libraw" },
+]
+matrix = [6355, -2067, -490, -3653, 11542, 2400, -406, 1258, 5506]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ZV-E10M2"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 6240, 4168]
+crop_origin = "rawmakase"
+matrix = [6972, -2408, -600, -4330, 12101, 2515, -388, 1277, 5847]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ZV-E10M2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "ZV-E10M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6272x4168"
+dng = false
+raw_width = 6272
+raw_height = 4168
+visible = [0, 0, 6240, 4168]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6656x4608"
+dng = false
+raw_width = 6656
+raw_height = 4608
+visible = [0, 0, 6240, 4168]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+

@@ -1,0 +1,5 @@
+Package {
+    name: "fmt-edge"
+    version: "0.1.0"
+    deps: [Dep { name: "lamaraw-tiff" }]
+}

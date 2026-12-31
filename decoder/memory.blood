@@ -1,0 +1,126 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Memory accounting for decode: output size, bounded scratch, and the
+// caller-facing max-memory limit. Input mmap and uncleared output allocation
+// live on the perf/alloc-mmap branch; this module only budgets what the
+// decoder itself allocates.
+namespace lamaraw.memory
+
+/// Fixed decoder overhead that does not grow with image size: Huffman
+/// tables, IFD scratch, and runtime bookkeeping.
+pub const BASE_OVERHEAD: u64 = 2u64 * 1024u64 * 1024u64
+
+/// Per-worker scratch ceiling: one row band plus LJ92 tables. Independent of
+/// full-frame size; a 256 KiB cap covers a 32k-wide 4-component row pair.
+pub const PER_WORKER_SCRATCH: u64 = 256u64 * 1024u64
+
+/// Decode-time options. `max_memory == 0` means unlimited.
+@derive(Copy)
+pub struct DecodeOptions {
+    pub max_memory: u64
+}
+
+pub fn DecodeOptions.unlimited() -> DecodeOptions {
+    DecodeOptions { max_memory: 0u64 }
+}
+
+/// Bytes of packed u16 output for `width * height * cpp` samples.
+pub fn output_bytes(width: u32, height: u32, cpp: u32) -> u64 fails { lamaraw.DecodeError } {
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let c = if cpp == 0u32 { 1u64 } else { cpp.to_u64() }
+    if w == 0u64 || h == 0u64 {
+        fail .Corrupt { msg: "zero image dimensions" }
+    }
+    if h > 0x7FFFFFFFFFFFFFFFu64 / w {
+        fail .Corrupt { msg: "image dimensions overflow" }
+    }
+    let pixels = w * h
+    if c > 0x7FFFFFFFFFFFFFFFu64 / pixels {
+        fail .Corrupt { msg: "image dimensions overflow" }
+    }
+    let samples = pixels * c
+    if samples > 0x7FFFFFFFFFFFFFFFu64 / 2u64 {
+        fail .Corrupt { msg: "image dimensions overflow" }
+    }
+    samples * 2u64
+}
+
+/// Scratch the library may allocate besides the output buffer.
+pub fn scratch_budget(workers: u64) -> u64 {
+    let n = if workers == 0u64 { 1u64 } else { workers }
+    BASE_OVERHEAD + n * PER_WORKER_SCRATCH
+}
+
+/// Extra bytes the library allocates for one decode.
+/// When the caller supplies the output buffer, only scratch is counted.
+pub fn library_peak(output: u64, workers: u64, caller_owns_output: bool) -> u64 {
+    let scratch = scratch_budget(workers)
+    if caller_owns_output {
+        scratch
+    } else {
+        output + scratch
+    }
+}
+
+/// Fails with `Limit` when `max_memory` is set and `needed` exceeds it.
+pub fn check_limit(needed: u64, max_memory: u64) fails { lamaraw.DecodeError } {
+    if max_memory > 0u64 && needed > max_memory {
+        fail .Limit { msg: "decode needs $needed bytes, max_memory is $max_memory" }
+    }
+}
+
+/// Peak resident set in bytes from Linux `/proc/self/status` `VmHWM`.
+/// Returns 0 when the file cannot be read.
+pub fn peak_rss_bytes() -> u64 needs { std.sys.Fs } {
+    let text = try { std.sys.Fs.read_text("/proc/self/status")? } catch { _ => return 0u64 }
+    let lines = text.lines()
+    let i: u64 = 0u64
+    while i < lines.len() {
+        let line = lines[i]
+        if line.starts_with("VmHWM:") {
+            let rest = line[6u64..line.len()].trim()
+            let parts = rest.split(" ")
+            if parts.len() > 0u64 {
+                let kb = try { std.num.parse_u64(parts[0u64])? } catch { _ => 0u64 }
+                return kb * 1024u64
+            }
+        }
+        i = i + 1u64
+    }
+    0u64
+}
+
+test "output_bytes counts u16 samples" {
+    let n = try { output_bytes(64u32, 48u32, 1u32)? } catch { _ => 0u64 }
+    assert n == 64u64 * 48u64 * 2u64
+    let n3 = try { output_bytes(10u32, 10u32, 3u32)? } catch { _ => 0u64 }
+    assert n3 == 10u64 * 10u64 * 3u64 * 2u64
+}
+
+test "check_limit rejects a tight budget" {
+    let ok = try {
+        check_limit(100u64, 100u64)?
+        true
+    } catch { _ => false }
+    assert ok
+    let unlimited = try {
+        check_limit(1u64 << 40u64, 0u64)?
+        true
+    } catch { _ => false }
+    assert unlimited
+    let tight = try {
+        check_limit(101u64, 100u64)?
+        true
+    } catch { _ => false }
+    assert !tight
+}
+
+test "library_peak excludes caller-owned output" {
+    let out = 8u64 * 1024u64 * 1024u64
+    let owned = library_peak(out, 4u64, false)
+    let borrowed = library_peak(out, 4u64, true)
+    assert owned == out + scratch_budget(4u64)
+    assert borrowed == scratch_budget(4u64)
+    assert borrowed < owned
+}

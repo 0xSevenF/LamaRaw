@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+Package {
+    name: "lamaraw"
+    version: "0.2.0"
+    ffi: Ffi {
+        symbols: [
+            "lamaraw_lazy_u16",
+            "lamaraw_lazy_free",
+            "lamaraw_with_u16",
+            "lamaraw_with_u16_mut",
+            "lamaraw_with_band_in",
+            "lamaraw_u16_is_zero_page",
+            "lamaraw_page_size",
+            "lamaraw_llc_bytes",
+            "lamaraw_first_touch",
+            "lamaraw_prefetch_slice",
+            "lamaraw_resident_slice",
+            "lamaraw_sfence",
+            "lamaraw_nt_copy_slice",
+            "lamaraw_copy_slice",
+            "lamaraw_blit_slice",
+            "lamaraw_hugepage_slice",
+            "lamaraw_first_touch_slice",
+            "lamaraw_want_prefetch",
+            "lamaraw_want_prefault",
+            "lamaraw_want_huge"
+        ]
+        linux: Link { c_sources: ["native/lamaraw_mem.c"] }
+        macos: Link { c_sources: ["native/lamaraw_mem.c"] }
+        windows: Link { c_sources: ["native/lamaraw_mem.c"], libs: ["kernel32", "advapi32"] }
+    }
+}

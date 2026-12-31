@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw_tiff.packbits
+
+/// Decodes a PackBits strip/tile into `dst` of exact expected size.
+@overflow(wrap)
+pub fn decode_into(src: [u8], mut dst: [u8]) -> u64 fails { lamaraw.DecodeError } {
+    let want = dst.len()
+    let n = src.len()
+    let i: u64 = 0u64
+    let out: u64 = 0u64
+    while out < want {
+        if i >= n {
+            fail .Corrupt { msg: "PackBits strip truncated" }
+        }
+        let h = src[i]
+        i = i + 1u64
+        if h <= 127u8 {
+            let count = h.to_u64() + 1u64
+            if i + count > n {
+                fail .Corrupt { msg: "PackBits literal overruns input" }
+            }
+            if out + count > want {
+                fail .Corrupt { msg: "PackBits literal overruns output" }
+            }
+            let k: u64 = 0u64
+            while k < count {
+                dst[out + k] = src[i + k]
+                k = k + 1u64
+            }
+            i = i + count
+            out = out + count
+        } else if h == 128u8 {
+            // no-op
+        } else {
+            let count = 257u64 - h.to_u64()
+            if i >= n {
+                fail .Corrupt { msg: "PackBits repeat missing value" }
+            }
+            if out + count > want {
+                fail .Corrupt { msg: "PackBits repeat overruns output" }
+            }
+            let v = src[i]
+            i = i + 1u64
+            let k: u64 = 0u64
+            while k < count {
+                dst[out + k] = v
+                k = k + 1u64
+            }
+            out = out + count
+        }
+    }
+    out
+}

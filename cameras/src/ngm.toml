@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "NGM"
+
+[[camera]]
+model = "ForwardArt"
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2560, 1920]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 9830400, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-9830400"
+raw_width = 2560
+raw_height = 1920
+cfa = "GRBG"
+cfa_origin = "libraw"
+crop = [0, 0, 2560, 1920]
+crop_origin = "libraw"
+origin = "libraw"
+

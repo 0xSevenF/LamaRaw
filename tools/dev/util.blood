@@ -1,0 +1,253 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw_dev
+
+pub fn join_path(dir: str, name: str) -> str {
+    if dir.is_empty() {
+        name
+    } else if dir.ends_with("/") || dir.ends_with("\\") {
+        "$dir$name"
+    } else {
+        "$dir/$name"
+    }
+}
+
+pub fn write_bytes(path: str, bytes: [u8]) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.write(path, bytes.to_vec())?
+}
+
+pub fn write_text(path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.write_text(path, text)?
+}
+
+pub fn ensure_dir(path: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(path)?
+}
+
+pub fn unlink_quiet(path: str) needs { std.os.Libc } {
+    std.os.unlink_quiet(path)
+}
+
+pub fn ascii_lower(s: str) -> str {
+    std.text.ascii_lower_str(s)
+}
+
+pub fn collapse_ws(s: str) -> str {
+    let parts = Vec.new<str>()
+    let cur = ""
+    let i: u64 = 0u64
+    while i < s.len() {
+        let b = s.byte(i)
+        if b == 32u8 || b == 9u8 || b == 10u8 || b == 13u8 {
+            if !cur.is_empty() {
+                parts.push(cur)
+                cur = ""
+            }
+        } else {
+            cur.push(s[i..i + 1u64])
+        }
+        i = i + 1u64
+    }
+    if !cur.is_empty() {
+        parts.push(cur)
+    }
+    std.text.join(parts, " ")
+}
+
+pub fn starts_with_ignore_ascii(s: str, prefix: str) -> bool {
+    if s.len() < prefix.len() {
+        return false
+    }
+    let i: u64 = 0u64
+    while i < prefix.len() {
+        if std.text.ascii_lower(s.byte(i)) != std.text.ascii_lower(prefix.byte(i)) {
+            return false
+        }
+        i = i + 1u64
+    }
+    true
+}
+
+pub fn eq_ignore_ascii(a: str, b: str) -> bool {
+    std.text.eq_ignore_ascii_case(a, b)
+}
+
+@overflow(wrap)
+pub fn fnv1a64(data: [u8]) -> u64 {
+    let h: u64 = 14695981039346656037u64
+    let prime: u64 = 1099511628211u64
+    let i: u64 = 0u64
+    while i < data.len() {
+        h = (h ^ data[i].to_u64()) * prime
+        i = i + 1u64
+    }
+    h
+}
+
+pub fn push_u16_le(mut b: std.bytes.Bytes, v: u16) {
+    b.push_u16_le(v)
+}
+
+pub fn push_u32_le(mut b: std.bytes.Bytes, v: u32) {
+    b.push_u32_le(v)
+}
+
+pub fn push_u16_be(mut b: std.bytes.Bytes, v: u16) {
+    b.push_u16_be(v)
+}
+
+pub fn push_i32_le(mut b: std.bytes.Bytes, v: i32) {
+    let u = v.to_u32()
+    b.push_u32_le(u)
+}
+
+pub fn bytes_of(s: str) -> Vec<u8> {
+    std.bytes.of_str(s)
+}
+
+pub fn arg_flag(args: [str], name: str) -> bool {
+    for a in args {
+        if a == name {
+            return true
+        }
+    }
+    false
+}
+
+pub fn arg_value(args: [str], name: str) -> Option<str> {
+    let i: u64 = 0u64
+    while i < args.len() {
+        if args[i] == name && i + 1u64 < args.len() {
+            return .Some(args[i + 1u64].clone())
+        }
+        i = i + 1u64
+    }
+    .None
+}
+
+pub fn arg_value_or(args: [str], name: str, fallback: str) -> str {
+    match arg_value(args, name) {
+        .Some(v) => v,
+        .None => fallback,
+    }
+}
+
+pub fn find_bin(explicit: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    if !explicit.is_empty() && std.sys.Fs.exists(explicit)? {
+        return explicit.clone()
+    }
+    if !explicit.is_empty() {
+        let exe = "$explicit.exe"
+        if std.sys.Fs.exists(exe)? {
+            return exe
+        }
+    }
+    explicit.clone()
+}
+
+pub fn u64_to_str(v: u64) -> str {
+    let s = ""
+    std.text.push_u64(mut s, v)
+    s
+}
+
+pub fn i64_to_str(v: i64) -> str {
+    let s = ""
+    std.text.push_i64(mut s, v)
+    s
+}
+
+pub fn read_u16_le(bytes: [u8], at: u64) -> u16 {
+    bytes[at].to_u16() | (bytes[at + 1u64].to_u16() << 8u16)
+}
+
+pub fn read_u32_le(bytes: [u8], at: u64) -> u32 {
+    bytes[at].to_u32()
+        | (bytes[at + 1u64].to_u32() << 8u32)
+        | (bytes[at + 2u64].to_u32() << 16u32)
+        | (bytes[at + 3u64].to_u32() << 24u32)
+}
+
+pub fn patch_u16_le(mut bytes: Vec<u8>, at: u64, v: u16) {
+    bytes[at] = v.to_u8()
+    bytes[at + 1u64] = (v >> 8u16).to_u8()
+}
+
+pub fn patch_u32_le(mut bytes: Vec<u8>, at: u64, v: u32) {
+    bytes[at] = v.to_u8()
+    bytes[at + 1u64] = (v >> 8u32).to_u8()
+    bytes[at + 2u64] = (v >> 16u32).to_u8()
+    bytes[at + 3u64] = (v >> 24u32).to_u8()
+}
+
+pub fn find_bytes(hay: [u8], needle: [u8]) -> Option<u64> {
+    if needle.len() == 0u64 || hay.len() < needle.len() {
+        return .None
+    }
+    let i: u64 = 0u64
+    while i + needle.len() <= hay.len() {
+        let j: u64 = 0u64
+        let mut_ok = true
+        while j < needle.len() {
+            if hay[i + j] != needle[j] {
+                mut_ok = false
+                break
+            }
+            j = j + 1u64
+        }
+        if mut_ok {
+            return .Some(i)
+        }
+        i = i + 1u64
+    }
+    .None
+}
+
+pub fn slice_bytes(bytes: [u8], start: u64, end: u64) -> Vec<u8> {
+    let out = Vec.new<u8>()
+    let i = start
+    while i < end && i < bytes.len() {
+        out.push(bytes[i])
+        i = i + 1u64
+    }
+    out
+}
+
+pub fn concat_bytes(a: [u8], b: [u8]) -> Vec<u8> {
+    let out = Vec.with_capacity<u8>(a.len() + b.len())
+    for x in a {
+        out.push(x)
+    }
+    for x in b {
+        out.push(x)
+    }
+    out
+}
+
+pub fn repo_root() -> str needs { std.sys.Env } {
+    match std.sys.Env.var("LAMARAW_ROOT") {
+        .Some(p) => p,
+        .None => ".",
+    }
+}
+
+/// Scratch directory: `LAMARAW_WORK`, then `TMPDIR`, `TEMP`, or `TMP`.
+pub fn temp_root() -> str needs { std.sys.Env } {
+    match std.sys.Env.var("LAMARAW_WORK") {
+        .Some(p) => p,
+        .None => match std.sys.Env.var("TMPDIR") {
+            .Some(p) => p,
+            .None => match std.sys.Env.var("TEMP") {
+                .Some(p) => p,
+                .None => match std.sys.Env.var("TMP") {
+                    .Some(p) => p,
+                    .None => "/tmp",
+                },
+            },
+        },
+    }
+}
+
+pub fn temp_path(name: str) -> str needs { std.sys.Env } {
+    join_path(temp_root(), name)
+}

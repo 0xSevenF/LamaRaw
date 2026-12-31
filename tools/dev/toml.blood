@@ -1,0 +1,444 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Restricted TOML reader for the LamaRaw camera database and pins files.
+namespace lamaraw_dev
+
+@derive(Copy, std.Eq)
+pub enum TomlError {
+    Bad { at: u64 }
+}
+
+pub fn TomlError.message(e: TomlError) -> str {
+    match e {
+        .Bad { at } => "toml parse error at $at",
+    }
+}
+
+pub enum TomlVal {
+    Str(str)
+    Int(i64)
+    Float(str)
+    Bool(bool)
+    Arr(Vec<TomlVal>)
+    Table(Vec<(str, TomlVal)>)
+}
+
+pub struct TomlDoc {
+    pub root: Vec<(str, TomlVal)>
+    pub cameras: Vec<TomlCam>
+    pub arrays: Map<str, Vec<Vec<(str, TomlVal)>>>
+}
+
+pub struct TomlCam {
+    pub fields: Vec<(str, TomlVal)>
+    pub modes: Vec<Vec<(str, TomlVal)>>
+}
+
+priv struct Parser {
+    src: str
+    i: u64
+}
+
+priv fn Parser.fail_here(p: Parser) -> TomlError {
+    .Bad { at: p.i }
+}
+
+priv fn Parser.skip_ws_and_comments(mut p: Parser) {
+    while p.i < p.src.len() {
+        let b = p.src.byte(p.i)
+        if b == 32u8 || b == 9u8 || b == 13u8 {
+            p.i = p.i + 1u64
+        } else if b == 10u8 {
+            p.i = p.i + 1u64
+        } else if b == 35u8 {
+            while p.i < p.src.len() && p.src.byte(p.i) != 10u8 {
+                p.i = p.i + 1u64
+            }
+        } else {
+            break
+        }
+    }
+}
+
+priv fn Parser.skip_inline_ws(mut p: Parser) {
+    while p.i < p.src.len() {
+        let b = p.src.byte(p.i)
+        if b == 32u8 || b == 9u8 || b == 13u8 {
+            p.i = p.i + 1u64
+        } else {
+            break
+        }
+    }
+}
+
+priv fn Parser.peek(p: Parser) -> u8 {
+    if p.i < p.src.len() {
+        p.src.byte(p.i)
+    } else {
+        0u8
+    }
+}
+
+priv fn Parser.eat(mut p: Parser, b: u8) -> bool {
+    if p.peek() == b {
+        p.i = p.i + 1u64
+        true
+    } else {
+        false
+    }
+}
+
+priv fn parse_basic_string(mut p: Parser) -> str fails { TomlError } {
+    if !p.eat(34u8) {
+        fail p.fail_here()
+    }
+    let out = ""
+    while p.i < p.src.len() {
+        let b = p.src.byte(p.i)
+        p.i = p.i + 1u64
+        if b == 34u8 {
+            return out
+        }
+        if b == 92u8 {
+            if p.i >= p.src.len() {
+                fail p.fail_here()
+            }
+            let e = p.src.byte(p.i)
+            p.i = p.i + 1u64
+            if e == 110u8 {
+                out.push("\n")
+            } else if e == 116u8 {
+                out.push("\t")
+            } else if e == 92u8 {
+                out.push("\\")
+            } else if e == 34u8 {
+                out.push("\"")
+            } else {
+                out.push(p.src[p.i - 1u64..p.i])
+            }
+        } else {
+            let start = p.i - 1u64
+            out.push(p.src[start..p.i])
+        }
+    }
+    fail p.fail_here()
+}
+
+priv fn parse_key(mut p: Parser) -> str fails { TomlError } {
+    p.skip_inline_ws()
+    if p.peek() == 34u8 {
+        return parse_basic_string(mut p)?
+    }
+    let start = p.i
+    while p.i < p.src.len() {
+        let b = p.src.byte(p.i)
+        let ok = (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8) || (b >= 48u8 && b <= 57u8) || b == 95u8 || b == 45u8
+        if !ok {
+            break
+        }
+        p.i = p.i + 1u64
+    }
+    if p.i == start {
+        fail p.fail_here()
+    }
+    p.src[start..p.i].clone()
+}
+
+priv fn parse_number(mut p: Parser) -> TomlVal fails { TomlError } {
+    let start = p.i
+    if p.peek() == 43u8 || p.peek() == 45u8 {
+        p.i = p.i + 1u64
+    }
+    let mut_float = false
+    while p.i < p.src.len() {
+        let b = p.src.byte(p.i)
+        if b >= 48u8 && b <= 57u8 {
+            p.i = p.i + 1u64
+        } else if b == 46u8 {
+            mut_float = true
+            p.i = p.i + 1u64
+        } else if b == 101u8 || b == 69u8 {
+            mut_float = true
+            p.i = p.i + 1u64
+            if p.peek() == 43u8 || p.peek() == 45u8 {
+                p.i = p.i + 1u64
+            }
+        } else if b == 95u8 {
+            p.i = p.i + 1u64
+        } else {
+            break
+        }
+    }
+    let tok = p.src[start..p.i].clone().replace("_", "")
+    if mut_float {
+        .Float(tok)
+    } else {
+        let n = std.num.parse_i64(tok) catch { _ => 0i64 }
+        .Int(n)
+    }
+}
+
+priv fn parse_value(mut p: Parser) -> TomlVal fails { TomlError } {
+    p.skip_ws_and_comments()
+    let b = p.peek()
+    if b == 34u8 {
+        return .Str(parse_basic_string(mut p)?)
+    }
+    if b == 91u8 {
+        return parse_array(mut p)?
+    }
+    if b == 123u8 {
+        return parse_inline_table(mut p)?
+    }
+    if b == 116u8 {
+        if p.src.len() >= p.i + 4u64 && p.src[p.i..p.i + 4u64] == "true" {
+            p.i = p.i + 4u64
+            return .Bool(true)
+        }
+    }
+    if b == 102u8 {
+        if p.src.len() >= p.i + 5u64 && p.src[p.i..p.i + 5u64] == "false" {
+            p.i = p.i + 5u64
+            return .Bool(false)
+        }
+    }
+    if b == 43u8 || b == 45u8 || (b >= 48u8 && b <= 57u8) {
+        return parse_number(mut p)?
+    }
+    fail p.fail_here()
+}
+
+priv fn parse_array(mut p: Parser) -> TomlVal fails { TomlError } {
+    if !p.eat(91u8) {
+        fail p.fail_here()
+    }
+    let items = Vec.new<TomlVal>()
+    p.skip_ws_and_comments()
+    if p.eat(93u8) {
+        return .Arr(move items)
+    }
+    while true {
+        items.push(parse_value(mut p)?)
+        p.skip_ws_and_comments()
+        if p.eat(44u8) {
+            p.skip_ws_and_comments()
+            if p.eat(93u8) {
+                return .Arr(move items)
+            }
+            continue
+        }
+        if p.eat(93u8) {
+            return .Arr(move items)
+        }
+        fail p.fail_here()
+    }
+    .Arr(move items)
+}
+
+priv fn parse_inline_table(mut p: Parser) -> TomlVal fails { TomlError } {
+    if !p.eat(123u8) {
+        fail p.fail_here()
+    }
+    let fields = Vec.new<(str, TomlVal)>()
+    p.skip_ws_and_comments()
+    if p.eat(125u8) {
+        return .Table(move fields)
+    }
+    while true {
+        let k = parse_key(mut p)?
+        p.skip_inline_ws()
+        if !p.eat(61u8) {
+            fail p.fail_here()
+        }
+        let v = parse_value(mut p)?
+        fields.push((k, v))
+        p.skip_ws_and_comments()
+        if p.eat(44u8) {
+            p.skip_ws_and_comments()
+            if p.eat(125u8) {
+                return .Table(move fields)
+            }
+            continue
+        }
+        if p.eat(125u8) {
+            return .Table(move fields)
+        }
+        fail p.fail_here()
+    }
+    .Table(move fields)
+}
+
+priv fn table_get(fields: [(str, TomlVal)], key: str) -> Option<TomlVal> {
+    for kv in fields {
+        if kv.0 == key {
+            return .Some(kv.1.clone())
+        }
+    }
+    .None
+}
+
+pub fn toml_get(fields: [ (str, TomlVal) ], key: str) -> Option<TomlVal> {
+    table_get(fields, key)
+}
+
+pub fn toml_str(v: TomlVal) -> str {
+    match v {
+        .Str(s) => s.clone(),
+        .Int(n) => i64_to_str(n),
+        .Float(s) => s.clone(),
+        .Bool(b) => if b { "true" } else { "false" },
+        .Arr(_) => "",
+        .Table(_) => "",
+    }
+}
+
+pub fn toml_i64(v: TomlVal) -> i64 {
+    match v {
+        .Int(n) => n,
+        .Float(s) => {
+            let f = std.num.parse_f64(s) catch { _ => 0.0 }
+            f.to_i64()
+        },
+        .Bool(b) => if b { 1i64 } else { 0i64 },
+        _ => 0i64,
+    }
+}
+
+pub fn toml_bool(v: TomlVal) -> bool {
+    match v {
+        .Bool(b) => b,
+        .Int(n) => n != 0i64,
+        _ => false,
+    }
+}
+
+/// hint value text for camera hint values stored in the RBCD blob.
+pub fn hint_text_value(v: TomlVal) -> str {
+    match v {
+        .Str(s) => s.clone(),
+        .Int(n) => i64_to_str(n),
+        .Float(s) => s.clone(),
+        .Bool(b) => if b { "True" } else { "False" },
+        .Arr(xs) => {
+            let parts = Vec.new<str>()
+            for x in xs {
+                parts.push(hint_text_repr(x))
+            }
+            let inner = std.text.join(parts, ", ")
+            "[$inner]"
+        },
+        .Table(_) => "",
+    }
+}
+
+priv fn hint_text_repr(v: TomlVal) -> str {
+    match v {
+        .Str(s) => {
+            let e = toml_escape(s)
+            "'$e'"
+        },
+        _ => hint_text_value(v),
+    }
+}
+
+pub fn toml_escape(s: str) -> str {
+    s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\t", "\\t")
+}
+
+pub fn toml_quote(s: str) -> str {
+    let e = toml_escape(s)
+    "\"$e\""
+}
+
+pub fn parse_toml(move src: str) -> TomlDoc fails { TomlError } {
+    let p = Parser { src: move src, i: 0u64 }
+    let root = Vec.new<(str, TomlVal)>()
+    let cameras = Vec.new<TomlCam>()
+    let arrays = Map.new<str, Vec<Vec<(str, TomlVal)>>>()
+    let current = ""
+    let in_mode = false
+    p.skip_ws_and_comments()
+    while p.i < p.src.len() {
+        if p.peek() == 91u8 {
+            if p.src.len() >= p.i + 2u64 && p.src.byte(p.i + 1u64) == 91u8 {
+                p.i = p.i + 2u64
+                let name = parse_key(mut p)?
+                p.skip_inline_ws()
+                if name == "camera" && p.eat(46u8) {
+                    let rest = parse_key(mut p)?
+                    if rest != "mode" || !p.eat(93u8) || !p.eat(93u8) {
+                        fail p.fail_here()
+                    }
+                    if cameras.is_empty() {
+                        fail p.fail_here()
+                    }
+                    let last = cameras.len() - 1u64
+                    cameras[last].modes.push(Vec.new<(str, TomlVal)>())
+                    current = "camera.mode"
+                    in_mode = true
+                } else {
+                    if !p.eat(93u8) || !p.eat(93u8) {
+                        fail p.fail_here()
+                    }
+                    current = name.clone()
+                    in_mode = false
+                    if name == "camera" {
+                        cameras.push(TomlCam { fields: Vec.new<(str, TomlVal)>(), modes: Vec.new<Vec<(str, TomlVal)>>() })
+                    }
+                    match arrays.lookup(name.clone()) {
+                        .Some(_) => {},
+                        .None => { arrays.insert(name.clone(), Vec.new<Vec<(str, TomlVal)>>()) },
+                    }
+                    let mut_tables = arrays.get(name.clone()) catch { _ => Vec.new<Vec<(str, TomlVal)>>() }
+                    mut_tables.push(Vec.new<(str, TomlVal)>())
+                    arrays.insert(name, move mut_tables)
+                }
+            } else {
+                p.i = p.i + 1u64
+                let _n = parse_key(mut p)?
+                p.skip_inline_ws()
+                let _ = p.eat(93u8)
+                current = ""
+                in_mode = false
+            }
+        } else {
+            let k = parse_key(mut p)?
+            p.skip_inline_ws()
+            if !p.eat(61u8) {
+                fail p.fail_here()
+            }
+            let v = parse_value(mut p)?
+            if current == "camera" && !cameras.is_empty() {
+                let last = cameras.len() - 1u64
+                cameras[last].fields.push((k.clone(), v.clone()))
+            } else if in_mode && !cameras.is_empty() {
+                let last = cameras.len() - 1u64
+                if !cameras[last].modes.is_empty() {
+                    let mlast = cameras[last].modes.len() - 1u64
+                    cameras[last].modes[mlast].push((k.clone(), v.clone()))
+                }
+            } else if current.is_empty() {
+                root.push((k.clone(), v.clone()))
+            }
+            if !current.is_empty() && current != "camera.mode" {
+                match arrays.lookup(current.clone()) {
+                    .Some(tables) => {
+                        if !tables.is_empty() {
+                            let last = tables.len() - 1u64
+                            tables[last].push((k, v))
+                            arrays.insert(current.clone(), move tables)
+                        }
+                    },
+                    .None => {},
+                }
+            }
+        }
+        p.skip_ws_and_comments()
+    }
+    TomlDoc { root: move root, cameras: move cameras, arrays: move arrays }
+}
+
+pub fn parse_toml_table(src: str) -> Vec<(str, TomlVal)> fails { TomlError } {
+    let doc = parse_toml(src.clone())?
+    doc.root
+}

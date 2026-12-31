@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw.cameras
+
+priv fn load_db() -> CameraDb needs { std.sys.Fs } fails { CameraError, std.sys.IoError } {
+    open_file("cameras/cameras.rbcd")?
+}
+
+test "opens the compiled camera table" {
+    provide { std.sys.Host } {
+        let db = load_db()?
+        assert db.camera_count > 1000u32
+        assert db.alias_count >= db.camera_count
+        assert db.bytes.len() > 1000u64
+    }
+}
+
+test "looks up Canon EOS 5D Mark IV by model and alias" {
+    provide { std.sys.Host } {
+        let db = load_db()?
+        let a = lookup(db, "Canon", "EOS 5D Mark IV")?
+        let b = lookup(db, "Canon", "Canon EOS 5D Mark IV")?
+        assert a.is_some()
+        assert b.is_some()
+        let ca = a ?? camera_at(db, 0u32)?
+        let cb = b ?? camera_at(db, 0u32)?
+        assert ca.model == "EOS 5D Mark IV"
+        assert cb.model == ca.model
+        assert ca.supported
+        assert ca.matrix.len() == 12u64
+        assert ca.matrix[0u64] != 0i32
+        assert ca.matrix_origin == "rawmakase" || ca.matrix_origin == "libraw"
+    }
+}
+
+test "looks up Fujifilm X-T5 including the FujiFilm make spelling" {
+    provide { std.sys.Host } {
+        let db = load_db()?
+        let a = lookup(db, "Fujifilm", "X-T5")?
+        let b = lookup(db, "FujiFilm", "X-T5")?
+        assert a.is_some()
+        assert b.is_some()
+        let cam = a ?? camera_at(db, 0u32)?
+        assert cam.make == "Fujifilm"
+        assert cam.cfa_rows == 6u32
+        assert cam.cfa_cols == 6u32
+        assert cam.has_crop
+    }
+}
+
+test "missing camera returns none" {
+    provide { std.sys.Host } {
+        let db = load_db()?
+        let miss = lookup(db, "Canon", "Not A Real Camera")?
+        assert miss.is_none()
+    }
+}
+
+test "file values override table values" {
+    let file_white: Option<u32> = .Some(16000u32)
+    let table_white: Option<u32> = .Some(14008u32)
+    assert resolve_u32(file_white, table_white, 16383u32) == 16000u32
+    let no_file: Option<u32> = .None
+    assert resolve_u32(no_file, table_white, 16383u32) == 14008u32
+    let no_table: Option<u32> = .None
+    assert resolve_u32(no_file, no_table, 16383u32) == 16383u32
+}
+
+test "hash lookup of every sampled camera agrees with a linear scan" {
+    provide { std.sys.Host } {
+        let db = load_db()?
+        let samples = ["Canon", "Nikon", "Sony", "Fujifilm", "Panasonic"]
+        let models = ["EOS 5D Mark IV", "D7100", "ILCE-7M3", "X-T5", "DMC-GX85"]
+        let i: u64 = 0u64
+        while i < samples.len() {
+            let idx = find_index(db, samples[i], models[i])
+            assert idx.is_some()
+            i = i + 1u64
+        }
+    }
+}
+
+test "lookup of 20000 names finishes" {
+    provide { std.sys.Host } {
+        let db = load_db()?
+        let t0 = std.perf.now_ns()
+        let n: u64 = 20000u64
+        let i: u64 = 0u64
+        let hits: u64 = 0u64
+        while i < n {
+            let idx = find_index(db, "Canon", "EOS 5D Mark IV")
+            if idx.is_some() {
+                hits = hits + 1u64
+            }
+            i = i + 1u64
+        }
+        let t1 = std.perf.now_ns()
+        assert hits == n
+        let ns = t1 - t0
+        dbg(ns / n)
+        // Soft bound: 20k hash lookups should stay well under a second.
+        assert ns < 1000000000u64
+    }
+}

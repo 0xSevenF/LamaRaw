@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+Package {
+    name: "lamaraw-tiff-cli"
+    version: "0.1.0"
+    entry: "lamaraw_tiff_cli.main"
+    deps: [Dep { name: "lamaraw-tiff" }, Dep { name: "lamaraw" }]
+}

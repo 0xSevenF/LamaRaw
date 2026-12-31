@@ -1,0 +1,717 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Adobe DNG container parser and parallel tile/strip decoder.
+namespace lamaraw.dng
+
+/// Returns true if the TIFF file has a DNGVersion tag (50706) in IFD0.
+pub fn is_dng(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> bool {
+    if tf.ifds.is_empty() { return false }
+    tf.ifds[0u64].find(50706u16).is_some()
+}
+
+/// Standard TIFF CFA / LinearRaw layouts that carry their own metadata.
+/// Unknown cameras still decode when the file states dimensions, compression
+/// (uncompressed or LJ92) and a raw photometric interpretation.
+pub fn is_generic_raw_tiff(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> bool {
+    if tf.ifds.is_empty() { return false }
+    let idx = try { find_raw_ifd(tf, bytes)? } catch { _ => { return false } }
+    let ifd = tf.ifds[idx]
+    let photo = lamaraw.tiff.get_u32(tf, bytes, ifd, 262u16) ?? 0u32
+    let compression = lamaraw.tiff.get_u32(tf, bytes, ifd, 259u16) ?? 1u32
+    let width = lamaraw.tiff.get_u32(tf, bytes, ifd, 256u16) ?? 0u32
+    let height = lamaraw.tiff.get_u32(tf, bytes, ifd, 257u16) ?? 0u32
+    if width == 0u32 || height == 0u32 { return false }
+    if photo != 32803u32 && photo != 34892u32 { return false }
+    compression == 1u32 || compression == 7u32
+}
+
+priv fn find_raw_ifd(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> u64 fails { lamaraw.DecodeError } {
+    let n = tf.ifds.len()
+    let i: u64 = 0u64
+    while i < n {
+        let ifd = tf.ifds[i]
+        let sub = lamaraw.tiff.get_u32(tf, bytes, ifd, 254u16) ?? 0u32
+        let has_w = ifd.find(256u16).is_some()
+        let photo = lamaraw.tiff.get_u32(tf, bytes, ifd, 262u16) ?? 0u32
+        if sub == 0u32 && has_w && (photo == 32803u32 || photo == 34892u32 || photo == 1u32) {
+            return i
+        }
+        i = i + 1u64
+    }
+    i = 0u64
+    while i < n {
+        let ifd = tf.ifds[i]
+        let sub = lamaraw.tiff.get_u32(tf, bytes, ifd, 254u16) ?? 0u32
+        if sub == 0u32 && ifd.find(256u16).is_some() {
+            return i
+        }
+        i = i + 1u64
+    }
+    fail .Corrupt { msg: "DNG has no raw IFD (NewSubFileType 0)" }
+}
+
+/// Decodes a DNG file (already parsed as TIFF) into a RawImage.
+pub fn decode(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> lamaraw.RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
+    decode_with(tf, bytes, lamaraw.memory.DecodeOptions.unlimited())?
+}
+
+/// Same as `decode`, with a max-memory limit on library allocations.
+pub fn decode_with(tf: lamaraw.tiff.TiffFile, bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> lamaraw.RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
+    let parsed = parse_raw(tf, bytes)?
+    let output = lamaraw.memory.output_bytes(parsed.width, parsed.height, parsed.cpp)?
+    let total_samples = output / 2u64
+    // 1.6e9 samples covers the 23296x17472x3 pixel-shift DNG with margin.
+    if total_samples == 0u64 || total_samples > 1600000000u64 {
+        fail .Corrupt { msg: "DNG sample count exceeds limit" }
+    }
+    let workers = std.tasks.Tasks.width()
+    lamaraw.memory.check_limit(lamaraw.memory.library_peak(output, workers, false), opt.max_memory)?
+    let out = lamaraw.perf.alloc.output_u16(total_samples)
+    if lamaraw.alloc.want_huge_pages_for(total_samples) {
+        lamaraw.alloc.advise_hugepage(mut out.view_of_mut())
+    }
+    decode_pixels(bytes, parsed, mut out[0u64..total_samples])?
+    lamaraw.RawImage {
+        make: parsed.make,
+        model: parsed.model,
+        width: parsed.width,
+        height: parsed.height,
+        cpp: parsed.cpp,
+        bps: parsed.bps,
+        black: parsed.black,
+        white: parsed.white,
+        cfa: parsed.cfa,
+        data: move out,
+    }
+}
+
+/// Single-thread DNG decode used by the edge-case property tests.
+pub fn decode_serial(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> lamaraw.RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
+    let parsed = parse_raw(tf, bytes)?
+    let output = lamaraw.memory.output_bytes(parsed.width, parsed.height, parsed.cpp)?
+    let total_samples = output / 2u64
+    if total_samples == 0u64 || total_samples > 1600000000u64 {
+        fail .Corrupt { msg: "DNG sample count exceeds limit" }
+    }
+    let out = lamaraw.perf.alloc.output_u16(total_samples)
+    decode_pixels_with(bytes, parsed, mut out[0u64..total_samples], true)?
+    lamaraw.RawImage {
+        make: parsed.make,
+        model: parsed.model,
+        width: parsed.width,
+        height: parsed.height,
+        cpp: parsed.cpp,
+        bps: parsed.bps,
+        black: parsed.black,
+        white: parsed.white,
+        cfa: parsed.cfa,
+        data: move out,
+    }
+}
+
+/// Decodes DNG pixels into `dst` without allocating a second output buffer.
+pub fn decode_into(tf: lamaraw.tiff.TiffFile, bytes: [u8], mut dst: [u16], opt: lamaraw.memory.DecodeOptions) -> lamaraw.RawMeta needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
+    let parsed = parse_raw(tf, bytes)?
+    let output = lamaraw.memory.output_bytes(parsed.width, parsed.height, parsed.cpp)?
+    let total_samples = output / 2u64
+    if total_samples == 0u64 || total_samples > 1600000000u64 {
+        fail .Corrupt { msg: "DNG sample count exceeds limit" }
+    }
+    if dst.len() < total_samples {
+        fail .Corrupt { msg: "caller output buffer too small" }
+    }
+    let workers = std.tasks.Tasks.width()
+    lamaraw.memory.check_limit(lamaraw.memory.library_peak(output, workers, true), opt.max_memory)?
+    decode_pixels(bytes, parsed, mut dst[0u64..total_samples])?
+    lamaraw.RawMeta {
+        make: parsed.make,
+        model: parsed.model,
+        width: parsed.width,
+        height: parsed.height,
+        cpp: parsed.cpp,
+        bps: parsed.bps,
+        black: parsed.black,
+        white: parsed.white,
+        cfa: parsed.cfa,
+    }
+}
+
+priv struct DngRaw {
+    make: str
+    model: str
+    width: u32
+    height: u32
+    cpp: u32
+    bps: u32
+    compression: u32
+    little: bool
+    tile_w: u64
+    tile_h: u64
+    offsets: Vec<u32>
+    byte_counts: Vec<u32>
+    curve: Vec<u16>
+    black: Vec<u32>
+    white: u32
+    cfa: Option<lamaraw.Cfa>
+}
+
+priv fn parse_raw(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> DngRaw fails { lamaraw.DecodeError } {
+    let raw_idx = find_raw_ifd(tf, bytes)?
+    let ifd0 = tf.ifds[0u64]
+    let ifd = tf.ifds[raw_idx]
+
+    let make = lamaraw.tiff.get_str(tf, bytes, ifd0, 271u16)
+    let model = lamaraw.tiff.get_str(tf, bytes, ifd0, 272u16)
+    let width = lamaraw.tiff.get_u32(tf, bytes, ifd, 256u16) ?? 0u32
+    let height = lamaraw.tiff.get_u32(tf, bytes, ifd, 257u16) ?? 0u32
+    if width == 0u32 || height == 0u32 {
+        fail .Corrupt { msg: "DNG has zero dimensions" }
+    }
+    let bps = lamaraw.tiff.get_u32(tf, bytes, ifd, 258u16) ?? 16u32
+    let compression = lamaraw.tiff.get_u32(tf, bytes, ifd, 259u16) ?? 1u32
+    let photo = lamaraw.tiff.get_u32(tf, bytes, ifd, 262u16) ?? 32803u32
+    let cpp = lamaraw.tiff.get_u32(tf, bytes, ifd, 277u16) ?? 1u32
+    let sample_fmt = lamaraw.tiff.get_u32(tf, bytes, ifd, 339u16) ?? 1u32
+    if cpp == 0u32 || cpp > 4u32 {
+        fail .Corrupt { msg: "DNG SamplesPerPixel out of range" }
+    }
+    if bps == 0u32 || bps > 16u32 {
+        fail .Corrupt { msg: "DNG BitsPerSample out of range" }
+    }
+    // Keep claimed geometry inside a range that real cameras use, so a
+    // corrupt length/dimension field cannot trap on overflow or exhaust memory.
+    if width > 100000u32 || height > 100000u32 {
+        fail .Corrupt { msg: "DNG dimensions exceed limit" }
+    }
+
+    if compression == 52546u32 {
+        fail .Unsupported { msg: "DNG JPEG XL (compression 52546) not yet supported" }
+    }
+    if sample_fmt == 3u32 {
+        fail .Unsupported { msg: "floating-point DNG (SampleFormat 3) not yet supported" }
+    }
+    if compression != 1u32 && compression != 7u32 {
+        fail .Unsupported { msg: "DNG compression $compression not yet supported" }
+    }
+
+    let cfa: Option<lamaraw.Cfa> = if photo == 32803u32 {
+        let dim = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 33421u16)
+        let pat = lamaraw.tiff.get_u8_vec(tf, bytes, ifd, 33422u16)
+        if dim.len() >= 2u64 && pat.len() == dim[0u64].to_u64() * dim[1u64].to_u64() {
+            .Some(lamaraw.Cfa { rows: dim[1u64], cols: dim[0u64], colors: move pat })
+        } else {
+            .None
+        }
+    } else {
+        .None
+    }
+
+    let black = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 50714u16)
+    if black.is_empty() {
+        black.push(0u32)
+        black.push(0u32)
+        black.push(0u32)
+        black.push(0u32)
+    }
+    let white_vec = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 50717u16)
+    let white = if white_vec.len() > 0u64 {
+        white_vec[0u64]
+    } else if bps >= 16u32 {
+        65535u32
+    } else {
+        (1u32 << bps) - 1u32
+    }
+
+    let curve = lamaraw.tiff.get_u16_vec(tf, bytes, ifd, 50712u16)
+
+    let is_tiled = ifd.find(324u16).is_some()
+    let tile_w: u64 = 0u64
+    let tile_h: u64 = 0u64
+    let offsets = Vec.new<u32>()
+    let byte_counts = Vec.new<u32>()
+    if is_tiled {
+        tile_w = (lamaraw.tiff.get_u32(tf, bytes, ifd, 322u16) ?? width).to_u64()
+        tile_h = (lamaraw.tiff.get_u32(tf, bytes, ifd, 323u16) ?? height).to_u64()
+        offsets = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 324u16)
+        byte_counts = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 325u16)
+    } else {
+        tile_w = width.to_u64()
+        tile_h = (lamaraw.tiff.get_u32(tf, bytes, ifd, 278u16) ?? height).to_u64()
+        offsets = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 273u16)
+        byte_counts = lamaraw.tiff.get_u32_vec(tf, bytes, ifd, 279u16)
+    }
+    if tile_w == 0u64 || tile_h == 0u64 || offsets.len() != byte_counts.len() || offsets.is_empty() {
+        fail .Corrupt { msg: "DNG invalid tile/strip table" }
+    }
+    if tile_w > 100000u64 || tile_h > 100000u64 {
+        fail .Corrupt { msg: "DNG tile/strip size exceeds limit" }
+    }
+
+    let w64 = width.to_u64()
+    let h64 = height.to_u64()
+    let tiles_across = (w64 + tile_w - 1u64) / tile_w
+    let tiles_down = (h64 + tile_h - 1u64) / tile_h
+    if tiles_across > 0u64 && tiles_down > (std.u64.MAX / tiles_across) {
+        fail .Corrupt { msg: "DNG tile/strip count overflow" }
+    }
+    if offsets.len() < tiles_across * tiles_down {
+        fail .Corrupt { msg: "DNG tile/strip count too small" }
+    }
+
+    DngRaw {
+        make: make,
+        model: model,
+        width: width,
+        height: height,
+        cpp: cpp,
+        bps: bps,
+        compression: compression,
+        little: tf.little,
+        tile_w: tile_w,
+        tile_h: tile_h,
+        offsets: move offsets,
+        byte_counts: move byte_counts,
+        curve: move curve,
+        black: move black,
+        white: white,
+        cfa: move cfa,
+    }
+}
+
+priv fn decode_one_band(bytes: [u8], mut band: [u16], ty: u64, parsed: DngRaw) fails { lamaraw.DecodeError } {
+    let w64 = parsed.width.to_u64()
+    let h64 = parsed.height.to_u64()
+    let cpp64 = parsed.cpp.to_u64()
+    let tile_w = parsed.tile_w
+    let tile_h = parsed.tile_h
+    let tiles_across = (w64 + tile_w - 1u64) / tile_w
+    let row_stride = w64 * cpp64
+    let y0 = ty * tile_h
+    if y0 >= h64 {
+        fail .Corrupt { msg: "DNG tile row out of range" }
+    }
+    let copy_h = std.num.min(tile_h, h64 - y0)
+    let td = lamaraw.ljpeg.TileDecoder.new()
+    let tx: u64 = 0u64
+    while tx < tiles_across {
+        let tidx = ty * tiles_across + tx
+        if tidx >= parsed.offsets.len() || tidx >= parsed.byte_counts.len() {
+            fail .Corrupt { msg: "DNG tile/strip count too small" }
+        }
+        let off = parsed.offsets[tidx].to_u64()
+        let cnt = parsed.byte_counts[tidx].to_u64()
+        let x0 = tx * tile_w
+        let copy_w = std.num.min(tile_w, w64 - x0)
+        let dst_base = x0 * cpp64
+        if off > bytes.len() || cnt > bytes.len() - off {
+            fail .Corrupt { msg: "DNG tile/strip offset out of bounds" }
+        }
+        let slice = bytes[off..off + cnt]
+        if parsed.compression == 7u32 {
+            td.decode_tile_into(
+                slice, mut band, dst_base, row_stride,
+                tile_w, tile_h, cpp64, copy_w, copy_h, parsed.curve.view_of(),
+            )?
+        } else {
+            lamaraw.uncompressed.decode_tile_into(
+                slice, mut band, dst_base, row_stride,
+                tile_w, tile_h, cpp64, parsed.bps, parsed.little, copy_w, copy_h, parsed.curve.view_of(),
+            )?
+        }
+        tx = tx + 1u64
+    }
+}
+
+priv fn decode_pixels(bytes: [u8], parsed: DngRaw, mut dst: [u16]) needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
+    decode_pixels_with(bytes, parsed, mut dst, false)?
+}
+
+priv fn decode_pixels_with(bytes: [u8], parsed: DngRaw, mut dst: [u16], serial: bool) needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
+    let w64 = parsed.width.to_u64()
+    let h64 = parsed.height.to_u64()
+    let cpp64 = parsed.cpp.to_u64()
+    let tile_w = parsed.tile_w
+    let tile_h = parsed.tile_h
+    let tiles_across = (w64 + tile_w - 1u64) / tile_w
+    let row_stride = w64 * cpp64
+    if h64 > 0u64 && row_stride > (std.u64.MAX / h64) {
+        fail .Corrupt { msg: "DNG sample count overflow" }
+    }
+    let total_samples = h64 * row_stride
+    // 1.6e9 samples covers the 23296x17472x3 pixel-shift DNG with margin.
+    if total_samples == 0u64 || total_samples > 1600000000u64 {
+        fail .Corrupt { msg: "DNG sample count exceeds limit" }
+    }
+    if dst.len() < total_samples {
+        fail .Corrupt { msg: "caller output buffer too small" }
+    }
+    let little = parsed.little
+    let compression = parsed.compression
+    let bps = parsed.bps
+    let tiles_down = (h64 + tile_h - 1u64) / tile_h
+    // One uncompressed strip or full-frame tile has independent rows.
+    // Split into row bands of at least 16K samples so 4-16 threads stay busy.
+    // A single tile wider than the image stores tile_w samples per row, so
+    // row bands must use the tile decoder path rather than image-width rows.
+    let split_uncomp = compression == 1u32 && tiles_across == 1u64 && tiles_down == 1u64 && parsed.offsets.len() == 1u64 && tile_w == w64
+    let band_rows = if split_uncomp {
+        if row_stride >= 16384u64 {
+            1u64
+        } else {
+            (16384u64 + row_stride - 1u64) / row_stride
+        }
+    } else if tile_h < h64 {
+        tile_h
+    } else {
+        h64
+    }
+    if band_rows > 0u64 && row_stride > (std.u64.MAX / band_rows) {
+        fail .Corrupt { msg: "DNG band size overflow" }
+    }
+    let band_samples = band_rows * row_stride
+    if band_samples == 0u64 {
+        fail .Corrupt { msg: "DNG band size is zero" }
+    }
+    let row_bytes = if bps == 16u32 {
+        row_stride * 2u64
+    } else if bps == 8u32 {
+        row_stride
+    } else {
+        (row_stride * bps.to_u64() + 7u64) / 8u64
+    }
+
+    let err_flag = std.sync.Atomic.new(0u64)
+    let offsets_v = parsed.offsets.view_of()
+    let counts_v = parsed.byte_counts.view_of()
+    let curve_v = parsed.curve.view_of()
+    if lamaraw.alloc.want_prefetch() {
+        let warm = std.num.min(offsets_v.len(), std.tasks.Tasks.width() * 4u64)
+        let wi: u64 = 0u64
+        while wi < warm {
+            let off = offsets_v[wi].to_u64()
+            let cnt = counts_v[wi].to_u64()
+            if cnt > 0u64 && off <= bytes.len() && cnt <= bytes.len() - off {
+                lamaraw.alloc.prefetch_bytes(bytes[off..off + cnt])
+            }
+            wi = wi + 1u64
+        }
+    }
+
+    if serial {
+        let ty: u64 = 0u64
+        let serial_rows = if tile_h < h64 { tile_h } else { h64 }
+        if serial_rows > 0u64 && row_stride > (std.u64.MAX / serial_rows) {
+            fail .Corrupt { msg: "DNG band size overflow" }
+        }
+        let serial_samples = serial_rows * row_stride
+        if serial_samples == 0u64 {
+            fail .Corrupt { msg: "DNG band size is zero" }
+        }
+        while ty < tiles_down {
+            let start = ty * serial_samples
+            if start >= total_samples {
+                fail .Corrupt { msg: "DNG band start out of range" }
+            }
+            let end = if start + serial_samples < total_samples { start + serial_samples } else { total_samples }
+            decode_one_band(bytes, mut dst[start..end], ty, parsed)?
+            ty = ty + 1u64
+        }
+        return
+    }
+
+    let do_prefault = lamaraw.alloc.want_prefault()
+    let do_prefetch = lamaraw.alloc.want_prefetch()
+    // `ty` is the 0-based band index from par_for_chunks_mut, not a sample offset.
+    std.tasks.par_for_chunks_mut(mut dst[0u64..total_samples], band_samples) { ty, mut band =>
+        let y0 = ty * band_rows
+        if y0 >= h64 {
+            err_flag.store(2u64, std.sync.Ordering.Release)
+            return
+        }
+        if do_prefault {
+            lamaraw.alloc.first_touch_slice(mut band)
+        }
+        if do_prefetch {
+            let next = ty + 1u64
+            if next < tiles_down {
+                let t0 = next * tiles_across
+                let tx: u64 = 0u64
+                while tx < tiles_across && t0 + tx < offsets_v.len() {
+                    let off = offsets_v[t0 + tx].to_u64()
+                    let cnt = counts_v[t0 + tx].to_u64()
+                    if cnt > 0u64 && off <= bytes.len() && cnt <= bytes.len() - off {
+                        lamaraw.alloc.prefetch_bytes(bytes[off..off + cnt])
+                    }
+                    tx = tx + 1u64
+                }
+            }
+        }
+        let copy_h = std.num.min(band_rows, h64 - y0)
+        if split_uncomp {
+            let off = offsets_v[0u64].to_u64()
+            let cnt = counts_v[0u64].to_u64()
+            let src0 = y0 * row_bytes
+            let src1 = src0 + copy_h * row_bytes
+            if off > bytes.len() || cnt > bytes.len() - off || src1 > cnt {
+                err_flag.store(1u64, std.sync.Ordering.Release)
+            } else {
+                let slice = bytes[off + src0..off + src1]
+                let ok = try {
+                    lamaraw.uncompressed.decode_tile_into(
+                        slice, mut band, 0u64, row_stride,
+                        w64, copy_h, cpp64, bps, little, w64, copy_h, curve_v,
+                    )?
+                    true
+                } catch {
+                    lamaraw.DecodeError.Unsupported { .. } | lamaraw.DecodeError.Corrupt { .. } | lamaraw.DecodeError.Io { .. } | lamaraw.DecodeError.Limit { .. } | lamaraw.DecodeError.Invalid { .. } | lamaraw.DecodeError.CameraDb { .. } => false,
+                }
+                if !ok {
+                    err_flag.store(2u64, std.sync.Ordering.Release)
+                }
+            }
+        } else {
+            let td = lamaraw.ljpeg.TileDecoder.new()
+            let tx: u64 = 0u64
+            while tx < tiles_across {
+                let tidx = ty * tiles_across + tx
+                let off = offsets_v[tidx].to_u64()
+                let cnt = counts_v[tidx].to_u64()
+                let x0 = tx * tile_w
+                let copy_w = std.num.min(tile_w, w64 - x0)
+                let dst_base = x0 * cpp64
+                if off > bytes.len() || cnt > bytes.len() - off {
+                    err_flag.store(1u64, std.sync.Ordering.Release)
+                } else {
+                    let slice = bytes[off..off + cnt]
+                    let ok = try {
+                        if compression == 7u32 {
+                            td.decode_tile_into(
+                                slice, mut band, dst_base, row_stride,
+                                tile_w, tile_h, cpp64, copy_w, copy_h, curve_v,
+                            )?
+                        } else {
+                            lamaraw.uncompressed.decode_tile_into(
+                                slice, mut band, dst_base, row_stride,
+                                tile_w, tile_h, cpp64, bps, little, copy_w, copy_h, curve_v,
+                            )?
+                        }
+                        true
+                    } catch {
+                        lamaraw.DecodeError.Unsupported { .. } | lamaraw.DecodeError.Corrupt { .. } | lamaraw.DecodeError.Io { .. } | lamaraw.DecodeError.Limit { .. } | lamaraw.DecodeError.Invalid { .. } | lamaraw.DecodeError.CameraDb { .. } => false,
+                    }
+                    if !ok {
+                        err_flag.store(2u64, std.sync.Ordering.Release)
+                    }
+                }
+                tx = tx + 1u64
+            }
+        }
+    }
+
+    // par_for_chunks_mut joins every worker before returning, so a later load
+    // observes Release stores. Never return `out` when any band failed.
+    let ec = err_flag.load(std.sync.Ordering.Acquire)
+    let _ = std.sync.Atomic.into_inner(move err_flag)
+    if ec == 1u64 {
+        fail .Corrupt { msg: "DNG tile/strip offset out of bounds" }
+    } else if ec != 0u64 {
+        fail .Corrupt { msg: "DNG tile/strip decode failed" }
+    }
+}
+
+priv fn push_u16_le(mut b: Vec<u8>, v: u16) {
+    b.push((v & 255u16).to_u8())
+    b.push((v >> 8u16).to_u8())
+}
+
+priv fn push_u32_le(mut b: Vec<u8>, v: u32) {
+    b.push((v & 255u32).to_u8())
+    b.push(((v >> 8u32) & 255u32).to_u8())
+    b.push(((v >> 16u32) & 255u32).to_u8())
+    b.push(((v >> 24u32) & 255u32).to_u8())
+}
+
+priv fn patch_u32_le(mut b: Vec<u8>, at: u64, v: u32) {
+    b[at] = (v & 255u32).to_u8()
+    b[at + 1u64] = ((v >> 8u32) & 255u32).to_u8()
+    b[at + 2u64] = ((v >> 16u32) & 255u32).to_u8()
+    b[at + 3u64] = ((v >> 24u32) & 255u32).to_u8()
+}
+
+priv fn add_ifd_entry(mut b: Vec<u8>, tag: u16, typ: u16, count: u32, value: u32) {
+    push_u16_le(mut b, tag)
+    push_u16_le(mut b, typ)
+    push_u32_le(mut b, count)
+    push_u32_le(mut b, value)
+}
+
+/// Builds a tiny uncompressed 16-bit CFA DNG for unit tests. Not a camera sample.
+pub fn synth_uncompressed_dng(width: u32, height: u32) -> Vec<u8> {
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let pixel_bytes = w * h * 2u64
+    let ifd_count: u16 = 13u16
+    let ifd_size = 2u64 + ifd_count.to_u64() * 12u64 + 4u64
+    let cfa_dim_off = 8u64 + ifd_size
+    let cfa_pat_off = cfa_dim_off + 4u64
+    let dng_ver_off = cfa_pat_off + 4u64
+    let pixel_off = dng_ver_off + 4u64
+
+    let b = Vec.new<u8>()
+    b.push(0x49u8)
+    b.push(0x49u8)
+    push_u16_le(mut b, 42u16)
+    push_u32_le(mut b, 8u32)
+    push_u16_le(mut b, ifd_count)
+    add_ifd_entry(mut b, 254u16, 4u16, 1u32, 0u32)
+    add_ifd_entry(mut b, 256u16, 4u16, 1u32, width)
+    add_ifd_entry(mut b, 257u16, 4u16, 1u32, height)
+    add_ifd_entry(mut b, 258u16, 3u16, 1u32, 16u32)
+    add_ifd_entry(mut b, 259u16, 3u16, 1u32, 1u32)
+    add_ifd_entry(mut b, 262u16, 3u16, 1u32, 32803u32)
+    add_ifd_entry(mut b, 273u16, 4u16, 1u32, pixel_off.to_u32())
+    add_ifd_entry(mut b, 277u16, 3u16, 1u32, 1u32)
+    add_ifd_entry(mut b, 278u16, 4u16, 1u32, height)
+    add_ifd_entry(mut b, 279u16, 4u16, 1u32, pixel_bytes.to_u32())
+    add_ifd_entry(mut b, 33421u16, 3u16, 2u32, cfa_dim_off.to_u32())
+    add_ifd_entry(mut b, 33422u16, 1u16, 4u32, cfa_pat_off.to_u32())
+    add_ifd_entry(mut b, 50706u16, 1u16, 4u32, dng_ver_off.to_u32())
+    push_u32_le(mut b, 0u32)
+    push_u16_le(mut b, 2u16)
+    push_u16_le(mut b, 2u16)
+    b.push(0u8)
+    b.push(1u8)
+    b.push(1u8)
+    b.push(2u8)
+    b.push(1u8)
+    b.push(4u8)
+    b.push(0u8)
+    b.push(0u8)
+    let y: u64 = 0u64
+    while y < h {
+        let x: u64 = 0u64
+        while x < w {
+            let v = ((x * 3u64 + y * 5u64) & 65535u64).to_u16()
+            push_u16_le(mut b, v)
+            x = x + 1u64
+        }
+        y = y + 1u64
+    }
+    b
+}
+
+/// Decode one LinearRaw plane into a 1-component image.
+pub fn decode_plane(tf: lamaraw.tiff.TiffFile, bytes: [u8], plane: u32) -> lamaraw.RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
+    let parsed = parse_raw(tf, bytes)?
+    if plane >= parsed.cpp {
+        fail .Corrupt { msg: "plane index out of range" }
+    }
+    let w = parsed.width.to_u64()
+    let h = parsed.height.to_u64()
+    let cpp = parsed.cpp.to_u64()
+    let n = w * h
+    if n == 0u64 || n > 1600000000u64 {
+        fail .Corrupt { msg: "DNG sample count exceeds limit" }
+    }
+    let out = lamaraw.perf.alloc.output_u16(n)
+    let tiles_across = (w + parsed.tile_w - 1u64) / parsed.tile_w
+    let tiles_down = (h + parsed.tile_h - 1u64) / parsed.tile_h
+    let td = lamaraw.ljpeg.TileDecoder.new()
+    let tile_buf = Vec.filled<u16>(parsed.tile_w * parsed.tile_h * cpp, 0u16)
+    let ty: u64 = 0u64
+    while ty < tiles_down {
+        let tx: u64 = 0u64
+        while tx < tiles_across {
+            let tidx = ty * tiles_across + tx
+            if tidx >= parsed.offsets.len() || tidx >= parsed.byte_counts.len() {
+                fail .Corrupt { msg: "DNG tile/strip count too small" }
+            }
+            let y0 = ty * parsed.tile_h
+            let x0 = tx * parsed.tile_w
+            let copy_h = std.num.min(parsed.tile_h, h - y0)
+            let copy_w = std.num.min(parsed.tile_w, w - x0)
+            let off = parsed.offsets[tidx].to_u64()
+            let cnt = parsed.byte_counts[tidx].to_u64()
+            if off > bytes.len() || cnt > bytes.len() - off {
+                fail .Corrupt { msg: "DNG tile/strip offset out of bounds" }
+            }
+            let slice = bytes[off..off + cnt]
+            if parsed.compression == 7u32 {
+                td.decode_tile_into(slice, mut tile_buf.view_of_mut(), 0u64, parsed.tile_w * cpp, parsed.tile_w, parsed.tile_h, cpp, copy_w, copy_h, parsed.curve.view_of())?
+            } else {
+                lamaraw.uncompressed.decode_tile_into(slice, mut tile_buf.view_of_mut(), 0u64, parsed.tile_w * cpp, parsed.tile_w, parsed.tile_h, cpp, parsed.bps, parsed.little, copy_w, copy_h, parsed.curve.view_of())?
+            }
+            let yy: u64 = 0u64
+            while yy < copy_h {
+                let xx: u64 = 0u64
+                while xx < copy_w {
+                    out[(y0 + yy) * w + x0 + xx] = tile_buf[yy * parsed.tile_w * cpp + xx * cpp + plane.to_u64()]
+                    xx = xx + 1u64
+                }
+                yy = yy + 1u64
+            }
+            tx = tx + 1u64
+        }
+        ty = ty + 1u64
+    }
+    lamaraw.RawImage {
+        make: parsed.make,
+        model: parsed.model,
+        width: parsed.width,
+        height: parsed.height,
+        cpp: 1u32,
+        bps: parsed.bps,
+        black: parsed.black,
+        white: parsed.white,
+        cfa: .None,
+        data: move out,
+    }
+}
+
+/// Stream tiles in raster order without allocating the full frame.
+pub fn stream_tiles(
+    tf: lamaraw.tiff.TiffFile,
+    bytes: [u8],
+    cb: fn(u64, u64, u64, u64, u64, [u16]) -> (),
+) needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
+    let parsed = parse_raw(tf, bytes)?
+    let w = parsed.width.to_u64()
+    let h = parsed.height.to_u64()
+    let cpp = parsed.cpp.to_u64()
+    let tiles_across = (w + parsed.tile_w - 1u64) / parsed.tile_w
+    let tiles_down = (h + parsed.tile_h - 1u64) / parsed.tile_h
+    let td = lamaraw.ljpeg.TileDecoder.new()
+    let tile_buf = Vec.filled<u16>(parsed.tile_w * parsed.tile_h * cpp, 0u16)
+    let ty: u64 = 0u64
+    while ty < tiles_down {
+        let tx: u64 = 0u64
+        while tx < tiles_across {
+            let tidx = ty * tiles_across + tx
+            let y0 = ty * parsed.tile_h
+            let x0 = tx * parsed.tile_w
+            let copy_h = std.num.min(parsed.tile_h, h - y0)
+            let copy_w = std.num.min(parsed.tile_w, w - x0)
+            if tidx >= parsed.offsets.len() || tidx >= parsed.byte_counts.len() {
+                fail .Corrupt { msg: "DNG tile/strip count too small" }
+            }
+            let off = parsed.offsets[tidx].to_u64()
+            let cnt = parsed.byte_counts[tidx].to_u64()
+            if off > bytes.len() || cnt > bytes.len() - off {
+                fail .Corrupt { msg: "DNG tile/strip offset out of bounds" }
+            }
+            if lamaraw.alloc.want_prefetch() {
+                lamaraw.alloc.prefetch_bytes(bytes[off..off + cnt])
+            }
+            let slice = bytes[off..off + cnt]
+            if parsed.compression == 7u32 {
+                td.decode_tile_into(slice, mut tile_buf.view_of_mut(), 0u64, parsed.tile_w * cpp, parsed.tile_w, parsed.tile_h, cpp, copy_w, copy_h, parsed.curve.view_of())?
+            } else {
+                lamaraw.uncompressed.decode_tile_into(slice, mut tile_buf.view_of_mut(), 0u64, parsed.tile_w * cpp, parsed.tile_w, parsed.tile_h, cpp, parsed.bps, parsed.little, copy_w, copy_h, parsed.curve.view_of())?
+            }
+            cb(tidx, x0, y0, copy_w, copy_h, tile_buf.view_of())
+            tx = tx + 1u64
+        }
+        ty = ty + 1u64
+    }
+}
+

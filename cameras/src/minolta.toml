@@ -1,0 +1,365 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Minolta"
+
+[[camera]]
+model = "ALPHA SWEET DIGITAL"
+aliases = [
+  { name = "ALPHA-5 DIGITAL", origin = "libraw" },
+  { name = "DG-5D", origin = "rawmakase" },
+  { name = "DYNAX 5D", origin = "libraw" },
+  { name = "MAXXUM 5D", origin = "libraw" },
+]
+white = 4091
+white_origin = "libraw"
+matrix = [10284, -3283, -1086, -7957, 15762, 2316, -829, 882, 6644]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Minolta DG-5D", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DG-5D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ALPHA-7 DIGITAL"
+aliases = [
+  { name = "DG-7D", origin = "rawmakase" },
+  { name = "DYNAX 7D", origin = "libraw" },
+  { name = "MAXXUM 7D", origin = "libraw" },
+]
+white = 4091
+white_origin = "libraw"
+matrix = [10239, -3104, -1099, -8037, 15727, 2452, -928, 926, 6871]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Minolta DG-7D", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DG-7D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Alpha/Dynax/Maxxum 5D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta Alpha/Dynax/Maxxum 5D", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Alpha/Dynax/Maxxum 7D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta Alpha/Dynax/Maxxum 7D", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DiMAGE 5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE 5", origin = "libraw" },
+]
+white = 3965
+white_origin = "rawmakase"
+matrix = [9117, -3063, -973, -7949, 15763, 2306, -2752, 3136, 8093]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DiMAGE 5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3965
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DiMAGE 7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE 7", origin = "libraw" },
+]
+white = 3965
+white_origin = "rawmakase"
+matrix = [9258, -2879, -1008, -8076, 15847, 2351, -2806, 3280, 7821]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DiMAGE 7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3965
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DiMAGE 7Hi"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE 7Hi", origin = "libraw" },
+]
+white = 3965
+white_origin = "rawmakase"
+matrix = [11555, -4064, -1256, -7903, 15633, 2409, -2811, 3320, 7358]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DiMAGE 7Hi", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3965
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DiMAGE 7i"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE 7i", origin = "libraw" },
+]
+white = 3965
+white_origin = "rawmakase"
+matrix = [11050, -3791, -1199, -7875, 15585, 2434, -2797, 3359, 7560]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DiMAGE 7i", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3965
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DiMAGE A1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE A1", origin = "libraw" },
+]
+white = 3965
+white_origin = "rawmakase"
+matrix = [9274, -2548, -1167, -8220, 16324, 1943, -2273, 2721, 8340]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DiMAGE A1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3965
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DiMAGE A2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE A2", origin = "libraw" },
+]
+white = 3965
+white_origin = "rawmakase"
+matrix = [9097, -2726, -1052, -8074, 15506, 2762, -966, 982, 7763]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DiMAGE A2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3965
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DiMAGE A200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE A200", origin = "libraw" },
+]
+white = 3965
+white_origin = "rawmakase"
+matrix = [8560, -2487, -986, -8111, 15535, 2771, -1209, 1324, 7742]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DiMAGE A200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3965
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DiMAGE G400"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE G400", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DiMAGE G500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE G500", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DiMAGE G530"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE G530", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DiMAGE G600"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE G600", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DiMAGE Z2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta DiMAGE Z2", origin = "libraw" },
+]
+black = 0
+black_origin = "rawmakase"
+cfa = "BGGR"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [0, 0, 2288, 1710]
+crop_origin = "rawmakase"
+matrix = [11280, -3564, -1370, -4655, 12374, 2282, -1423, 2168, 5396]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DiMAGE Z2", origin = "libraw" },
+  { name = "headerless_file_size", value = 5869568, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-5869568"
+raw_width = 2288
+raw_height = 1710
+bits = 12
+origin = "rawmakase"
+
+[[camera]]
+model = "KD-400Z"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Konica KD-400Z", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "KD-510Z"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Konica KD-510Z", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "RD175"
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 1534, 986]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 1138688, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-1138688"
+raw_width = 1534
+raw_height = 986
+cfa = "GRBG"
+cfa_origin = "libraw"
+crop = [0, 0, 1534, 986]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "RD175 / Agfa ActionCam"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Minolta RD175 / Agfa ActionCam", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+

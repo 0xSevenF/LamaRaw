@@ -1,0 +1,349 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Ricoh"
+
+[[camera]]
+model = "Caplio GX100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh Caplio GX100", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Caplio GX200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh Caplio GX200", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GR", origin = "libraw" },
+]
+matrix = [5329, -1459, -390, -5407, 12930, 2768, -1119, 1772, 6046]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR A12 50mm F2.5 MACRO"
+supported = false
+supported_origin = "libraw"
+matrix = [8849, -2560, -689, -5092, 12831, 2520, -507, 1280, 7104]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GR A12 50mm F2.5 MACRO", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR Digital"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GR Digital", origin = "libraw" },
+]
+matrix = [5329, -1459, -390, -5407, 12930, 2768, -1119, 1772, 6046]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR DIGITAL 2"
+supported = false
+supported_origin = "libraw"
+matrix = [8846, -2704, -729, -5265, 12708, 2871, -1471, 1955, 6218]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GR DIGITAL 2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR DIGITAL 3"
+supported = false
+supported_origin = "libraw"
+matrix = [8170, -2496, -655, -5147, 13056, 2312, -1367, 1859, 5265]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GR DIGITAL 3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR DIGITAL 4"
+supported = false
+supported_origin = "libraw"
+matrix = [8771, -3151, -837, -3097, 11015, 2389, -703, 1343, 4924]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GR DIGITAL 4", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR Digital II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GR Digital II", origin = "libraw" },
+]
+matrix = [5329, -1459, -390, -5407, 12930, 2768, -1119, 1772, 6046]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR Digital III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GR Digital III", origin = "libraw" },
+]
+matrix = [5329, -1459, -390, -5407, 12930, 2768, -1119, 1772, 6046]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR Digital IV"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GR Digital IV", origin = "libraw" },
+]
+matrix = [5329, -1459, -390, -5407, 12930, 2768, -1119, 1772, 6046]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GR II", origin = "libraw" },
+]
+matrix = [5329, -1459, -390, -5407, 12930, 2768, -1119, 1772, 6046]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GR II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GR III", origin = "libraw" },
+]
+matrix = [6127, -1777, -585, -5913, 13699, 2428, -1088, 1780, 6017]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GR III", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GR IIIx"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GR IIIx", origin = "libraw" },
+]
+matrix = [6472, -2101, -574, -4519, 12343, 2442, -275, 1104, 5628]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GX200"
+supported = false
+supported_origin = "libraw"
+crop = [0, 0, 4014, 3014]
+crop_origin = "rawmakase"
+matrix = [8040, -2368, -626, -4659, 12543, 2363, -1125, 1581, 5660]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GX200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "dng-4096x3014"
+dng = true
+raw_width = 4096
+raw_height = 3014
+visible = [0, 0, 4014, 3014]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "GXR A12 28mm"
+supported = false
+supported_origin = "libraw"
+matrix = [10228, -3159, -933, -5304, 13158, 2371, -943, 1873, 6685]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GXR A12 28mm", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GXR A12 50mm"
+supported = false
+supported_origin = "libraw"
+matrix = [8849, -2560, -689, -5092, 12831, 2520, -507, 1280, 7104]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GXR A12 50mm", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GXR A16"
+supported = false
+supported_origin = "libraw"
+matrix = [7837, -2538, -730, -4370, 12184, 2461, -868, 1648, 5830]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GXR A16", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GXR GR Lens A12 28mm F2.5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GXR GR Lens A12 28mm F2.5", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GXR GR Lens A12 50mm F2.5 Macro"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GXR GR Lens A12 50mm F2.5 Macro", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GXR Mount A12"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GXR Mount A12", origin = "libraw" },
+]
+matrix = [7834, -2182, -739, -5453, 13409, 2241, -952, 2005, 6620]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GXR Mount A12", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GXR P10"
+supported = false
+supported_origin = "libraw"
+matrix = [13168, -5128, -1663, -3006, 11569, 1611, -373, 1244, 4907]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GXR P10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GXR Ricoh Lens A16 24-85mm F3.5-5.5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GXR Ricoh Lens A16 24-85mm F3.5-5.5", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GXR Ricoh Lens P10 28-300 mm F3.5-5.6 VC"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GXR Ricoh Lens P10 28-300 mm F3.5-5.6 VC", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GXR Ricoh Lens S10 24-72mm F2.5-4.4 VC"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Ricoh GXR Ricoh Lens S10 24-72mm F2.5-4.4 VC", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GXR S10"
+supported = false
+supported_origin = "libraw"
+matrix = [8963, -2926, -754, -4881, 12921, 2164, -1464, 1944, 4901]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GXR S10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S10 24-72mm F2.5-4.4 VC"
+supported = false
+supported_origin = "libraw"
+matrix = [10531, -4043, -878, -2038, 10270, 2052, -107, 895, 4577]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S10 24-72mm F2.5-4.4 VC", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+

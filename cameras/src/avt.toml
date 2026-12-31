@@ -1,0 +1,187 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "AVT"
+
+[[camera]]
+model = "F-080C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "AVT F-080C", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 1024, 768]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 786432, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-786432"
+raw_width = 1024
+raw_height = 768
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 1024, 768]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "F-145C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "AVT F-145C", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 1392, 1040]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 1447680, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-1447680"
+raw_width = 1392
+raw_height = 1040
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 1392, 1040]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "F-201C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "AVT F-201C", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 1600, 1200]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 1920000, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-1920000"
+raw_width = 1600
+raw_height = 1200
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 1600, 1200]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "F-510C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "AVT F-510C", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2588, 1958]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 5067304, origin = "libraw" },
+  { name = "headerless_file_size", value = 5067316, origin = "libraw" },
+  { name = "headerless_file_size", value = 10134608, origin = "libraw" },
+  { name = "headerless_file_size", value = 10134620, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-5067304"
+raw_width = 2588
+raw_height = 1958
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2588, 1958]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-5067316"
+raw_width = 2588
+raw_height = 1958
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2588, 1958]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-10134608"
+raw_width = 2588
+raw_height = 1958
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2588, 1958]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-10134620"
+raw_width = 2588
+raw_height = 1958
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2588, 1958]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "F-810C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "AVT F-810C", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 3272, 2469]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 16157136, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-16157136"
+raw_width = 3272
+raw_height = 2469
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 3272, 2469]
+crop_origin = "libraw"
+origin = "libraw"
+

@@ -1,0 +1,2936 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Fujifilm"
+
+[[camera]]
+model = "DBP for GX680"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "DX-2000", origin = "libraw" },
+]
+black = 128
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "rawmakase"
+crop = [32, 8, 5440, 3840]
+crop_origin = "rawmakase"
+matrix = [12741, -4916, -1420, -8510, 16791, 1715, -1767, 2302, 7771]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DBP for GX680", origin = "libraw" },
+  { name = "flip", value = 6, origin = "rawmakase" },
+  { name = "wb_scale", value = [0.761, 0.857], origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5504x3856"
+dng = false
+raw_width = 5504
+raw_height = 3856
+white = 4095
+white_origin = "rawmakase"
+visible = [32, 8, 5440, 3840]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DBP for GX680 / DX-2000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm DBP for GX680 / DX-2000", origin = "libraw" },
+]
+black = 128
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [12741, -4916, -1420, -8510, 16791, 1715, -1767, 2302, 7771]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E550"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm E550", origin = "libraw" },
+]
+white = 15875
+white_origin = "rawmakase"
+matrix = [11044, -3888, -1120, -7248, 15167, 2208, -1531, 2276, 8069]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E550", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15875
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E900"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm E900", origin = "libraw" },
+]
+white = 15564
+white_origin = "rawmakase"
+matrix = [9183, -2526, -1078, -7461, 15071, 2574, -2023, 2440, 8638]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E900", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15564
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "F5"
+supported = false
+supported_origin = "libraw"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "F5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F500EXR"
+aliases = [
+  { name = "F505EXR", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F500EXR / F505EXR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm F500EXR / F505EXR", origin = "libraw" },
+]
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F550EXR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm F550EXR", origin = "libraw" },
+]
+crop = [34, 0, 3262, 2464]
+crop_origin = "rawmakase"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3328x2464"
+dng = false
+raw_width = 3328
+raw_height = 2464
+visible = [34, 0, 3262, 2464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "F6"
+supported = false
+supported_origin = "libraw"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "F6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F600EXR"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "F605EXR", origin = "libraw" },
+]
+crop = [34, 0, 3262, 2464]
+crop_origin = "rawmakase"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3328x2464"
+dng = false
+raw_width = 3328
+raw_height = 2464
+visible = [34, 0, 3262, 2464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "F600EXR / F605EXR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm F600EXR / F605EXR", origin = "libraw" },
+]
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F7"
+supported = false
+supported_origin = "libraw"
+matrix = [10004, -3219, -1201, -7036, 15047, 2107, -1863, 2565, 7736]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "F7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F700"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm F700", origin = "libraw" },
+]
+matrix = [10004, -3219, -1201, -7036, 15047, 2107, -1863, 2565, 7735]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "wb_scale", value = [0.900900901, 0.884955752], origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+origin = "rawmakase"
+
+[[camera]]
+model = "F710"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm F710", origin = "libraw" },
+]
+matrix = [10004, -3219, -1201, -7036, 15047, 2107, -1863, 2565, 7736]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F77"
+supported = false
+supported_origin = "libraw"
+white = 4073
+white_origin = "libraw"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "F77", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F770EXR"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "F775EXR", origin = "libraw" },
+]
+white = 4073
+white_origin = "rawmakase"
+crop = [34, 0, 3262, 2464]
+crop_origin = "rawmakase"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3328x2464"
+dng = false
+raw_width = 3328
+raw_height = 2464
+white = 4073
+white_origin = "rawmakase"
+visible = [34, 0, 3262, 2464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "F770EXR / F775EXR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm F770EXR / F775EXR", origin = "libraw" },
+]
+white = 4073
+white_origin = "libraw"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F8"
+supported = false
+supported_origin = "libraw"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "F8", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F800EXR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm F800EXR", origin = "libraw" },
+]
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F810"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm F810", origin = "libraw" },
+]
+matrix = [11044, -3888, -1120, -7248, 15167, 2208, -1531, 2276, 8069]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "F810", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "F900EXR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm F900EXR", origin = "libraw" },
+]
+crop = [0, 0, 3264, 2464]
+crop_origin = "rawmakase"
+matrix = [12085, -4727, -953, -3257, 11489, 2002, -511, 2046, 4592]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "F900EXR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3328x2464"
+dng = false
+raw_width = 3328
+raw_height = 2464
+visible = [0, 0, 3264, 2464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "GFX 100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm GFX 100", origin = "libraw" },
+]
+crop = [0, 2, 11662, 8746]
+crop_origin = "rawmakase"
+matrix = [16212, -8423, -1583, -4336, 12583, 1937, -195, 726, 6199]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GFX 100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-11808x8754"
+dng = false
+raw_width = 11808
+raw_height = 8754
+visible = [0, 2, 11662, 8746]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "GFX 100 II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm GFX 100 II", origin = "libraw" },
+  { name = "GFX100 II", origin = "libraw" },
+]
+crop = [0, 2, 11662, 8746]
+crop_origin = "rawmakase"
+matrix = [12806, -5779, -1110, -3546, 11507, 2318, -177, 996, 5715]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GFX 100 II", origin = "libraw" },
+  { name = "canonical", value = "Fujifilm GFX 100 II", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-11808x8754"
+dng = false
+raw_width = 11808
+raw_height = 8754
+visible = [0, 2, 11662, 8746]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "GFX 100S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm GFX 100S", origin = "libraw" },
+  { name = "GFX100S", origin = "libraw" },
+]
+crop = [0, 2, 11662, 8746]
+crop_origin = "rawmakase"
+matrix = [16212, -8423, -1583, -4336, 12583, 1937, -195, 726, 6199]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Fujifilm GFX 100S", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-11808x8754"
+dng = false
+raw_width = 11808
+raw_height = 8754
+visible = [0, 2, 11662, 8746]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "GFX 100S II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm GFX 100S II", origin = "libraw" },
+  { name = "GFX100S II", origin = "libraw" },
+]
+crop = [0, 2, 11662, 8746]
+crop_origin = "rawmakase"
+matrix = [12806, -5779, -1110, -3546, 11507, 2318, -177, 996, 5715]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GFX 100S II", origin = "libraw" },
+  { name = "canonical", value = "Fujifilm GFX 100S II", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-11808x8754"
+dng = false
+raw_width = 11808
+raw_height = 8754
+visible = [0, 2, 11662, 8746]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "GFX 50"
+supported = false
+supported_origin = "libraw"
+matrix = [11756, -4754, -874, -3056, 11045, 2305, -381, 1457, 6006]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "GFX 50", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "GFX 50R"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm GFX 50R", origin = "libraw" },
+]
+crop = [0, 0, 8280, 6208]
+crop_origin = "rawmakase"
+matrix = [11756, -4754, -874, -3056, 11045, 2305, -381, 1457, 6006]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-9216x6210"
+dng = false
+raw_width = 9216
+raw_height = 6210
+visible = [0, 0, 8280, 6208]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "GFX 50S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm GFX 50S", origin = "libraw" },
+]
+crop = [0, 0, 8280, 6208]
+crop_origin = "rawmakase"
+matrix = [11756, -4754, -874, -3056, 11045, 2305, -381, 1457, 6006]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-9216x6210"
+dng = false
+raw_width = 9216
+raw_height = 6210
+visible = [0, 0, 8280, 6208]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "GFX 50S II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm GFX 50S II", origin = "libraw" },
+  { name = "GFX50S II", origin = "libraw" },
+]
+crop = [0, 0, 8280, 6208]
+crop_origin = "rawmakase"
+matrix = [11756, -4754, -874, -3056, 11045, 2305, -381, 1457, 6006]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Fujifilm GFX 50S II", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8472x6210"
+dng = false
+raw_width = 8472
+raw_height = 6210
+visible = [0, 0, 8280, 6208]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "GFX100RF"
+supported = true
+supported_origin = "rawmakase"
+crop = [0, 2, 11662, 8746]
+crop_origin = "rawmakase"
+matrix = [12806, -5779, -1110, -3546, 11507, 2318, -177, 996, 5715]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-11808x8754"
+dng = false
+raw_width = 11808
+raw_height = 8754
+visible = [0, 2, 11662, 8746]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "HS10 HS11"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "HS10", origin = "rawmakase" },
+]
+white = 3900
+white_origin = "rawmakase"
+matrix = [12440, -3954, -1183, -1123, 9674, 1708, -83, 1614, 4086]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Fujifilm HS10", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "HS10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3900
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "HS10/HS11"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm HS10/HS11", origin = "libraw" },
+]
+white = 3944
+white_origin = "libraw"
+matrix = [12440, -3954, -1183, -1123, 9674, 1708, -83, 1614, 4086]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "HS2"
+supported = false
+supported_origin = "libraw"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "HS2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "HS20EXR"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "HS22EXR", origin = "libraw" },
+]
+crop = [34, 0, 3262, 2464]
+crop_origin = "rawmakase"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3328x2464"
+dng = false
+raw_width = 3328
+raw_height = 2464
+visible = [34, 0, 3262, 2464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "HS20EXR / HS22EXR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm HS20EXR / HS22EXR", origin = "libraw" },
+]
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "HS3"
+supported = false
+supported_origin = "libraw"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "HS3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "HS30EXR / HS33EXR / HS35EXR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm HS30EXR / HS33EXR / HS35EXR", origin = "libraw" },
+]
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "HS33EXR"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "HS30EXR", origin = "rawmakase" },
+  { name = "HS35EXR", origin = "libraw" },
+]
+crop = [34, 0, 3262, 2464]
+crop_origin = "rawmakase"
+matrix = [13690, -5358, -1474, -3369, 11600, 1998, -132, 1554, 4395]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Fujifilm HS30EXR", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3328x2464"
+dng = false
+raw_width = 3328
+raw_height = 2464
+visible = [34, 0, 3262, 2464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3328x2464"
+dng = false
+raw_width = 3328
+raw_height = 2464
+visible = [34, 0, 3262, 2464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "HS50EXR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm HS50EXR", origin = "libraw" },
+]
+crop = [0, 0, 3264, 2464]
+crop_origin = "rawmakase"
+matrix = [12085, -4727, -953, -3257, 11489, 2002, -511, 2046, 4592]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "HS50EXR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3328x2464"
+dng = false
+raw_width = 3328
+raw_height = 2464
+visible = [0, 0, 3264, 2464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "IS Pro"
+supported = false
+supported_origin = "libraw"
+matrix = [12300, -5110, -1304, -9117, 17143, 1998, -1947, 2448, 8100]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IS Pro", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "IS-1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm IS-1", origin = "libraw" },
+]
+matrix = [21461, -10807, -1441, -2332, 10599, 1999, 289, 875, 7703]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IS-1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S1", origin = "libraw" },
+]
+matrix = [12297, -4882, -1202, -2106, 10691, 1623, -88, 1312, 4790]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S100FS"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S100FS", origin = "libraw" },
+]
+black = 514
+black_origin = "libraw"
+black_if_missing = true
+crop = [80, 10, 5440, 2040]
+crop_origin = "rawmakase"
+matrix = [11521, -4355, -1065, -6524, 13768, 3059, -1466, 1984, 6045]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S100FS", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5600x2060"
+dng = false
+raw_width = 5600
+raw_height = 2060
+visible = [80, 10, 5440, 2040]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "S20"
+supported = false
+supported_origin = "libraw"
+black = 512
+black_origin = "libraw"
+black_if_missing = true
+white = 16383
+white_origin = "libraw"
+matrix = [11401, -4498, -1312, -5088, 12751, 2613, -838, 1568, 5941]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S20", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S200EXR"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "S205EXR", origin = "libraw" },
+]
+white = 16250
+white_origin = "rawmakase"
+crop = [36, 10, 2808, 2108]
+crop_origin = "rawmakase"
+matrix = [11401, -4498, -1312, -5088, 12751, 2613, -838, 1568, 5941]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2880x2128"
+dng = false
+raw_width = 2880
+raw_height = 2128
+visible = [36, 10, 2808, 2108]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16250
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "S200EXR / S205EXR"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S200EXR / S205EXR", origin = "libraw" },
+]
+black = 512
+black_origin = "libraw"
+black_if_missing = true
+white = 16383
+white_origin = "libraw"
+matrix = [11401, -4498, -1312, -5088, 12751, 2613, -838, 1568, 5941]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S20Pro"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S20Pro", origin = "libraw" },
+]
+matrix = [10004, -3219, -1201, -7036, 15047, 2107, -1863, 2565, 7736]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S20Pro", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S2Pro"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S2Pro", origin = "libraw" },
+]
+black = 128
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "rawmakase"
+crop = [32, 24, 2880, 2144]
+crop_origin = "rawmakase"
+matrix = [12741, -4916, -1420, -8510, 16791, 1715, -1767, 2302, 7771]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S2Pro", origin = "libraw" },
+  { name = "flip", value = 6, origin = "rawmakase" },
+  { name = "wb_scale", value = [0.900900901, 0.884955752], origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2944x2192"
+dng = false
+raw_width = 2944
+raw_height = 2192
+white = 4095
+white_origin = "rawmakase"
+visible = [32, 24, 2880, 2144]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+origin = "rawmakase"
+
+[[camera]]
+model = "S3Pro"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S3Pro", origin = "libraw" },
+]
+crop = [48, 10, 4256, 1424]
+crop_origin = "rawmakase"
+matrix = [11808, -4612, -1294, -8927, 16969, 1988, -2120, 2742, 8006]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S3Pro", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4352x1444"
+dng = false
+raw_width = 4352
+raw_height = 1444
+visible = [48, 10, 4256, 1424]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "S5000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S5000", origin = "libraw" },
+]
+white = 15867
+white_origin = "rawmakase"
+matrix = [8754, -2733, -1019, -7204, 15069, 2276, -1702, 2334, 6982]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S5000", origin = "libraw" },
+  { name = "wb_scale", value = [0.900900901, 0.884955752], origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15867
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "S5100 / S5500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S5100 / S5500", origin = "libraw" },
+]
+matrix = [11940, -4431, -1255, -6766, 14428, 2542, -993, 1165, 7421]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S5200 / S5600"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S5200 / S5600", origin = "libraw" },
+]
+matrix = [9636, -2804, -988, -7442, 15040, 2589, -1803, 2311, 8621]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S5500"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "S5100", origin = "rawmakase" },
+]
+white = 15880
+white_origin = "rawmakase"
+crop = [0, 6, 2304, 1734]
+crop_origin = "rawmakase"
+matrix = [11940, -4431, -1255, -6766, 14428, 2542, -994, 1165, 7421]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Fujifilm S5100", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "S5100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2304x1740"
+dng = false
+raw_width = 2304
+raw_height = 1740
+visible = [0, 6, 2304, 1734]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "S5600"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "S5200", origin = "rawmakase" },
+]
+white = 15564
+white_origin = "rawmakase"
+matrix = [9635, -2804, -988, -7442, 15040, 2589, -1803, 2312, 8621]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Fujifilm S5200", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "S5200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15564
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15564
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "S5Pro"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S5Pro", origin = "libraw" },
+]
+crop = [48, 10, 4256, 1424]
+crop_origin = "rawmakase"
+matrix = [12301, -5111, -1305, -9117, 17143, 1997, -1947, 2449, 8100]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S5Pro", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4352x1444"
+dng = false
+raw_width = 4352
+raw_height = 1444
+visible = [48, 10, 4256, 1424]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "S6"
+supported = false
+supported_origin = "libraw"
+matrix = [12628, -4887, -1401, -6861, 14996, 1962, -2198, 2782, 7091]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S6000fd / S6500fd"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S6000fd / S6500fd", origin = "libraw" },
+]
+matrix = [12628, -4887, -1401, -6861, 14996, 1962, -2198, 2782, 7091]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S6500fd"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "S6000fd", origin = "rawmakase" },
+]
+white = 15564
+white_origin = "rawmakase"
+crop = [64, 0, 4096, 1544]
+crop_origin = "rawmakase"
+matrix = [12628, -4886, -1401, -6860, 14997, 1962, -2198, 2782, 7091]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Fujifilm S6000fd", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4224x1544"
+dng = false
+raw_width = 4224
+raw_height = 1544
+visible = [64, 0, 4096, 1544]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15564
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4224x1544"
+dng = false
+raw_width = 4224
+raw_height = 1544
+visible = [64, 0, 4096, 1544]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15564
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "S7000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S7000", origin = "libraw" },
+]
+white = 15869
+white_origin = "rawmakase"
+matrix = [10190, -3506, -1312, -7153, 15051, 2238, -2004, 2398, 7505]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S7000", origin = "libraw" },
+  { name = "wb_scale", value = [0.900900901, 0.884955752], origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15869
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "S9000 / S9500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S9000 / S9500", origin = "libraw" },
+]
+matrix = [10491, -3423, -1145, -7385, 15027, 2538, -1809, 2275, 8692]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S9100 / S9600"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm S9100 / S9600", origin = "libraw" },
+]
+matrix = [12343, -4515, -1285, -7165, 14899, 2435, -1895, 2496, 8800]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S9500"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "S9000", origin = "rawmakase" },
+]
+white = 15564
+white_origin = "rawmakase"
+matrix = [10491, -3423, -1145, -7385, 15027, 2539, -1809, 2275, 8692]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Fujifilm S9000", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "S9000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15564
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "S9600"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "S9100", origin = "rawmakase" },
+]
+white = 15564
+white_origin = "rawmakase"
+matrix = [12343, -4515, -1285, -7165, 14900, 2435, -1895, 2496, 8801]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Fujifilm S9100", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "S9100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15564
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SL1000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm SL1000", origin = "libraw" },
+]
+matrix = [11705, -4262, -1107, -2282, 10791, 1709, -555, 1713, 4945]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SL1000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X-A1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-A1", origin = "libraw" },
+]
+black = 256
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+crop = [0, 0, 4952, 3288]
+crop_origin = "rawmakase"
+matrix = [11086, -4555, -839, -3512, 11310, 2517, -815, 1341, 5940]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-A1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5120x3288"
+dng = false
+raw_width = 5120
+raw_height = 3288
+visible = [0, 0, 4952, 3288]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 256
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-A10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-A10", origin = "libraw" },
+]
+white = 4094
+white_origin = "rawmakase"
+matrix = [11540, -4999, -991, -2949, 10963, 2278, -382, 1049, 5605]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-A10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4094
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-A2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-A2", origin = "libraw" },
+]
+black = 256
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+crop = [0, 0, 4952, 3288]
+crop_origin = "rawmakase"
+matrix = [10763, -4560, -917, -3346, 11311, 2322, -475, 1135, 5843]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-A2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5120x3288"
+dng = false
+raw_width = 5120
+raw_height = 3288
+visible = [0, 0, 4952, 3288]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 256
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-A20"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-A20", origin = "libraw" },
+]
+matrix = [11540, -4999, -991, -2949, 10963, 2278, -382, 1049, 5605]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-A20", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X-A3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-A3", origin = "libraw" },
+]
+matrix = [12407, -5222, -1086, -2971, 11116, 2120, -294, 1029, 5284]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-A3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X-A5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-A5", origin = "libraw" },
+]
+matrix = [11673, -4760, -1041, -3988, 12058, 2166, -771, 1417, 5569]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-A5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X-A7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-A7", origin = "libraw" },
+]
+matrix = [15055, -7391, -1274, -4062, 12071, 2238, -610, 1217, 6147]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-A7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X-E1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-E1", origin = "libraw" },
+]
+black = 256
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 4952, 3288]
+crop_origin = "rawmakase"
+matrix = [10413, -3996, -993, -3721, 11640, 2361, -733, 1540, 6011]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-E1", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5120x3288"
+dng = false
+raw_width = 5120
+raw_height = 3288
+visible = [0, 0, 4952, 3288]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 256
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-E2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-E2", origin = "libraw" },
+]
+black = 1024
+black_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [6, 0, 4934, 3296]
+crop_origin = "rawmakase"
+matrix = [8458, -2451, -855, -4597, 12447, 2407, -1475, 2482, 6526]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-E2", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3296"
+dng = false
+raw_width = 4992
+raw_height = 3296
+visible = [6, 0, 4934, 3296]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 1024
+black_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-E2S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-E2S", origin = "libraw" },
+]
+black = 1024
+black_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [6, 0, 4934, 3296]
+crop_origin = "rawmakase"
+matrix = [11562, -5118, -961, -3022, 11007, 2311, -525, 1569, 6097]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-E2S", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3296"
+dng = false
+raw_width = 4992
+raw_height = 3296
+visible = [6, 0, 4934, 3296]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 1024
+black_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-E3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-E3", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 6032, 4032]
+crop_origin = "rawmakase"
+matrix = [11434, -4948, -1210, -3746, 12042, 1903, -666, 1479, 5235]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-E3", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4038"
+dng = false
+raw_width = 6048
+raw_height = 4038
+visible = [0, 6, 6032, 4028]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6160x4032"
+dng = false
+raw_width = 6160
+raw_height = 4032
+visible = [0, 0, 6032, 4032]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-E4"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-E4", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6246, 4170]
+crop_origin = "rawmakase"
+matrix = [13426, -6334, -1177, -4244, 12136, 2371, -580, 1303, 5980]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-E4", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6384x4182"
+dng = false
+raw_width = 6384
+raw_height = 4182
+visible = [0, 6, 6246, 4170]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-E5"
+supported = true
+supported_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 7752, 5178]
+crop_origin = "rawmakase"
+matrix = [11809, -5358, -1141, -4248, 12164, 2343, -514, 1097, 5848]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-7872x5196"
+dng = false
+raw_width = 7872
+raw_height = 5196
+visible = [0, 6, 7752, 5178]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-H1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-H1", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 6032, 4032]
+crop_origin = "rawmakase"
+matrix = [11434, -4948, -1210, -3746, 12042, 1903, -666, 1479, 5235]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-H1", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4038"
+dng = false
+raw_width = 6048
+raw_height = 4038
+visible = [0, 6, 6032, 4028]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6160x4032"
+dng = false
+raw_width = 6160
+raw_height = 4032
+visible = [0, 0, 6032, 4032]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-H2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-H2", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 7752, 5178]
+crop_origin = "rawmakase"
+matrix = [11809, -5358, -1141, -4248, 12164, 2343, -514, 1097, 5848]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-H2", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-7872x5196"
+dng = false
+raw_width = 7872
+raw_height = 5196
+visible = [0, 6, 7752, 5178]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-H2S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-H2S", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6264, 4176]
+crop_origin = "rawmakase"
+matrix = [12836, -5909, -1032, -3087, 11132, 2236, -35, 872, 5330]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-H2S", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6336x4188"
+dng = false
+raw_width = 6336
+raw_height = 4188
+visible = [0, 6, 6264, 4176]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-M1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-M1", origin = "libraw" },
+]
+black = 256
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+crop = [0, 0, 4952, 3288]
+crop_origin = "rawmakase"
+matrix = [10413, -3996, -993, -3721, 11640, 2361, -733, 1540, 6011]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-M1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5120x3288"
+dng = false
+raw_width = 5120
+raw_height = 3288
+visible = [0, 0, 4952, 3288]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 256
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-M5"
+supported = false
+supported_origin = "libraw"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6264, 4176]
+crop_origin = "rawmakase"
+matrix = [12836, -5909, -1032, -3087, 11132, 2236, -35, 872, 5330]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-M5", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6336x3348"
+dng = false
+raw_width = 6336
+raw_height = 3348
+visible = [630, 0, 5004, 3348]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6336x4182"
+dng = false
+raw_width = 6336
+raw_height = 4182
+visible = [0, 6, 6264, 4176]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-Pro1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-Pro1", origin = "libraw" },
+]
+black = 256
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 4952, 3288]
+crop_origin = "rawmakase"
+matrix = [10413, -3996, -993, -3721, 11640, 2361, -733, 1540, 6011]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-Pro1", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5120x3288"
+dng = false
+raw_width = 5120
+raw_height = 3288
+visible = [0, 0, 4952, 3288]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 256
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-Pro2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-Pro2", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 6032, 4032]
+crop_origin = "rawmakase"
+matrix = [11434, -4948, -1210, -3746, 12042, 1903, -666, 1479, 5235]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-Pro2", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4038"
+dng = false
+raw_width = 6048
+raw_height = 4038
+visible = [0, 6, 6032, 4028]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6160x4032"
+dng = false
+raw_width = 6160
+raw_height = 4032
+visible = [0, 0, 6032, 4032]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-Pro3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-Pro3", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6246, 4170]
+crop_origin = "rawmakase"
+matrix = [13426, -6334, -1177, -4244, 12136, 2371, -580, 1303, 5980]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-Pro3", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6384x4182"
+dng = false
+raw_width = 6384
+raw_height = 4182
+visible = [0, 6, 6246, 4170]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-S1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-S1", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [48, 0, 2848, 2144]
+crop_origin = "rawmakase"
+matrix = [13509, -6199, -1254, -4430, 12733, 1865, -331, 1441, 5022]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-S1", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2944x2144"
+dng = false
+raw_width = 2944
+raw_height = 2144
+visible = [48, 0, 2848, 2144]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-S10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-S10", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6246, 4170]
+crop_origin = "rawmakase"
+matrix = [13426, -6334, -1177, -4244, 12136, 2371, -580, 1303, 5980]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-S10", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6384x4182"
+dng = false
+raw_width = 6384
+raw_height = 4182
+visible = [0, 6, 6246, 4170]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-S20"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-S20", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6252, 4176]
+crop_origin = "rawmakase"
+matrix = [12836, -5909, -1032, -3087, 11132, 2236, -35, 872, 5330]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-S20", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6336x4182"
+dng = false
+raw_width = 6336
+raw_height = 4182
+visible = [0, 6, 6252, 4176]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-T1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T1", origin = "libraw" },
+]
+black = 1024
+black_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [6, 0, 4934, 3296]
+crop_origin = "rawmakase"
+matrix = [8458, -2451, -855, -4597, 12447, 2407, -1475, 2482, 6526]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-T1", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3296"
+dng = false
+raw_width = 4992
+raw_height = 3296
+visible = [6, 0, 4934, 3296]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 1024
+black_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-T1 Graphite Silver"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T1 Graphite Silver", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+matrix = [8458, -2451, -855, -4597, 12447, 2407, -1475, 2482, 6526]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera]]
+model = "X-T1 IR"
+aliases = [
+  { name = "X-T1IR", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+hints = [
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera]]
+model = "X-T10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T10", origin = "libraw" },
+]
+black = 1024
+black_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [6, 0, 4934, 3296]
+crop_origin = "rawmakase"
+matrix = [8458, -2451, -855, -4597, 12447, 2407, -1475, 2482, 6526]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3296"
+dng = false
+raw_width = 4992
+raw_height = 3296
+visible = [6, 0, 4934, 3296]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 1024
+black_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-T100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T100", origin = "libraw" },
+]
+matrix = [11673, -4760, -1041, -3988, 12058, 2166, -771, 1417, 5569]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-T100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X-T2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T2", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 6032, 4032]
+crop_origin = "rawmakase"
+matrix = [11434, -4948, -1210, -3746, 12042, 1903, -666, 1479, 5235]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-T2", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4038"
+dng = false
+raw_width = 6048
+raw_height = 4038
+visible = [0, 6, 6032, 4028]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6160x4032"
+dng = false
+raw_width = 6160
+raw_height = 4032
+visible = [0, 0, 6032, 4032]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-T20"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T20", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 6032, 4032]
+crop_origin = "rawmakase"
+matrix = [11434, -4948, -1210, -3746, 12042, 1903, -666, 1479, 5235]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4038"
+dng = false
+raw_width = 6048
+raw_height = 4038
+visible = [0, 6, 6032, 4028]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6160x4032"
+dng = false
+raw_width = 6160
+raw_height = 4032
+visible = [0, 0, 6032, 4032]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-T200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T200", origin = "libraw" },
+]
+matrix = [15055, -7391, -1274, -4062, 12071, 2238, -610, 1217, 6147]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-T200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X-T3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T3", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6246, 4170]
+crop_origin = "rawmakase"
+matrix = [13426, -6334, -1177, -4244, 12136, 2371, -580, 1303, 5980]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-T3", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6384x4182"
+dng = false
+raw_width = 6384
+raw_height = 4182
+visible = [0, 6, 6246, 4170]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-T30"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T30", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6246, 4170]
+crop_origin = "rawmakase"
+matrix = [13426, -6334, -1177, -4244, 12136, 2371, -580, 1303, 5980]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6384x4182"
+dng = false
+raw_width = 6384
+raw_height = 4182
+visible = [0, 6, 6246, 4170]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-T30 II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T30 II", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6246, 4170]
+crop_origin = "rawmakase"
+matrix = [13426, -6334, -1177, -4244, 12136, 2371, -580, 1303, 5980]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6384x4182"
+dng = false
+raw_width = 6384
+raw_height = 4182
+visible = [0, 6, 6246, 4170]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-T30 III"
+supported = true
+supported_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6264, 4176]
+crop_origin = "rawmakase"
+matrix = [12836, -5909, -1032, -3087, 11132, 2236, -35, 872, 5330]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6336x4182"
+dng = false
+raw_width = 6336
+raw_height = 4182
+visible = [0, 6, 6264, 4176]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-T4"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T4", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6246, 4170]
+crop_origin = "rawmakase"
+matrix = [13426, -6334, -1177, -4244, 12136, 2371, -580, 1303, 5980]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-T4", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6384x4182"
+dng = false
+raw_width = 6384
+raw_height = 4182
+visible = [0, 6, 6246, 4170]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-T5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T5", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 7752, 5178]
+crop_origin = "rawmakase"
+matrix = [11809, -5358, -1141, -4248, 12164, 2343, -514, 1097, 5848]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X-T5", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-7872x4044"
+dng = false
+raw_width = 7872
+raw_height = 4044
+visible = [876, 24, 6000, 3997]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7872x5196"
+dng = false
+raw_width = 7872
+raw_height = 5196
+visible = [0, 6, 7752, 5178]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X-T50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X-T50", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 7752, 5178]
+crop_origin = "rawmakase"
+matrix = [11809, -5358, -1141, -4248, 12164, 2343, -514, 1097, 5848]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-7872x5196"
+dng = false
+raw_width = 7872
+raw_height = 5196
+visible = [0, 6, 7752, 5178]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X10", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [48, 0, 2848, 2144]
+crop_origin = "rawmakase"
+matrix = [13509, -6199, -1254, -4430, 12733, 1865, -331, 1441, 5022]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X10", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2944x2144"
+dng = false
+raw_width = 2944
+raw_height = 2144
+visible = [48, 0, 2848, 2144]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X100", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [68, 0, 4310, 2870]
+crop_origin = "rawmakase"
+matrix = [12161, -4457, -1069, -5034, 12874, 2400, -795, 1724, 6904]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X100", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4448x2870"
+dng = false
+raw_width = 4448
+raw_height = 2870
+visible = [68, 0, 4310, 2870]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X100F"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X100F", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 6032, 4032]
+crop_origin = "rawmakase"
+matrix = [11434, -4948, -1210, -3746, 12042, 1903, -666, 1479, 5235]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X100F", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6048x4038"
+dng = false
+raw_width = 6048
+raw_height = 4038
+visible = [0, 6, 6032, 4028]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6160x4032"
+dng = false
+raw_width = 6160
+raw_height = 4032
+visible = [0, 0, 6032, 4032]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X100S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X100S", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [6, 0, 4934, 3296]
+crop_origin = "rawmakase"
+matrix = [10592, -4262, -1008, -3514, 11355, 2465, -870, 2025, 6386]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X100S", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3296"
+dng = false
+raw_width = 4992
+raw_height = 3296
+visible = [6, 0, 4934, 3296]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X100T"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X100T", origin = "libraw" },
+]
+black = 1024
+black_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [6, 0, 4934, 3296]
+crop_origin = "rawmakase"
+matrix = [10592, -4262, -1008, -3514, 11355, 2465, -870, 2025, 6386]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X100T", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3296"
+dng = false
+raw_width = 4992
+raw_height = 3296
+visible = [6, 0, 4934, 3296]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 1024
+black_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X100V"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X100V", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 6246, 4170]
+crop_origin = "rawmakase"
+matrix = [13717, -6490, -1154, -4348, 12266, 2335, -690, 1286, 6134]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X100V", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6384x4182"
+dng = false
+raw_width = 6384
+raw_height = 4182
+visible = [0, 6, 6246, 4170]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X100VI"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X100VI", origin = "libraw" },
+]
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 6, 7752, 5178]
+crop_origin = "rawmakase"
+matrix = [11809, -5358, -1141, -4248, 12164, 2343, -514, 1097, 5848]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X100VI", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-7872x5196"
+dng = false
+raw_width = 7872
+raw_height = 5196
+visible = [0, 6, 7752, 5178]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X20"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X20", origin = "libraw" },
+]
+black = 257
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 4032, 3012]
+crop_origin = "rawmakase"
+matrix = [11768, -4971, -1133, -4904, 12927, 2183, -480, 1723, 4605]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X20", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4096x3012"
+dng = false
+raw_width = 4096
+raw_height = 3012
+visible = [0, 0, 4032, 3012]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 257
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X30"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X30", origin = "libraw" },
+]
+black = 257
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 4032, 3012]
+crop_origin = "rawmakase"
+matrix = [12328, -5256, -1144, -4469, 12927, 1675, -87, 1291, 4351]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X30", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4096x3012"
+dng = false
+raw_width = 4096
+raw_height = 3012
+visible = [0, 0, 4032, 3012]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 257
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "X70"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm X70", origin = "libraw" },
+]
+black = 1024
+black_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [6, 0, 4934, 3296]
+crop_origin = "rawmakase"
+matrix = [10450, -4329, -878, -3217, 11105, 2421, -752, 1758, 6519]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X70", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3296"
+dng = false
+raw_width = 4992
+raw_height = 3296
+visible = [6, 0, 4934, 3296]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 1024
+black_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "XF1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm XF1", origin = "libraw" },
+]
+crop = [48, 0, 2848, 2144]
+crop_origin = "rawmakase"
+matrix = [13509, -6199, -1254, -4430, 12733, 1865, -331, 1441, 5022]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "XF1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2944x2144"
+dng = false
+raw_width = 2944
+raw_height = 2144
+visible = [48, 0, 2848, 2144]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "XF10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm XF10", origin = "libraw" },
+]
+matrix = [11673, -4760, -1041, -3988, 12058, 2166, -771, 1417, 5569]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "XF10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "XQ"
+supported = false
+supported_origin = "libraw"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+matrix = [9252, -2704, -1064, -5893, 14265, 1717, -1101, 2341, 4349]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "XQ", origin = "libraw" },
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera]]
+model = "XQ1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm XQ1", origin = "libraw" },
+]
+black = 257
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 4032, 3012]
+crop_origin = "rawmakase"
+matrix = [9252, -2704, -1064, -5893, 14265, 1717, -1101, 2341, 4349]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4096x3012"
+dng = false
+raw_width = 4096
+raw_height = 3012
+visible = [0, 0, 4032, 3012]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 257
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "XQ2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "FujiFilm XQ2", origin = "libraw" },
+]
+black = 257
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+cfa = "GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG"
+cfa_rows = 6
+cfa_cols = 6
+cfa_origin = "libraw"
+crop = [0, 0, 4032, 3012]
+crop_origin = "rawmakase"
+matrix = [9252, -2704, -1064, -5893, 14265, 1717, -1101, 2341, 4349]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_layout", value = "xtrans", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4096x3012"
+dng = false
+raw_width = 4096
+raw_height = 3012
+visible = [0, 0, 4032, 3012]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+black = 257
+black_origin = "rawmakase"
+white = 4094
+white_origin = "rawmakase"
+origin = "rawmakase"
+

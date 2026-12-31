@@ -1,0 +1,372 @@
+# Baseline results
+
+Machine: 8-core desktop CPU (16 threads), Windows 11, native (no WSL).
+Date: 2026-12-31. Updated after adding LibRaw single-thread vs OpenMP, RawSpeed and RAWmakase.
+
+| Baseline | Version | Build |
+| --- | --- | --- |
+| libraw-st | LibRaw 0.22.3, built from source without OpenMP | `bench/baselines/libraw/build_libraw.sh` + `build.bat`, MSYS2 mingw64 g++ 16.2, `-O3 -march=x86-64-v3`, static |
+| libraw-omp | LibRaw 0.22.3, built from source with OpenMP (`-fopenmp -DLIBRAW_FORCE_OPENMP`) | same flags, static, needs `libgomp-1.dll` |
+| rawler | rawler 0.8.0 (crates.io) | `cargo build --release` in `bench/baselines/rawler` (Rust 1.98, MSVC, default target CPU) |
+| rawspeed | RawSpeed develop `f04002f` (2026-12-29), OpenMP | `bench/baselines/rawspeed/build.bat`, MSYS2 mingw64, Release `-O3 -march=native`, OpenMP on, static librawspeed |
+| rawmakase | RAWmakase `rawmakase-raw` 0.1.0, git rev `a007184046fbe5d723e8f3eaa0adf4728fbe96cf` (MIT) | `bench/baselines/rawmakase/build.bat`: `cargo build --release --locked` with `RUSTFLAGS=-C target-cpu=native` (Rust 1.98, MSVC) |
+
+## LibRaw and OpenMP
+
+The MSYS2 mingw64 LibRaw package used in phase 1 ships both `libraw-25.dll` and `libraw_r-25.dll`, and both depend on `libgomp-1.dll`. The `_r` suffix means the reentrant library, not "no threads"; it is not an OpenMP switch. On MinGW, LibRaw only turns on its OpenMP code when `LIBRAW_FORCE_OPENMP` is defined (`libraw/libraw_types.h`), so a MinGW build needs `-fopenmp -DLIBRAW_FORCE_OPENMP`. The installed package library does contain OpenMP calls (crx, fuji_compressed, pana8, demosaic, ...), so the phase 1 LibRaw numbers were the OpenMP build.
+
+For this rerun LibRaw 0.22.3 was built twice from source, once without OpenMP and once with it, and the baseline tool was linked statically against each.
+
+## Method
+
+- Every tool reads the whole file into memory first (`read_ms_median`), then times container parsing, metadata and decompression into the raw sensor buffer (`decode_ms_median`). No demosaic, no postprocessing.
+  - LibRaw: `libraw_init` + `libraw_open_buffer` + `libraw_unpack`.
+  - rawler: `rawler::decode` on the file bytes in memory.
+  - RawSpeed: `RawParser` + `getDecoder` + `decodeRaw` + `decodeMetaData`. `cameras.xml` is loaded once at startup and is not timed.
+  - RAWmakase: `rawmakase_raw::open` + `rawmakase_raw::decode`.
+- Each file is decoded once by each tool to warm the file cache, then timed for 7 runs; medians are reported.
+- Each tool prints raw dimensions, black/white levels, CFA and an FNV-1a 64-bit hash of the raw buffer (u16 samples, little-endian, row order).
+- `cpu_ms_median` is process CPU time per decode (LibRaw and RawSpeed only); CPU time well above wall time means the decode used several cores.
+- Reproduce: `powershell -File bench\run_baselines.ps1 -Runs 7`. Raw output: `bench/results/baselines.tsv` (ignored by git).
+
+## Timing table (median decode ms, warm cache, 7 runs)
+
+| File | Camera | Format | Raw size | LibRaw ST | LibRaw OpenMP | rawler | RawSpeed | RAWmakase |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+|raf/Fujifilm/X-T5/X-T5_ISO_125_Bitdepth_14_uncompressed.RAF | Fujifilm X-T5 | RAF, X-Trans | 7872x5196 | 40.38 | 42.27 | 39.02 | **12.19** | 16.23 |
+|raf/Fujifilm/X-T5/X-T5_ISO_125_Bitdepth_14_uncompressed.RAF | Fujifilm X-T5 | RAF, X-Trans | 7872x5196 | 40.48 | 41.25 | 38.06 | **11.77** | 15.55 |
+| GFX 100_ISO_100_Bitdepth_14_101 MiB.RAF | Fujifilm GFX 100 | RAF, compressed | 11808x8754 | 3141.25 | 304.15 | 315.31 | **197.81** | 431.92 |
+| GFX100_II_14bits_uncompressed_4x3.RAF | Fujifilm GFX100 II | RAF, uncompressed | 11808x8754 | 25.79 | **25.67** | 52.34 | 29.02 | 39.94 |
+|dng/Canon/EOS 5D Mark III/compress.dng | Canon EOS-1D X | DNG | 5344x3584 | 262.54 | 264.94 | 38.75 | **9.78** | 44.51 |
+| (no public corpus file) | Fujifilm GFX 100 | DNG, pixel shift, 3 cpp | 23296x17472 | failed | failed | **1515.11** | 6512.52 | 2768.85 |
+|arw/Sony/ILCE-7M3/ILCE-7M3_ISO_400_12bits_Compressed RAW.ARW | Sony ILCE-7M3 | ARW, compressed | 6048x4024 | 84.10 | 83.67 | 19.16 | **11.45** | 70.72 |
+|arw/Sony/ILCE-7RM4A/ILCE-7RM4A_ISO_250_14bits_Uncompressed RAW.ARW | Sony ILCE-7RM4A | ARW, uncompressed | 9600x6376 | 60.26 | 60.72 | 55.04 | **17.65** | 20.92 |
+|arw/Sony/ILCE-7RM4A/ILCE-7RM4A_ISO_250_14bits_Uncompressed RAW.ARW | Sony ILCE-7RM4A | ARW, uncompressed | 9600x6376 | 60.58 | 60.34 | 54.99 | **17.78** | 18.43 |
+|nef/Nikon/D7100/NIKON D7100_ISO_200_14bits_Lossless.NEF | Nikon D7100 | NEF | 6036x4020 | 296.99 | 298.44 | 130.41 | 85.26 | **50.71** |
+|cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3 | Canon EOS R6 Mark II | CR3 | 6188x4120 | 225.45 | **52.27** | 164.12 | no CR3 decoder | 154.97 |
+|cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_RAW_ISO_100_dual_nocrop.CR3 | Canon EOS R6 Mark II | CR3 | 6188x4120 | 232.27 | **63.36** | 192.41 | no CR3 decoder | 176.60 |
+|cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3 | Canon EOS R6 Mark II | CR3 | 6188x4120 | 225.83 | **56.65** | 170.40 | no CR3 decoder | 164.85 |
+
+Bold marks the fastest decoder for that file. Paths are relative to `$LAMARAW_SAMPLES`. LibRaw fails on the pixel-shift DNG with "Image too big for processing". RawSpeed reports "No decoder found" for CR3.
+
+File read time (median ms) is similar for all tools: about 21-28 ms for the X-T5 RAFs, 23-32 ms for the compressed GFX RAF, 52-64 ms for the uncompressed GFX100 II RAF, about 5 ms for the EOS-1D X DNG, 336-493 ms for the 1.4 GB pixel-shift DNG, 5-7 ms for the A7 III ARW and the NEF, 29-42 ms for the A7R IVA ARWs and 5-11 ms for the CR3 files.
+
+## Threads
+
+- LibRaw OpenMP only helps where LibRaw has OpenMP loops in the unpack path: the compressed GFX 100 RAF (3141 -> 304 ms, CPU 4266 ms vs wall 304 ms) and the CR3 files (about 226-232 -> 52-63 ms, CPU about 200-250 ms vs wall 52-63 ms). X-Trans RAF, uncompressed GFX RAF, DNG, ARW and NEF take the same time with and without OpenMP (CPU time about equal to wall time). The OpenMP build reports 16 threads.
+- RawSpeed is built with OpenMP and reports 16 threads. CPU time is far above wall time for the compressed GFX RAF (2844 vs 198 ms), the EOS-1D X DNG (141 vs 10 ms) and the pixel-shift DNG (12484 vs 6513 ms). For the other files CPU time is close to wall time.
+- RAWmakase reports 16 rayon threads. rawler does not report a thread count.
+
+## Hash comparison
+
+| File | LibRaw ST | LibRaw OpenMP | rawler | RawSpeed | RAWmakase |
+| --- | --- | --- | --- | --- | --- |
+| X-T5_ISO_125_Bitdepth_14_uncompressed.RAF | withheld | same | same | same | same |
+| X-T5_ISO_125_Bitdepth_14_uncompressed.RAF | withheld | same | same | same | same |
+| GFX 100_ISO_100_Bitdepth_14_101 MiB.RAF | withheld | same | same | same | same |
+| GFX100_II_14bits_uncompressed_4x3.RAF | withheld | same | same | same | same |
+| compress.dng | withheld | same | same | same | same |
+| (no public corpus file) | failed | failed | withheld | same | same |
+| **ILCE-7M3_ISO_400_12bits_Compressed RAW.ARW (A7 III)** | withheld | withheld | withheld | withheld | withheld |
+| ILCE-7RM4A_ISO_250_14bits_Uncompressed RAW.ARW | withheld | same | same | same | same |
+| ILCE-7RM4A_ISO_250_14bits_Uncompressed RAW.ARW | withheld | same | same | same | same |
+| **NIKON D7100_ISO_200_14bits_Lossless.NEF (D7100)** | withheld | withheld | withheld | withheld | withheld |
+| Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3 | withheld | same | same | no CR3 decoder | same |
+| Canon EOS R6m2_RAW_ISO_100_dual_nocrop.CR3 | withheld | same | same | no CR3 decoder | same |
+| Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3 | withheld | same | same | no CR3 decoder | same |
+
+All buffers were dumped and compared sample by sample for the two files where the hashes differ:
+
+- **Sony A7 III ARW (`ILCE-7M3_ISO_400_12bits_Compressed RAW.ARW`)**: LibRaw and RAWmakase are identical. rawler differs from LibRaw in 17,965,836 of 24,337,152 samples, and RawSpeed differs from LibRaw in 17,952,447 samples; in both cases the other decoder is mostly 1 lower. rawler and RawSpeed also differ from each other in 9,698,701 samples, by small amounts in both directions. So three different results exist for this compressed ARW; RAWmakase agrees with LibRaw.
+- **Nikon D7100 NEF (`NIKON D7100_ISO_200_14bits_Lossless.NEF`)**: LibRaw and RAWmakase are identical. rawler and RawSpeed are identical to each other, and differ from LibRaw/RAWmakase in 18,195,746 of 24,264,720 samples, always by exactly 1 lower, spread evenly over all four CFA positions. The difference is not a fixed mapping of sample values (the same LibRaw value maps to both itself and itself minus 1), so it is not a simple lookup-table or offset difference. RAWmakase agrees with LibRaw.
+
+RAWmakase output: `decode` returns a `Sensor` whose `SensorData::U16` is documented as "whole-number samples ... on the scale of its levels", i.e. the raw sensor values before demosaic; only floating-point DNGs come back as normalized `F32`. All files here came back as `u16`, and the hashes matching LibRaw confirm the buffer holds raw sensor values. The hash is computed over that `u16` buffer.
+
+Black/white levels are still reported differently between libraries (for example LibRaw black 0 vs rawler 1023 for the X-T5, and white 16380 for LibRaw vs 16300 for RAWmakase vs 15360 for rawler/RawSpeed on the A7 III). The pixel hashes are not affected by these metadata values.
+
+## Additional formats (2026-12-31)
+
+32 more files from the public corpus, listed in the public corpus. Camera and compression were identified with LibRaw's decoder information and the container tags; one file per distinct camera and compression variant was selected. Same method and builds as above: five decoders run sequentially, median of 7, warm cache, decode time excluding file read.
+
+Reproduce:
+
+    powershell -File bench\run_baselines.ps1 -Runs 7 -List corpus\tiers\standard.txt -Out bench\results\baselines-extra.tsv
+
+Skipped as duplicates of variants already benchmarked: `ILCE-7M3_ISO_400_12bits_Compressed RAW.ARW` (Sony ILCE-7M3 lossy compressed ARW2, like `ILCE-7M3_ISO_400_12bits_Compressed RAW.ARW`), `cr3/Canon/EOS R6 Mark II/Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3` (Canon EOS R6 Mark II lossless CR3), and `GFX100_II_14bits_uncompressed_4x3.RAF` (Fujifilm GFX100 II, uncompressed RAF; its data is 14-bit, while `GFX100_II_14bits_uncompressed_4x3.RAF` is 16-bit, but both use the same uncompressed 16-bit storage and LibRaw decoder). Duplicate copies and macOS metadata files were also skipped.
+
+### Additional timing table (median decode ms, warm cache, 7 runs)
+
+| File | Camera | Format / compression | LibRaw ST | LibRaw OpenMP | rawler | RawSpeed | RAWmakase |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| DMC-GX85_ISO_200_4fmt_16x9.RW2 | Panasonic DMC-GX85 | RW2, Panasonic compressed 12-bit | 87.53 | 87.81 | 17.40 | **7.76** | 9.08 |
+| PENTAX K-3 II_RAW_ISO_100.PEF | Pentax K-3 II | PEF, Pentax Huffman 14-bit | 291.91 | 291.65 | 122.23 | 78.60 | **45.70** |
+| PENTAX K-5 II s_RAW_ISO_200.PEF | Pentax K-5 II s | PEF, Pentax Huffman 14-bit | 215.81 | 215.49 | 97.92 | 83.45 | **30.93** |
+| Canon EOS 5D Mark IV_ISO_100_RAW.CR2 | Canon EOS 5D Mark IV | CR2, lossless JPEG 14-bit | 419.19 | 414.11 | 203.18 | **107.60** | 140.36 |
+| Canon EOS 5DS_ISO_1000_RAW.CR2 | Canon EOS 5DS | CR2, lossless JPEG 14-bit | 735.07 | 735.21 | 376.53 | **213.67** | 239.85 |
+| Canon EOS-1D X Mark II_ISO_500_RAW.CR2 | Canon EOS-1D X | CR2, lossless JPEG 14-bit | 264.69 | 264.88 | 132.44 | **74.58** | 88.81 |
+| Canon EOS 750D_ISO_100_RAW.CR2 | Canon EOS 750D | CR2, lossless JPEG 14-bit | 346.59 | 345.00 | 173.43 | **101.33** | 115.17 |
+| Canon EOS-1D Mark III_ISO_1000_RAW.CR2 | Canon EOS-1Ds Mark III | CR2, lossless JPEG 14-bit | 296.70 | 296.73 | 146.34 | **78.84** | 91.83 |
+| Canon EOS-1D Mark IV_ISO_400_RAW.CR2 | Canon EOS-1D Mark IV | CR2, lossless JPEG 14-bit | 225.10 | 224.89 | 110.65 | **58.83** | 75.67 |
+|cr2/Canon/EOS 5DS R/Canon EOS 5DS R_ISO_100_RAW.CR2 | Canon EOS 5DS R | CR2, lossless JPEG 14-bit | 770.95 | 772.21 | 368.28 | 250.35 | **248.64** |
+|cr2/Canon/EOS 5D Mark IV/Canon EOS 5D Mark IV_ISO_100_mRAW.CR2 | Canon EOS 5D Mark IV | CR2, sRAW | 454.15 | 454.60 | 224.86 | **122.62** | 275.49 |
+| Powershot A620.CRW | Canon PowerShot A620 (LibRaw) | .crw, headerless packed 10-bit | 22.35 | 22.10 | 7.86 | **7.28** | 21.55 |
+| Canon EOS RP_CRAW_ISO_100_nocrop_nodual.CR3 | Canon EOS RP | CR3, C-RAW (lossy wavelet) | 233.91 | **65.28** | 125.87 | failed: no CR3 decoder | 210.39 |
+| NIKON Z 6_Large_ISO_100_14bits_Lossy (type 2).NEF | Nikon Z 6 | NEF, lossy compressed (type 2) 14-bit | 299.41 | 299.39 | 128.18 | 84.44 | **49.26** |
+| NIKON D800_ISO_50_12bits_Uncompressed.NEF | Nikon D800 | NEF, uncompressed packed 12-bit | 120.64 | 120.41 | **29.42** | 30.78 | 141.53 |
+| NIKON D800_ISO_50_14bits_Uncompressed.NEF | Nikon D800 | NEF, uncompressed 14-bit | 29.31 | 29.41 | 33.97 | 32.76 | **23.54** |
+| COOLPIX P1000_ISO_100_12bits_Uncompressed.NRW | Nikon COOLPIX P7100 | NRW, uncompressed packed 12-bit | 30.74 | 30.78 | **4.70** | 8.50 | 35.58 |
+| DSC-R1_ISO_160_14bits_Uncompressed.SR2 | Sony DSC-R1 | SR2, uncompressed 16-bit storage | 15.98 | 16.00 | 9.68 | 9.35 | **2.91** |
+| iPhone_12_pro.dng | Apple iPhone 12 Pro | DNG 1.4, LinearRaw lossless JPEG | 476.73 | 474.85 | **40.76** | failed: unsupported JPEG predictor 7 | 136.60 |
+| DJI_Mini-3-Pro_fullres.dng | DJI Mavic 3 Pro (FC4382) | DNG 1.4, Bayer lossless JPEG | 175.63 | 175.26 | **85.36** | failed: unsupported JPEG predictor 6 | 165.67 |
+|dng/Apple/iPhone 15 Pro/Apple_iPhone15_pro_jpegxl_linear_no_opcodes.dng | Sony ILCE-7RM4 | DNG 1.7, JPEG XL linear integer | failed: no JPEG XL support | failed: no JPEG XL support | **729.14** | failed: no RAW chunks found | 2115.06 |
+|dng/Samsung/S24/Samsung_Galaxy_S24_12_MB_T_16bit_jpegxl.dng | Sony ILCE-7RM4 | DNG 1.7, JPEG XL linear float | failed: no JPEG XL support | failed: no JPEG XL support | failed: unsupported JPEG XL tiles | failed: no RAW chunks found | **637.48** |
+|dng/Samsung/S24/Samsung_Galaxy_S24_24_MB_W_16bit_jpegxl.dng | Sony ILCE-7RM4 | DNG 1.7, JPEG XL Bayer integer | failed: no JPEG XL support | failed: no JPEG XL support | **759.88** | failed: no RAW chunks found | failed: unsupported interleaved DNG |
+| (no public corpus file) | Canon EOS 5DS | DNG (Adobe DNG Converter), Bayer lossless JPEG | 754.58 | 739.01 | 108.85 | **26.87** | 130.15 |
+| (no public corpus file) | Fujifilm X-T50 | DNG (Adobe DNG Converter), X-Trans lossless JPEG | 612.66 | 590.58 | 81.90 | **16.68** | 96.10 |
+| (no public corpus file) | Panasonic DMC-GX85 | DNG (Adobe DNG Converter), Bayer lossless JPEG | 230.55 | 231.38 | 37.77 | **8.33** | 38.06 |
+| FinePix F770EXR_ISO_100.RAF | Fujifilm F600EXR | RAF, EXR packed uncompressed 12-bit | 25.70 | 25.74 | **1.38** | 7.21 | 11.28 |
+| FinePix S6500fd_ISO_100.RAF | Fujifilm S6500fd | RAF, SuperCCD uncompressed | 6.66 | 6.66 | 20.76 | 15.69 | **2.60** |
+| X100S_ISO_200_Bitdepth_14.RAF | Fujifilm X100S | RAF, X-Trans uncompressed 14-bit | 16.33 | 16.33 | 15.05 | **4.99** | 6.44 |
+| fuji_xh1_compressed.RAF | Fujifilm X-H1 | RAF, X-Trans compressed 14-bit | 869.31 | 125.70 | 123.82 | **87.29** | 154.78 |
+| X-T3_ISO_160_Bitdepth_14_26 MiB.RAF | Fujifilm X-T3 | RAF, X-Trans compressed 14-bit | 960.45 | 136.72 | 129.85 | **93.54** | 164.95 |
+|raf/Fujifilm/X-T2/X-T2_ISO_200_Bitdepth_14_48 MiB.RAF | Fujifilm X-T2 | RAF, X-Trans uncompressed 14-bit | 24.51 | 25.05 | 22.00 | **7.35** | 9.53 |
+
+Paths are relative to `$LAMARAW_SAMPLES`. Bold marks the fastest decoder. Fastest-decoder counts: LibRaw ST 0, LibRaw OpenMP 1, rawler 7, RawSpeed 16, RAWmakase 8.
+
+### Additional hash comparison
+
+26 of 32 files give the same hash in every decoder that decoded them; the other 6 files differ.
+
+| File | Agreement | Hash groups |
+| --- | --- | --- |
+| DMC-GX85_ISO_200_4fmt_16x9.RW2 | **differs** | `withheld`: LibRaw ST, LibRaw OpenMP, RAWmakase; `withheld`: rawler; `withheld`: RawSpeed |
+| PENTAX K-3 II_RAW_ISO_100.PEF | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| PENTAX K-5 II s_RAW_ISO_200.PEF | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| Canon EOS 5D Mark IV_ISO_100_RAW.CR2 | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| Canon EOS 5DS_ISO_1000_RAW.CR2 | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| Canon EOS-1D X Mark II_ISO_500_RAW.CR2 | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| Canon EOS 750D_ISO_100_RAW.CR2 | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| Canon EOS-1D Mark III_ISO_1000_RAW.CR2 | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| Canon EOS-1D Mark IV_ISO_400_RAW.CR2 | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+|cr2/Canon/EOS 5DS R/Canon EOS 5DS R_ISO_100_RAW.CR2 | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+|cr2/Canon/EOS 5D Mark IV/Canon EOS 5D Mark IV_ISO_100_mRAW.CR2 | **differs** | `withheld`: LibRaw ST, LibRaw OpenMP; `withheld`: rawler; `withheld`: RawSpeed; `withheld`: RAWmakase |
+| Powershot A620.CRW | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| Canon EOS RP_CRAW_ISO_100_nocrop_nodual.CR3 | all successful decoders agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RAWmakase |
+| NIKON Z 6_Large_ISO_100_14bits_Lossy (type 2).NEF | **differs** | `withheld`: LibRaw ST, LibRaw OpenMP; `withheld`: rawler, RawSpeed; `withheld`: RAWmakase |
+| NIKON D800_ISO_50_12bits_Uncompressed.NEF | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| NIKON D800_ISO_50_14bits_Uncompressed.NEF | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| COOLPIX P1000_ISO_100_12bits_Uncompressed.NRW | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| DSC-R1_ISO_160_14bits_Uncompressed.SR2 | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| iPhone_12_pro.dng | **differs** | `withheld`: LibRaw ST, LibRaw OpenMP; `withheld`: rawler; `withheld`: RAWmakase |
+| DJI_Mini-3-Pro_fullres.dng | all successful decoders agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RAWmakase |
+|dng/Apple/iPhone 15 Pro/Apple_iPhone15_pro_jpegxl_linear_no_opcodes.dng | **differs** | `withheld`: rawler; `withheld`: RAWmakase |
+|dng/Samsung/S24/Samsung_Galaxy_S24_12_MB_T_16bit_jpegxl.dng | all successful decoders agree | `withheld`: RAWmakase |
+|dng/Samsung/S24/Samsung_Galaxy_S24_24_MB_W_16bit_jpegxl.dng | all successful decoders agree | `withheld`: rawler |
+| (no public corpus file) | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| (no public corpus file) | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| (no public corpus file) | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| FinePix F770EXR_ISO_100.RAF | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| FinePix S6500fd_ISO_100.RAF | **differs** | `withheld`: LibRaw ST, LibRaw OpenMP, RAWmakase; `withheld`: rawler, RawSpeed |
+| X100S_ISO_200_Bitdepth_14.RAF | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| fuji_xh1_compressed.RAF | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+| X-T3_ISO_160_Bitdepth_14_26 MiB.RAF | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+|raf/Fujifilm/X-T2/X-T2_ISO_200_Bitdepth_14_48 MiB.RAF | all 5 agree | `withheld`: LibRaw ST, LibRaw OpenMP, rawler, RawSpeed, RAWmakase |
+
+Details of the differences, from dumped buffers:
+
+- **Panasonic RW2**: LibRaw and RAWmakase are identical. rawler differs from them in 3,599 samples and RawSpeed in 4,484 samples (of 16,682,624); rawler and RawSpeed differ from each other in 8,083 samples. Some differences are large (up to 2,048 for rawler and 4,186 for RawSpeed), which may come from different handling of corrected or defective pixels.
+- **Canon CR2 sRAW**: all four libraries differ. LibRaw outputs 4 components per pixel (three used plus zero), RAWmakase also 4, rawler and RawSpeed 3. The values and ranges differ substantially, so the libraries appear to convert or scale Canon sRAW differently.
+- **Nikon Z 6 NEF (lossy type 2)**: rawler and RawSpeed are identical. LibRaw and RAWmakase each produce their own distinct result. Differences are small: rawler/RawSpeed differ from LibRaw by at most 6, and RAWmakase differs from LibRaw by at most 3.
+- **Apple iPhone 12 Pro DNG**: LibRaw and RAWmakase have identical RGB values. Their hashes differ only because LibRaw hashes a 4-component buffer while RAWmakase returns 3 components. rawler returns different RGB values.
+- **JPEG XL linear integer DNG**: only rawler and RAWmakase decode it, and their values differ almost everywhere (rawler range 0..65534, RAWmakase 90..28391).
+- **Fuji S6500fd SuperCCD**: LibRaw and RAWmakase return the stored 4224x1544 buffer with identical hashes. rawler and RawSpeed return a 3592x3591 buffer and agree with each other, apparently after rearranging the SuperCCD layout.
+- **JPEG XL linear float DNG**: only RAWmakase decodes it, as normalized `f32` samples (black 0, white 1).
+
+### Observations
+
+- Every additional file was decoded by at least one library. The JPEG XL linear float DNG is decoded only by RAWmakase, and the JPEG XL Bayer DNG only by rawler. LibRaw (this build has no JPEG XL support) and RawSpeed decoded none of the three JPEG XL DNGs.
+- RawSpeed has no CR3 decoder and failed on the iPhone and DJI DNGs because of unsupported lossless JPEG predictor modes (7 and 6).
+- `Canon EOS RP_CRAW_ISO_100_nocrop_nodual.CR3` is a Canon EOS RP C-RAW: the CRX header has 3 wavelet levels, whereas the existing R6 II CR3 files and `Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3` have 0 (lossless). The three EOS RP files are the same variant.
+- `Powershot A620.CRW` has no CIFF header. Its size is exactly 3152 x 2340 x 10 / 8 bytes, and all decoders read it as packed 10-bit data; LibRaw identifies it as a Canon PowerShot A620.
+- LibRaw OpenMP was clearly faster than LibRaw single-thread only on the EOS RP C-RAW CR3 (233.91 -> 65.28 ms) and the compressed X-Trans RAFs from the X-H1 (869.31 -> 125.70 ms) and X-T3 (960.45 -> 136.72 ms).
+- The Adobe-converted Canon EOS 5DS DNG has the same pixel hash as the original `Canon EOS 5DS_ISO_1000_RAW.CR2`, and the Canon EOS-1D X CR2 has the same hash as the existing `compress.dng`.
+- rawler decoded the Fuji F600EXR file in 1.38 ms, much faster than the others; its hash matches all other decoders.
+- The Fuji F600EXR RAF contains two raw images according to LibRaw; the baseline decodes the first one.
+
+## LamaRaw Milestone 1 — DNG Decoder (`lamaraw 0.1.0`)
+
+Built with Blood `0.0.28` (`BLOOD_CPU=native`, `blood build lamaraw_cli.main -o lamaraw.exe --release --opt 3 --lto thin`), 16 threads (`PoolTasks`), median of 7 warm-cache runs, sequential on idle CPU.
+
+| File | Dims / Layout | LamaRaw (ms) | Fastest Baseline (ms) | LamaRaw vs Fastest | Hash (FNV-1a u16-LE) | Match |
+|---|---|---:|---:|---|---|---|
+| Canon EOS-1D X (`compress.dng`) | 5344×3584, 1-comp Bayer, 294 tiles (pred 1) | **13.85** (min 13.64) | 9.78 (RawSpeed) / 20.69 (rawler) | 1.49× faster than rawler; 4.72 ms is `Vec.filled` | `withheld` | exact |
+| Fujifilm GFX 100 (`(no public corpus file)`) | 23296×17472, 3-comp Linear, 33,124 tiles (pred 1) | **891.83** (min 874.23) | 1,515.17 (rawler) | **1.70× faster (#1 overall)** | `withheld` | exact |
+| Apple iPhone 12 Pro (`iPhone_12_pro.dng`) | 4032×3024, BE, 3-comp, LinearizationTable, 64 tiles (pred 7) | **32.17** (min 29.09) | 40.76 (rawler) | **1.27× faster (#1 overall)** | `withheld` | exact |
+| DJI Mavic 3 Pro (`DJI_Mini-3-Pro_fullres.dng`) | 4032×3024, 1-tile 8064×1512 (pred 6) | **59.59** (min 59.51) | 85.36 (rawler) | **1.43× faster (#1 overall)** | `withheld` | exact |
+| Canon EOS 5DS (`(no public corpus file)`) | 8896×5920, 1-comp Bayer, 840 tiles (pred 1) | **39.06** (min 38.14) | 26.87 (RawSpeed) / 53.75 (rawler) | 1.38× faster than rawler; 13.82 ms is `Vec.filled` | `withheld` | exact |
+| Fujifilm X-T50 (`(no public corpus file)`) | 7728×5152, X-Trans 6×6, 651 tiles (pred 1) | **30.03** (min 29.86) | 16.68 (RawSpeed) / 38.67 (rawler) | 1.29× faster than rawler; 9.85 ms is `Vec.filled` | `withheld` | exact |
+| Panasonic DMC-GX85 (`(no public corpus file)`) | 4620×3464, 1-comp Bayer, 266 tiles (pred 1) | **10.36** (min 10.27) | 8.33 (RawSpeed) / 15.86 (rawler) | 1.53× faster than rawler; ~3.9 ms is `Vec.filled` | `withheld` | exact |
+| Sony A7R IV JXL DNGs (`01/02/03_jxl_*.dng`) | DNG 1.7, compression 52546 | `error(unsupported)` | — | clean unsupported | — | n/a |
+
+Notes:
+- LamaRaw beats LibRaw (ST and OMP), rawler, and RAWmakase on **all 7 supported DNGs**, and is the **#1 fastest decoder overall** on GFX 100 400MP Pixel-Shift, Apple iPhone 12 Pro ProRAW, and DJI Mavic 3 Pro.
+- On the 4 Bayer/X-Trans pred-1 DNGs where RawSpeed remains ahead, **30–35% of LamaRaw's decode time** is Blood 0.0.28's single-threaded `Vec.filled<u16>` zeroing (no `calloc` / lazy zero pages yet; see `docs/blood-issues.md`). Excluding that serial allocation tax, LamaRaw's parallel LJ92 decode itself already beats RawSpeed on 1DX, 5DS, and GX85.
+
+## Peak memory
+
+Measured 2026-12-31 on the same 8-core desktop CPU, Windows 11 (96 GB RAM), with the existing release builds from `fcfe5a2`.
+Reproduce with `powershell -File bench\run_memory.ps1`. All 270 measurements cover 45 files from the benchmark lists × 6 tools.
+
+- Each tool and file ran in its own fresh process with `--runs 1`; all processes ran sequentially. No benchmark warm-up process was launched. Normal desktop applications remained open.
+- Peak working set is Windows `PeakWorkingSetSize` (physical RAM used by the process, including shared pages). Peak private bytes is `PeakPagefileUsage` (committed private memory). Both cover the whole process lifetime: startup, reading, decoding, hashing and output.
+- After waiting for exit, the script queries the retained process handle with `GetProcessMemoryInfo`. The .NET `Process.PeakWorkingSet64` and related properties return zero after exit in Windows PowerShell 5.1.
+- 1 MB = 1,048,576 bytes. Raw buffer = `raw_samples × 2`. Overhead = peak − raw buffer; it therefore includes the input file, decoder scratch space and runtime.
+- The tables use one common raw buffer per file, taken from the first successful tool in the order LamaRaw, LibRaw ST, LibRaw OMP, RawSpeed, rawler, RAWmakase. The TSV also contains each tool's own raw buffer and overhead. These differ for `Canon EOS 5D Mark IV_ISO_100_mRAW.CR2` (129.2 MB vs. 96.9 MB for RawSpeed and rawler), `iPhone_12_pro.dng` (69.8 MB vs. 93.0 MB for LibRaw), and `FinePix S6500fd_ISO_100.RAF` (12.4 MB vs. 24.6 MB for RawSpeed and rawler). The nominal float JPEG XL buffer is also counted as 2 bytes per sample here, although float samples use 4 bytes.
+- Only successful decodes are ranked. Unsupported and failed runs still have their memory recorded in the TSV.
+
+### Peak working set
+
+Each cell: **peak working set MB (+overhead MB)**. The lowest value in each row is bold; some differences are only a fraction of a MB.
+
+| File | Format | File MB | Raw buffer MB | LamaRaw | LibRaw ST | LibRaw OMP | RawSpeed | rawler | RAWmakase |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| X-T5_ISO_125_Bitdepth_14_uncompressed.RAF | RAF | 81.5 | 78.0 | unsupported | **165.4 (+87.4)** | 165.6 (+87.5) | 166.6 (+88.6) | 331.4 (+253.4) | 165.8 (+87.8) |
+| X-T5_ISO_125_Bitdepth_14_uncompressed.RAF | RAF | 81.1 | 78.0 | unsupported | **165.1 (+87.1)** | 165.2 (+87.2) | 166.3 (+88.3) | 330.7 (+252.7) | 165.6 (+87.5) |
+| GFX 100_ISO_100_Bitdepth_14_101 MiB.RAF | RAF | 111.3 | 197.2 | unsupported | **314.5 (+117.4)** | 315.7 (+118.5) | 317.2 (+120.0) | 549.2 (+352.0) | 512.4 (+315.2) |
+| GFX100_II_14bits_uncompressed_4x3.RAF | RAF | 198.3 | 197.2 | unsupported | **401.4 (+204.2)** | 401.6 (+204.4) | 402.6 (+205.5) | 803.8 (+606.7) | 401.9 (+204.8) |
+| compress.dng | DNG | 20.5 | 36.5 | 63.0 (+26.5) | **63.0 (+26.4)** | 63.1 (+26.6) | 66.4 (+29.9) | 130.8 (+94.3) | 80.0 (+43.5) |
+| (no public corpus file) | DNG | 1424.0 | 2329.0 | 4383.7 (+2054.7) | failed | failed | **3766.6 (+1437.6)** | 5312.8 (+2983.8) | 4666.0 (+2336.9) |
+| ILCE-7M3_ISO_400_12bits_Compressed RAW.ARW | ARW | 23.7 | 46.4 | unsupported | **76.1 (+29.7)** | 76.3 (+29.9) | 78.5 (+32.1) | 106.5 (+60.1) | 99.2 (+52.8) |
+| ILCE-7RM4A_ISO_250_14bits_Uncompressed RAW.ARW | ARW | 117.3 | 116.8 | unsupported | **240.1 (+123.3)** | 240.2 (+123.5) | 241.4 (+124.6) | 364.1 (+247.4) | 240.5 (+123.7) |
+| ILCE-7RM4A_ISO_250_14bits_Uncompressed RAW.ARW | ARW | 117.5 | 116.8 | unsupported | **240.2 (+123.4)** | 240.3 (+123.6) | 241.5 (+124.7) | 364.4 (+247.7) | 240.7 (+123.9) |
+| NIKON D7100_ISO_200_14bits_Lossless.NEF | NEF | 27.5 | 46.3 | unsupported | **79.7 (+33.5)** | 79.9 (+33.6) | 81.3 (+35.0) | 137.8 (+91.5) | 131.0 (+84.8) |
+| Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3 | CR3 | 20.6 | 48.6 | unsupported | **75.6 (+27.0)** | 76.2 (+27.6) | failed | 206.6 (+157.9) | 206.4 (+157.8) |
+| Canon EOS R6m2_RAW_ISO_100_dual_nocrop.CR3 | CR3 | 40.9 | 48.6 | unsupported | **96.0 (+47.3)** | 96.5 (+47.9) | failed | 247.0 (+198.4) | 193.7 (+145.0) |
+| Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3 | CR3 | 19.9 | 48.6 | unsupported | **74.9 (+26.3)** | 75.5 (+26.9) | failed | 205.5 (+156.9) | 172.4 (+123.8) |
+| DMC-GX85_ISO_200_4fmt_16x9.RW2 (GX85) | RW2 | 18.9 | 31.8 | unsupported | **56.6 (+24.8)** | 56.8 (+24.9) | 61.0 (+29.2) | 100.7 (+68.9) | 72.7 (+40.9) |
+| PENTAX K-3 II_RAW_ISO_100.PEF | PEF | 31.7 | 46.8 | unsupported | **84.4 (+37.6)** | 84.5 (+37.7) | 85.6 (+38.9) | 122.4 (+75.6) | 136.2 (+89.5) |
+| PENTAX K-5 II s_RAW_ISO_200.PEF | PEF | 21.7 | 31.3 | unsupported | **58.8 (+27.6)** | 59.0 (+27.7) | 60.1 (+28.9) | 86.8 (+55.6) | 94.9 (+63.6) |
+| Canon EOS 5D Mark IV_ISO_100_RAW.CR2 | CR2 | 32.3 | 59.6 | unsupported | **98.1 (+38.4)** | 98.2 (+38.6) | 99.1 (+39.5) | 196.7 (+137.0) | 192.1 (+132.5) |
+| Canon EOS 5DS_ISO_1000_RAW.CR2 | CR2 | 64.0 | 100.5 | unsupported | **170.6 (+70.2)** | 170.8 (+70.3) | 171.6 (+71.2) | 341.5 (+241.1) | 333.5 (+233.1) |
+| Canon EOS-1D X Mark II_ISO_500_RAW.CR2 | CR2 | 24.9 | 36.5 | unsupported | **67.4 (+30.9)** | 67.5 (+31.0) | 68.6 (+32.1) | 135.6 (+99.1) | 129.1 (+92.6) |
+| Canon EOS 750D_ISO_100_RAW.CR2 | CR2 | 32.1 | 47.2 | unsupported | **85.3 (+38.1)** | 85.4 (+38.3) | 86.5 (+39.3) | 171.2 (+124.1) | 164.9 (+117.8) |
+| Canon EOS-1D Mark III_ISO_1000_RAW.CR2 | CR2 | 19.9 | 41.1 | unsupported | **67.0 (+25.9)** | 67.1 (+26.0) | 68.2 (+27.1) | 134.6 (+93.5) | 131.8 (+90.7) |
+| Canon EOS-1D Mark IV_ISO_400_RAW.CR2 | CR2 | 18.6 | 32.4 | unsupported | **57.0 (+24.6)** | 57.1 (+24.7) | 58.2 (+25.8) | 114.7 (+82.3) | 110.4 (+78.0) |
+| Canon EOS 5DS R_ISO_100_RAW.CR2 | CR2 | 71.8 | 100.5 | unsupported | **178.4 (+78.0)** | 178.6 (+78.1) | 179.4 (+79.0) | 357.1 (+256.7) | 348.1 (+247.7) |
+| Canon EOS 5D Mark IV_ISO_100_mRAW.CR2 | CR2 | 24.1 | 129.2 | unsupported | **159.5 (+30.3)** | 159.7 (+30.5) | 177.7 (+48.5) | 255.3 (+126.1) | 265.5 (+136.3) |
+| Powershot A620.CRW | CRW | 8.8 | 14.1 | unsupported | **28.5 (+14.4)** | 28.6 (+14.6) | 30.1 (+16.0) | 53.1 (+39.0) | 34.6 (+20.5) |
+| Canon EOS RP_CRAW_ISO_100_nocrop_nodual.CR3 | CR3 | 13.6 | 51.4 | unsupported | **77.3 (+25.9)** | 77.8 (+26.4) | failed | 191.5 (+140.1) | 227.3 (+175.9) |
+| NIKON Z 6_Large_ISO_100_14bits_Lossy (type 2).NEF | NEF | 24.8 | 46.7 | unsupported | **77.5 (+30.8)** | 77.6 (+30.9) | 79.0 (+32.2) | 129.4 (+82.7) | 129.1 (+82.4) |
+| NIKON D800_ISO_50_12bits_Uncompressed.NEF | NEF | 56.2 | 69.7 | unsupported | **131.8 (+62.1)** | 132.0 (+62.3) | 133.1 (+63.4) | 247.3 (+177.6) | 184.7 (+115.0) |
+| NIKON D800_ISO_50_14bits_Uncompressed.NEF | NEF | 73.7 | 69.7 | unsupported | **149.3 (+79.6)** | 149.5 (+79.8) | 150.7 (+80.9) | 299.7 (+229.9) | 219.7 (+149.9) |
+| COOLPIX P1000_ISO_100_12bits_Uncompressed.NRW | NRW | 15.7 | 19.2 | unsupported | **40.8 (+21.6)** | 40.9 (+21.7) | 42.0 (+22.9) | 62.7 (+43.5) | 44.8 (+25.6) |
+| DSC-R1_ISO_160_14bits_Uncompressed.SR2 | SR2 | 20.1 | 19.8 | unsupported | **45.8 (+26.0)** | 46.0 (+26.1) | 47.3 (+27.5) | 72.8 (+53.0) | 46.2 (+26.4) |
+| iPhone_12_pro.dng | DNG | 27.8 | 69.8 | **103.2 (+33.5)** | 126.8 (+57.1) | 126.9 (+57.2) | unsupported | 152.3 (+82.5) | 146.0 (+76.3) |
+| DJI_Mini-3-Pro_fullres.dng | DNG | 14.2 | 23.3 | **42.1 (+18.8)** | 43.5 (+20.3) | 43.7 (+20.4) | unsupported | 87.6 (+64.4) | 83.9 (+60.7) |
+| Apple_iPhone15_pro_jpegxl_linear_no_opcodes.dng | DNG | 8.5 | 344.6 | unsupported | unsupported | unsupported | failed | 730.1 (+385.5) | **699.5 (+355.0)** |
+| Samsung_Galaxy_S24_12_MB_T_16bit_jpegxl.dng | DNG | 5.6 | 186.9 | unsupported | unsupported | unsupported | failed | unsupported | **458.3 (+271.4)** |
+| Samsung_Galaxy_S24_24_MB_W_16bit_jpegxl.dng | DNG | 24.0 | 140.0 | unsupported | unsupported | unsupported | failed | **771.6 (+631.6)** | unsupported |
+| (no public corpus file) | DNG | 53.6 | 100.5 | 160.3 (+59.8) | **159.9 (+59.5)** | 160.1 (+59.6) | 163.4 (+63.0) | 328.9 (+228.5) | 207.8 (+107.3) |
+| (no public corpus file) | DNG | 49.5 | 75.9 | 131.6 (+55.7) | **131.4 (+55.5)** | 131.5 (+55.6) | 134.6 (+58.7) | 272.5 (+196.5) | 158.7 (+82.8) |
+| (no public corpus file) (GX85) | DNG | 15.3 | 30.5 | **51.7 (+21.2)** | **51.7 (+21.2)** | 51.8 (+21.3) | 55.1 (+24.6) | 111.2 (+80.6) | 67.9 (+37.4) |
+| FinePix F770EXR_ISO_100.RAF | RAF | 24.3 | 15.6 | unsupported | **45.8 (+30.2)** | 45.9 (+30.3) | 47.0 (+31.4) | 76.8 (+61.2) | 46.4 (+30.7) |
+| FinePix S6500fd_ISO_100.RAF | RAF | 13.1 | 12.4 | unsupported | **31.4 (+19.0)** | 31.5 (+19.1) | 57.3 (+44.9) | 85.4 (+73.0) | 31.9 (+19.5) |
+| X100S_ISO_200_Bitdepth_14.RAF | RAF | 32.0 | 31.4 | unsupported | **69.3 (+37.9)** | 69.4 (+38.1) | 70.5 (+39.1) | 139.5 (+108.2) | 69.8 (+38.4) |
+| fuji_xh1_compressed.RAF | RAF | 22.9 | 46.6 | unsupported | **75.5 (+29.0)** | 76.4 (+29.8) | 78.0 (+31.4) | 128.3 (+81.7) | 122.7 (+76.1) |
+| X-T3_ISO_160_Bitdepth_14_26 MiB.RAF | RAF | 27.7 | 50.9 | unsupported | **84.5 (+33.6)** | 85.4 (+34.5) | 87.0 (+36.1) | 141.9 (+91.0) | 136.1 (+85.1) |
+| X-T2_ISO_200_Bitdepth_14_48 MiB.RAF | RAF | 47.9 | 47.4 | unsupported | **101.2 (+53.8)** | 101.3 (+53.9) | 102.4 (+55.0) | 203.4 (+156.0) | 101.6 (+54.2) |
+
+### Peak private bytes
+
+Each cell: peak private MB (+overhead MB).
+
+| File | Format | File MB | Raw buffer MB | LamaRaw | LibRaw ST | LibRaw OMP | RawSpeed | rawler | RAWmakase |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| X-T5_ISO_125_Bitdepth_14_uncompressed.RAF | RAF | 81.5 | 78.0 | unsupported | **162.6 (+84.5)** | **162.6 (+84.5)** | 163.0 (+85.0) | 329.0 (+250.9) | 162.7 (+84.7) |
+| X-T5_ISO_125_Bitdepth_14_uncompressed.RAF | RAF | 81.1 | 78.0 | unsupported | **162.2 (+84.2)** | 162.2 (+84.2) | 162.6 (+84.6) | 328.3 (+250.3) | 162.5 (+84.5) |
+| GFX 100_ISO_100_Bitdepth_14_101 MiB.RAF | RAF | 111.3 | 197.2 | unsupported | **312.1 (+114.9)** | 313.8 (+116.7) | 315.1 (+118.0) | 550.3 (+353.1) | 509.7 (+312.6) |
+| GFX100_II_14bits_uncompressed_4x3.RAF | RAF | 198.3 | 197.2 | unsupported | 399.1 (+201.9) | 399.1 (+201.9) | 399.4 (+202.2) | 802.3 (+605.2) | **398.9 (+201.8)** |
+| compress.dng | DNG | 20.5 | 36.5 | 90.5 (+54.0) | **59.9 (+23.3)** | 59.9 (+23.4) | 63.2 (+26.7) | 127.7 (+91.2) | 76.3 (+39.7) |
+| (no public corpus file) | DNG | 1424.0 | 2329.0 | 4422.8 (+2093.8) | failed | failed | **3770.7 (+1441.7)** | 5320.8 (+2991.7) | 4672.1 (+2343.1) |
+| ILCE-7M3_ISO_400_12bits_Compressed RAW.ARW | ARW | 23.7 | 46.4 | unsupported | **73.0 (+26.6)** | 73.0 (+26.6) | 74.6 (+28.2) | 103.6 (+57.2) | 96.0 (+49.6) |
+| ILCE-7RM4A_ISO_250_14bits_Uncompressed RAW.ARW | ARW | 117.3 | 116.8 | unsupported | **237.3 (+120.6)** | 237.3 (+120.6) | 237.7 (+121.0) | 361.7 (+244.9) | 237.5 (+120.8) |
+| ILCE-7RM4A_ISO_250_14bits_Uncompressed RAW.ARW | ARW | 117.5 | 116.8 | unsupported | **237.4 (+120.7)** | 237.5 (+120.7) | 237.9 (+121.1) | 362.0 (+245.3) | 237.7 (+120.9) |
+| NIKON D7100_ISO_200_14bits_Lossless.NEF | NEF | 27.5 | 46.3 | unsupported | **76.7 (+30.4)** | 76.7 (+30.4) | 77.1 (+30.8) | 134.6 (+88.3) | 176.3 (+130.0) |
+| Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3 | CR3 | 20.6 | 48.6 | unsupported | **72.5 (+23.9)** | 73.2 (+24.6) | failed | 209.5 (+160.9) | 315.2 (+266.6) |
+| Canon EOS R6m2_RAW_ISO_100_dual_nocrop.CR3 | CR3 | 40.9 | 48.6 | unsupported | **92.9 (+44.3)** | 93.5 (+44.9) | failed | 250.1 (+201.5) | 286.6 (+238.0) |
+| Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3 | CR3 | 19.9 | 48.6 | unsupported | **71.8 (+23.2)** | 72.6 (+24.0) | failed | 207.9 (+159.3) | 266.7 (+218.0) |
+| DMC-GX85_ISO_200_4fmt_16x9.RW2 (GX85) | RW2 | 18.9 | 31.8 | unsupported | **53.5 (+21.6)** | 53.5 (+21.7) | 56.9 (+25.1) | 97.9 (+66.0) | 69.5 (+37.6) |
+| PENTAX K-3 II_RAW_ISO_100.PEF | PEF | 31.7 | 46.8 | unsupported | **81.3 (+34.5)** | 81.4 (+34.6) | 81.8 (+35.0) | 119.3 (+72.5) | 199.5 (+152.7) |
+| PENTAX K-5 II s_RAW_ISO_200.PEF | PEF | 21.7 | 31.3 | unsupported | **55.8 (+24.5)** | **55.8 (+24.5)** | 56.2 (+24.9) | 84.0 (+52.7) | 140.8 (+109.5) |
+| Canon EOS 5D Mark IV_ISO_100_RAW.CR2 | CR2 | 32.3 | 59.6 | unsupported | **95.0 (+35.4)** | 95.1 (+35.5) | 95.3 (+35.7) | 193.6 (+133.9) | 245.2 (+185.6) |
+| Canon EOS 5DS_ISO_1000_RAW.CR2 | CR2 | 64.0 | 100.5 | unsupported | **167.8 (+67.3)** | 167.8 (+67.4) | 168.0 (+67.5) | 338.8 (+238.4) | 457.1 (+356.6) |
+| Canon EOS-1D X Mark II_ISO_500_RAW.CR2 | CR2 | 24.9 | 36.5 | unsupported | **64.3 (+27.8)** | 64.4 (+27.8) | 64.7 (+28.2) | 132.4 (+95.9) | 167.9 (+131.4) |
+| Canon EOS 750D_ISO_100_RAW.CR2 | CR2 | 32.1 | 47.2 | unsupported | **82.3 (+35.1)** | 82.3 (+35.1) | 82.6 (+35.5) | 168.1 (+121.0) | 221.2 (+174.1) |
+| Canon EOS-1D Mark III_ISO_1000_RAW.CR2 | CR2 | 19.9 | 41.1 | unsupported | **63.9 (+22.8)** | 63.9 (+22.8) | 64.3 (+23.2) | 131.5 (+90.4) | 160.0 (+118.9) |
+| Canon EOS-1D Mark IV_ISO_400_RAW.CR2 | CR2 | 18.6 | 32.4 | unsupported | **53.9 (+21.5)** | 53.9 (+21.5) | 54.3 (+21.9) | 111.5 (+79.1) | 136.4 (+104.0) |
+| Canon EOS 5DS R_ISO_100_RAW.CR2 | CR2 | 71.8 | 100.5 | unsupported | **175.6 (+75.1)** | 175.6 (+75.2) | 175.8 (+75.3) | 354.4 (+254.0) | 498.2 (+397.8) |
+| Canon EOS 5D Mark IV_ISO_100_mRAW.CR2 | CR2 | 24.1 | 129.2 | unsupported | **156.9 (+27.7)** | 156.9 (+27.7) | 174.2 (+45.0) | 252.7 (+123.5) | 262.4 (+133.2) |
+| Powershot A620.CRW | CRW | 8.8 | 14.1 | unsupported | **25.5 (+11.4)** | 25.5 (+11.4) | 26.1 (+12.0) | 50.1 (+36.0) | 31.3 (+17.2) |
+| Canon EOS RP_CRAW_ISO_100_nocrop_nodual.CR3 | CR3 | 13.6 | 51.4 | unsupported | **74.3 (+22.8)** | 74.8 (+23.4) | failed | 200.6 (+149.2) | 260.3 (+208.8) |
+| NIKON Z 6_Large_ISO_100_14bits_Lossy (type 2).NEF | NEF | 24.8 | 46.7 | unsupported | **74.4 (+27.7)** | 74.5 (+27.7) | 74.8 (+28.1) | 126.3 (+79.6) | 158.9 (+112.1) |
+| NIKON D800_ISO_50_12bits_Uncompressed.NEF | NEF | 56.2 | 69.7 | unsupported | **128.9 (+59.2)** | 129.0 (+59.3) | 129.3 (+59.6) | 245.4 (+175.7) | 181.7 (+111.9) |
+| NIKON D800_ISO_50_14bits_Uncompressed.NEF | NEF | 73.7 | 69.7 | unsupported | **146.5 (+76.8)** | 146.5 (+76.8) | 146.9 (+77.2) | 297.0 (+227.3) | 216.4 (+146.6) |
+| COOLPIX P1000_ISO_100_12bits_Uncompressed.NRW | NRW | 15.7 | 19.2 | unsupported | **37.6 (+18.4)** | 37.7 (+18.5) | 38.1 (+18.9) | 59.3 (+40.1) | 41.5 (+22.3) |
+| DSC-R1_ISO_160_14bits_Uncompressed.SR2 | SR2 | 20.1 | 19.8 | unsupported | **42.6 (+22.8)** | 42.7 (+22.9) | 43.1 (+23.3) | 70.0 (+50.1) | 42.9 (+23.1) |
+| iPhone_12_pro.dng | DNG | 27.8 | 69.8 | **118.1 (+48.4)** | 124.0 (+54.2) | 124.0 (+54.2) | unsupported | 161.4 (+91.6) | 142.4 (+72.7) |
+| DJI_Mini-3-Pro_fullres.dng | DNG | 14.2 | 23.3 | 41.0 (+17.7) | **40.3 (+17.1)** | 40.3 (+17.1) | unsupported | 84.5 (+61.3) | 132.9 (+109.7) |
+| Apple_iPhone15_pro_jpegxl_linear_no_opcodes.dng | DNG | 8.5 | 344.6 | unsupported | unsupported | unsupported | failed | 733.2 (+388.6) | **696.9 (+352.3)** |
+| Samsung_Galaxy_S24_12_MB_T_16bit_jpegxl.dng | DNG | 5.6 | 186.9 | unsupported | unsupported | unsupported | failed | unsupported | **542.7 (+355.8)** |
+| Samsung_Galaxy_S24_24_MB_W_16bit_jpegxl.dng | DNG | 24.0 | 140.0 | unsupported | unsupported | unsupported | failed | **940.2 (+800.2)** | unsupported |
+| (no public corpus file) | DNG | 53.6 | 100.5 | 190.9 (+90.5) | **157.1 (+56.6)** | 157.1 (+56.7) | 160.4 (+59.9) | 326.3 (+225.9) | 204.3 (+103.8) |
+| (no public corpus file) | DNG | 49.5 | 75.9 | 162.3 (+86.3) | **128.4 (+52.5)** | 128.5 (+52.5) | 131.8 (+55.8) | 269.7 (+193.8) | 155.2 (+79.2) |
+| (no public corpus file) (GX85) | DNG | 15.3 | 30.5 | 79.1 (+48.5) | 49.2 (+18.7) | **49.2 (+18.7)** | 52.0 (+21.4) | 108.1 (+77.6) | 64.1 (+33.6) |
+| FinePix F770EXR_ISO_100.RAF | RAF | 24.3 | 15.6 | unsupported | 42.7 (+27.0) | **42.7 (+27.0)** | 43.2 (+27.5) | 73.9 (+58.3) | 43.1 (+27.4) |
+| FinePix S6500fd_ISO_100.RAF | RAF | 13.1 | 12.4 | unsupported | **28.2 (+15.7)** | 28.2 (+15.8) | 53.4 (+40.9) | 84.7 (+72.3) | 28.5 (+16.1) |
+| X100S_ISO_200_Bitdepth_14.RAF | RAF | 32.0 | 31.4 | unsupported | **66.2 (+34.9)** | 66.3 (+34.9) | 66.7 (+35.3) | 136.8 (+105.4) | 66.5 (+35.1) |
+| fuji_xh1_compressed.RAF | RAF | 22.9 | 46.6 | unsupported | **72.5 (+25.9)** | 73.6 (+27.0) | 74.0 (+27.4) | 125.9 (+79.4) | 119.3 (+72.7) |
+| X-T3_ISO_160_Bitdepth_14_26 MiB.RAF | RAF | 27.7 | 50.9 | unsupported | **81.5 (+30.6)** | 82.8 (+31.9) | 83.1 (+32.2) | 139.9 (+89.0) | 132.5 (+81.6) |
+| X-T2_ISO_200_Bitdepth_14_48 MiB.RAF | RAF | 47.9 | 47.4 | unsupported | **98.2 (+50.8)** | 98.2 (+50.9) | 98.6 (+51.2) | 200.6 (+153.2) | 98.6 (+51.2) |
+
+### Summary by format
+
+Tool cells are medians over that tool's successful decodes: peak working set MB (+overhead MB). Because supported file sets differ, medians in the same row are not always based on identical files.
+
+| Format | Files | Leanest by peak working set | LamaRaw | LibRaw ST | LibRaw OMP | RawSpeed | rawler | RAWmakase |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| DNG | 10 | LibRaw ST (4/10), LamaRaw (3/10), RAWmakase (2/10), RawSpeed (1/10), rawler (1/10) | 103.2 (+33.5) | 94.9 (+41.0) | 95.0 (+41.1) | 134.6 (+58.7) | 272.5 (+196.5) | 158.7 (+82.8) |
+| CR2 | 8 | LibRaw ST (8/8) | — | 91.7 (+34.5) | 91.8 (+34.6) | 92.8 (+39.4) | 183.9 (+125.1) | 178.5 (+125.1) |
+| CR3 | 4 | LibRaw ST (4/4) | — | 76.5 (+26.6) | 77.0 (+27.2) | — | 206.0 (+157.4) | 200.0 (+151.4) |
+| CRW | 1 | LibRaw ST (1/1) | — | 28.5 (+14.4) | 28.6 (+14.6) | 30.1 (+16.0) | 53.1 (+39.0) | 34.6 (+20.5) |
+| NEF | 4 | LibRaw ST (4/4) | — | 105.8 (+47.8) | 105.9 (+47.9) | 107.2 (+49.2) | 192.6 (+134.6) | 157.9 (+99.8) |
+| NRW | 1 | LibRaw ST (1/1) | — | 40.8 (+21.6) | 40.9 (+21.7) | 42.0 (+22.9) | 62.7 (+43.5) | 44.8 (+25.6) |
+| ARW | 3 | LibRaw ST (3/3) | — | 240.1 (+123.3) | 240.2 (+123.5) | 241.4 (+124.6) | 364.1 (+247.4) | 240.5 (+123.7) |
+| SR2 | 1 | LibRaw ST (1/1) | — | 45.8 (+26.0) | 46.0 (+26.1) | 47.3 (+27.5) | 72.8 (+53.0) | 46.2 (+26.4) |
+| RAF | 10 | LibRaw ST (10/10) | — | 92.9 (+45.8) | 93.4 (+46.0) | 94.7 (+49.9) | 172.6 (+132.1) | 129.4 (+80.6) |
+| PEF | 2 | LibRaw ST (2/2) | — | 71.6 (+32.6) | 71.7 (+32.7) | 72.9 (+33.9) | 104.6 (+65.6) | 115.5 (+76.5) |
+| RW2 | 1 | LibRaw ST (1/1) | — | 56.6 (+24.8) | 56.8 (+24.9) | 61.0 (+29.2) | 100.7 (+68.9) | 72.7 (+40.9) |
+
+### LamaRaw DNG overhead
+
+| DNG | Raw buffer MB | File MB | LamaRaw peak working set | Working-set overhead | Working set beyond file + raw buffer | LamaRaw peak private | Private overhead |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| compress.dng | 36.5 | 20.5 | 63.0 | 26.5 | 6.0 | 90.5 | 54.0 |
+| (no public corpus file) | 2329.0 | 1424.0 | 4383.7 | 2054.7 | 630.7 | 4422.8 | 2093.8 |
+| iPhone_12_pro.dng | 69.8 | 27.8 | 103.2 | 33.5 | 5.6 | 118.1 | 48.4 |
+| DJI_Mini-3-Pro_fullres.dng | 23.3 | 14.2 | 42.1 | 18.8 | 4.6 | 41.0 | 17.7 |
+| (no public corpus file) | 100.5 | 53.6 | 160.3 | 59.8 | 6.3 | 190.9 | 90.5 |
+| (no public corpus file) | 75.9 | 49.5 | 131.6 | 55.7 | 6.2 | 162.3 | 86.3 |
+| (no public corpus file) (GX85) | 30.5 | 15.3 | 51.7 | 21.2 | 5.9 | 79.1 | 48.5 |
+
+### Memory observations
+
+- **LibRaw ST has the lowest peak working set on 39 of 45 files**, including every non-DNG file. LibRaw OMP is within about 2 MB of it, and RawSpeed is usually within a few MB; RawSpeed also loads its camera database at startup. RawSpeed is leanest on the largest file, `(no public corpus file)`, and uses about that file plus the raw buffer only (3766.6 MB vs. 1424.0 + 2329.0 MB).
+- **LamaRaw** decoded 7 of 10 DNGs and reported the other 3 (JPEG XL) and all 35 non-DNG files as unsupported. It has the lowest peak working set on the iPhone 12 Pro (103.2 MB), DJI Mavic 3 Pro (42.1 MB) and GX85 (51.7 MB, tied with LibRaw ST) DNGs. On the 1DX, 5DS and X-T50 DNGs its working set is within 0.4 MB of LibRaw ST. On all 7 supported DNGs its working set is lower than rawler's and RAWmakase's.
+- LamaRaw's working-set overhead on the six smaller supported DNGs is 18.8–59.8 MB, of which most is the input file; only 4.6–6.3 MB remains above the input file plus the raw buffer.
+- **LamaRaw commits more private memory than its working set shows.** On the same six DNGs, peak private memory is up to 30.7 MB above peak working set (5DS: 190.9 MB private vs. 160.3 MB working set). By peak private memory, LamaRaw is leanest only on the iPhone DNG. A separate diagnostic trace of the 5DS DNG showed private memory rising to about 191 MB after the input and output buffers had been committed, while the working set peaked at about 160 MB; the counters do not identify which allocation caused this.
+- The **GFX 100 pixel-shift DNG** is LamaRaw's main memory outlier: 4383.7 MB working set and 4422.8 MB private, second only to RawSpeed by working set. Its overhead over the 2329.0 MB raw buffer is 2054.7 MB, which is 630.7 MB more than the 1424.0 MB input file. A diagnostic trace showed LamaRaw's memory growing in steps during the initial file read (for example, 260 MB, then 773 MB of private memory), consistent with buffer growth while reading.
+- The measured LamaRaw CLI (`cli/main.blood`) reads the entire input into a `Vec<u8>` with `std.sys.Fs.read`; it does **not** memory-map the file. The other five benchmark tools also read the whole file, so this comparison does not include any savings from memory mapping. LamaRaw then allocates the output with `Vec.filled<u16>`, which touches and zero-fills the entire output before decoding (see `docs/blood-issues.md`). That makes LamaRaw's complete output resident from the start, whereas other decoders may leave unused pages untouched. Future memory-mapped input would still count touched mapped pages in the working set, but those pages would generally not count as private committed memory.
+- LamaRaw reads the whole file even when the container format is unsupported: on all 35 non-DNG files its peak working set was the file size + 4.5 MB. Checking the format header before reading the whole file would avoid this.
+- **rawler** is the most consistent memory hog, typically using about 1.5–2× LibRaw's working set. It reached 5312.8 MB on the pixel-shift DNG and 771.6 MB on the 24.0 MB JPEG XL Bayer DNG (5.5× the raw buffer).
+- **RAWmakase** is lean on several uncompressed files but memory-heavy on compressed CR2, CR3 and PEF. Its peak private memory often exceeds its working set: `Canon EOS 5DS R_ISO_100_RAW.CR2` reached 498.2 MB private vs. 348.1 MB working set, compared with 175.6 MB private for LibRaw ST.
+- LibRaw rejects both JPEG XL linear DNGs, but still commits substantial private memory before failing: 472.1 MB on `Apple_iPhone15_pro_jpegxl_linear_no_opcodes.dng`, while its peak working set was only 14.6 MB.

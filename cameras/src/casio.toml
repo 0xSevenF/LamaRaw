@@ -1,0 +1,1049 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Casio"
+
+[[camera]]
+model = "EX-10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-10", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-100", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-100F"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-100F", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-100PRO"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-100PRO", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-F1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-F1", origin = "libraw" },
+]
+matrix = [9084, -2016, -848, -6711, 14351, 2570, -1059, 1725, 6135]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EX-F1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-FC300S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-FC300S", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-FC400S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-FC400S", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-FH100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-FH100", origin = "libraw" },
+]
+matrix = [12771, -4179, -1558, -2149, 10938, 1375, -453, 1751, 4494]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EX-FH100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-FH20"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-FH20", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-FH25"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-FH25", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-P505"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2568, 1928]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 7426656, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-7426656"
+raw_width = 2568
+raw_height = 1928
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2568, 1928]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-P505 (secret menu hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-P505 (secret menu hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-P600"
+white = 7
+white_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2844, 2142]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 9313536, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-9313536"
+raw_width = 2858
+raw_height = 2172
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2844, 2142]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-P600 (secret menu hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-P600 (secret menu hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-P700"
+white = 7
+white_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 3082, 2318]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 10979200, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-10979200"
+raw_width = 3114
+raw_height = 2350
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 3082, 2318]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-P700 (secret menu hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-P700 (secret menu hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-S100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-S100", origin = "libraw" },
+]
+white = 7
+white_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2058, 1544]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 4948608, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-4948608"
+raw_width = 2090
+raw_height = 1578
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2058, 1544]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-S20"
+supported = false
+supported_origin = "libraw"
+white = 7
+white_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 1620, 1208]
+crop_origin = "libraw"
+matrix = [11634, -3924, -1128, -4968, 12954, 2015, -1588, 2648, 7206]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EX-S20", origin = "libraw" },
+  { name = "headerless_file_size", value = 2937856, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-2937856"
+raw_width = 1621
+raw_height = 1208
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 1620, 1208]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-S20 / M20"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-S20 / M20", origin = "libraw" },
+]
+matrix = [11634, -3924, -1128, -4968, 12954, 2015, -1588, 2648, 7206]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-Z10"
+supported = false
+supported_origin = "libraw"
+black = 128
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [9790, -3338, -603, -2321, 10222, 2099, -344, 1273, 4799]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EX-Z10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-Z1050"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-Z1050", origin = "libraw" },
+]
+black = 128
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 3672, 2752]
+crop_origin = "libraw"
+matrix = [9790, -3338, -603, -2321, 10222, 2099, -344, 1273, 4799]
+matrix_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 15499264, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-15499264"
+raw_width = 3754
+raw_height = 2752
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 3672, 2752]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-Z1080"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-Z1080", origin = "libraw" },
+]
+black = 128
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [9790, -3338, -603, -2321, 10222, 2099, -344, 1273, 4799]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-Z4"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-Z4", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-Z50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-Z50", origin = "libraw" },
+]
+white = 7
+white_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2570, 1932]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 7542528, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-7542528"
+raw_width = 2602
+raw_height = 1932
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2570, 1932]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-Z500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-Z500", origin = "libraw" },
+]
+white = 7
+white_origin = "libraw"
+cfa = "BGGR"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2577, 1937]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 7562048, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-7562048"
+raw_width = 2602
+raw_height = 1937
+cfa = "BGGR"
+cfa_origin = "libraw"
+crop = [0, 0, 2577, 1937]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-Z55"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-Z55", origin = "libraw" },
+]
+white = 7
+white_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2570, 1960]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 7753344, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-7753344"
+raw_width = 2602
+raw_height = 1986
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2570, 1960]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-Z60"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-Z60", origin = "libraw" },
+]
+cfa = "BGGR"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2833, 2145]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 7816704, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-7816704"
+raw_width = 2867
+raw_height = 2181
+cfa = "BGGR"
+cfa_origin = "libraw"
+crop = [0, 0, 2833, 2145]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-Z75"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-Z75", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 3089, 2321]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 10843712, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-10843712"
+raw_width = 3114
+raw_height = 2321
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 3089, 2321]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-Z750"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-Z750", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 3087, 2319]
+crop_origin = "libraw"
+matrix = [10819, -3873, -1099, -4903, 13730, 1175, -1755, 3751, 4632]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EX-Z750", origin = "libraw" },
+  { name = "headerless_file_size", value = 10834368, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-10834368"
+raw_width = 3114
+raw_height = 2319
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 3087, 2319]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-Z8"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-Z8", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 3281, 2467]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 12489984, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-12489984"
+raw_width = 3328
+raw_height = 2502
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 3281, 2467]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-Z850"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-Z850", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 3279, 2468]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 12310144, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-12310144"
+raw_width = 3285
+raw_height = 2498
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 3279, 2468]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-ZR100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR100", origin = "libraw" },
+]
+white = 7
+white_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 4072, 3044]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 18702336, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-18702336"
+raw_width = 4096
+raw_height = 3044
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 4072, 3044]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "EX-ZR1000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR1000", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR1100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR1100", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR1200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR1200", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR1300"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR1300", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR1500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR1500", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR3000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR3000", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR3100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR3100", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR3200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR3200", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR3500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR3500", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR3600"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR3600", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR3700"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR3700", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR4000 / 5000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR4000 / 5000", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR4100 / 5100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR4100 / 5100", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR700"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR700", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR710"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR710", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR750"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR750", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR800"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR800", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EX-ZR850"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio EX-ZR850", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "QV-2000UX"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 2, 1632, 1208]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 1976352, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-1976352"
+raw_width = 1632
+raw_height = 1211
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 2, 1632, 1208]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "QV-2000UX (secret menu hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio QV-2000UX (secret menu hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "QV-3*00EX"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2070, 1546]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 3217760, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-3217760"
+raw_width = 2080
+raw_height = 1547
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2070, 1546]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "QV-3000EX (secret menu hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio QV-3000EX (secret menu hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "QV-3500EX (secret menu hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio QV-3500EX (secret menu hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "QV-4000"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2260, 1700]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 7684000, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-7684000"
+raw_width = 2260
+raw_height = 1700
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2260, 1700]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "QV-4000 (secret menu hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio QV-4000 (secret menu hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "QV-5700"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2576, 1924]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 6218368, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-6218368"
+raw_width = 2585
+raw_height = 1924
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2576, 1924]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "QV-5700 (secret menu hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio QV-5700 (secret menu hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "QV-R41"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio QV-R41", origin = "libraw" },
+]
+white = 7
+white_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [2, 0, 2312, 1720]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 6054400, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-6054400"
+raw_width = 2346
+raw_height = 1720
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [2, 0, 2312, 1720]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "QV-R51"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio QV-R51", origin = "libraw" },
+]
+white = 7
+white_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2580, 1929]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 7530816, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-7530816"
+raw_width = 2602
+raw_height = 1929
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2580, 1929]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "QV-R61"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Casio QV-R61", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+

@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw_edge
+
+priv fn edge_dir() -> str needs { std.sys.Env } {
+    match std.sys.Env.var("LAMARAW_EDGE") {
+        .Some(p) => p,
+        .None => "tests/edge",
+    }
+}
+
+priv fn join(dir: str, name: str) -> str {
+    if dir.ends_with("/") || dir.ends_with("\\") { "$dir$name" } else { "$dir/$name" }
+}
+
+priv fn exercise_file(path: str) needs { std.sys.Fs, std.tasks.Tasks, lamaraw.alloc.Mem } fails { std.sys.IoError } {
+    let bytes = std.sys.Fs.read(path)?
+    let parsed = try lamaraw.tiff.parse(bytes.view_of())
+    match parsed {
+        .Ok(_) => {},
+        .Err(_) => {},
+    }
+    let decoded = try lamaraw.decode_bytes(bytes.view_of())
+    match decoded {
+        .Ok(_) => {},
+        .Err(_) => {},
+    }
+    let serial = try lamaraw.decode_bytes_serial(bytes.view_of())
+    match serial {
+        .Ok(_) => {},
+        .Err(_) => {},
+    }
+}
+
+test "every edge fixture returns without trapping" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let dir = edge_dir()
+        let man = std.sys.Fs.read_text(join(dir, "manifest.txt"))?
+        let lines = man.lines()
+        let i: u64 = 0u64
+        while i < lines.len() {
+            let line = lines[i].trim()
+            if !line.is_empty() && !line.starts_with("#") {
+                let parts = line.split(" ")
+                let name = parts[0u64]
+                exercise_file(join(dir, name))?
+            }
+            i = i + 1u64
+        }
+    }
+}
+
+test "valid synthetic DNG matches serial and parallel decode" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let dir = edge_dir()
+        let bytes = std.sys.Fs.read(join(dir, "valid_uncomp16_ok.bin"))?
+        let a = lamaraw.decode_bytes(bytes.view_of())?
+        let b = lamaraw.decode_bytes_serial(bytes.view_of())?
+        assert a.width == b.width
+        assert a.height == b.height
+        assert a.data.len() == b.data.len()
+        let i: u64 = 0u64
+        while i < a.data.len() {
+            assert a.data[i] == b.data[i]
+            i = i + 1u64
+        }
+        let lj = std.sys.Fs.read(join(dir, "valid_lj92_ok.bin"))?
+        let c = lamaraw.decode_bytes(lj.view_of())?
+        let d = lamaraw.decode_bytes_serial(lj.view_of())?
+        assert c.data.len() == d.data.len()
+        i = 0u64
+        while i < c.data.len() {
+            assert c.data[i] == d.data[i]
+            i = i + 1u64
+        }
+    }
+}

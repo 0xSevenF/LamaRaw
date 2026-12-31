@@ -1,0 +1,224 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// TIFF LZW decoder. Dictionary strings are addressed as slices of the output
+// already written, so emission is a forward 8-byte copy rather than a reverse
+// prefix walk. Bit reader keeps a 64-bit MSB accumulator and emits several
+// codes per refill.
+namespace lamaraw_tiff.lzw
+
+pub const FIRST: u32 = 258u32
+pub const MAX_CODES: u64 = 4096u64
+
+pub struct Tables {
+    pub suffix: Vec<u8>
+    pub first: Vec<u8>
+    pub length: Vec<u16>
+    pub offset: Vec<u32>
+}
+
+pub fn Tables.new() -> Tables {
+    Tables {
+        suffix: Vec.filled<u8>(MAX_CODES, 0u8),
+        first: Vec.filled<u8>(MAX_CODES, 0u8),
+        length: Vec.filled<u16>(MAX_CODES, 1u16),
+        offset: Vec.filled<u32>(MAX_CODES, 0u32),
+    }
+}
+
+@overflow(wrap)
+priv fn refill_msb(src: [u8], pos: u64, buf: u64, bits: u32) -> (u64, u64, u32) {
+    let len = src.len()
+    let p = pos
+    let b = buf
+    let n = bits
+    if n <= 56u32 && p + 8u64 <= len {
+        let w = std.bytes.load_u64_be(src, p)
+        b = b | (w >> n.to_u64())
+        let take = (64u32 - n) >> 3u32
+        p = p + take.to_u64()
+        n = n + (take << 3u32)
+        return (p, b, n)
+    }
+    while n <= 56u32 && p < len {
+        b = b | (src[p].to_u64() << (56u32 - n).to_u64())
+        p = p + 1u64
+        n = n + 8u32
+    }
+    (p, b, n)
+}
+
+@overflow(wrap)
+priv fn copy_from_dst(mut dst: [u8], soff: u64, doff: u64, n: u64) {
+    let i: u64 = 0u64
+    if soff + 8u64 <= doff {
+        while i + 8u64 <= n {
+            let w = std.bytes.load_u64_le(dst, soff + i)
+            dst[doff + i] = w.to_u8()
+            dst[doff + i + 1u64] = (w >> 8u64).to_u8()
+            dst[doff + i + 2u64] = (w >> 16u64).to_u8()
+            dst[doff + i + 3u64] = (w >> 24u64).to_u8()
+            dst[doff + i + 4u64] = (w >> 32u64).to_u8()
+            dst[doff + i + 5u64] = (w >> 40u64).to_u8()
+            dst[doff + i + 6u64] = (w >> 48u64).to_u8()
+            dst[doff + i + 7u64] = (w >> 56u64).to_u8()
+            i = i + 8u64
+        }
+    }
+    while i < n {
+        dst[doff + i] = dst[soff + i]
+        i = i + 1u64
+    }
+}
+
+/// Decodes a TIFF LZW strip/tile into `dst`, which must be the exact expected size.
+@overflow(wrap)
+pub fn decode_into(src: [u8], mut dst: [u8], mut tables: Tables) -> u64 fails { lamaraw.DecodeError } {
+    let want = dst.len()
+    if want == 0u64 { return 0u64 }
+
+    let suffix: [u8; 4096] = [0u8; 4096]
+    let first: [u8; 4096] = [0u8; 4096]
+    let length: [u16; 4096] = [1u16; 4096]
+    let offset: [u32; 4096] = [0u32; 4096]
+    let ii: u64 = 0u64
+    while ii < 256u64 {
+        first[ii] = ii.to_u8()
+        suffix[ii] = ii.to_u8()
+        ii = ii + 1u64
+    }
+
+    let pos: u64 = 0u64
+    let buf: u64 = 0u64
+    let bits: u32 = 0u32
+    let width: u32 = 9u32
+    let next: u32 = FIRST
+    let old: u32 = 0xFFFF_FFFFu32
+    let old_pos: u64 = 0u64
+    let old_len: u64 = 0u64
+    let out: u64 = 0u64
+    let maxcode: u32 = 510u32
+
+    while out < want {
+        if bits < width {
+            let (p1, b1, n1) = refill_msb(src, pos, buf, bits)
+            pos = p1
+            buf = b1
+            bits = n1
+            if bits < width { break }
+        }
+
+        while bits >= width && out < want {
+            let code = (buf >> (64u32 - width).to_u64()).to_u32()
+            buf = buf << width.to_u64()
+            bits = bits - width
+
+            if code == 257u32 {
+                if out != want { fail .Corrupt { msg: "LZW strip truncated" } }
+                return out
+            }
+            if code == 256u32 {
+                width = 9u32
+                next = FIRST
+                maxcode = 510u32
+                old = 0xFFFF_FFFFu32
+                break
+            }
+
+            if old == 0xFFFF_FFFFu32 {
+                if code > 255u32 { fail .Corrupt { msg: "LZW first code after clear is invalid" } }
+                dst[out] = code.to_u8()
+                old_pos = out
+                old_len = 1u64
+                out = out + 1u64
+                old = code
+                continue
+            }
+
+            let in_code = code
+            let emit = if code < next {
+                code
+            } else if code == next {
+                old
+            } else {
+                fail .Corrupt { msg: "LZW code out of range" }
+            }
+
+            let start = out
+            if emit < 256u32 {
+                if out >= want { fail .Corrupt { msg: "LZW output overflow" } }
+                dst[out] = emit.to_u8()
+                out = out + 1u64
+            } else {
+                let ei = (emit & 4095u32).to_u64()
+                let len = length[ei].to_u64()
+                if len < 2u64 || out + len > want {
+                    fail .Corrupt { msg: "LZW output overflow" }
+                }
+                let src_off = offset[ei].to_u64()
+                let pref = len - 1u64
+                if src_off + pref > out {
+                    fail .Corrupt { msg: "LZW dictionary offset invalid" }
+                }
+                if pref == 1u64 {
+                    dst[out] = dst[src_off]
+                } else if pref == 2u64 {
+                    dst[out] = dst[src_off]
+                    dst[out + 1u64] = dst[src_off + 1u64]
+                } else if pref == 3u64 {
+                    dst[out] = dst[src_off]
+                    dst[out + 1u64] = dst[src_off + 1u64]
+                    dst[out + 2u64] = dst[src_off + 2u64]
+                } else if pref >= 8u64 {
+                    copy_from_dst(mut dst, src_off, out, pref)
+                } else if out + 8u64 <= want && src_off + 8u64 <= out {
+                    let w = std.bytes.load_u64_le(dst, src_off)
+                    dst[out] = w.to_u8()
+                    dst[out + 1u64] = (w >> 8u64).to_u8()
+                    dst[out + 2u64] = (w >> 16u64).to_u8()
+                    dst[out + 3u64] = (w >> 24u64).to_u8()
+                    dst[out + 4u64] = (w >> 32u64).to_u8()
+                    dst[out + 5u64] = (w >> 40u64).to_u8()
+                    dst[out + 6u64] = (w >> 48u64).to_u8()
+                    dst[out + 7u64] = (w >> 56u64).to_u8()
+                } else {
+                    let k: u64 = 0u64
+                    while k < pref {
+                        dst[out + k] = dst[src_off + k]
+                        k = k + 1u64
+                    }
+                }
+                dst[out + pref] = suffix[ei]
+                out = out + len
+            }
+
+            if code == next {
+                if out >= want { fail .Corrupt { msg: "LZW output overflow" } }
+                dst[out] = first[(old & 4095u32).to_u64()]
+                out = out + 1u64
+            }
+
+            let emitted_len = out - start
+            if next < 4096u32 {
+                let ni = next.to_u64()
+                offset[ni] = old_pos.to_u32()
+                length[ni] = (old_len + 1u64).to_u16()
+                let suf = dst[start]
+                suffix[ni] = suf
+                first[ni] = first[(old & 4095u32).to_u64()]
+                next = next + 1u32
+                if next > maxcode && width < 12u32 {
+                    width = width + 1u32
+                    maxcode = (1u32 << width) - 2u32
+                }
+            }
+            old = in_code
+            old_pos = start
+            old_len = emitted_len
+        }
+    }
+
+    if out != want {
+        fail .Corrupt { msg: "LZW strip truncated" }
+    }
+    out
+}

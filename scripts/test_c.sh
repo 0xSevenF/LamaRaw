@@ -1,0 +1,25 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Build and run C ABI tests against synthetic DNGs. No camera samples.
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+mkdir -p tests/synthetic/out
+CC=${CC:-clang}
+"$CC" -std=c11 -O2 -o build_gen_uncomp16 tests/c/gen_uncomp16.c
+mkdir -p build
+mv build_gen_uncomp16 build/gen_uncomp16
+./build/gen_uncomp16 tests/synthetic/out/uncomp16.dng
+scripts/build_lib.sh
+CC=${CC:-clang}
+"$CC" -std=c11 -Wall -Wextra -I include -I build \
+  tests/c/test_abi.c capi/lamaraw_util.c \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" \
+  -o build/test_abi
+"$CC" -std=c11 -Wall -Wextra -I include -I build \
+  examples/c/decode.c capi/lamaraw_util.c \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" \
+  -o build/lamaraw_decode_example
+./build/test_abi
+./build/lamaraw_decode_example tests/synthetic/out/uncomp16.dng
+echo "test_c.sh: ok"

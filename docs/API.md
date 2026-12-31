@@ -1,0 +1,146 @@
+# LamaRaw public API
+
+LamaRaw is a decode-only library for a large public audience. Callers open a
+file, read metadata, and unpack raw CFA samples. There is no demosaic and no
+render path.
+
+The Blood API lives in `lamaraw.api`. The stable foreign-language surface is
+the C ABI in `include/lamaraw.h`. Other languages bind that C ABI themselves.
+
+## Design constraints
+
+- One context per caller. No global mutable decode state.
+- Safe-mode limits are on by default (`max_width`/`max_height` 100000,
+  `max_samples` 1.6e9).
+- Errors are values. Blood returns `DecodeError`. C returns integer codes.
+- Output is bit-exact with `lamaraw.decode_bytes` for the same input.
+- Unknown-but-standard DNG and generic TIFF/LJ92 CFA layouts decode from file
+  metadata even when the camera is missing from the table.
+
+## Blood entry points
+
+```blood
+let ctx = lamaraw.api.Context.open_default()
+ctx.load_baked_file("cameras/cameras.rbcd")?
+let probe = lamaraw.api.probe_path(path)?
+let file = lamaraw.api.open_path(ctx, path)?
+let meta = file.meta
+let img = lamaraw.api.decode_file(ctx, file)?
+```
+
+| Call | Purpose |
+| --- | --- |
+| `probe_bytes` / `probe_path` | Identify the container without unpacking pixels |
+| `open_bytes` / `open_path` / `open_reader` | Parse metadata and keep the bytes |
+| `metadata_bytes` / `metadata_path` | Make, model, dims, CFA, levels, crop, matrices, bits, orientation |
+| `decode_file` | Full raw image |
+| `decode_into` | Full image or a region into a caller `u16` buffer |
+| `decode_into_strided` | Same, with a caller row stride in `u16` samples |
+| `preview_list` / `preview_extract` | Embedded preview bytes, no demosaic |
+| `Context.load_overlay` | Runtime camera table |
+| `Context.camera_info` | DB format, schema, build, camera count, SHA-256 |
+
+`open_reader` takes bytes the host already gathered. C callers use
+`lamaraw_open_io` with size/read callbacks.
+
+Caller-provided output: `decode_into(..., mut out: [u16])`.
+
+Options (`lamaraw.api.Options`):
+
+- `threads` — stored for the caller; Blood 0.0.28 pool width is process-wide
+  (`BLOOD_THREADS`)
+- `max_memory`, `max_width`, `max_height`, `max_samples`
+- `flags` — `FLAG_SAFE_MODE` (default on), `FLAG_REQUIRE_CAMERA_SIGNATURE`
+
+## Metadata precedence
+
+1. Values stated in the file (DNG tags, TIFF CFA/levels/crop/orientation)
+2. Runtime overlay camera table
+3. Built-in camera table
+4. Decoder fallbacks (`white = 2^bits - 1`, black 0)
+
+## Error codes
+
+| Code | Name | Meaning |
+| ---: | --- | --- |
+| 0 | OK | Success |
+| 1 | INVALID_ARG | Bad handle, buffer, region, or argument |
+| 2 | IO | Path or callback read failed |
+| 3 | UNSUPPORTED | Recognized but not decoded yet |
+| 4 | CORRUPT | Truncated or inconsistent container |
+| 5 | LIMIT | Safe-mode or caller limit exceeded |
+| 6 | NOMEM | Allocation failed |
+| 7 | CAMERA_DB | Camera table rejected |
+| 8 | BUSY | Handle already in use |
+| 9 | TRAP | Blood runtime trap; treat as a failed call |
+| 10 | NOT_FOUND | Optional field absent |
+| 11 | VERSION | ABI or table version mismatch |
+| 12 | SIGNATURE | Camera table signature missing or invalid |
+
+## C ABI
+
+`include/lamaraw.h` is the hand-maintained public header. Blood also writes
+`build/lamaraw_gen.h` from `@export` signatures. `scripts/check_abi.sh`
+(Linux/macOS) and `scripts/check_abi.ps1` (Windows) verify the shared library
+exports every required `lamaraw_*` symbol.
+
+Handles are opaque `uint64_t` values. Destroy them with
+`lamaraw_context_destroy` / `lamaraw_file_destroy`.
+
+`lamaraw_options` and `lamaraw_io` start with `size` so a newer library can
+ignore trailing fields a older caller did not set.
+
+C example: `examples/c/decode.c`. C tests: `tests/c/test_abi.c`.
+
+```sh
+scripts/test_c.sh
+```
+
+## Blood 0.0.28 gaps that affect the ABI
+
+- `@export` functions inside the `lamaraw` library package cannot `provide`
+  filesystem or task layers. The C ABI therefore lives in the `lamaraw-cabi`
+  workspace package, which can provide `std.sys.SystemFs` and
+  `std.tasks.PoolTasks`.
+- Blood does not emit ELF symbol versions. `capi/lamaraw.ver` is the
+  `LAMARAW_0.2` version script for a later relink.
+- A Blood cdylib returns 0 on a trap. Callers must read
+  `blood_last_trap_code()`.
+- `threads` is recorded on the context. The native pool width is still
+  controlled by `BLOOD_THREADS` for the process.
+
+## Caller-owned memory and stride
+
+Photo editors decode into a buffer the host already owns, including a GPU
+staging buffer whose row pitch is larger than `width * cpp`. `decode_into`
+writes tightly packed samples. `decode_into_strided` writes the same samples
+at a caller-chosen stride in `u16` units and leaves the padding untouched.
+
+C: `lamaraw_decode_strided`.
+
+## Embedded previews
+
+`preview_list` / `lamaraw_preview_*` find JPEGInterchangeFormat thumbnails
+and reduced-resolution IFDs (`NewSubFileType` bit 0) and copy the stored
+bytes. This is extraction, not decode or demosaic.
+
+## Planned for photo-editor hosts
+
+These are required by real applications and are not in 0.2.0 yet:
+
+- **Tile/strip-ready callback.** The host should be able to start processing
+  a finished tile or strip before the full decode ends. Today decode returns
+  only after the whole frame is written.
+- **Per-context thread count or a host-supplied thread pool.** `Options.threads`
+  is stored, but Blood 0.0.28 still sizes the process-wide pool from
+  `BLOOD_THREADS`. A later ABI will take a host pool or honor the context
+  thread count without a process global.
+
+## Formats on `main` today
+
+Decode: DNG (uncompressed and LJ92, including tiled) and generic TIFF CFA /
+LinearRaw with the same compressions.
+
+Probe only: RAF, CR3, JPEG (identify, do not unpack). Format branches
+`fmt/arw`, `fmt/rw2`, `fmt/cr3` and the TIFF/JPEG PRs plug into the same
+`open` / `decode` surface when they land.

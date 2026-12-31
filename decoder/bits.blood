@@ -1,0 +1,432 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw.bits
+
+// Fast MSB bit reader with JPEG 0xFF 0x00 byte-unstuffing, plus a canonical
+// Huffman decoder with a combined 11-bit lookup table (symbol + difference
+// extension in a single table hit for ~95% of RAW pixels).
+
+pub const LUT_BITS: u32 = 11u32
+pub const LUT_SIZE: u64 = 2048u64
+
+/// JPEG-stuffed MSB bit reader.
+/// Holds up to 64 bits left-aligned in buf (top bits are valid).
+pub struct JpegBitReader {
+    pub pos: u64
+    pub end: u64
+    pub buf: u64
+    pub bits: u32
+    pub hit_marker: bool
+}
+
+pub fn JpegBitReader.new(start: u64, end: u64) -> JpegBitReader {
+    JpegBitReader {
+        pos: start,
+        end: end,
+        buf: 0u64,
+        bits: 0u32,
+        hit_marker: false,
+    }
+}
+
+/// Refills buf so that at least 56 bits are available (up to 64 bits).
+/// Uses a branch-free 8-byte SWAR check for 0xFF bytes on the hot path.
+@inline(always)
+@overflow(wrap)
+pub fn JpegBitReader.refill(mut r: JpegBitReader, data: [u8]) {
+    let p = r.pos
+    let dlen = data.len()
+    if !r.hit_marker && dlen >= 8u64 && p <= dlen - 8u64 {
+        let w = std.bytes.load_u64_be(data, p)
+        let inv = w ^ 0xFFFF_FFFF_FFFF_FFFFu64
+        let has_ff = ((inv - 0x0101_0101_0101_0101u64) & w & 0x8080_8080_8080_8080u64) != 0u64
+        if !has_ff {
+            let need_bytes = (64u32 - r.bits) >> 3u32
+            let shift_in = need_bytes << 3u32
+            let mask_shift = 64u32 - shift_in
+            let chunk = (w >> mask_shift.to_u64()) << (64u32 - r.bits - shift_in).to_u64()
+            r.buf = r.buf | chunk
+            r.bits = r.bits + shift_in
+            r.pos = p + need_bytes.to_u64()
+            return
+        }
+    }
+    r.refill_slow(data)
+}
+
+@cold
+@overflow(wrap)
+pub fn JpegBitReader.refill_slow(mut r: JpegBitReader, data: [u8]) {
+    let lim = std.num.min(r.end, data.len())
+    while r.bits <= 56u32 {
+        if r.hit_marker || r.pos >= lim {
+            r.bits = 64u32
+            return
+        }
+        let b = data[r.pos]
+        if b == 0xFFu8 {
+            if r.pos + 1u64 >= lim {
+                r.hit_marker = true
+                r.bits = 64u32
+                return
+            }
+            let next = data[r.pos + 1u64]
+            if next == 0x00u8 {
+                r.pos = r.pos + 2u64
+                r.buf = r.buf | (0xFFu64 << (56u32 - r.bits).to_u64())
+                r.bits = r.bits + 8u32
+            } else if next == 0xFFu8 {
+                r.pos = r.pos + 1u64
+            } else {
+                r.hit_marker = true
+                r.bits = 64u32
+                return
+            }
+        } else {
+            r.pos = r.pos + 1u64
+            r.buf = r.buf | (b.to_u64() << (56u32 - r.bits).to_u64())
+            r.bits = r.bits + 8u32
+        }
+    }
+}
+
+/// Peeks the top n bits (1..=32) without consuming. Caller ensures bits >= n.
+@inline(always)
+@overflow(wrap)
+pub fn JpegBitReader.peek(r: JpegBitReader, n: u32) -> u32 {
+    (r.buf >> (64u32 - n).to_u64()).to_u32()
+}
+
+/// Consumes n bits.
+@inline(always)
+@overflow(wrap)
+pub fn JpegBitReader.skip(mut r: JpegBitReader, n: u32) {
+    r.buf = r.buf << n.to_u64()
+    r.bits = r.bits - n
+}
+
+/// Reads n bits (1..=16) and consumes them.
+@inline(always)
+@overflow(wrap)
+pub fn JpegBitReader.get_bits(mut r: JpegBitReader, data: [u8], n: u32) -> u32 {
+    if r.bits < n {
+        r.refill(data)
+    }
+    let v = (r.buf >> (64u32 - n).to_u64()).to_u32()
+    r.buf = r.buf << n.to_u64()
+    r.bits = r.bits - n
+    v
+}
+
+/// Resets the bit buffer after a JPEG restart marker (RST0..RST7).
+pub fn JpegBitReader.consume_restart(mut r: JpegBitReader, data: [u8]) {
+    let lim = std.num.min(r.end, data.len())
+    while r.pos + 1u64 < lim {
+        if data[r.pos] == 0xFFu8 {
+            let mk = data[r.pos + 1u64]
+            if mk >= 0xD0u8 && mk <= 0xD7u8 {
+                r.pos = r.pos + 2u64
+                break
+            } else if mk == 0xFFu8 {
+                r.pos = r.pos + 1u64
+            } else if mk == 0x00u8 {
+                r.pos = r.pos + 2u64
+            } else {
+                break
+            }
+        } else {
+            r.pos = r.pos + 1u64
+        }
+    }
+    r.buf = 0u64
+    r.bits = 0u32
+    r.hit_marker = false
+}
+
+/// Sign-extends a JPEG lossless difference value v of len bits (1..=16).
+@inline(always)
+@overflow(wrap)
+pub fn extend(v: u32, len: u32) -> i32 {
+    let half = 1u32 << (len - 1u32)
+    if v < half {
+        v.to_i32() - ((1u32 << len).to_i32() - 1i32)
+    } else {
+        v.to_i32()
+    }
+}
+
+/// Canonical JPEG Huffman table with an 11-bit combined fast lookup table.
+///
+/// Each fast[idx] entry (idx = top 11 bits) is packed as i32:
+/// - If (entry & 1) != 0: FAST HIT (code + extra bits fit in 11 bits)
+///   - total_bits = (entry >> 1) & 0x1F
+///   - diff       = entry >> 6 (arithmetic sign-extended difference)
+/// - Else if entry != 0: CODE HIT (code fits in 11 bits, extra bits do not)
+///   - code_len   = (entry >> 1) & 0x1F
+///   - symbol     = (entry >> 6) & 0xFF
+/// - Else (entry == 0): SLOW PATH (code_len > 11, or invalid code)
+pub struct HuffmanTable {
+    pub fast: Vec<i32>
+    pub max_code: Vec<i32>
+    pub val_offset: Vec<i32>
+    pub symbols: Vec<u8>
+    pub raw_dht: Vec<u8>
+    pub valid: bool
+}
+
+pub fn HuffmanTable.empty() -> HuffmanTable {
+    HuffmanTable {
+        fast: Vec.filled<i32>(LUT_SIZE, 0i32),
+        max_code: Vec.filled<i32>(17u64, -1i32),
+        val_offset: Vec.filled<i32>(17u64, 0i32),
+        symbols: Vec.new<u8>(),
+        raw_dht: Vec.new<u8>(),
+        valid: false,
+    }
+}
+
+/// Rebuilds an existing HuffmanTable in place (zero heap allocations on cache hit
+/// or reuse). Skips LUT rebuild completely if counts+syms match the cached DHT.
+@overflow(wrap)
+pub fn HuffmanTable.rebuild(mut h: HuffmanTable, raw: [u8]) fails { lamaraw.DecodeError } {
+    if raw.len() < 16u64 {
+        fail .Corrupt { msg: "DHT counts too short" }
+    }
+    // Fast check: identical DHT bytes -> skip LUT rebuild!
+    if h.valid && h.raw_dht.len() == raw.len() {
+        let same = true
+        let ci: u64 = 0u64
+        while ci < raw.len() {
+            if h.raw_dht[ci] != raw[ci] {
+                same = false
+                break
+            }
+            ci = ci + 1u64
+        }
+        if same {
+            return
+        }
+    }
+
+    let counts = raw[0u64..16u64]
+    let syms = raw[16u64..raw.len()]
+    let total_syms: u64 = 0u64
+    let ti: u64 = 0u64
+    while ti < 16u64 {
+        total_syms = total_syms + counts[ti].to_u64()
+        ti = ti + 1u64
+    }
+    if total_syms == 0u64 {
+        fail .Corrupt { msg: "DHT empty" }
+    }
+
+    let fi: u64 = 0u64
+    while fi < LUT_SIZE {
+        h.fast[fi] = 0i32
+        fi = fi + 1u64
+    }
+    let mi: u64 = 0u64
+    while mi < 17u64 {
+        h.max_code[mi] = -1i32
+        h.val_offset[mi] = 0i32
+        mi = mi + 1u64
+    }
+    h.symbols.clear()
+    let si: u64 = 0u64
+    while si < syms.len() {
+        h.symbols.push(syms[si])
+        si = si + 1u64
+    }
+    h.raw_dht.clear()
+    let ri: u64 = 0u64
+    while ri < raw.len() {
+        h.raw_dht.push(raw[ri])
+        ri = ri + 1u64
+    }
+
+    let code: u32 = 0u32
+    let sym_idx: u64 = 0u64
+    let len: u32 = 1u32
+    while len <= 16u32 {
+        let cnt = counts[(len - 1u32).to_u64()].to_u64()
+        if sym_idx + cnt > syms.len() {
+            fail .Corrupt { msg: "DHT symbol count exceeds table" }
+        }
+        if cnt > 0u64 {
+            // Canonical JPEG tables cannot assign more codes than 2^len.
+            // Oversubscribed counts used to walk the 11-bit LUT past its end.
+            if code.to_u64() + cnt > (1u64 << len) {
+                fail .Corrupt { msg: "DHT oversubscribed" }
+            }
+            h.val_offset[len.to_u64()] = sym_idx.to_i32() - code.to_i32()
+            let j: u64 = 0u64
+            while j < cnt {
+                let s = syms[sym_idx].to_u32()
+                if len <= LUT_BITS {
+                    let shift = LUT_BITS - len
+                    let base = (code << shift).to_u64()
+                    let span = (1u32 << shift).to_u64()
+                    if base + span > LUT_SIZE {
+                        fail .Corrupt { msg: "DHT LUT span out of range" }
+                    }
+                    if s == 0u32 {
+                        let packed = (len.to_i32() << 1i32) | 1i32
+                        let k: u64 = 0u64
+                        while k < span {
+                            h.fast[base + k] = packed
+                            k = k + 1u64
+                        }
+                    } else if s == 16u32 {
+                        let packed = (32768i32 << 6i32) | (len.to_i32() << 1i32) | 1i32
+                        let k: u64 = 0u64
+                        while k < span {
+                            h.fast[base + k] = packed
+                            k = k + 1u64
+                        }
+                    } else if s < 16u32 && len + s <= LUT_BITS {
+                        let rem = LUT_BITS - len - s
+                        let diff_mask = (1u32 << s) - 1u32
+                        let total = ((len + s).to_i32() << 1i32) | 1i32
+                        let k: u64 = 0u64
+                        while k < span {
+                            let extra = (k.to_u32() >> rem) & diff_mask
+                            let d = extend(extra, s)
+                            h.fast[base + k] = (d << 6i32) | total
+                            k = k + 1u64
+                        }
+                    } else {
+                        let packed = (s.to_i32() << 6i32) | (len.to_i32() << 1i32)
+                        let k: u64 = 0u64
+                        while k < span {
+                            h.fast[base + k] = packed
+                            k = k + 1u64
+                        }
+                    }
+                }
+                code = code + 1u32
+                sym_idx = sym_idx + 1u64
+                j = j + 1u64
+            }
+            h.max_code[len.to_u64()] = (code - 1u32).to_i32()
+        }
+        code = code << 1u32
+        len = len + 1u32
+    }
+    h.valid = true
+}
+
+/// Builds a fresh HuffmanTable from JPEG DHT counts[0..16] and symbols.
+pub fn HuffmanTable.build(counts: [u8], syms: [u8]) -> HuffmanTable fails { lamaraw.DecodeError } {
+    let raw = Vec.with_capacity<u8>(counts.len() + syms.len())
+    let i: u64 = 0u64
+    while i < counts.len() { raw.push(counts[i]); i = i + 1u64 }
+    i = 0u64
+    while i < syms.len() { raw.push(syms[i]); i = i + 1u64 }
+    let h = HuffmanTable.empty()
+    h.rebuild(raw.view_of())?
+    h
+}
+
+/// Decodes one lossless JPEG difference value assuming caller ensured r.bits >= 11.
+@inline(always)
+@overflow(wrap)
+pub fn decode_diff_ready(fast: [i32], h: HuffmanTable, mut r: JpegBitReader, data: [u8]) -> i32 {
+    let lut: [i32] = fast[0u64..LUT_SIZE]
+    let idx = r.buf >> (64u32 - LUT_BITS).to_u64()
+    let entry = lut[idx]
+    if (entry & 1i32) != 0i32 {
+        let total = ((entry >> 1i32) & 31i32).to_u32()
+        r.buf = r.buf << total.to_u64()
+        r.bits = r.bits - total
+        return entry >> 6i32
+    }
+    h.decode_diff_slow(mut r, data, entry)
+}
+
+/// Decodes one lossless JPEG difference value from the bit reader.
+@inline(always)
+@overflow(wrap)
+pub fn HuffmanTable.decode_diff(h: HuffmanTable, mut r: JpegBitReader, data: [u8]) -> i32 {
+    if r.bits < 32u32 {
+        r.refill(data)
+    }
+    let lut: [i32] = h.fast.view_of()[0u64..LUT_SIZE]
+    let idx = r.buf >> (64u32 - LUT_BITS).to_u64()
+    let entry = lut[idx]
+    if (entry & 1i32) != 0i32 {
+        let total = ((entry >> 1i32) & 31i32).to_u32()
+        r.buf = r.buf << total.to_u64()
+        r.bits = r.bits - total
+        return entry >> 6i32
+    }
+    h.decode_diff_slow(mut r, data, entry)
+}
+
+@cold
+@overflow(wrap)
+pub fn HuffmanTable.decode_diff_slow(h: HuffmanTable, mut r: JpegBitReader, data: [u8], entry: i32) -> i32 {
+    let sym: u32 = 0u32
+    if entry != 0i32 {
+        let clen = ((entry >> 1i32) & 31i32).to_u32()
+        sym = ((entry >> 6i32) & 255i32).to_u32()
+        r.buf = r.buf << clen.to_u64()
+        r.bits = r.bits - clen
+    } else {
+        if r.bits < 16u32 {
+            r.refill(data)
+        }
+        let len: u32 = LUT_BITS + 1u32
+        while len <= 16u32 {
+            let c = (r.buf >> (64u32 - len).to_u64()).to_i32()
+            if c <= h.max_code[len.to_u64()] {
+                let idx = (c + h.val_offset[len.to_u64()]).to_u64()
+                if idx < h.symbols.len() {
+                    sym = h.symbols[idx].to_u32()
+                }
+                r.buf = r.buf << len.to_u64()
+                r.bits = r.bits - len
+                break
+            }
+            len = len + 1u32
+        }
+    }
+    let res = if sym == 0u32 || sym > 16u32 {
+        0i32
+    } else if sym == 16u32 {
+        32768i32
+    } else {
+        if r.bits < sym {
+            r.refill(data)
+        }
+        let extra = (r.buf >> (64u32 - sym).to_u64()).to_u32()
+        r.buf = r.buf << sym.to_u64()
+        r.bits = r.bits - sym
+        extend(extra, sym)
+    }
+    if r.bits < 34u32 {
+        r.refill(data)
+    }
+    res
+}
+
+test "huffman combined lut decodes differences" {
+    let counts = Vec.filled<u8>(16u64, 0u8)
+    counts[0u64] = 1u8
+    counts[1u64] = 2u8
+    let syms: Vec<u8> = [0u8, 2u8, 16u8]
+    let h = try { HuffmanTable.build(counts.view_of(), syms.view_of())? } catch { _ => HuffmanTable.empty() }
+    let data: Vec<u8> = [0x4Fu8, 0x60u8, 0u8, 0u8]
+    let r = JpegBitReader.new(0u64, data.len())
+    assert h.decode_diff(mut r, data.view_of()) == 0i32
+    assert h.decode_diff(mut r, data.view_of()) == -2i32
+    assert h.decode_diff(mut r, data.view_of()) == 32768i32
+    assert h.decode_diff(mut r, data.view_of()) == 3i32
+}
+
+test "oversubscribed huffman table is rejected" {
+    let counts = Vec.filled<u8>(16u64, 0u8)
+    counts[1u64] = 8u8
+    let syms = Vec.filled<u8>(8u64, 0u8)
+    let built = try HuffmanTable.build(counts.view_of(), syms.view_of())
+    assert built is .Err
+}

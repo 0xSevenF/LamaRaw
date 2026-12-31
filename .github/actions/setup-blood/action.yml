@@ -1,0 +1,171 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Installs the pinned Blood toolchain on Linux (x64, arm64), macOS (arm64) and
+# Windows (x64), using Blood's official installers from the pinned v0.0.28
+# commit. The downloaded archive is checked against the SHA-256 recorded here
+# before the installer (which also verifies SHA256SUMS.txt) extracts it.
+#
+# Blood 0.0.28 publishes prebuilt toolchains for linux-x86_64, linux-arm64,
+# macos-arm64 and windows-x86_64 only. LamaRaw does not support Intel macOS.
+name: Setup Blood
+description: Install Blood 0.0.28 (cached, checksum-pinned).
+
+inputs:
+  version:
+    description: Blood version (X.Y.Z). Must match the pinned checksums below.
+    required: false
+    default: "0.0.28"
+
+runs:
+  using: composite
+  steps:
+    - name: Detect host
+      id: host
+      shell: bash
+      env:
+        BLOOD_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        if [ "$BLOOD_VERSION" != "0.0.28" ]; then
+          echo "::error::No pinned checksums for Blood $BLOOD_VERSION (only 0.0.28 is pinned)."
+          exit 1
+        fi
+        case "$(uname -sm)" in
+          "Linux x86_64")  host=linux-x86_64;   root="$HOME/.blood";                    sha=6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b ;;
+          "Linux aarch64") host=linux-arm64;    root="$HOME/.blood";                    sha=657610f36a2c0b04148a651f2f1308f58ef304e11f2991a4b7e0ad2207db1bce ;;
+          "Darwin arm64")  host=macos-arm64;    root="$HOME/.blood";                    sha=67037f4b13d6e8eacfd9f320dac2a02f9f6fe393263bed06d02ba281db2d9ee1 ;;
+          MINGW*|MSYS*|CYGWIN*|*"Windows"*)
+                           host=windows-x86_64; root="$RUNNER_TEMP/blood-toolchain";    sha=096ab95093b94792736121437f43f5eed7a240d14030196c126db79dd1f6aa0b ;;
+          *)
+            echo "::error::No prebuilt Blood $BLOOD_VERSION toolchain for '$(uname -sm)'."
+            exit 1 ;;
+        esac
+        {
+          echo "host=$host"
+          echo "root=$root"
+          echo "sha256=$sha"
+        } >> "$GITHUB_OUTPUT"
+        echo "Blood $BLOOD_VERSION host: $host"
+
+    - name: Cache Blood toolchain
+      id: cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.host.outputs.root }}
+        key: blood-${{ inputs.version }}-${{ steps.host.outputs.host }}-${{ steps.host.outputs.sha256 }}
+
+    - name: Install Blood (Linux, macOS)
+      if: runner.os != 'Windows'
+      shell: bash
+      env:
+        BLOOD_VERSION: ${{ inputs.version }}
+        ROOT: ${{ steps.host.outputs.root }}
+        HOST: ${{ steps.host.outputs.host }}
+        SHA256: ${{ steps.host.outputs.sha256 }}
+      run: |
+        set -euo pipefail
+        # anomalyco/blood tag v0.0.28 -> commit c3b7430d145ebedb7248e0b92a86780d14c8c211
+        installer_commit=c3b7430d145ebedb7248e0b92a86780d14c8c211
+        if [ ! -x "$ROOT/toolchains/v$BLOOD_VERSION/blood" ]; then
+          dl="$RUNNER_TEMP/blood-dl"
+          mkdir -p "$dl"
+          base="https://github.com/anomalyco/blood/releases/download/v$BLOOD_VERSION"
+          archive="blood-$BLOOD_VERSION-$HOST.tar.gz"
+          curl -fsSL --retry 3 -o "$dl/$archive" "$base/$archive"
+          curl -fsSL --retry 3 -o "$dl/SHA256SUMS.txt" "$base/SHA256SUMS.txt"
+          if command -v sha256sum >/dev/null 2>&1; then
+            actual=$(sha256sum "$dl/$archive" | awk '{print $1}')
+          else
+            actual=$(shasum -a 256 "$dl/$archive" | awk '{print $1}')
+          fi
+          if [ "$actual" != "$SHA256" ]; then
+            echo "::error::$archive SHA-256 mismatch: got $actual, expected $SHA256"
+            exit 1
+          fi
+          curl -fsSL --retry 3 -o "$dl/install.sh" \
+            "https://raw.githubusercontent.com/anomalyco/blood/$installer_commit/tools/install/install.sh"
+          sh "$dl/install.sh" --version "$BLOOD_VERSION" --root "$ROOT" \
+            --archive "$dl/$archive" --checksums "$dl/SHA256SUMS.txt"
+        else
+          echo "Blood $BLOOD_VERSION restored from cache"
+        fi
+        echo "$ROOT/bin" >> "$GITHUB_PATH"
+        "$ROOT/toolchains/v$BLOOD_VERSION/blood" --version
+
+    - name: Install Blood (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      env:
+        BLOOD_VERSION: ${{ inputs.version }}
+        ROOT: ${{ steps.host.outputs.root }}
+        SHA256: ${{ steps.host.outputs.sha256 }}
+      run: |
+        $ErrorActionPreference = "Stop"
+        $ProgressPreference = "SilentlyContinue"
+        # anomalyco/blood tag v0.0.28 -> commit c3b7430d145ebedb7248e0b92a86780d14c8c211
+        $installerCommit = "c3b7430d145ebedb7248e0b92a86780d14c8c211"
+        $bloodExe = Join-Path $env:ROOT "bin\blood.exe"
+        if (-not (Test-Path $bloodExe)) {
+          $dl = Join-Path $env:RUNNER_TEMP "blood-dl"
+          New-Item -ItemType Directory -Force -Path $dl | Out-Null
+          $archive = "blood-$env:BLOOD_VERSION-windows-x86_64.zip"
+          $base = "https://github.com/anomalyco/blood/releases/download/v$env:BLOOD_VERSION"
+          Invoke-WebRequest -Uri "$base/$archive" -OutFile (Join-Path $dl $archive)
+          Invoke-WebRequest -Uri "$base/SHA256SUMS.txt" -OutFile (Join-Path $dl "SHA256SUMS.txt")
+          $actual = (Get-FileHash -Algorithm SHA256 (Join-Path $dl $archive)).Hash.ToLowerInvariant()
+          if ($actual -ne $env:SHA256) { throw "$archive SHA-256 mismatch: got $actual, expected $env:SHA256" }
+          $installer = Join-Path $dl "install.ps1"
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/anomalyco/blood/$installerCommit/tools/install/install.ps1" -OutFile $installer
+          & $installer -Version $env:BLOOD_VERSION -ArchivePath (Join-Path $dl $archive) `
+            -ChecksumsPath (Join-Path $dl "SHA256SUMS.txt") -InstallRoot $env:ROOT -NoPathUpdate
+          if (-not (Test-Path $bloodExe)) { throw "Blood installer did not produce $bloodExe" }
+        } else {
+          Write-Host "Blood $env:BLOOD_VERSION restored from cache"
+        }
+        Join-Path $env:ROOT "bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+        # Blood on Windows needs clang.exe and lld-link.exe. Use PATH if present,
+        # otherwise the LLVM bundled with Visual Studio, otherwise standalone LLVM.
+        $haveClang = [bool](Get-Command clang.exe -ErrorAction SilentlyContinue)
+        $haveLld = [bool](Get-Command lld-link.exe -ErrorAction SilentlyContinue)
+        # scripts/check_abi.ps1 reads DLL exports with llvm-nm (or dumpbin).
+        $haveNm = [bool](Get-Command llvm-nm.exe -ErrorAction SilentlyContinue)
+        if (-not ($haveClang -and $haveLld -and $haveNm)) {
+          $candidates = @()
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) {
+            $vs = & $vswhere -latest -products * -property installationPath
+            if ($vs) { $candidates += (Join-Path $vs "VC\Tools\Llvm\x64\bin") }
+          }
+          $candidates += "C:\Program Files\LLVM\bin"
+          foreach ($c in $candidates) {
+            if ((Test-Path (Join-Path $c "clang.exe")) -and (Test-Path (Join-Path $c "lld-link.exe"))) {
+              $c | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+              $env:PATH = "$c;$env:PATH"
+              Write-Host "Using LLVM tools from $c"
+              break
+            }
+          }
+        }
+        foreach ($tool in @("clang.exe", "lld-link.exe")) {
+          if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool not found on PATH" }
+          & $tool --version | Select-Object -First 1
+        }
+        & $bloodExe --version
+
+    - name: Check Blood version and C toolchain (Linux, macOS)
+      if: runner.os != 'Windows'
+      shell: bash
+      env:
+        BLOOD_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        if [ "$RUNNER_OS" = "Linux" ] && ! command -v clang >/dev/null 2>&1; then
+          sudo apt-get update -qq && sudo apt-get install -y -qq clang lld
+        fi
+        command -v clang >/dev/null 2>&1 || { echo "::error::clang not found"; exit 1; }
+        clang --version | head -n 1
+        got=$(blood --version | awk '{print $2}')
+        if [ "$got" != "$BLOOD_VERSION" ]; then
+          echo "::error::expected Blood $BLOOD_VERSION, got '$got'"
+          exit 1
+        fi

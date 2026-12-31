@@ -1,0 +1,13 @@
+[package]
+name = "rawler-baseline"
+version = "0.1.0"
+edition = "2021"
+license = "LGPL-2.1-or-later"
+publish = false
+
+[dependencies]
+rawler = "0.8"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

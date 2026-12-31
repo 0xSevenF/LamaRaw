@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw_fuzz
+
+/// Decode-only robustness entry: Ok and Err are both success. A trap is a crash.
+priv fn exercise(bytes: [u8]) needs { std.tasks.Tasks, lamaraw.alloc.Mem } {
+    let parsed = try lamaraw.tiff.parse(bytes)
+    match parsed {
+        .Ok(_) => {},
+        .Err(_) => {},
+    }
+    let decoded = try lamaraw.decode_bytes(bytes)
+    match decoded {
+        .Ok(_) => {},
+        .Err(_) => {},
+    }
+    let tiff = try lamaraw_tiff.decode_bytes(bytes)
+    match tiff {
+        .Ok(_) => {},
+        .Err(_) => {},
+    }
+    if bytes.len() >= 2u64 && bytes[0u64] == 0xFFu8 && bytes[1u64] == 0xD8u8 {
+        let td = lamaraw.ljpeg.TileDecoder.new()
+        let hdr = try td.parse_header(bytes)
+        match hdr {
+            .Ok(_) => {
+                let general = try td.decode_general(bytes)
+                match general {
+                    .Ok(_) => {},
+                    .Err(_) => {},
+                }
+            },
+            .Err(_) => {},
+        }
+        let dst = Vec.filled<u16>(64u64, 0u16)
+        let curve = Vec.new<u16>()
+        let tile = try lamaraw.ljpeg.decode_tile_into(
+            bytes, mut dst, 0u64, 8u64, 8u64, 8u64, 1u64, 8u64, 8u64, curve.view_of(),
+        )
+        match tile {
+            .Ok(_) => {},
+            .Err(_) => {},
+        }
+    }
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let args = std.os.args()
+        if args.len() < 1u64 {
+            std.sys.Stdio.write_out("usage: lamaraw-fuzz <file>
+")?
+            return
+        }
+        let bytes = std.sys.Fs.read(args[0u64])?
+        exercise(bytes.view_of())
+        std.sys.Stdio.write_out("ok
+")?
+    }
+}

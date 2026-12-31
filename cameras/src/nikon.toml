@@ -1,0 +1,3513 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Nikon"
+
+[[camera]]
+model = "1"
+supported = false
+supported_origin = "libraw"
+matrix = [8994, -2667, -865, -4594, 12324, 2552, -699, 1786, 6260]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "1 ", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "1 AW1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon 1 AW1", origin = "libraw" },
+]
+crop = [0, 0, 4620, 3082]
+crop_origin = "rawmakase"
+matrix = [6588, -1305, -693, -3277, 10987, 2634, -355, 2016, 5106]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "1 AW1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4620x3084"
+dng = false
+raw_width = 4620
+raw_height = 3084
+visible = [0, 0, 4620, 3082]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso160"
+dng = false
+iso = 160
+white = 3300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "1 J1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon 1 J1", origin = "libraw" },
+]
+crop = [0, 0, 3904, 2604]
+crop_origin = "rawmakase"
+matrix = [8994, -2667, -865, -4594, 12324, 2552, -699, 1786, 6260]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3904x2606"
+dng = false
+raw_width = 3904
+raw_height = 2606
+visible = [0, 0, 3904, 2604]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso100"
+dng = false
+iso = 100
+white = 3300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "1 J2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon 1 J2", origin = "libraw" },
+]
+crop = [0, 0, 3904, 2604]
+crop_origin = "rawmakase"
+matrix = [8994, -2667, -865, -4594, 12324, 2552, -699, 1786, 6260]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3904x2606"
+dng = false
+raw_width = 3904
+raw_height = 2606
+visible = [0, 0, 3904, 2604]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso100"
+dng = false
+iso = 100
+white = 3300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "1 J3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon 1 J3", origin = "libraw" },
+]
+crop = [0, 0, 4620, 3082]
+crop_origin = "rawmakase"
+matrix = [6588, -1305, -693, -3277, 10987, 2634, -355, 2016, 5106]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "1 J3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4620x3084"
+dng = false
+raw_width = 4620
+raw_height = 3084
+visible = [0, 0, 4620, 3082]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso160"
+dng = false
+iso = 160
+white = 3300
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "1 J4"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon 1 J4", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [0, 0, 5248, 3502]
+crop_origin = "rawmakase"
+matrix = [5958, -1559, -571, -4021, 11453, 2939, -634, 1548, 5087]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "1 J4", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5248x3504"
+dng = false
+raw_width = 5248
+raw_height = 3504
+visible = [0, 0, 5248, 3502]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "1 J5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon 1 J5", origin = "libraw" },
+]
+white = 3800
+white_origin = "rawmakase"
+crop = [0, 0, 5584, 3724]
+crop_origin = "rawmakase"
+matrix = [7520, -2518, -645, -3844, 12102, 1945, -913, 2249, 6835]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "1 J5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5584x3726"
+dng = false
+raw_width = 5584
+raw_height = 3726
+visible = [0, 0, 5584, 3724]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3800
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "1 S1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon 1 S1", origin = "libraw" },
+]
+crop = [0, 0, 3948, 2602]
+crop_origin = "rawmakase"
+matrix = [8994, -2667, -865, -4594, 12324, 2552, -699, 1786, 6260]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3948x2604"
+dng = false
+raw_width = 3948
+raw_height = 2604
+visible = [0, 0, 3948, 2602]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "1 S2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon 1 S2", origin = "libraw" },
+]
+black = 200
+black_origin = "libraw"
+black_if_missing = true
+crop = [0, 0, 4608, 3078]
+crop_origin = "rawmakase"
+matrix = [6612, -1342, -618, -3338, 11055, 2623, -174, 1792, 5075]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "1 S2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4608x3080"
+dng = false
+raw_width = 4608
+raw_height = 3080
+visible = [0, 0, 4608, 3078]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "1 V1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon 1 V1", origin = "libraw" },
+]
+crop = [0, 0, 3904, 2604]
+crop_origin = "rawmakase"
+matrix = [8994, -2667, -865, -4594, 12324, 2552, -699, 1786, 6260]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3904x2606"
+dng = false
+raw_width = 3904
+raw_height = 2606
+visible = [0, 0, 3904, 2604]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "1 V2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon 1 V2", origin = "libraw" },
+]
+crop = [0, 0, 4620, 3082]
+crop_origin = "rawmakase"
+matrix = [6588, -1305, -693, -3277, 10987, 2634, -355, 2016, 5106]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "1 V2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4620x3084"
+dng = false
+raw_width = 4620
+raw_height = 3084
+visible = [0, 0, 4620, 3082]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "1 V3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon 1 V3", origin = "libraw" },
+]
+black = 200
+black_origin = "libraw"
+black_if_missing = true
+white = 4000
+white_origin = "rawmakase"
+crop = [0, 0, 5248, 3502]
+crop_origin = "rawmakase"
+matrix = [5958, -1559, -571, -4021, 11453, 2939, -634, 1548, 5087]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "1 V3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5248x3504"
+dng = false
+raw_width = 5248
+raw_height = 3504
+visible = [0, 0, 5248, 3502]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "COOLPIX 2100"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "E2100", origin = "libraw" },
+]
+matrix = [13142, -4152, -1596, -4655, 12374, 2282, -1769, 2696, 6711]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 2100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 2100 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 2100 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+matrix = [13142, -4152, -1596, -4655, 12374, 2282, -1769, 2696, 6711]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 2500"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "E2500", origin = "libraw" },
+]
+matrix = [-5547, 11762, 2189, 5814, -558, 3342, -4924, 9840, 5949, 688, 9083, 96]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 2500", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 2500 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 2500 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+matrix = [-5547, 11762, 2189, 5814, -558, 3342, -4924, 9840, 5949, 688, 9083, 96]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 3200"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "E3200", origin = "libraw" },
+]
+matrix = [9846, -2085, -1019, -3278, 11109, 2170, -774, 2134, 5745]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 3200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 3200 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 3200 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+matrix = [9846, -2085, -1019, -3278, 11109, 2170, -774, 2134, 5745]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 3700"
+aliases = [
+  { name = "E3700", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 3700 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 3700 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 4300"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "E4300", origin = "libraw" },
+]
+matrix = [11280, -3564, -1370, -4655, 12374, 2282, -1423, 2168, 5396]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 4300", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 4300 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 4300 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+matrix = [11280, -3564, -1370, -4655, 12374, 2282, -1423, 2168, 5396]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 4500"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "E4500", origin = "libraw" },
+]
+matrix = [-5547, 11762, 2189, 5814, -558, 3342, -4924, 9840, 5949, 688, 9083, 96]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 4500", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 4500 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 4500 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+matrix = [-5547, 11762, 2189, 5814, -558, 3342, -4924, 9840, 5949, 688, 9083, 96]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 5000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E5000", origin = "libraw" },
+  { name = "Nikon Coolpix 5000", origin = "libraw" },
+]
+matrix = [-6678, 12805, 2248, 5725, -499, 3375, -5903, 10713, 6034, -270, 9976, 134]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 5000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 5400"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E5400", origin = "libraw" },
+  { name = "Nikon Coolpix 5400", origin = "libraw" },
+]
+matrix = [9349, -2988, -1001, -7918, 15766, 2266, -2097, 2680, 6839]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 5400", origin = "libraw" },
+  { name = "canonical", value = "Nikon COOLPIX 5400", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 5700"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E5700", origin = "libraw" },
+  { name = "Nikon Coolpix 5700", origin = "libraw" },
+]
+matrix = [-6475, 12496, 2428, 5409, -16, 3180, -5965, 10912, 5866, -177, 9918, 248]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 5700", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 700"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "E700", origin = "libraw" },
+]
+white = 989
+white_origin = "libraw"
+matrix = [-3746, 10611, 1665, 9621, -1734, 2114, -2389, 7082, 3064, 3406, 6116, -244]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 700", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 700 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 700 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+white = 989
+white_origin = "libraw"
+matrix = [-3746, 10611, 1665, 9621, -1734, 2114, -2389, 7082, 3064, 3406, 6116, -244]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 800"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "E800", origin = "libraw" },
+]
+white = 989
+white_origin = "libraw"
+matrix = [-3746, 10611, 1665, 9621, -1734, 2114, -2389, 7082, 3064, 3406, 6116, -244]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 800", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 800 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 800 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+white = 989
+white_origin = "libraw"
+matrix = [-3746, 10611, 1665, 9621, -1734, 2114, -2389, 7082, 3064, 3406, 6116, -244]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 8400"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E8400", origin = "libraw" },
+  { name = "Nikon Coolpix 8400", origin = "libraw" },
+]
+matrix = [7842, -2319, -992, -8154, 15719, 2599, -1098, 1342, 7560]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 8400", origin = "libraw" },
+  { name = "canonical", value = "Nikon COOLPIX 8400", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 8700"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E8700", origin = "libraw" },
+  { name = "Nikon Coolpix 8700", origin = "libraw" },
+]
+matrix = [8489, -2583, -1036, -8051, 15583, 2643, -1307, 1407, 7354]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 8700", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 880"
+aliases = [
+  { name = "E880", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 880 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 880 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 8800"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E8800", origin = "libraw" },
+  { name = "Nikon Coolpix 8800", origin = "libraw" },
+]
+matrix = [7970, -2314, -913, -8452, 15762, 2894, -1442, 1521, 7610]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 8800", origin = "libraw" },
+  { name = "canonical", value = "Nikon COOLPIX 8800", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 900"
+aliases = [
+  { name = "E900", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 900 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 900 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 950"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "E950", origin = "libraw" },
+]
+white = 989
+white_origin = "libraw"
+matrix = [-3746, 10611, 1665, 9621, -1734, 2114, -2389, 7082, 3064, 3406, 6116, -244]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 950", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 950 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 950 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+white = 989
+white_origin = "libraw"
+matrix = [-3746, 10611, 1665, 9621, -1734, 2114, -2389, 7082, 3064, 3406, 6116, -244]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 990"
+aliases = [
+  { name = "E990", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 990 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 990 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX 995"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "E995", origin = "libraw" },
+]
+matrix = [-5547, 11762, 2189, 5814, -558, 3342, -4924, 9840, 5949, 688, 9083, 96]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX 995", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix 995 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix 995 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+matrix = [-5547, 11762, 2189, 5814, -558, 3342, -4924, 9840, 5949, 688, 9083, 96]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix A"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix A", origin = "libraw" },
+]
+white = 15892
+white_origin = "rawmakase"
+crop = [0, 0, 4948, 3280]
+crop_origin = "rawmakase"
+matrix = [8198, -2239, -724, -4871, 12389, 2798, -1043, 2050, 7181]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX A", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3280"
+dng = false
+raw_width = 4992
+raw_height = 3280
+visible = [0, 0, 4948, 3280]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Coolpix A1000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix A1000", origin = "libraw" },
+]
+matrix = [10601, -3487, -1127, -2931, 11443, 1676, -587, 1740, 5278]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX A1000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix B700"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix B700", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [14387, -6014, -1299, -1357, 9975, 1616, 467, 1047, 4744]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX B700", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Coolpix P1000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix P1000", origin = "libraw" },
+]
+matrix = [14294, -6116, -1333, -1628, 10219, 1637, -14, 1158, 5022]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX P1000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX P1100"
+matrix = [14294, -6116, -1333, -1628, 10219, 1637, -14, 1158, 5022]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix P330"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix P330", origin = "libraw" },
+]
+black = 200
+black_origin = "libraw"
+black_if_missing = true
+white = 4062
+white_origin = "rawmakase"
+matrix = [10321, -3920, -931, -2750, 11146, 1824, -442, 1545, 5539]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX P330", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 4062
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Coolpix P340"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix P340", origin = "libraw" },
+]
+black = 200
+black_origin = "libraw"
+black_if_missing = true
+white = 3800
+white_origin = "rawmakase"
+matrix = [10321, -3920, -931, -2750, 11146, 1824, -442, 1545, 5539]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX P340", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3800
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Coolpix P6000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix P6000", origin = "libraw" },
+]
+matrix = [9698, -3367, -914, -4706, 12584, 2368, -837, 968, 5801]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX P6000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix P7000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix P7000", origin = "libraw" },
+]
+matrix = [11432, -3679, -1111, -3169, 11239, 2202, -791, 1380, 4455]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX P7000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolpix P7100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix P7100", origin = "libraw" },
+]
+white = 3800
+white_origin = "rawmakase"
+matrix = [11053, -4269, -1024, -1976, 10182, 2088, -526, 1263, 4469]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX P7100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3800
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Coolpix P7700"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "COOLPIX Deneb", origin = "libraw" },
+  { name = "Nikon Coolpix P7700", origin = "libraw" },
+]
+black = 3200
+black_origin = "libraw"
+black_if_missing = true
+white = 65000
+white_origin = "rawmakase"
+matrix = [10321, -3920, -931, -2750, 11146, 1824, -442, 1545, 5539]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX P7700", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 65000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Coolpix P7800"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "COOLPIX Kalon", origin = "libraw" },
+  { name = "Nikon Coolpix P7800", origin = "libraw" },
+]
+black = 3200
+black_origin = "libraw"
+black_if_missing = true
+white = 65000
+white_origin = "rawmakase"
+matrix = [10321, -3920, -931, -2750, 11146, 1824, -442, 1545, 5539]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "COOLPIX P7800", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 65000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Coolpix P950"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix P950", origin = "libraw" },
+]
+matrix = [13307, -5641, -1290, -2048, 10581, 1689, -64, 1222, 5176]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Coolpix P950", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "COOLPIX S6"
+white = 7
+white_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2832, 2118]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 8998912, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-8998912"
+raw_width = 2832
+raw_height = 2118
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2832, 2118]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "Coolpix S6 (\"DIAG RAW\" hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolpix S6 (\"DIAG RAW\" hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Coolscan NEF"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Coolscan NEF", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D1", origin = "libraw" },
+]
+matrix = [7637, -2199, -974, -9109, 17099, 2043, -2822, 3306, 8372]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D100", origin = "libraw" },
+]
+crop = [0, 0, 3037, 2024]
+crop_origin = "rawmakase"
+matrix = [5902, -933, -782, -8982, 16719, 2354, -1402, 1455, 6464]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3040x2024"
+dng = false
+raw_width = 3040
+raw_height = 2024
+visible = [0, 0, 3037, 2024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D1H"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D1H", origin = "libraw" },
+]
+matrix = [7659, -2238, -935, -8942, 16969, 2004, -2701, 3051, 8690]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D1H", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D1X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D1X", origin = "libraw" },
+]
+crop = [0, 0, 4024, 1324]
+crop_origin = "rawmakase"
+matrix = [7702, -2244, -975, -9114, 17242, 1875, -2679, 3055, 8522]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D1X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4028x1324"
+dng = false
+raw_width = 4028
+raw_height = 1324
+visible = [0, 0, 4024, 1324]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D200", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [2, 0, 3899, 2616]
+crop_origin = "rawmakase"
+matrix = [8367, -2248, -763, -8758, 16447, 2422, -1528, 1551, 8053]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3904x2616"
+dng = false
+raw_width = 3904
+raw_height = 2616
+visible = [2, 0, 3899, 2616]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D2H"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D2H", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [6, 0, 2482, 1648]
+crop_origin = "rawmakase"
+matrix = [5733, -911, -629, -7967, 15987, 2055, -3050, 4013, 7048]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D2H", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2496x1648"
+dng = false
+raw_width = 2496
+raw_height = 1648
+visible = [6, 0, 2482, 1648]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D2Hs"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D2Hs", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [6, 0, 2482, 1648]
+crop_origin = "rawmakase"
+matrix = [5733, -911, -629, -7967, 15987, 2055, -3050, 4013, 7048]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2496x1648"
+dng = false
+raw_width = 2496
+raw_height = 1648
+visible = [6, 0, 2482, 1648]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D2X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D2X", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [0, 0, 4312, 2868]
+crop_origin = "rawmakase"
+matrix = [10231, -2768, -1254, -8302, 15900, 2551, -797, 681, 7148]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D2X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4320x2868"
+dng = false
+raw_width = 4320
+raw_height = 2868
+visible = [0, 0, 4312, 2868]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D2Xs"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D2Xs", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [0, 0, 4312, 2868]
+crop_origin = "rawmakase"
+matrix = [10231, -2768, -1254, -8302, 15900, 2551, -797, 681, 7148]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4320x2868"
+dng = false
+raw_width = 4320
+raw_height = 2868
+visible = [0, 0, 4312, 2868]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D3", origin = "libraw" },
+]
+white = 3972
+white_origin = "rawmakase"
+crop = [2, 0, 4284, 2844]
+crop_origin = "rawmakase"
+matrix = [8139, -2171, -664, -8748, 16541, 2296, -1924, 2008, 8093]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4288x2844"
+dng = false
+raw_width = 4288
+raw_height = 2844
+visible = [2, 0, 4284, 2844]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3972
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D300"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D300", origin = "libraw" },
+]
+white = 3808
+white_origin = "rawmakase"
+crop = [0, 0, 4320, 2868]
+crop_origin = "rawmakase"
+matrix = [9030, -1992, -716, -8465, 16302, 2256, -2689, 3217, 8069]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D300", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4352x2868"
+dng = false
+raw_width = 4352
+raw_height = 2868
+visible = [0, 0, 4320, 2868]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3808
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15236
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D3000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D3000", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [0, 0, 3900, 2613]
+crop_origin = "rawmakase"
+matrix = [8736, -2458, -935, -9075, 16894, 2251, -1354, 1242, 8263]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D3000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3904x2616"
+dng = false
+raw_width = 3904
+raw_height = 2616
+visible = [0, 0, 3900, 2613]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D300s"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D300s", origin = "libraw" },
+]
+white = 3808
+white_origin = "rawmakase"
+crop = [0, 0, 4320, 2868]
+crop_origin = "rawmakase"
+matrix = [9030, -1992, -716, -8465, 16302, 2256, -2689, 3217, 8069]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4352x2868"
+dng = false
+raw_width = 4352
+raw_height = 2868
+visible = [0, 0, 4320, 2868]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3808
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15236
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D3100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D3100", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [6, 0, 4644, 3084]
+crop_origin = "rawmakase"
+matrix = [7911, -2167, -813, -5327, 13150, 2408, -1288, 2483, 7968]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D3100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4672x3084"
+dng = false
+raw_width = 4672
+raw_height = 3084
+visible = [6, 0, 4644, 3084]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D3200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D3200", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [0, 0, 6034, 4012]
+crop_origin = "rawmakase"
+matrix = [7013, -1408, -635, -5268, 12902, 2640, -1470, 2801, 7379]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D3200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6080x4012"
+dng = false
+raw_width = 6080
+raw_height = 4012
+visible = [0, 0, 6034, 4012]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D3300"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D3300", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [6988, -1384, -714, -5631, 13410, 2447, -1485, 2204, 7318]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D3300", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D3400"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D3400", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [6988, -1384, -714, -5631, 13410, 2447, -1485, 2204, 7318]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D3400", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D3500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D3500", origin = "libraw" },
+]
+white = 3972
+white_origin = "rawmakase"
+matrix = [8821, -2938, -785, -4178, 12142, 2287, -824, 1651, 6860]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D3500", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3972
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D3s"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D3s", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [2, 0, 4284, 2844]
+crop_origin = "rawmakase"
+matrix = [8828, -2406, -694, -4874, 12603, 2541, -660, 1509, 7587]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D3S", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4288x2844"
+dng = false
+raw_width = 4288
+raw_height = 2844
+visible = [2, 0, 4284, 2844]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D3X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D3X", origin = "libraw" },
+]
+white = 15892
+white_origin = "rawmakase"
+matrix = [7171, -1986, -648, -8085, 15555, 2718, -2170, 2512, 7457]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D3X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D4"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D4", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [2, 0, 4940, 3292]
+crop_origin = "rawmakase"
+matrix = [8598, -2848, -857, -5618, 13606, 2195, -1002, 1773, 7137]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D4", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3292"
+dng = false
+raw_width = 4992
+raw_height = 3292
+visible = [2, 0, 4940, 3292]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D40"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D40", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [0, 0, 3039, 2014]
+crop_origin = "rawmakase"
+matrix = [6992, -1667, -806, -8138, 15748, 2543, -874, 850, 7896]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D40", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3040x2014"
+dng = false
+raw_width = 3040
+raw_height = 2014
+visible = [0, 0, 3039, 2014]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D40X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D40X", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [0, 0, 3900, 2613]
+crop_origin = "rawmakase"
+matrix = [8819, -2543, -911, -9025, 16928, 2151, -1329, 1213, 8449]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D40X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3904x2616"
+dng = false
+raw_width = 3904
+raw_height = 2616
+visible = [0, 0, 3900, 2613]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D4s"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D4s", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [8598, -2848, -857, -5618, 13606, 2195, -1002, 1773, 7137]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D5", origin = "libraw" },
+]
+white = 15520
+white_origin = "rawmakase"
+matrix = [9200, -3522, -992, -5755, 13803, 2117, -753, 1486, 6338]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D50", origin = "libraw" },
+]
+crop = [0, 0, 3039, 2014]
+crop_origin = "rawmakase"
+matrix = [7732, -2421, -789, -8238, 15883, 2498, -859, 783, 7330]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D50", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3040x2014"
+dng = false
+raw_width = 3040
+raw_height = 2014
+visible = [0, 0, 3039, 2014]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D500", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [8813, -3210, -1036, -4703, 12868, 2021, -1054, 1940, 6129]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D500", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D5000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D5000", origin = "libraw" },
+]
+white = 3767
+white_origin = "rawmakase"
+crop = [0, 0, 4310, 2868]
+crop_origin = "rawmakase"
+matrix = [7309, -1403, -519, -8474, 16008, 2622, -2433, 2826, 8064]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D5000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4352x2868"
+dng = false
+raw_width = 4352
+raw_height = 2868
+visible = [0, 0, 4310, 2868]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3767
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D5100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D5100", origin = "libraw" },
+]
+white = 15892
+white_origin = "rawmakase"
+crop = [0, 0, 4948, 3280]
+crop_origin = "rawmakase"
+matrix = [8198, -2239, -724, -4871, 12389, 2798, -1043, 2050, 7181]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D5100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3280"
+dng = false
+raw_width = 4992
+raw_height = 3280
+visible = [0, 0, 4948, 3280]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D5200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D5200", origin = "libraw" },
+]
+white = 15892
+white_origin = "rawmakase"
+matrix = [8322, -3112, -1047, -6367, 14342, 2179, -988, 1638, 6394]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D5200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D5300"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D5300", origin = "libraw" },
+]
+white = 3972
+white_origin = "rawmakase"
+matrix = [6988, -1384, -714, -5631, 13410, 2447, -1485, 2204, 7318]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D5300", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3972
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D5500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D5500", origin = "libraw" },
+]
+white = 3972
+white_origin = "rawmakase"
+matrix = [8821, -2938, -785, -4178, 12142, 2287, -824, 1651, 6860]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D5500", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3972
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D5600"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D5600", origin = "libraw" },
+]
+white = 3972
+white_origin = "rawmakase"
+matrix = [8821, -2938, -785, -4178, 12142, 2287, -824, 1651, 6860]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D5600", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3972
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D6", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [9028, -3423, -1035, -6321, 14265, 2217, -1013, 1683, 6928]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D60"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D60", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [0, 0, 3900, 2613]
+crop_origin = "rawmakase"
+matrix = [8736, -2458, -935, -9075, 16894, 2251, -1354, 1242, 8263]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D60", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3904x2616"
+dng = false
+raw_width = 3904
+raw_height = 2616
+visible = [0, 0, 3900, 2613]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D600"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D600", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [0, 0, 6034, 4028]
+crop_origin = "rawmakase"
+matrix = [8178, -2245, -609, -4857, 12394, 2776, -1207, 2086, 7298]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D600", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6080x4028"
+dng = false
+raw_width = 6080
+raw_height = 4028
+visible = [0, 0, 6034, 4028]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D610"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D610", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [0, 0, 6034, 4028]
+crop_origin = "rawmakase"
+matrix = [8178, -2245, -609, -4857, 12394, 2776, -1207, 2086, 7298]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D610", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3968x2636"
+dng = false
+raw_width = 3968
+raw_height = 2636
+visible = [0, 0, 3922, 2636]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6080x4028"
+dng = false
+raw_width = 6080
+raw_height = 4028
+visible = [0, 0, 6034, 4028]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D70"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D70", origin = "libraw" },
+]
+crop = [0, 0, 3039, 2014]
+crop_origin = "rawmakase"
+matrix = [7732, -2421, -789, -8238, 15883, 2498, -859, 783, 7330]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D70", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3040x2014"
+dng = false
+raw_width = 3040
+raw_height = 2014
+visible = [0, 0, 3039, 2014]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D700"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D700", origin = "libraw" },
+]
+white = 3972
+white_origin = "rawmakase"
+crop = [2, 0, 4284, 2844]
+crop_origin = "rawmakase"
+matrix = [8139, -2171, -664, -8748, 16541, 2296, -1924, 2008, 8093]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D700", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4288x2844"
+dng = false
+raw_width = 4288
+raw_height = 2844
+visible = [2, 0, 4284, 2844]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3972
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D7000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D7000", origin = "libraw" },
+]
+white = 3972
+white_origin = "rawmakase"
+crop = [0, 0, 4948, 3280]
+crop_origin = "rawmakase"
+matrix = [8198, -2239, -724, -4871, 12389, 2798, -1043, 2050, 7181]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D7000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3280"
+dng = false
+raw_width = 4992
+raw_height = 3280
+visible = [0, 0, 4948, 3280]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3972
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D70s"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D70s", origin = "libraw" },
+]
+crop = [0, 0, 3039, 2014]
+crop_origin = "rawmakase"
+matrix = [7732, -2421, -789, -8238, 15883, 2498, -859, 783, 7330]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3040x2014"
+dng = false
+raw_width = 3040
+raw_height = 2014
+visible = [0, 0, 3039, 2014]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D7100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D7100", origin = "libraw" },
+]
+white = 3972
+white_origin = "rawmakase"
+matrix = [8322, -3112, -1047, -6367, 14342, 2179, -988, 1638, 6394]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D7100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3972
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D7200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D7200", origin = "libraw" },
+]
+white = 3972
+white_origin = "rawmakase"
+matrix = [8322, -3112, -1047, -6367, 14342, 2179, -988, 1638, 6394]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D7200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3972
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D750"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D750", origin = "libraw" },
+]
+black = 600
+black_origin = "libraw"
+black_if_missing = true
+white = 3880
+white_origin = "rawmakase"
+matrix = [9020, -2890, -715, -4535, 12436, 2348, -934, 1919, 7086]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D750", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D7500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D7500", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [8813, -3210, -1036, -4703, 12868, 2021, -1054, 1940, 6129]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D7500", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D780"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D780", origin = "libraw" },
+]
+black = 600
+black_origin = "libraw"
+black_if_missing = true
+white = 3880
+white_origin = "rawmakase"
+matrix = [9943, -3269, -839, -5323, 13269, 2259, -1198, 2083, 7557]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D780", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D80"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D80", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [0, 0, 3900, 2613]
+crop_origin = "rawmakase"
+matrix = [8628, -2410, -883, -9055, 16940, 2171, -1491, 1363, 8520]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D80", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3904x2616"
+dng = false
+raw_width = 3904
+raw_height = 2616
+visible = [0, 0, 3900, 2613]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D800"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D800", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [0, 0, 7378, 4924]
+crop_origin = "rawmakase"
+matrix = [7866, -2108, -555, -4869, 12483, 2681, -1176, 2069, 7501]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D800", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-7424x4924"
+dng = false
+raw_width = 7424
+raw_height = 4924
+visible = [0, 0, 7378, 4924]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D800E"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D800E", origin = "libraw" },
+]
+white = 15520
+white_origin = "rawmakase"
+crop = [0, 0, 7378, 4924]
+crop_origin = "rawmakase"
+matrix = [7866, -2108, -555, -4869, 12483, 2681, -1176, 2069, 7501]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-7424x4924"
+dng = false
+raw_width = 7424
+raw_height = 4924
+visible = [0, 0, 7378, 4924]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D810"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D810", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [9369, -3195, -791, -4488, 12430, 2301, -893, 1796, 6872]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D810", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D810A"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D810A", origin = "libraw" },
+]
+matrix = [11973, -5685, -888, -1965, 10326, 1901, -115, 1123, 7169]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D810A", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D850"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D850", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [10405, -3755, -1270, -5461, 13787, 1793, -1040, 2015, 6785]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D850", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D90"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon D90", origin = "libraw" },
+]
+white = 3767
+white_origin = "rawmakase"
+crop = [0, 0, 4310, 2868]
+crop_origin = "rawmakase"
+matrix = [7309, -1403, -519, -8474, 16008, 2622, -2433, 2826, 8064]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "D90", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4352x2868"
+dng = false
+raw_width = 4352
+raw_height = 2868
+visible = [0, 0, 4310, 2868]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3767
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Df"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Df", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+crop = [2, 0, 4940, 3292]
+crop_origin = "rawmakase"
+matrix = [8598, -2848, -857, -5618, 13606, 2195, -1002, 1773, 7137]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Df", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4992x3292"
+dng = false
+raw_width = 4992
+raw_height = 3292
+visible = [2, 0, 4940, 3292]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E2100"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 1616, 1206]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 2940928, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-2940928"
+raw_width = 1616
+raw_height = 1213
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 1616, 1206]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "E3700"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2064, 1542]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 4775936, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-4775936"
+raw_width = 2064
+raw_height = 1542
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2064, 1542]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "E4300"
+cfa = "BGGR"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2288, 1710]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 5869568, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-5869568"
+raw_width = 2288
+raw_height = 1710
+cfa = "BGGR"
+cfa_origin = "libraw"
+crop = [0, 0, 2288, 1710]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "E4500"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2288, 1708]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 5865472, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-5865472"
+raw_width = 2288
+raw_height = 1709
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2288, 1708]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "E5000"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2576, 1924]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 7438336, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-7438336"
+raw_width = 2576
+raw_height = 1925
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2576, 1924]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "E900"
+white = 4
+white_origin = "libraw"
+cfa = "BGGR"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 1287, 963]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 1581060, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-1581060"
+raw_width = 1305
+raw_height = 969
+cfa = "BGGR"
+cfa_origin = "libraw"
+crop = [0, 0, 1287, 963]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "E950"
+white = 5
+white_origin = "libraw"
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 1616, 1203]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 2465792, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-2465792"
+raw_width = 1638
+raw_height = 1204
+cfa = "GBRG"
+cfa_origin = "libraw"
+crop = [0, 0, 1616, 1203]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "E990"
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2064, 1540]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 4771840, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-4771840"
+raw_width = 2064
+raw_height = 1541
+cfa = "GRBG"
+cfa_origin = "libraw"
+crop = [0, 0, 2064, 1540]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "Z 30"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z 30", origin = "libraw" },
+]
+white = 3972
+white_origin = "rawmakase"
+matrix = [10339, -3822, -890, -4183, 12023, 2436, -671, 1638, 7049]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z 30", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3972
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z 5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z 5", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [8695, -2558, -648, -5015, 12711, 2575, -1279, 2215, 7514]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z 5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z 50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z 50", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [11640, -4829, -1079, -5107, 13006, 2325, -972, 1711, 7380]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z 50", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z 6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z 6", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [9943, -3269, -839, -5323, 13269, 2259, -1198, 2083, 7557]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z 6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z 6 II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z 6 II", origin = "libraw" },
+]
+matrix = [9943, -3269, -839, -5323, 13269, 2259, -1198, 2083, 7557]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Z 6 III (HE/HE* formats are not supported yet)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z 6 III (HE/HE* formats are not supported yet)", origin = "libraw" },
+]
+matrix = [9943, -3269, -839, -5323, 13269, 2259, -1198, 2083, 7557]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Z 6_2"
+supported = true
+supported_origin = "rawmakase"
+white = 3880
+white_origin = "rawmakase"
+matrix = [9943, -3269, -839, -5323, 13269, 2259, -1198, 2083, 7557]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z 7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z 7", origin = "libraw" },
+]
+white = 3880
+white_origin = "rawmakase"
+matrix = [13705, -6004, -1400, -5464, 13568, 2062, -940, 1706, 7618]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z 7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z 7 II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z 7 II", origin = "libraw" },
+]
+matrix = [13705, -6004, -1400, -5464, 13568, 2062, -940, 1706, 7618]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Z 7_2"
+supported = true
+supported_origin = "rawmakase"
+white = 3880
+white_origin = "rawmakase"
+matrix = [13705, -6004, -1400, -5464, 13568, 2062, -940, 1706, 7618]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3880
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15520
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z 8"
+supported = false
+supported_origin = "libraw"
+white = 15892
+white_origin = "rawmakase"
+matrix = [11423, -4564, -1123, -4816, 12895, 2119, -210, 1061, 7282]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z 8", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z 8 (HE/HE* formats are not supported yet)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z 8 (HE/HE* formats are not supported yet)", origin = "libraw" },
+]
+matrix = [11423, -4564, -1123, -4816, 12895, 2119, -210, 1061, 7282]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Z 9"
+supported = false
+supported_origin = "libraw"
+white = 15892
+white_origin = "rawmakase"
+matrix = [13389, -6049, -1441, -4544, 12757, 1969, 229, 498, 7390]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z 9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z 9 (HE/HE* formats are not supported yet)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z 9 (HE/HE* formats are not supported yet)", origin = "libraw" },
+]
+matrix = [13389, -6049, -1441, -4544, 12757, 1969, 229, 498, 7390]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Z f"
+supported = false
+supported_origin = "libraw"
+white = 15892
+white_origin = "rawmakase"
+matrix = [11607, -4491, -977, -4522, 12460, 2304, -458, 1519, 7616]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z f", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z f (HE/HE* formats are not supported yet)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z f (HE/HE* formats are not supported yet)", origin = "libraw" },
+]
+matrix = [11607, -4491, -977, -4522, 12460, 2304, -458, 1519, 7616]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Z fc"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Nikon Z fc", origin = "libraw" },
+]
+white = 3972
+white_origin = "rawmakase"
+matrix = [11640, -4829, -1079, -5107, 13006, 2325, -972, 1711, 7380]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z fc", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-12bit"
+dng = false
+bits = 12
+white = 3972
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z50_2"
+supported = true
+supported_origin = "rawmakase"
+white = 15892
+white_origin = "rawmakase"
+matrix = [11640, -4829, -1079, -5107, 13006, 2325, -972, 1711, 7380]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z5_2"
+supported = true
+supported_origin = "rawmakase"
+white = 15892
+white_origin = "rawmakase"
+matrix = [13133, -5542, -1280, -4325, 12543, 1972, 34, 792, 7662]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Z6_3"
+supported = false
+supported_origin = "libraw"
+white = 15892
+white_origin = "rawmakase"
+matrix = [11206, -4286, -941, -4879, 12847, 2251, -745, 1654, 7374]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z6_3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 15892
+white_origin = "rawmakase"
+origin = "rawmakase"
+

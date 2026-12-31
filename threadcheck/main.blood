@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Standalone driver for thread-count sweeps and Valgrind (helgrind/DRD/TSan).
+namespace lamaraw_threadcheck
+
+priv fn die(msg: str) -> u8 needs { std.sys.Stdio } {
+    std.sys.Stdio.write_err_bytes("$msg
+") catch { _ => {} }
+    1u8
+}
+
+priv fn check_one(label: str, bytes: [u8], w: u32, h: u32, cpp: u32, ljpeg: bool) -> u8 needs { std.sys.Stdio, std.tasks.Tasks, lamaraw.alloc.Mem } {
+    let r = try lamaraw.decode_bytes(bytes)
+    match move r {
+        .Err(e) => die("$label: ${e.message()}"),
+        .Ok(img) => {
+            if img.width != w || img.height != h || img.cpp != cpp {
+                return die("$label: dimension mismatch")
+            }
+            if ljpeg {
+                let i: u64 = 0u64
+                while i < img.data.len() {
+                    if img.data[i] != 32768u16 {
+                        return die("$label: LJ92 sample mismatch")
+                    }
+                    i = i + 1u64
+                }
+            } else {
+                let ww = w.to_u64() * cpp.to_u64()
+                let y: u64 = 0u64
+                while y < h.to_u64() {
+                    let x: u64 = 0u64
+                    while x < ww {
+                        let want = ((y * ww + x) * 17u64 + 3u64).to_u16()
+                        if img.data[y * ww + x] != want {
+                            return die("$label: sample mismatch")
+                        }
+                        x = x + 1u64
+                    }
+                    y = y + 1u64
+                }
+            }
+            0u8
+        },
+    }
+}
+
+pub fn main() -> u8 fails { std.sys.IoError } {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let width = std.tasks.Tasks.width()
+        std.sys.Stdio.write_out("threads=$width
+")?
+
+        let a = lamaraw.synth_strips(1u32, 1u32, 1u32, 1u32)
+        if check_one("1x1", a.view_of(), 1u32, 1u32, 1u32, false) != 0u8 { return 1u8 }
+        let b = lamaraw.synth_strips(7u32, 5u32, 3u32, 1u32)
+        if check_one("7x5/3", b.view_of(), 7u32, 5u32, 1u32, false) != 0u8 { return 1u8 }
+        let c = lamaraw.synth_strips(16u32, 16u32, 16u32, 1u32)
+        if check_one("16x16/16", c.view_of(), 16u32, 16u32, 1u32, false) != 0u8 { return 1u8 }
+        let d = lamaraw.synth_strips(8u32, 8u32, 3u32, 3u32)
+        if check_one("8x8 cpp3", d.view_of(), 8u32, 8u32, 3u32, false) != 0u8 { return 1u8 }
+        let e = lamaraw.synth_tiled(10u32, 7u32, 4u32, 4u32)
+        if check_one("tiled 10x7", e.view_of(), 10u32, 7u32, 1u32, false) != 0u8 { return 1u8 }
+        let f = lamaraw.synth_ljpeg_strips(8u32, 8u32, 4u32)
+        if check_one("lj92 8x8/4", f.view_of(), 8u32, 8u32, 1u32, true) != 0u8 { return 1u8 }
+
+        // Concurrent callers share the process pool; each decode owns its buffers.
+        let file = lamaraw.synth_strips(32u32, 24u32, 6u32, 1u32)
+        let base = try lamaraw.decode_bytes(file.view_of())
+        let want = match move base {
+            .Ok(img) => lamaraw.fnv1a_u16(img.data.view_of()),
+            .Err(_) => 0u64,
+        }
+        if want == 0u64 { return die("baseline decode failed") }
+        let idxs = Vec.filled<u64>(16u64, 1u64)
+        let hashes = std.tasks.par_map(idxs.view_of()) { _ =>
+            let r = try { lamaraw.decode_bytes(file.view_of())? } catch {
+                lamaraw.DecodeError.Unsupported { .. } | lamaraw.DecodeError.Corrupt { .. } | lamaraw.DecodeError.Io { .. } | lamaraw.DecodeError.Limit { .. } | lamaraw.DecodeError.Invalid { .. } | lamaraw.DecodeError.CameraDb { .. } => {
+                    lamaraw.RawImage {
+                        make: "",
+                        model: "",
+                        width: 0u32,
+                        height: 0u32,
+                        cpp: 0u32,
+                        bps: 0u32,
+                        black: [],
+                        white: 0u32,
+                        cfa: .None,
+                        data: [],
+                    }
+                },
+            }
+            lamaraw.fnv1a_u16(r.data.view_of())
+        }
+        let i: u64 = 0u64
+        while i < hashes.len() {
+            if hashes[i] != want { return die("concurrent hash mismatch") }
+            i = i + 1u64
+        }
+
+        let trunc = b.slice(0u64, b.len() - 4u64)
+        let bad = try lamaraw.decode_bytes(trunc.view_of())
+        match move bad {
+            .Ok(_) => { return die("truncated DNG decoded successfully") },
+            .Err(_) => {},
+        }
+
+        std.sys.Stdio.write_out("ok
+")?
+        0u8
+    }
+}

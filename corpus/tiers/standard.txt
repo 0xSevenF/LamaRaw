@@ -1,0 +1,340 @@
+# standard: 339 files, 3820415931 bytes
+3fr/Hasselblad/H3D/Hasselblad H3D_ISO_50_JPEG.3FR
+3fr/Hasselblad/X1D II 50C/X1D II 50C_ISO_100_Uncompressed.3FR
+ari/Arri/Alexa SXT/Alexa_SXT.ari
+arq/Sony/ILCE-7RM3/Indoor_Multi-20190712-094102.ARQ
+arw/Hasselblad/Lunar/Lunar_ISO_100_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSC-RX10M5/Sony_DSC_RX10M5_lossless.ARW
+arw/Sony/DSLR-A100/DSLR-A100_ISO_100.ARW
+arw/Sony/DSLR-A200/DSLR-A200_ISO_800_12bits_Sony ARW Compressed.ARW
+arw/Sony/DSLR-A700/DSLR-A700_ISO_200_8bits_Sony ARW Compressed.ARW
+arw/Sony/ILCE-7M5/ILCE-7M5_ISO_100_14bits_APSC_ARW6_HQ.ARW
+arw/Sony/ILCE-7RM3/ILCE-7RM3_ISO_100_12bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-7RM3/ILCE-7RM3_ISO_100_14bits_Uncompressed RAW.ARW
+arw/Sony/ILCE-9M3/Sony_ILCE_9M3_14bits_APSC_14bits_uncompressed.ARW
+arw/Sony/ILME-FX2/ILME-FX2_ISO_100_Lossless_S.ARW
+arw/Sony/NEX-5/NEX-5_ISO_200_12bits_Sony ARW Compressed.ARW
+arw/Sony/ZV-E1/ZV-E1_ISO_200_14bits.ARW
+cr2/Canon/EOS 40D/Canon EOS 40D_ISO_100_RAW.CR2
+cr2/Canon/EOS 40D/Canon EOS 40D_ISO_100_sRAW.CR2
+cr2/Canon/EOS 5D Mark IV/Canon EOS 5D Mark IV_ISO_100_RAW.CR2
+cr2/Canon/EOS Digital Rebel XT/Canon EOS DIGITAL REBEL XT_ISO_100.CR2
+cr2/Canon/PowerShot SX40 HS/CRW_6036.CR2
+cr3/Canon/EOS R5/Canon EOS R5_CRAW_ISO_100_crop_dual.CR3
+cr3/Canon/EOS R6/Canon EOS R6_CRAW_ISO_100_crop_nodual.CR3
+cr3/Canon/EOS R6/Canon EOS R6_RAW_ISO_100_crop_nodual.CR3
+cr3/Canon/EOS R8/Canon_EOS_R8_BURST.CR3
+crw/Canon/IXY 220F/canon_ixy_220f.CRW
+crw/Canon/PowerShot A480/PowerShot A480.CRW
+crw/Canon/PowerShot G1/Canon PowerShot G1_ISO_50.CRW
+crw/Canon/PowerShot Pro70/PowerShot_Pro70.CRW
+dcr/Kodak/DCS760C/DCS760C.DCR
+dng/Apple/iPhone 15 Pro/Apple_iPhone15_pro_jpegxl_linear_no_opcodes.dng
+dng/Apple/iPhone 16 Pro Max/Apple_iPhone16_pro_max_ljpeg_by_procam.dng
+dng/Canon/EOS 5D Mark III/M24-1221_000202.dng
+dng/Canon/EOS 5D Mark III/compress.dng
+dng/Canon/EOS 5D Mark III/hdrmerge-bayer-fp16-w-pred-deflate.dng
+dng/Canon/EOS 5D Mark III/hdrmerge-bayer-fp24-uncompressed.dng
+dng/Canon/EOS 5D Mark III/hdrmerge-bayer-fp24-w-pred-deflate.dng
+dng/Canon/EOS 5D Mark III/hdrmerge-bayer-fp32-uncompressed.dng
+dng/Canon/EOS 5D Mark III/hdrmerge-bayer-fp32-w-pred-deflate.dng
+dng/DJI/Mini 3 Pro/DJI_Mini-3-Pro_small.dng
+dng/Google/Pixel 4 XL/Pixel_4_xl.dng
+dng/Hasselblad/L2D-20c/L2D-20c_4x3_16bit.dng
+dng/Leica/CL/Leica_CL_14bit_uncompressed_3x2.dng
+dng/Leica/M8/Leica_M8_8bit_uncompressed_3x2.dng
+dng/Parrot/Bebop 2/Parrot_Bebop 2_16bit_4x3.dng
+dng/Pentax/K-70/PENTAX K-70_RAW (pixel shift enabled)_ISO_100.DNG
+dng/Pentax/K-x/PENTAX K-x_RAW_ISO_2000.DNG
+dng/Ricoh/GR IV Monochrome/GR IV Monochrome.DNG
+dng/Samsung/S24/Samsung_Galaxy_S24_12_MB_T_16bit_jpegxl.dng
+dng/Samsung/S24/Samsung_Galaxy_S24_50_MB_14bit_jpegxl.dng
+dng/Sigma/SIGMA fp/SIGMA_FP_651_20240229_000001_2k_12bit.DNG
+dng/Sigma/SIGMA fp/SIGMA_FP_652_20240229_000001_2k_10bit.DNG
+dng/Sigma/SIGMA fp/SIGMA_FP_653_20240229_000001_2k_8bit.DNG
+dng/Xiaoyi/YDXJ 2/Xiaoyi_YDXJ2_16bit_4x3.dng
+erf/Epson/R-D1/R-D1_ISO_400_12bits.ERF
+fff/Hasselblad/H5D-40/Hasselblad H5D-40_ISO_100_JPEG.FFF
+gpr/GoPro/HERO6 Black/HERO6 Black_16bit_4x3.GPR
+iiq/Leaf/Credo 40/Credo 40_ISO_100_IIQ Sv2.IIQ
+iiq/Phase One/H 25/H 25_Raw0_ISO_50.IIQ
+iiq/Phase One/IQ140/IQ140_IIQ L_ISO_200_SensorPlus.IIQ
+iiq/Phase One/IQ140/IQ140_IIQ Sv2_ISO_200_SensorPlus.IIQ
+iiq/Phase One/IQ3 100MP Trichr/IQ3 100MP Trichr_L16_ISO_50.IIQ
+iiq/Phase One/P20/P20 Plus_IIQ S_ISO_50.IIQ
+kdc/Kodak/P712/KODAK P712 ZOOM DIGITAL CAMERA_ISO_64_JPEG.KDC
+mos/Leaf/AFi-II 12/Leaf_AFi-II 12_4x3_16bit.mos
+mos/Leaf/Aptus 22/Aptus 22_ISO_25_16bits.MOS
+mrw/Minolta/DiMAGE 5/DiMAGE 5_ISO_100_Uncompressed.MRW
+mrw/Minolta/DiMAGE G600/Minolta_DiMAGE_G600_1.MRW
+nef/Nikon/COOLSCAN IV ED/NEF_from_Nikon_Scan_4.0.3_at_600dpi.nef
+nef/Nikon/COOLSCAN V ED/Coolscan_V_ED_600px.nef
+nef/Nikon/D1H/D1H_ISO_200_12bits_Uncompressed.NEF
+nef/Nikon/D2H/NIKON D2H_ISO_200_12bits_Lossy (type 1).NEF
+nef/Nikon/D3/NIKON D3_ISO_200_14bits_Lossless.NEF
+nef/Nikon/D3/NIKON D3_ISO_200_14bits_Uncompressed.NEF
+nef/Nikon/D500/NIKON D500_Small_ISO_100_12bits_Lossless.NEF
+nrw/Nikon/COOLPIX P1000/COOLPIX P1000_ISO_100_12bits_Uncompressed.NRW
+nrw/Nikon/Coolpix P7700/COOLPIX P7700_ISO_80_12bits_Uncompressed.NRW
+nrw/Nikon/Z f/NIKON Z f_ISO_250_14bits_High Efficiency.NRW
+orf/OM/TG-7/TG-7_ISO_100_16bits.ORF
+orf/Olympus/C5060WZ/C5060WZ_ISO_80.ORF
+orf/Olympus/E-10/E-10_ISO_80.ORF
+ori/OM/PEN/OM_PEN_ISO200_80MP_firstframe.ORI
+ori/Olympus/E-M1MarkII/Olympus_EM1mk2__HIRES_25MP.ORI
+pef/Pentax/K-3 III/PENTAX K-3 Mark III_ISO_800_14bits_hdr_advanced.PEF
+pef/Pentax/K-3 III/PENTAX K-3 Mark III_ISO_800_14bits_pixelshift_with_motion_corr.PEF
+pef/Pentax/K-5 II s/PENTAX K-5 II s_RAW_ISO_200.PEF
+pef/Pentax/K10D/PENTAX K10D_RAW_ISO_100.PEF
+pef/Pentax/ist D/PENTAX ist D_RAW_ISO_200.PEF
+pef/Samsung/GX-1S/Samsung_GX-1S.PEF
+qtk/Apple/QuickTake 100/Apple_QuickTake_100_320x240.qtk
+raf/Fujifilm/FinePix S5000/FinePix S5000_ISO_200.RAF
+raf/Fujifilm/GFX 100 II/GFX100_II_16bits_lossless_4x3.RAF
+raf/Fujifilm/GFX 100 II/GFX100_II_16bits_lossy_4x3.RAF
+raf/Fujifilm/GFX 100S II/GFX100SII_16bit_uncompressed.RAF
+raf/Fujifilm/X-T30 III/FUJIFILM_XT30III_ISO_160_BURST_CROP_COMPRESSED.RAF
+raf/Fujifilm/X-T30 III/FUJIFILM_XT30III_ISO_160_BURST_CROP_LOSSLESS_COMPRESSED.RAF
+raf/Fujifilm/X100T/X100T_ISO_400_Bitdepth_14.RAF
+raf/Fujifilm/X30/X30_ISO_100.RAF
+raw/Leica/Digilux 3/DIGILUX 3_ISO_100.RAW
+raw/Panasonic/DMC-FZ50/DMC-FZ50_ISO_100_Panasonic RAW 3_3648x2052.RAW
+raw/Panasonic/DMC-FZ8/DMC-FZ8_ISO_100_Panasonic RAW 1_3072x2304.RAW
+rw2/Panasonic/DC-GH5M2/DC-GH5M2_colortarget.RW2
+rw2/Panasonic/DC-GH5S/P1022092.RW2
+rw2/Panasonic/DC-L10/Lumix DC-10_1x1.RW2
+rw2/Panasonic/DC-S1M2/DC-S1M2_3x2.RW2
+rw2/Panasonic/DMC-FZ28/DMC-FZ28_ISO_400_4fmt_3648x2056.RW2
+rwl/Leica/D-LUX 5/D-LUX 5_ISO_80_4fmt_1x1.RWL
+sr2/Sony/DSC-R1/DSC-R1_ISO_160_14bits_Uncompressed.SR2
+srf/Sony/DSC-F828/DSC-F828_ISO_64_14 14 14bits_Uncompressed.SRF
+srw/Samsung/EK-GN120/EK-GN120_ISO_100_Samsung SRW Compressed.srw
+srw/Samsung/EX1/EX1_ISO_80_Packed RAW.SRW
+srw/Samsung/NX mini/NX mini_ISO_1000_Samsung SRW Compressed 2.SRW
+srw/Samsung/NX500/NX500_ISO_100_12bits_normal_compression.SRW
+srw/Samsung/NX500/NX500_ISO_100_14bits_normal_compression.SRW
+sti/Sinar/Sinarback eVolution 75/Sinarback eVolution 75_4x3_16bit.sti
+tif/Canon/EOS-1D/Canon EOS-1D_ISO_200.TIF
+tif/Kodak/EOS DCS 3/EOS DCS 3.TIF
+tiff/Kodak/DCS520C/DCS520C.TIFF
+jpeg/testsuite/generated/quad-420-q100.jpg
+jpeg/testsuite/generated/quad-420-q30.jpg
+jpeg/testsuite/generated/quad-420-q75.jpg
+jpeg/testsuite/generated/quad-420-q95.jpg
+jpeg/testsuite/generated/quad-422-q100.jpg
+jpeg/testsuite/generated/quad-422-q30.jpg
+jpeg/testsuite/generated/quad-422-q75.jpg
+jpeg/testsuite/generated/quad-422-q95.jpg
+jpeg/testsuite/generated/quad-444-q100.jpg
+jpeg/testsuite/generated/quad-444-q30.jpg
+jpeg/testsuite/generated/quad-444-q75.jpg
+jpeg/testsuite/generated/quad-444-q95.jpg
+jpeg/testsuite/generated/quad-arithmetic.jpg
+jpeg/testsuite/generated/quad-baseline.jpg
+jpeg/testsuite/generated/quad-grayscale.jpg
+jpeg/testsuite/generated/quad-optimized-huffman.jpg
+jpeg/testsuite/generated/quad-progressive-420.jpg
+jpeg/testsuite/generated/quad-progressive-444.jpg
+jpeg/testsuite/generated/quad-progressive.jpg
+jpeg/testsuite/generated/quad-restart-444.jpg
+jpeg/testsuite/generated/quad-restart-blocks-420.jpg
+jpeg/testsuite/generated/quad-restart-rows.jpg
+jpeg/testsuite/generated/quad-rgb-colorspace.jpg
+jpeg/testsuite/ijg/testimg.jpg
+jpeg/testsuite/ijg/testimgp.jpg
+jpeg/testsuite/ijg/testorig.jpg
+jpeg/testsuite/ijg/testprog.jpg
+jpeg/testsuite/libjpeg-turbo/monkey12.jpg
+jpeg/testsuite/libjpeg-turbo/testimgari.jpg
+jpeg/testsuite/libjpeg-turbo/testimgint.jpg
+jpeg/testsuite/libjpeg-turbo/testorig.jpg
+jpeg/wikimedia-large/Triumph of St. Ignatius of Loyola, ceiling fresco by Andrea Pozzo.jpg
+tiff/libtiff-testsuite/generated/cramps-be-lzw.tif
+tiff/libtiff-testsuite/generated/cramps-bigtiff-deflate-pred2.tif
+tiff/libtiff-testsuite/generated/cramps-bigtiff-lzw-tile.tif
+tiff/libtiff-testsuite/generated/cramps-bigtiff-none.tif
+tiff/libtiff-testsuite/generated/cramps-deflate-pred2-strip.tif
+tiff/libtiff-testsuite/generated/cramps-deflate-pred2-tile.tif
+tiff/libtiff-testsuite/generated/cramps-deflate-strip.tif
+tiff/libtiff-testsuite/generated/cramps-le-deflate.tif
+tiff/libtiff-testsuite/generated/cramps-lzma-strip.tif
+tiff/libtiff-testsuite/generated/cramps-lzw-pred2-strip.tif
+tiff/libtiff-testsuite/generated/cramps-lzw-pred2-tile.tif
+tiff/libtiff-testsuite/generated/cramps-lzw-strip.tif
+tiff/libtiff-testsuite/generated/cramps-none-strip.tif
+tiff/libtiff-testsuite/generated/cramps-none-tile.tif
+tiff/libtiff-testsuite/generated/cramps-packbits-strip.tif
+tiff/libtiff-testsuite/generated/cramps-packbits-tile.tif
+tiff/libtiff-testsuite/generated/cramps-planar-separate-lzw.tif
+tiff/libtiff-testsuite/generated/cramps-rps1-lzw.tif
+tiff/libtiff-testsuite/generated/cramps-zstd-pred2.tif
+tiff/libtiff-testsuite/generated/cramps-zstd-strip.tif
+tiff/libtiff-testsuite/generated/depth16-deflate-pred2.tif
+tiff/libtiff-testsuite/generated/depth16-lzw-pred2-tile.tif
+tiff/libtiff-testsuite/generated/float-deflate-pred3.tif
+tiff/libtiff-testsuite/generated/jello-be-lzw.tif
+tiff/libtiff-testsuite/generated/jello-bigtiff-deflate-pred2.tif
+tiff/libtiff-testsuite/generated/jello-bigtiff-lzw-tile.tif
+tiff/libtiff-testsuite/generated/jello-bigtiff-none.tif
+tiff/libtiff-testsuite/generated/jello-deflate-pred2-strip.tif
+tiff/libtiff-testsuite/generated/jello-deflate-pred2-tile.tif
+tiff/libtiff-testsuite/generated/jello-deflate-strip.tif
+tiff/libtiff-testsuite/generated/jello-le-deflate.tif
+tiff/libtiff-testsuite/generated/jello-lzma-strip.tif
+tiff/libtiff-testsuite/generated/jello-lzw-pred2-strip.tif
+tiff/libtiff-testsuite/generated/jello-lzw-pred2-tile.tif
+tiff/libtiff-testsuite/generated/jello-lzw-strip.tif
+tiff/libtiff-testsuite/generated/jello-none-strip.tif
+tiff/libtiff-testsuite/generated/jello-none-tile.tif
+tiff/libtiff-testsuite/generated/jello-packbits-strip.tif
+tiff/libtiff-testsuite/generated/jello-packbits-tile.tif
+tiff/libtiff-testsuite/generated/jello-planar-separate-lzw.tif
+tiff/libtiff-testsuite/generated/jello-rps1-lzw.tif
+tiff/libtiff-testsuite/generated/jello-zstd-pred2.tif
+tiff/libtiff-testsuite/generated/jello-zstd-strip.tif
+tiff/libtiff-testsuite/generated/minisblack16-bigtiff.tif
+tiff/libtiff-testsuite/generated/multipage-3.tif
+tiff/libtiff-testsuite/generated/multipage-bigtiff.tif
+tiff/libtiff-testsuite/generated/oxford-be-lzw.tif
+tiff/libtiff-testsuite/generated/oxford-bigtiff-deflate-pred2.tif
+tiff/libtiff-testsuite/generated/oxford-bigtiff-lzw-tile.tif
+tiff/libtiff-testsuite/generated/oxford-bigtiff-none.tif
+tiff/libtiff-testsuite/generated/oxford-deflate-pred2-strip.tif
+tiff/libtiff-testsuite/generated/oxford-deflate-pred2-tile.tif
+tiff/libtiff-testsuite/generated/oxford-deflate-strip.tif
+tiff/libtiff-testsuite/generated/oxford-le-deflate.tif
+tiff/libtiff-testsuite/generated/oxford-lzma-strip.tif
+tiff/libtiff-testsuite/generated/oxford-lzw-pred2-strip.tif
+tiff/libtiff-testsuite/generated/oxford-lzw-pred2-tile.tif
+tiff/libtiff-testsuite/generated/oxford-lzw-strip.tif
+tiff/libtiff-testsuite/generated/oxford-none-strip.tif
+tiff/libtiff-testsuite/generated/oxford-none-tile.tif
+tiff/libtiff-testsuite/generated/oxford-packbits-strip.tif
+tiff/libtiff-testsuite/generated/oxford-packbits-tile.tif
+tiff/libtiff-testsuite/generated/oxford-planar-separate-lzw.tif
+tiff/libtiff-testsuite/generated/oxford-rps1-lzw.tif
+tiff/libtiff-testsuite/generated/oxford-zstd-pred2.tif
+tiff/libtiff-testsuite/generated/oxford-zstd-strip.tif
+tiff/libtiff-testsuite/generated/palette8-deflate.tif
+tiff/libtiff-testsuite/generated/palette8-tile.tif
+tiff/libtiff-testsuite/generated/quad-jpeg-strip.tif
+tiff/libtiff-testsuite/generated/quad-jpeg-tiled.tif
+tiff/libtiff-testsuite/generated/quad-lzw-be-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-bigtiff-deflate-pred2.tif
+tiff/libtiff-testsuite/generated/quad-lzw-bigtiff-lzw-tile.tif
+tiff/libtiff-testsuite/generated/quad-lzw-bigtiff-none.tif
+tiff/libtiff-testsuite/generated/quad-lzw-deflate-pred2-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-deflate-pred2-tile.tif
+tiff/libtiff-testsuite/generated/quad-lzw-deflate-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-le-deflate.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzma-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzw-pred2-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzw-pred2-tile.tif
+tiff/libtiff-testsuite/generated/quad-lzw-lzw-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-none-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-none-tile.tif
+tiff/libtiff-testsuite/generated/quad-lzw-packbits-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-packbits-tile.tif
+tiff/libtiff-testsuite/generated/quad-lzw-planar-separate-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-rps1-lzw.tif
+tiff/libtiff-testsuite/generated/quad-lzw-webp-strip.tif
+tiff/libtiff-testsuite/generated/quad-lzw-zstd-pred2.tif
+tiff/libtiff-testsuite/generated/quad-lzw-zstd-strip.tif
+tiff/libtiff-testsuite/pics-3.8.0/caspian.tif
+tiff/libtiff-testsuite/pics-3.8.0/cramps-tile.tif
+tiff/libtiff-testsuite/pics-3.8.0/cramps.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-02.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-04.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-06.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-10.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-12.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-14.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-24.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-minisblack-32.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-palette-02.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-palette-04.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-palette-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-palette-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-02.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-04.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-10.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-12.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-14.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-24.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-contig-32.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-02.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-04.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-10.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-12.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-14.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-24.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-rgb-planar-32.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-separated-contig-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-separated-contig-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-separated-planar-08.tif
+tiff/libtiff-testsuite/pics-3.8.0/depth/flower-separated-planar-16.tif
+tiff/libtiff-testsuite/pics-3.8.0/dscf0013.tif
+tiff/libtiff-testsuite/pics-3.8.0/fax2d.tif
+tiff/libtiff-testsuite/pics-3.8.0/g3test.tif
+tiff/libtiff-testsuite/pics-3.8.0/jello.tif
+tiff/libtiff-testsuite/pics-3.8.0/jim___ah.tif
+tiff/libtiff-testsuite/pics-3.8.0/jim___cg.tif
+tiff/libtiff-testsuite/pics-3.8.0/jim___dg.tif
+tiff/libtiff-testsuite/pics-3.8.0/jim___gg.tif
+tiff/libtiff-testsuite/pics-3.8.0/ladoga.tif
+tiff/libtiff-testsuite/pics-3.8.0/off_l16.tif
+tiff/libtiff-testsuite/pics-3.8.0/off_luv24.tif
+tiff/libtiff-testsuite/pics-3.8.0/off_luv32.tif
+tiff/libtiff-testsuite/pics-3.8.0/oxford.tif
+tiff/libtiff-testsuite/pics-3.8.0/pc260001.tif
+tiff/libtiff-testsuite/pics-3.8.0/quad-jpeg.tif
+tiff/libtiff-testsuite/pics-3.8.0/quad-lzw.tif
+tiff/libtiff-testsuite/pics-3.8.0/quad-tile.tif
+tiff/libtiff-testsuite/pics-3.8.0/smallliz.tif
+tiff/libtiff-testsuite/pics-3.8.0/strike.tif
+tiff/libtiff-testsuite/pics-3.8.0/text.tif
+tiff/libtiff-testsuite/pics-3.8.0/ycbcr-cat.tif
+tiff/libtiff-testsuite/pics-3.8.0/zackthecat.tif
+tiff/libtiff-testsuite/test-images-corpus/complex-big-endian.tif
+tiff/libtiff-testsuite/test-images-corpus/external-overview.tif
+tiff/libtiff-testsuite/test-images-corpus/orientation-alpha.tif
+tiff/libtiff-testsuite/test-images-corpus/packed-fax.tif
+tiff/libtiff-testsuite/test-images-corpus/pyramid-mask.tif
+tiff/libtiff-testsuite/test-images/32bpp-None-jpeg.tiff
+tiff/libtiff-testsuite/test-images/32bpp-None.tiff
+tiff/libtiff-testsuite/test-images/custom_dir_EXIF_GPS.tiff
+tiff/libtiff-testsuite/test-images/deflate-last-strip-extra-data.tiff
+tiff/libtiff-testsuite/test-images/logluv-3c-16b.tiff
+tiff/libtiff-testsuite/test-images/lzw-single-strip.tiff
+tiff/libtiff-testsuite/test-images/minisblack-1c-16b.tiff
+tiff/libtiff-testsuite/test-images/minisblack-1c-8b.tiff
+tiff/libtiff-testsuite/test-images/minisblack-2c-8b-alpha.tiff
+tiff/libtiff-testsuite/test-images/miniswhite-1c-1b.tiff
+tiff/libtiff-testsuite/test-images/ojpeg_chewey_subsamp21_multi_strip.tiff
+tiff/libtiff-testsuite/test-images/ojpeg_separate_planes_missing_sos.tiff
+tiff/libtiff-testsuite/test-images/ojpeg_single_strip_no_rowsperstrip.tiff
+tiff/libtiff-testsuite/test-images/ojpeg_zackthecat_subsamp22_single_strip.tiff
+tiff/libtiff-testsuite/test-images/palette-1c-1b.tiff
+tiff/libtiff-testsuite/test-images/palette-1c-4b.tiff
+tiff/libtiff-testsuite/test-images/palette-1c-8b.tiff
+tiff/libtiff-testsuite/test-images/quad-lzw-compat.tiff
+tiff/libtiff-testsuite/test-images/quad-tile.jpg.tiff
+tiff/libtiff-testsuite/test-images/rgb-3c-16b.tiff
+tiff/libtiff-testsuite/test-images/rgb-3c-8b.tiff
+tiff/libtiff-testsuite/test-images/test_float64_predictor2_be_lzw.tif
+tiff/libtiff-testsuite/test-images/test_float64_predictor2_le_lzw.tif
+tiff/libtiff-testsuite/test-images/test_ifd_loop_subifd.tif
+tiff/libtiff-testsuite/test-images/test_ifd_loop_to_first.tif
+tiff/libtiff-testsuite/test-images/test_ifd_loop_to_self.tif
+tiff/libtiff-testsuite/test-images/test_two_ifds.tif
+tiff/libtiff-testsuite/test-images/testfax3_bug54_1dnoEOL.tif
+tiff/libtiff-testsuite/test-images/testfax3_bug_513.tiff
+tiff/libtiff-testsuite/test-images/testfax4.tiff
+tiff/libtiff-testsuite/test-images/tiff_with_subifd_chain.tif
+tiff/libtiff-testsuite/test-images/webp_lossless_rgba_alpha_fully_opaque.tif

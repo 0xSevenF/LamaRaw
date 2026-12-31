@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Synthetic TIFF/BigTIFF corpus. No photographs or downloaded samples.
+namespace lamaraw_dev
+
+priv fn put_u16(mut b: std.bytes.Bytes, v: u16, le: bool) {
+    if le { b.push_u16_le(v) } else { b.push_u16_be(v) }
+}
+
+priv fn put_u32(mut b: std.bytes.Bytes, v: u32, le: bool) {
+    if le { b.push_u32_le(v) } else { b.push_u32_be(v) }
+}
+
+priv fn write_classic(
+    path: str,
+    pixels: [u8],
+    width: u32,
+    height: u32,
+    bps: u16,
+    spp: u16,
+    photometric: u16,
+    le: bool,
+    rows_per_strip: u32,
+) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let rps = if rows_per_strip == 0u32 { height } else { rows_per_strip }
+    let entries_n: u16 = 9u16
+    let ifd_off: u32 = 8u32
+    let ifd_size = 2u32 + 12u32 * entries_n.to_u32() + 4u32
+    let bits_off = ifd_off + ifd_size
+    let bits_bytes = if spp > 1u16 { spp.to_u32() * 2u32 } else { 0u32 }
+    let data_off = bits_off + bits_bytes + (if bits_bytes % 2u32 == 1u32 { 1u32 } else { 0u32 })
+    let b = std.bytes.Bytes.new()
+    if le {
+        b.push_byte(73u8); b.push_byte(73u8)
+    } else {
+        b.push_byte(77u8); b.push_byte(77u8)
+    }
+    put_u16(mut b, 42u16, le)
+    put_u32(mut b, ifd_off, le)
+    put_u16(mut b, entries_n, le)
+    // tags in order
+    let tags = [
+        (256u16, 4u16, 1u32, width),
+        (257u16, 4u16, 1u32, height),
+        (258u16, 3u16, if spp > 1u16 { spp.to_u32() } else { 1u32 }, if spp > 1u16 { bits_off } else { bps.to_u32() }),
+        (259u16, 3u16, 1u32, 1u32),
+        (262u16, 3u16, 1u32, photometric.to_u32()),
+        (273u16, 4u16, 1u32, data_off),
+        (277u16, 3u16, 1u32, spp.to_u32()),
+        (278u16, 4u16, 1u32, rps),
+        (279u16, 4u16, 1u32, pixels.len().to_u32()),
+    ]
+    for t in tags {
+        put_u16(mut b, t.0, le)
+        put_u16(mut b, t.1, le)
+        put_u32(mut b, t.2, le)
+        if t.1 == 3u16 && t.2 == 1u32 && !le {
+            put_u32(mut b, t.3 << 16u32, le)
+        } else {
+            put_u32(mut b, t.3, le)
+        }
+    }
+    put_u32(mut b, 0u32, le)
+    if spp > 1u16 {
+        let i: u16 = 0u16
+        while i < spp {
+            put_u16(mut b, bps, le)
+            i = i + 1u16
+        }
+        if bits_bytes % 2u32 == 1u32 {
+            b.push_byte(0u8)
+        }
+    }
+    b.push_bytes(pixels)
+    write_bytes(path, std.bytes.Bytes.into_vec(move b).view_of())?
+}
+
+priv fn gradient_u8(h: u64, w: u64, spp: u64) -> Vec<u8> {
+    let out = Vec.new<u8>()
+    let i: u64 = 0u64
+    while i < h * w * spp {
+        out.push(((i * 3u64) & 255u64).to_u8())
+        i = i + 1u64
+    }
+    out
+}
+
+priv fn gradient_u16(h: u64, w: u64, spp: u64, le: bool) -> Vec<u8> {
+    let b = std.bytes.Bytes.new()
+    let i: u64 = 0u64
+    while i < h * w * spp {
+        let v = ((i * 17u64) & 65535u64).to_u16()
+        if le { b.push_u16_le(v) } else { b.push_u16_be(v) }
+        i = i + 1u64
+    }
+    std.bytes.Bytes.into_vec(move b)
+}
+
+priv fn run_tool(bin: str, args: [str]) -> bool needs { std.sys.Process } {
+    run_ok(bin, args)
+}
+
+pub fn cmd_gen_tiff_corpus(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
+    let out = arg_value_or(args, "--out", temp_path("lamaraw-tiff-corpus"))
+    let img = join_path(out, "images")
+    let truth = join_path(out, "truth")
+    ensure_dir(img)?
+    ensure_dir(truth)?
+    let dumper_dir = temp_path("tiffexp")
+    let dumper = arg_value_or(args, "--dumper", join_path(dumper_dir, "dump_strips"))
+    if !std.sys.Fs.exists(dumper)? {
+        ensure_dir(dumper_dir)?
+        let src = join_path(repo_root(), "tools/tiff_truth.c")
+        if !run_tool("cc", ["-O2", "-o", dumper.clone(), src, "-ltiff"]) {
+            std.sys.Stdio.eprintln("failed to build tiff_truth")
+            return 1u8
+        }
+    }
+    let cases = Vec.new<(str, str)>()
+    write_classic(join_path(img, "u8_le.tif"), gradient_u8(48u64, 64u64, 1u64).view_of(), 64u32, 48u32, 8u16, 1u16, 1u16, true, 0u32)?
+    write_classic(join_path(img, "u8_be.tif"), gradient_u8(48u64, 64u64, 1u64).view_of(), 64u32, 48u32, 8u16, 1u16, 1u16, false, 0u32)?
+    write_classic(join_path(img, "u16_le.tif"), gradient_u16(40u64, 36u64, 1u64, true).view_of(), 36u32, 40u32, 16u16, 1u16, 1u16, true, 0u32)?
+    write_classic(join_path(img, "u16_be.tif"), gradient_u16(40u64, 36u64, 1u64, false).view_of(), 36u32, 40u32, 16u16, 1u16, 1u16, false, 0u32)?
+    write_classic(join_path(img, "rgb8.tif"), gradient_u8(32u64, 30u64, 3u64).view_of(), 30u32, 32u32, 8u16, 3u16, 2u16, true, 0u32)?
+    write_classic(join_path(img, "odd8.tif"), gradient_u8(33u64, 31u64, 1u64).view_of(), 31u32, 33u32, 8u16, 1u16, 1u16, true, 0u32)?
+    write_classic(join_path(img, "strips8.tif"), gradient_u8(48u64, 64u64, 1u64).view_of(), 64u32, 48u32, 8u16, 1u16, 1u16, true, 0u32)?
+    write_classic(join_path(img, "u8_le_b.tif"), gradient_u8(20u64, 18u64, 1u64).view_of(), 18u32, 20u32, 8u16, 1u16, 1u16, true, 0u32)?
+    write_classic(join_path(img, "u16_le_b.tif"), gradient_u16(16u64, 14u64, 1u64, true).view_of(), 14u32, 16u32, 16u16, 1u16, 1u16, true, 0u32)?
+    let names = ["u8_le", "u8_be", "u16_le", "u16_be", "rgb8", "odd8", "strips8", "u8_le_b", "u16_le_b"]
+    for n in names {
+        cases.push((n.clone(), join_path(img, "$n.tif")))
+    }
+    let bases = ["u8_le", "u16_le", "u16_be", "rgb8", "odd8"]
+    let codecs = [("lzw", "-c", "lzw"), ("zip", "-c", "zip"), ("pb", "-c", "packbits"), ("lzw_pred", "-c", "lzw:2"), ("zip_pred", "-c", "zip:2")]
+    for bname in bases {
+        for c in codecs {
+            let dst_name = "${bname}_${c.0}"
+            let dst = join_path(img, "$dst_name.tif")
+            let src = join_path(img, "$bname.tif")
+            let ok = if bname.ends_with("be") {
+                run_tool("tiffcp", ["-B", c.1.clone(), c.2.clone(), src.clone(), dst.clone()])
+            } else {
+                run_tool("tiffcp", [c.1.clone(), c.2.clone(), src.clone(), dst.clone()])
+            }
+            if ok {
+                cases.push((dst_name, dst))
+            }
+        }
+    }
+    if run_tool("tiffcp", ["-8", "-c", "lzw:2", join_path(img, "u8_le.tif"), join_path(img, "bigtiff_lzw.tif")]) {
+        cases.push(("bigtiff_lzw", join_path(img, "bigtiff_lzw.tif")))
+    }
+    if arg_flag(args, "--large") {
+        write_classic(join_path(img, "large_u8.tif"), gradient_u8(10000u64, 10000u64, 1u64).view_of(), 10000u32, 10000u32, 8u16, 1u16, 1u16, true, 64u32)?
+        cases.push(("large_u8", join_path(img, "large_u8.tif")))
+    }
+    let manifest = "name\tpath\ttruth\tsha256\tbytes\n"
+    let ok_n: u64 = 0u64
+    for c in cases {
+        let truth_path = join_path(truth, "${c.0}.bin")
+        if run_tool(dumper, [c.1.clone(), truth_path.clone()]) {
+            let bytes = std.sys.Fs.read(truth_path)?
+            manifest.push("${c.0}\t${c.1}\t$truth_path\t-\t${bytes.len()}
+")
+            ok_n = ok_n + 1u64
+        } else {
+            std.sys.Stdio.eprintln("SKIP ${c.0}: libtiff dump failed")
+        }
+    }
+    write_text(join_path(out, "manifest.tsv"), manifest)?
+    std.sys.Stdio.write_out("wrote $ok_n cases to $out
+")?
+    if ok_n >= 20u64 { 0u8 } else { 1u8 }
+}

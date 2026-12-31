@@ -1,0 +1,199 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw.api
+
+priv fn synth_dir() -> str needs { std.sys.Env } {
+    match std.sys.Env.var("LAMARAW_SYNTH") {
+        .Some(p) => p,
+        .None => "tests/synthetic/out",
+    }
+}
+
+priv fn join(dir: str, name: str) -> str {
+    if dir.ends_with("/") || dir.ends_with("\\") {
+        "$dir$name"
+    } else {
+        "$dir/$name"
+    }
+}
+
+priv fn load_ctx() -> Context needs { std.sys.Fs } fails { lamaraw.DecodeError } {
+    let ctx = Context.open_default()
+    ctx.load_baked_file("cameras/cameras.rbcd")?
+    ctx
+}
+
+test "probe identifies a synthetic DNG without decoding" {
+    provide { std.sys.Host } {
+        let path = join(synth_dir(), "uncomp16.dng")
+        let p = probe_path(path)?
+        assert p.identifiable
+        assert p.decodable
+        assert p.format == lamaraw.Format.Dng
+    }
+}
+
+test "metadata reports make, model, dims, CFA and levels" {
+    provide { std.sys.Host } {
+        let ctx = load_ctx()?
+        let path = join(synth_dir(), "uncomp16.dng")
+        let meta = metadata_path(ctx, path)?
+        assert meta.make == "LamaRaw"
+        assert meta.model == "SynthCam"
+        assert meta.width == 8u32
+        assert meta.height == 4u32
+        assert meta.cpp == 1u32
+        assert meta.bits == 16u32
+        assert meta.white == 65535u32
+        assert meta.cfa_rows == 2u32
+        assert meta.cfa_cols == 2u32
+        assert meta.cfa.len() == 4u64
+        assert meta.orientation == 1u32
+    }
+}
+
+test "decode into a caller buffer matches decode_bytes" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let ctx = load_ctx()?
+        let path = join(synth_dir(), "uncomp16.dng")
+        let bytes = std.sys.Fs.read(path)?
+        let file = open_bytes(ctx, bytes.view_of())?
+        let img = lamaraw.decode_bytes(bytes.view_of())?
+        let out = Vec.filled<u16>(img.data.len(), 0u16)
+        let area = Region { x: 0u32, y: 0u32, width: 0u32, height: 0u32 }
+        let meta = decode_into(ctx, file, area, mut out)?
+        assert meta.width == 8u32
+        let i: u64 = 0u64
+        while i < img.data.len() {
+            assert out[i] == img.data[i]
+            i = i + 1u64
+        }
+    }
+}
+
+test "region decode copies a 4x2 window" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let ctx = load_ctx()?
+        let path = join(synth_dir(), "uncomp16.dng")
+        let file = open_path(ctx, path)?
+        let img = decode_file(ctx, file)?
+        let out = Vec.filled<u16>(8u64, 0u16)
+        let area = Region { x: 2u32, y: 1u32, width: 4u32, height: 2u32 }
+        decode_into(ctx, file, area, mut out)?
+        let y: u32 = 0u32
+        while y < 2u32 {
+            let x: u32 = 0u32
+            while x < 4u32 {
+                let src = (1u32 + y) * 8u32 + (2u32 + x)
+                let dst = y * 4u32 + x
+                assert out[dst.to_u64()] == img.data[src.to_u64()]
+                x = x + 1u32
+            }
+            y = y + 1u32
+        }
+    }
+}
+
+test "safe-mode rejects oversized dimensions" {
+    provide { std.sys.Host } {
+        let opts = Options.defaults()
+        opts.max_width = 4u32
+        let ctx = Context.open(opts)
+        let path = join(synth_dir(), "uncomp16.dng")
+        let bytes = std.sys.Fs.read(path)?
+        let result = try metadata_bytes(ctx, bytes.view_of())
+        match result {
+            .Ok(_) => { assert false },
+            .Err(e) => { assert e.code() == 5i32 },
+        }
+    }
+}
+
+test "camera info reports the baked table" {
+    provide { std.sys.Host } {
+        let ctx = load_ctx()?
+        let info = ctx.camera_info()
+        assert info.camera_count > 1000u32
+        assert info.format_version == 1u32
+        assert !info.overlay_loaded
+        assert info.sha256_hex.len() == 64u64
+    }
+}
+
+test "corrupt camera overlay is rejected" {
+    provide { std.sys.Host } {
+        let ctx = Context.open_default()
+        let junk: Vec<u8> = [0x52u8, 0x42u8, 0x43u8, 0x44u8, 0x02u8, 0x00u8, 0x00u8, 0x00u8]
+        let result = try ctx.load_overlay(move junk)
+        match result {
+            .Ok(_) => { assert false },
+            .Err(e) => { assert e.code() == 7i32 },
+        }
+    }
+}
+
+test "strided decode leaves pitch padding untouched" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let ctx = load_ctx()?
+        let path = join(synth_dir(), "uncomp16.dng")
+        let file = open_path(ctx, path)?
+        let img = decode_file(ctx, file)?
+        let stride: u32 = 12u32
+        let out = Vec.filled<u16>(stride.to_u64() * 4u64, 0xFFFFu16)
+        let area = Region { x: 0u32, y: 0u32, width: 0u32, height: 0u32 }
+        decode_into_strided(ctx, file, area, stride, mut out)?
+        let y: u32 = 0u32
+        while y < 4u32 {
+            let x: u32 = 0u32
+            while x < 8u32 {
+                assert out[y.to_u64() * 12u64 + x.to_u64()] == img.data[y.to_u64() * 8u64 + x.to_u64()]
+                x = x + 1u32
+            }
+            assert out[y.to_u64() * 12u64 + 8u64] == 0xFFFFu16
+            y = y + 1u32
+        }
+    }
+}
+
+test "extracts an embedded JPEG preview by JPEGInterchangeFormat" {
+    provide { std.sys.Host } {
+        // Minimal little-endian TIFF: one IFD with JPEGInterchangeFormat 513/514.
+        let b = std.bytes.Bytes.new()
+        b.push_byte(0x49u8)
+        b.push_byte(0x49u8)
+        b.push_u16_le(42u16)
+        b.push_u32_le(8u32)
+        b.push_u16_le(2u16)
+        // tag 513 LONG count 1 value 38
+        b.push_u16_le(513u16)
+        b.push_u16_le(4u16)
+        b.push_u32_le(1u32)
+        b.push_u32_le(38u32)
+        // tag 514 LONG count 1 value 4
+        b.push_u16_le(514u16)
+        b.push_u16_le(4u16)
+        b.push_u32_le(1u32)
+        b.push_u32_le(4u32)
+        b.push_u32_le(0u32)
+        b.push_byte(0xFFu8)
+        b.push_byte(0xD8u8)
+        b.push_byte(0xFFu8)
+        b.push_byte(0xD9u8)
+        let bytes = std.bytes.Bytes.into_vec(move b)
+        let list = lamaraw.preview.list(bytes.view_of())?
+        assert list.len() == 1u64
+        assert list[0u64].jpeg
+        assert list[0u64].length == 4u64
+        let out = Vec.filled<u8>(4u64, 0u8)
+        let n = lamaraw.preview.extract_into(bytes.view_of(), 0u32, mut out)?
+        assert n == 4u64
+        assert out[0u64] == 0xFFu8
+        assert out[1u64] == 0xD8u8
+    }
+}
+
+test "probe of truncated bytes is not identifiable as DNG" {
+    let tiny: Vec<u8> = [0x00u8, 0x01u8]
+    let p = probe_bytes(tiny.view_of())
+    assert !p.decodable
+}

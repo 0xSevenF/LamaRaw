@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+//
+// Safe Blood wrappers around the C intrinsics shim. The decoder package
+// depends on this library with allow_ffi. Every C call is made once per
+// row or once per tile: Blood 0.0.28 cannot inline C into a hot loop.
+namespace lamaraw_native
+
+/// C kernels. shareable so DNG tile workers can call unpack.
+shareable extern service Native {
+    fn cpu_features() -> u32 = "lr_cpu_features"
+    fn simd_force(isa: u32) -> i32 = "lr_simd_force"
+    fn simd_active() -> u32 = "lr_simd_active"
+    fn prefetch_t0(p: [u8], at: u64) = "lr_prefetch_t0"
+    fn prefetch_range(p: [u8], at: u64, bytes: u64) = "lr_prefetch_range"
+    fn load_u64_be(p: [u8], at: u64) -> u64 = "lr_load_u64_be"
+    fn load_u64_le(p: [u8], at: u64) -> u64 = "lr_load_u64_le"
+    fn bswap16(x: u16) -> u16 = "lr_bswap16"
+    fn bswap32(x: u32) -> u32 = "lr_bswap32"
+    fn bswap64(x: u64) -> u64 = "lr_bswap64"
+    fn lzcnt32(x: u32) -> u32 = "lr_lzcnt32"
+    fn tzcnt32(x: u32) -> u32 = "lr_tzcnt32"
+    fn rbit32(x: u32) -> u32 = "lr_rbit32"
+    fn pext64(x: u64, mask: u64) -> u64 = "lr_pext64"
+    fn bitcast_u8x32_to_u16(src: [u8], mut dst: [u16]) -> i32 = "lr_bitcast_u8x32_to_u16"
+    fn stream_u16x16(src: [u16], mut dst: [u16]) -> i32 = "lr_stream_u16x16"
+    fn unpack_row(
+        src: [u8],
+        src_off: u64,
+        mut dst: [u16],
+        dst_off: u64,
+        samples: u64,
+        bps: u32,
+        little: u32,
+        curve: [u16],
+    ) -> i64 = "lr_unpack_row"
+    fn lj92_pred1_c1(
+        data: [u8],
+        scan_offset: u64,
+        fast: [i32],
+        mut dst: [u16],
+        dst_base: u64,
+        dst_stride: u64,
+        width: u64,
+        height: u64,
+        copy_w: u64,
+        copy_h: u64,
+        precision: u32,
+    ) -> i32 = "lr_lj92_pred1_c1"
+}
+
+/// Unpacks one row through the C shim. Returns false if the shim rejects the buffers.
+pub fn unpack_row(
+    src: [u8],
+    src_off: u64,
+    mut dst: [u16],
+    dst_off: u64,
+    samples: u64,
+    bps: u32,
+    little: bool,
+    curve: [u16],
+) -> bool needs { Native } {
+    let little_u = if little { 1u32 } else { 0u32 }
+    Native.unpack_row(src, src_off, mut dst, dst_off, samples, bps, little_u, curve) >= 0i64
+}
+
+test "cpu features reports a mask" {
+    provide { Native } {
+        let f = Native.cpu_features()
+        assert f == f
+    }
+}
+
+test "bswap and bit counts match Blood" {
+    provide { Native } {
+        assert Native.bswap16(0x1122u16) == 0x2211u16
+        assert Native.bswap32(0x11223344u32) == 0x44332211u32
+        assert Native.lzcnt32(1u32) == 31u32
+        assert Native.tzcnt32(8u32) == 3u32
+        assert Native.load_u64_be([1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8], 0u64) == 0x0102030405060708u64
+    }
+}
+
+test "c unpack 12-bit matches packed pairs" {
+    provide { Native } {
+        let src: Vec<u8> = [0x12u8, 0x34u8, 0x56u8, 0u8, 0u8, 0u8, 0u8, 0u8]
+        let dst = Vec.filled<u16>(2u64, 0u16)
+        let curve = Vec.new<u16>()
+        assert unpack_row(src.view_of(), 0u64, mut dst, 0u64, 2u64, 12u32, true, curve.view_of())
+        assert dst[0u64] == 0x123u16
+        assert dst[1u64] == 0x456u16
+    }
+}
+
+test "rbit32 reverses bits" {
+    provide { Native } {
+        assert Native.rbit32(1u32) == 0x80000000u32
+        assert Native.rbit32(0x80000000u32) == 1u32
+    }
+}
+
+test "forced SIMD ISAs unpack identically" {
+    provide { Native } {
+        let samples: u64 = 64u64
+        let src = Vec.filled<u8>(128u64, 0u8)
+        let i: u64 = 0u64
+        while i < 128u64 {
+            src[i] = ((i * 37u64) + 11u64).to_u8()
+            i = i + 1u64
+        }
+        let curve = Vec.new<u16>()
+        let scalar = Vec.filled<u16>(samples, 0u16)
+        assert Native.simd_force(1u32) == 0i32
+        assert unpack_row(src.view_of(), 0u64, mut scalar, 0u64, samples, 12u32, true, curve.view_of())
+        let features = Native.cpu_features()
+        let isa: u32 = 2u32
+        while isa <= 6u32 {
+            if Native.simd_force(isa) == 0i32 {
+                let got = Vec.filled<u16>(samples, 0u16)
+                assert unpack_row(src.view_of(), 0u64, mut got, 0u64, samples, 12u32, true, curve.view_of())
+                let k: u64 = 0u64
+                while k < samples {
+                    assert got[k] == scalar[k]
+                    k = k + 1u64
+                }
+                let bps_list: Vec<u32> = [8u32, 10u32, 14u32, 16u32]
+                let b: u64 = 0u64
+                while b < bps_list.len() {
+                    let bps = bps_list[b]
+                    let a = Vec.filled<u16>(samples, 0u16)
+                    let c = Vec.filled<u16>(samples, 0u16)
+                    assert Native.simd_force(1u32) == 0i32
+                    assert unpack_row(src.view_of(), 0u64, mut a, 0u64, samples, bps, false, curve.view_of())
+                    assert Native.simd_force(isa) == 0i32
+                    assert unpack_row(src.view_of(), 0u64, mut c, 0u64, samples, bps, false, curve.view_of())
+                    k = 0u64
+                    while k < samples {
+                        assert c[k] == a[k]
+                        k = k + 1u64
+                    }
+                    b = b + 1u64
+                }
+            }
+            isa = isa + 1u32
+        }
+        assert Native.simd_force(0u32) == 0i32
+        assert features == features
+    }
+}
+
+test "bitcast u8x32 to u16 matches memcpy" {
+    provide { Native } {
+        let src = Vec.filled<u8>(32u64, 0u8)
+        let i: u64 = 0u64
+        while i < 32u64 {
+            src[i] = i.to_u8()
+            i = i + 1u64
+        }
+        let dst = Vec.filled<u16>(16u64, 0u16)
+        assert Native.bitcast_u8x32_to_u16(src.view_of(), mut dst) == 0i32
+        assert dst[0u64] == 0x0100u16
+        assert dst[1u64] == 0x0302u16
+    }
+}

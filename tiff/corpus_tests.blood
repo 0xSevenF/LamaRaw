@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw_tiff
+
+priv fn corpus_root() -> str needs { std.sys.Env } {
+    let env = std.sys.Env.var("LAMARAW_TIFF_CORPUS")
+    match env {
+        .Some(p) => p,
+        .None => "lamaraw-tiff-corpus",
+    }
+}
+
+priv fn bytes_eq(a: [u8], b: [u8]) -> bool {
+    if a.len() != b.len() { return false }
+    let i: u64 = 0u64
+    while i < a.len() {
+        if a[i] != b[i] { return false }
+        i = i + 1u64
+    }
+    true
+}
+
+test "decoded strips match libtiff corpus" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let root = corpus_root()
+        let manifest = "$root/manifest.tsv"
+        if !std.sys.Fs.exists(manifest)? {
+            std.test.fail_msg("missing corpus; run lamaraw-dev gen-tiff-corpus")
+        }
+        let text = std.sys.Fs.read_text(manifest)?
+        let lines = text.lines()
+        let i: u64 = 0u64
+        let checked: u64 = 0u64
+        while i < lines.len() {
+            let line = lines[i]
+            i = i + 1u64
+            if line.is_empty() || line.starts_with("name") { continue }
+            let cols = line.split("\t")
+            if cols.len() < 3u64 { continue }
+            let path = cols[1u64]
+            let truth_path = cols[2u64]
+            let img = lamaraw_tiff.decode_file(path)?
+            let truth = std.sys.Fs.read(truth_path)?
+            if !bytes_eq(img.data.view_of(), truth.view_of()) {
+                std.test.fail_msg("mismatch $path")
+            }
+            checked = checked + 1u64
+        }
+        assert checked >= 20u64
+    }
+}

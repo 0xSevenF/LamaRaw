@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Thread-safety tests: synthetic DNGs only (no camera samples).
+namespace lamaraw
+
+priv fn decode_ok(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    decode_bytes(bytes)?
+}
+
+priv fn expect_err(bytes: [u8]) -> bool needs { std.tasks.Tasks, lamaraw.alloc.Mem } {
+    let r = try decode_bytes(bytes)
+    match move r {
+        .Ok(_) => false,
+        .Err(_) => true,
+    }
+}
+
+priv fn check_gradient(img: RawImage, w: u32, h: u32, cpp: u32) {
+    assert img.width == w
+    assert img.height == h
+    assert img.cpp == cpp
+    let ww = w.to_u64() * cpp.to_u64()
+    assert img.data.len() == ww * h.to_u64()
+    let y: u64 = 0u64
+    while y < h.to_u64() {
+        let x: u64 = 0u64
+        while x < ww {
+            assert img.data[y * ww + x] == sample_at(x, y, ww)
+            x = x + 1u64
+        }
+        y = y + 1u64
+    }
+}
+
+test "par_for_chunks_mut passes a 0-based chunk index" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let n: u64 = 100u64
+        let chunk: u64 = 30u64
+        let out = Vec.filled<u64>(n, 0u64)
+        std.tasks.par_for_chunks_mut(mut out[0u64..n], chunk) { idx, mut band =>
+            if band.len() > 0u64 {
+                band[0u64] = idx
+            }
+        }
+        assert out[0u64] == 0u64
+        assert out[30u64] == 1u64
+        assert out[60u64] == 2u64
+        assert out[90u64] == 3u64
+    }
+}
+
+test "synthetic strip DNG is bit-exact across odd sizes and many strips" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let a = synth_strips(1u32, 1u32, 1u32, 1u32)
+        check_gradient(decode_ok(a.view_of())?, 1u32, 1u32, 1u32)
+        let b = synth_strips(7u32, 5u32, 3u32, 1u32)
+        check_gradient(decode_ok(b.view_of())?, 7u32, 5u32, 1u32)
+        let c = synth_strips(16u32, 16u32, 16u32, 1u32)
+        check_gradient(decode_ok(c.view_of())?, 16u32, 16u32, 1u32)
+        let d = synth_strips(3u32, 64u32, 7u32, 1u32)
+        check_gradient(decode_ok(d.view_of())?, 3u32, 64u32, 1u32)
+        let e = synth_strips(8u32, 8u32, 3u32, 3u32)
+        check_gradient(decode_ok(e.view_of())?, 8u32, 8u32, 3u32)
+        // Image smaller than a typical worker chunk, and more strips than CPUs.
+        let f = synth_strips(4u32, 2u32, 2u32, 1u32)
+        check_gradient(decode_ok(f.view_of())?, 4u32, 2u32, 1u32)
+    }
+}
+
+test "synthetic tiled DNG is bit-exact including partial edge tiles" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let a = synth_tiled(16u32, 16u32, 8u32, 8u32)
+        check_gradient(decode_ok(a.view_of())?, 16u32, 16u32, 1u32)
+        let b = synth_tiled(10u32, 7u32, 4u32, 4u32)
+        check_gradient(decode_ok(b.view_of())?, 10u32, 7u32, 1u32)
+        let c = synth_tiled(5u32, 5u32, 8u32, 8u32)
+        check_gradient(decode_ok(c.view_of())?, 5u32, 5u32, 1u32)
+        let d = synth_tiled(1u32, 1u32, 1u32, 1u32)
+        check_gradient(decode_ok(d.view_of())?, 1u32, 1u32, 1u32)
+    }
+}
+
+test "synthetic LJ92 strip DNG is bit-exact" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let a = synth_ljpeg_strips(8u32, 8u32, 1u32)
+        let img = decode_ok(a.view_of())?
+        assert img.data.len() == 64u64
+        let i: u64 = 0u64
+        while i < 64u64 {
+            assert img.data[i] == 32768u16
+            i = i + 1u64
+        }
+        let b = synth_ljpeg_strips(8u32, 8u32, 4u32)
+        let img2 = decode_ok(b.view_of())?
+        i = 0u64
+        while i < 64u64 {
+            assert img2.data[i] == 32768u16
+            i = i + 1u64
+        }
+        let c = synth_ljpeg_strips(1u32, 1u32, 1u32)
+        let img3 = decode_ok(c.view_of())?
+        assert img3.data[0u64] == 32768u16
+    }
+}
+
+test "decode_bytes is safe to call concurrently from many tasks" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let file = synth_strips(32u32, 24u32, 6u32, 1u32)
+        let baseline = decode_ok(file.view_of())?
+        let want = fnv1a_u16(baseline.data.view_of())
+        let idxs = Vec.filled<u64>(16u64, 0u64)
+        let i: u64 = 0u64
+        while i < 16u64 {
+            idxs[i] = i
+            i = i + 1u64
+        }
+        let hashes = std.tasks.par_map(idxs.view_of()) { _ =>
+            let r = try { decode_bytes(file.view_of())? } catch {
+                DecodeError.Unsupported { .. } | DecodeError.Corrupt { .. } | DecodeError.Io { .. } | DecodeError.Limit { .. } | DecodeError.Invalid { .. } | DecodeError.CameraDb { .. } => {
+                    RawImage {
+                        make: "",
+                        model: "",
+                        width: 0u32,
+                        height: 0u32,
+                        cpp: 0u32,
+                        bps: 0u32,
+                        black: [],
+                        white: 0u32,
+                        cfa: .None,
+                        data: [],
+                    }
+                },
+            }
+            fnv1a_u16(r.data.view_of())
+        }
+        i = 0u64
+        while i < hashes.len() {
+            assert hashes[i] == want
+            i = i + 1u64
+        }
+    }
+}
+
+test "error injection never returns a partial image" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let raw = synth_strips(8u32, 8u32, 2u32, 1u32)
+        let patched = raw.clone()
+        let count = (patched[8u64].to_u16() | (patched[9u64].to_u16() << 8u16)).to_u64()
+        let e: u64 = 0u64
+        while e < count {
+            let p = 10u64 + e * 12u64
+            let tag = patched[p].to_u16() | (patched[p + 1u64].to_u16() << 8u16)
+            if tag == 277u16 {
+                patched[p + 8u64] = 0u8
+                patched[p + 9u64] = 0u8
+            }
+            e = e + 1u64
+        }
+        assert expect_err(patched.view_of())
+
+        let good = synth_strips(8u32, 8u32, 4u32, 1u32)
+        let trunc = good.slice(0u64, good.len() - 6u64)
+        assert expect_err(trunc.view_of())
+
+        let bad = good.clone()
+        let count2 = (bad[8u64].to_u16() | (bad[9u64].to_u16() << 8u16)).to_u64()
+        e = 0u64
+        while e < count2 {
+            let p = 10u64 + e * 12u64
+            let tag = bad[p].to_u16() | (bad[p + 1u64].to_u16() << 8u16)
+            if tag == 273u16 {
+                let table = (bad[p + 8u64].to_u32()
+                    | (bad[p + 9u64].to_u32() << 8u32)
+                    | (bad[p + 10u64].to_u32() << 16u32)
+                    | (bad[p + 11u64].to_u32() << 24u32)).to_u64()
+                bad[table] = 0xFFu8
+                bad[table + 1u64] = 0xFFu8
+                bad[table + 2u64] = 0xFFu8
+                bad[table + 3u64] = 0x7Fu8
+            }
+            e = e + 1u64
+        }
+        assert expect_err(bad.view_of())
+
+        let junk = synth_ljpeg_strips(8u32, 8u32, 2u32)
+        let cut = junk.slice(0u64, 24u64)
+        assert expect_err(cut.view_of())
+
+        let empty: Vec<u8> = []
+        assert expect_err(empty.view_of())
+    }
+}
+
+test "identical hashes for the current pool width" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        let file = synth_tiled(10u32, 7u32, 4u32, 4u32)
+        let a = decode_ok(file.view_of())?
+        let b = decode_ok(file.view_of())?
+        assert fnv1a_u16(a.data.view_of()) == fnv1a_u16(b.data.view_of())
+        check_gradient(a, 10u32, 7u32, 1u32)
+        let _w = std.tasks.Tasks.width()
+    }
+}

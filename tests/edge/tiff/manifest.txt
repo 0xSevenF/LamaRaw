@@ -1,0 +1,6 @@
+empty.bin error
+bigtiff_offset_max.bin error
+bigtiff_bad_offsize.bin error
+huge_dims.bin error
+ifd_past_eof.bin error
+valid_2x2_ok.bin ok

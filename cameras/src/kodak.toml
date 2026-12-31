@@ -1,0 +1,1037 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Kodak"
+
+[[camera]]
+model = "12MP"
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [2, 0, 4038, 3017]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 12241200, origin = "libraw" },
+  { name = "headerless_file_size", value = 12272756, origin = "libraw" },
+  { name = "headerless_file_size", value = 18000000, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-12241200"
+raw_width = 4040
+raw_height = 3030
+cfa = "GBRG"
+cfa_origin = "libraw"
+crop = [2, 0, 4038, 3017]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-12272756"
+raw_width = 4040
+raw_height = 3030
+cfa = "GBRG"
+cfa_origin = "libraw"
+crop = [2, 0, 4038, 3017]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-18000000"
+raw_width = 4000
+raw_height = 3000
+cfa = "RRRR"
+cfa_origin = "libraw"
+crop = [0, 0, 4000, 3000]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "C330"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak C330", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [1, 33, 2336, 1744]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 4159302, origin = "libraw" },
+  { name = "headerless_file_size", value = 4162462, origin = "libraw" },
+  { name = "headerless_file_size", value = 2247168, origin = "libraw" },
+  { name = "headerless_file_size", value = 3370752, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-4159302"
+raw_width = 2338
+raw_height = 1779
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [1, 33, 2336, 1744]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-4162462"
+raw_width = 2338
+raw_height = 1779
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [1, 33, 2336, 1744]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-2247168"
+raw_width = 1232
+raw_height = 912
+cfa = "RRRR"
+cfa_origin = "libraw"
+crop = [0, 0, 1216, 912]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-3370752"
+raw_width = 1232
+raw_height = 912
+cfa = "RRRR"
+cfa_origin = "libraw"
+crop = [0, 0, 1216, 912]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "C603"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak C603", origin = "libraw" },
+]
+black = 0
+black_origin = "rawmakase"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [0, 0, 2864, 2152]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 6163328, origin = "libraw" },
+  { name = "headerless_file_size", value = 6166488, origin = "libraw" },
+  { name = "headerless_file_size", value = 460800, origin = "libraw" },
+  { name = "headerless_file_size", value = 9116448, origin = "libraw" },
+  { name = "headerless_file_size", value = 6163328, origin = "rawmakase" },
+  { name = "headerless_file_size", value = 6166488, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-6163328"
+raw_width = 2864
+raw_height = 2152
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2864, 2152]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-6166488"
+raw_width = 2864
+raw_height = 2152
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 0, 2864, 2152]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-460800"
+raw_width = 640
+raw_height = 480
+cfa = "RRRR"
+cfa_origin = "libraw"
+crop = [0, 0, 640, 480]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-9116448"
+raw_width = 2848
+raw_height = 2134
+cfa = "RRRR"
+cfa_origin = "libraw"
+crop = [0, 0, 2848, 2134]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-6163328"
+raw_width = 2864
+raw_height = 2152
+bits = 8
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "headerless-6166488"
+raw_width = 2864
+raw_height = 2152
+bits = 8
+origin = "rawmakase"
+
+[[camera]]
+model = "DC120"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DC120", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC20"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DC20", origin = "libraw" },
+]
+cfa = "GGRB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [1, 1, 501, 242]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 62464, origin = "libraw" },
+  { name = "headerless_file_size", value = 124928, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-62464"
+raw_width = 256
+raw_height = 244
+cfa = "GGRB"
+cfa_origin = "libraw"
+crop = [1, 1, 249, 242]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-124928"
+raw_width = 512
+raw_height = 244
+cfa = "GGRB"
+cfa_origin = "libraw"
+crop = [1, 1, 501, 242]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "DC25"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DC25", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC40"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DC40", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DC50", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS Pro 14"
+supported = false
+supported_origin = "libraw"
+matrix = [7791, 3128, -776, -8588, 16458, 2039, -2455, 4006, 6198]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS Pro 14", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS Pro 14n"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Camerz ZDS 14", origin = "libraw" },
+  { name = "Kodak DCS Pro 14n", origin = "libraw" },
+]
+white = 3700
+white_origin = "rawmakase"
+matrix = [7791, 3128, -776, -8588, 16458, 2039, -2455, 4006, 6198]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3700
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DCS Pro 14nx"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS Pro 14nx", origin = "libraw" },
+]
+white = 3700
+white_origin = "rawmakase"
+matrix = [5494, 2393, -232, -6427, 13850, 2846, -1876, 3997, 5445]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS Pro 14nx", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3700
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DCS Pro SLR"
+supported = false
+supported_origin = "libraw"
+matrix = [5494, 2393, -232, -6427, 13850, 2846, -1876, 3997, 5445]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS Pro SLR", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS Pro SLR/c"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS Pro SLR/c", origin = "libraw" },
+]
+white = 3700
+white_origin = "rawmakase"
+matrix = [5494, 2393, -232, -6427, 13850, 2846, -1876, 3997, 5445]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3700
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DCS Pro SLR/n"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS Pro SLR/n", origin = "libraw" },
+]
+matrix = [5494, 2393, -232, -6427, 13850, 2846, -1876, 3997, 5445]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS200", origin = "libraw" },
+]
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 52, 1536, 1024]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 1652736, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-1652736"
+raw_width = 1536
+raw_height = 1076
+cfa = "GRBG"
+cfa_origin = "libraw"
+crop = [0, 52, 1536, 1024]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "DCS315C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS315C", origin = "libraw" },
+]
+black = 8
+black_origin = "libraw"
+black_if_missing = true
+matrix = [17523, -4827, -2510, 756, 8546, -137, 6113, 1649, 2250]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS315C", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS330C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS330C", origin = "libraw" },
+]
+black = 8
+black_origin = "libraw"
+black_if_missing = true
+matrix = [20620, -7572, -2801, -103, 10073, -396, 3551, -233, 2220]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS330C", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS420"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS420", origin = "libraw" },
+]
+matrix = [10868, -1852, -644, -1537, 11083, 484, 2343, 628, 2216]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS420", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS46"
+supported = false
+supported_origin = "libraw"
+matrix = [10592, -2206, -967, -1944, 11685, 230, 2206, 670, 1273]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS46", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS460D"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "DCS460", origin = "rawmakase" },
+  { name = "DCS460C", origin = "libraw" },
+  { name = "Kodak DCS460", origin = "libraw" },
+]
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [2, 0, 3068, 2048]
+crop_origin = "rawmakase"
+matrix = [10592, -2206, -967, -1944, 11685, 230, 2206, 670, 1273]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Kodak DCS460", origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "native-3072x2048"
+dng = false
+raw_width = 3072
+raw_height = 2048
+cfa = "GRBG"
+cfa_origin = "rawmakase"
+visible = [2, 0, 3068, 2048]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DCS460M"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "DCS460A", origin = "libraw" },
+  { name = "Kodak DCS460M", origin = "libraw" },
+]
+matrix = [10592, -2206, -967, -1944, 11685, 230, 2206, 670, 1273]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS465"
+aliases = [
+  { name = "DCS465C", origin = "libraw" },
+  { name = "DCS465D", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS520C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS D2000", origin = "libraw" },
+  { name = "EOS D2000C", origin = "libraw" },
+  { name = "Kodak DCS520C", origin = "libraw" },
+]
+black = 178
+black_origin = "libraw"
+black_if_missing = true
+matrix = [24542, -10860, -3401, -1490, 11370, -297, 2858, -605, 3225]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS520C", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS560C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS D6000", origin = "libraw" },
+  { name = "EOS D6000C", origin = "libraw" },
+  { name = "Kodak DCS560C", origin = "libraw" },
+]
+black = 177
+black_origin = "libraw"
+black_if_missing = true
+white = 3277
+white_origin = "rawmakase"
+matrix = [20482, -7172, -3125, -1033, 10410, -285, 2542, 226, 3136]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS560C", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3277
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DCS620C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS620C", origin = "libraw" },
+]
+black = 177
+black_origin = "libraw"
+black_if_missing = true
+matrix = [23617, -10175, -3149, -2054, 11749, -272, 2586, -489, 3453]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS620C", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS620X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS620X", origin = "libraw" },
+]
+black = 176
+black_origin = "libraw"
+black_if_missing = true
+matrix = [13095, -6231, 154, 12221, -21, -2137, 895, 4602, 2258]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS620X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS660C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS660C", origin = "libraw" },
+]
+black = 173
+black_origin = "libraw"
+black_if_missing = true
+matrix = [18244, -6351, -2739, -791, 11193, -521, 3711, -129, 2802]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS660C", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS660M"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS660M", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS720X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS720X", origin = "libraw" },
+  { name = "SCS2000", origin = "libraw" },
+]
+matrix = [11775, -5884, 950, 9556, 1846, -1286, -1019, 6221, 2728]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS720X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DCS760C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS760C", origin = "libraw" },
+]
+white = 3500
+white_origin = "rawmakase"
+matrix = [16623, -6309, -1411, -4344, 13923, 323, 2285, 274, 2926]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DCS760C", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3500
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DCS760M"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak DCS760M", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EASYSHARE Z1015 IS"
+aliases = [
+  { name = "Z1015 IS", origin = "rawmakase" },
+]
+matrix = [11265, -4286, -992, -4694, 12343, 2647, -1090, 1523, 5447]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Kodak Z1015 IS", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EasyShare Z981"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "Kodak Z981", origin = "libraw" },
+  { name = "Z981", origin = "rawmakase" },
+]
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+matrix = [12729, -4717, -1188, -1367, 9187, 2582, 274, 860, 4411]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Kodak Z981", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "Z981", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+cfa = "GRBG"
+cfa_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EasyShare Z990"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "Kodak Z990", origin = "libraw" },
+  { name = "Z990", origin = "rawmakase" },
+]
+white = 4000
+white_origin = "rawmakase"
+cfa = "BGGR"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+matrix = [11749, -4048, -1309, -1867, 10572, 1489, -138, 1449, 4522]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Kodak Z990", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "Z990", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+cfa = "BGGR"
+cfa_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOSDCS1B"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "EOSDCS1", origin = "rawmakase" },
+  { name = "EOSDCS1C", origin = "libraw" },
+  { name = "Kodak EOSDCS1", origin = "libraw" },
+]
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [2, 0, 3068, 2048]
+crop_origin = "rawmakase"
+matrix = [10592, -2206, -967, -1944, 11685, 230, 2206, 670, 1273]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Kodak EOSDCS1", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "EOSDCS1", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3072x2048"
+dng = false
+raw_width = 3072
+raw_height = 2048
+cfa = "GRBG"
+cfa_origin = "rawmakase"
+visible = [2, 0, 3068, 2048]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOSDCS3C"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "EOSDCS3", origin = "rawmakase" },
+  { name = "EOSDCS3B", origin = "libraw" },
+  { name = "Kodak EOSDCS3", origin = "libraw" },
+]
+cfa = "GRBG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [2, 0, 1276, 1024]
+crop_origin = "rawmakase"
+matrix = [9898, -2700, -940, -2478, 12219, 206, 1985, 634, 1031]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Kodak EOSDCS3", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "EOSDCS3", origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-1280x1024"
+dng = false
+raw_width = 1280
+raw_height = 1024
+cfa = "GRBG"
+cfa_origin = "rawmakase"
+visible = [2, 0, 1276, 1024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "KAI-0340"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak KAI-0340", origin = "libraw" },
+]
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 3, 640, 477]
+crop_origin = "libraw"
+hints = [
+  { name = "headerless_file_size", value = 614400, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-614400"
+raw_width = 640
+raw_height = 480
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [0, 3, 640, 477]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "NC2000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak NC2000", origin = "libraw" },
+]
+matrix = [13891, -6055, -803, -465, 9919, 642, 2121, 82, 1291]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "NC2000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "P712 ZOOM"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "P712", origin = "rawmakase" },
+]
+white = 4030
+white_origin = "rawmakase"
+matrix = [9658, -3314, -823, -5163, 12695, 2768, -1342, 1843, 6044]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Kodak P712", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "P712", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4030
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "P850"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak P850", origin = "libraw" },
+]
+white = 3964
+white_origin = "libraw"
+matrix = [10511, -3836, -1102, -6946, 14587, 2558, -1481, 1792, 6246]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "P850", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "P880"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak P880", origin = "libraw" },
+  { name = "P880 ZOOM", origin = "rawmakase" },
+]
+white = 3963
+white_origin = "libraw"
+matrix = [12805, -4662, -1376, -7480, 15267, 2360, -1626, 2194, 7904]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "P880", origin = "libraw" },
+  { name = "canonical", value = "Kodak P880", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PB645C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak PB645C", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PB645H"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak PB645H", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PB645M"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak PB645M", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PIXPRO AZ901"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak PIXPRO AZ901", origin = "libraw" },
+]
+matrix = [21875, -8006, -2558, 634, 8194, 1104, 1535, 951, 6969]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PIXPRO AZ901", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PIXPRO S-1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak PIXPRO S-1", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ProBack"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak ProBack", origin = "libraw" },
+]
+matrix = [21179, -8316, -2918, -915, 11019, -165, 3477, -180, 4210]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ProBack", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "ProBack645"
+supported = false
+supported_origin = "libraw"
+matrix = [16414, -6060, -1470, -3555, 13037, 473, 2545, 122, 4948]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "ProBack645", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Z1015"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak Z1015", origin = "libraw" },
+]
+white = 3825
+white_origin = "libraw"
+matrix = [11265, -4286, -992, -4694, 12343, 2647, -1090, 1523, 5447]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z1015", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Z980"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Kodak Z980", origin = "libraw" },
+]
+matrix = [11313, -3559, -1101, -3893, 11891, 2257, -1214, 2398, 4908]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Z980", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+

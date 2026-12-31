@@ -1,0 +1,197 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Huffman LUT variants for the speed lab. JPEG lossless difference tables
+// use symbols 0..16. Combined LUTs store (consumed_bits, difference) so a
+// single lookup both decodes the code and the extra bits when they fit.
+namespace lamaraw.perf.huff
+
+@inline(always)
+@overflow(wrap)
+pub fn extend(v: u32, len: u32) -> i32 {
+    if len == 0u32 { return 0i32 }
+    if len == 16u32 { return 32768i32 }
+    let half = 1u32 << (len - 1u32)
+    if v < half {
+        v.to_i32() - ((1u32 << len).to_i32() - 1i32)
+    } else {
+        v.to_i32()
+    }
+}
+
+/// Canonical JPEG Huffman table plus a combined LUT of `1 << lut_bits` entries.
+/// Packing matches the production decoder so a negative difference cannot set
+/// the slow-path flag:
+/// - bit 0 set: combined hit; consumed = (entry >> 1) & 31; diff = entry >> 6
+/// - bit 0 clear and entry != 0: code hit; len = (entry >> 1) & 31; sym = (entry >> 6) & 255
+/// - entry == 0: slow path
+pub struct Lut {
+    pub lut_bits: u32
+    pub lut: Vec<i32>
+    pub max_code: Vec<i32>
+    pub val_offset: Vec<i32>
+    pub symbols: Vec<u8>
+    pub counts: Vec<u8>
+}
+
+pub fn Lut.empty(lut_bits: u32) -> Lut {
+    let n = 1u64 << lut_bits.to_u64()
+    Lut {
+        lut_bits: lut_bits,
+        lut: Vec.filled<i32>(n, 0i32),
+        max_code: Vec.filled<i32>(17u64, -1i32),
+        val_offset: Vec.filled<i32>(17u64, 0i32),
+        symbols: Vec.new<u8>(),
+        counts: Vec.filled<u8>(16u64, 0u8),
+    }
+}
+
+@overflow(wrap)
+pub fn Lut.build(counts: [u8], symbols: [u8], lut_bits: u32) -> Lut {
+    let h = Lut.empty(lut_bits)
+    let i: u64 = 0u64
+    while i < 16u64 {
+        h.counts[i] = counts[i]
+        i = i + 1u64
+    }
+    i = 0u64
+    while i < symbols.len() {
+        h.symbols.push(symbols[i])
+        i = i + 1u64
+    }
+    let code: u32 = 0u32
+    let sym_idx: u64 = 0u64
+    let len: u32 = 1u32
+    while len <= 16u32 {
+        let cnt = counts[(len - 1u32).to_u64()].to_u64()
+        if cnt > 0u64 {
+            h.val_offset[len.to_u64()] = sym_idx.to_i32() - code.to_i32()
+            let j: u64 = 0u64
+            while j < cnt {
+                let s = symbols[sym_idx].to_u32()
+                if len <= lut_bits {
+                    let shift = lut_bits - len
+                    let base = (code << shift).to_u64()
+                    let span = 1u64 << shift.to_u64()
+                    if s <= 16u32 && len + s <= lut_bits {
+                        let rem = lut_bits - len - s
+                        let mask = if s == 0u32 { 0u32 } else { (1u32 << s) - 1u32 }
+                        let k: u64 = 0u64
+                        while k < span {
+                            let extra = if s == 0u32 { 0u32 } else { (k.to_u32() >> rem) & mask }
+                            let d = extend(extra, s)
+                            h.lut[base + k] = (d << 6i32) | (((len + s).to_i32()) << 1i32) | 1i32
+                            k = k + 1u64
+                        }
+                    } else {
+                        let packed = (s.to_i32() << 6i32) | (len.to_i32() << 1i32)
+                        let k: u64 = 0u64
+                        while k < span {
+                            h.lut[base + k] = packed
+                            k = k + 1u64
+                        }
+                    }
+                }
+                code = code + 1u32
+                sym_idx = sym_idx + 1u64
+                j = j + 1u64
+            }
+            h.max_code[len.to_u64()] = (code - 1u32).to_i32()
+        }
+        code = code << 1u32
+        len = len + 1u32
+    }
+    h
+}
+
+@overflow(wrap)
+priv fn slow_symbol(h: Lut, mut r: lamaraw.perf.bits.Msb64, data: [u8]) -> u32 {
+    if r.bits < 16u32 { r.refill_word(data) }
+    let len: u32 = 1u32
+    while len <= 16u32 {
+        let c = (r.buf >> (64u32 - len).to_u64()).to_i32()
+        if c <= h.max_code[len.to_u64()] {
+            let idx = (c + h.val_offset[len.to_u64()]).to_u64()
+            r.consume(len)
+            if idx < h.symbols.len() {
+                return h.symbols[idx].to_u32()
+            }
+            return 0u32
+        }
+        len = len + 1u32
+    }
+    0u32
+}
+
+/// Decode one LJ92 difference with a combined LUT of `h.lut_bits`.
+@overflow(wrap)
+pub fn Lut.decode_diff(h: Lut, mut r: lamaraw.perf.bits.Msb64, data: [u8]) -> i32 {
+    if r.bits < 16u32 { r.refill_word(data) }
+    let idx = (r.buf >> (64u32 - h.lut_bits).to_u64())
+    let entry = h.lut[idx]
+    if (entry & 1i32) != 0i32 {
+        let consumed = ((entry >> 1i32) & 31i32).to_u32()
+        r.consume(consumed)
+        return entry >> 6i32
+    }
+    let sym: u32 = 0u32
+    if entry != 0i32 {
+        let consumed = ((entry >> 1i32) & 31i32).to_u32()
+        r.consume(consumed)
+        sym = ((entry >> 6i32) & 255i32).to_u32()
+    } else {
+        sym = slow_symbol(h, mut r, data)
+    }
+    if sym == 0u32 { return 0i32 }
+    if sym == 16u32 { return 32768i32 }
+    if r.bits < sym { r.refill_word(data) }
+    let extra = r.peek(sym)
+    r.consume(sym)
+    extend(extra, sym)
+}
+
+/// Single-level 16-bit LUT: always one lookup, no slow path for valid codes.
+pub fn Lut.decode_diff_full(h: Lut, mut r: lamaraw.perf.bits.Msb64, data: [u8]) -> i32 {
+    h.decode_diff(mut r, data)
+}
+
+/// Decode `n` differences into `dst` and apply a left predictor in the same
+/// loop (fused LJ92 predictor 1).
+@overflow(wrap)
+pub fn decode_pred1(h: Lut, data: [u8], mut dst: Vec<u16>, n: u64, mask: i32) {
+    let r = lamaraw.perf.bits.Msb64.new()
+    let prev = 0i32
+    let i: u64 = 0u64
+    while i < n {
+        prev = (prev + h.decode_diff(mut r, data)) & mask
+        dst[i] = prev.to_u16()
+        i = i + 1u64
+    }
+}
+
+/// Decode differences only (no predictor), for measuring Huffman in isolation.
+@overflow(wrap)
+pub fn decode_diffs(h: Lut, data: [u8], mut dst: Vec<i32>, n: u64) {
+    let r = lamaraw.perf.bits.Msb64.new()
+    let i: u64 = 0u64
+    while i < n {
+        dst[i] = h.decode_diff(mut r, data)
+        i = i + 1u64
+    }
+}
+
+test "combined 11-bit lut recovers small differences" {
+    // counts: 1-bit: 1 code (sym 0), 2-bit: 1 code (sym 1)
+    let counts = Vec.filled<u8>(16u64, 0u8)
+    counts[0u64] = 1u8
+    counts[1u64] = 1u8
+    let symbols: Vec<u8> = [0u8, 1u8]
+    let h = Lut.build(counts.view_of(), symbols.view_of(), 11u32)
+    // bitstream: 0 -> diff 0; 10 + extra 0 -> -1; pad
+    // 0 | 10 | 0  then zeros = 0b0100_0000 ...
+    let data: Vec<u8> = [0x40u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]
+    let r = lamaraw.perf.bits.Msb64.new()
+    let d0 = h.decode_diff(mut r, data.view_of())
+    let d1 = h.decode_diff(mut r, data.view_of())
+    assert d0 == 0i32
+    assert d1 == -1i32
+}

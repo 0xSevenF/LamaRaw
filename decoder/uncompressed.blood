@@ -1,0 +1,391 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw.uncompressed
+
+// Shared uncompressed RAW tile/strip decoders: 8-bit, 16-bit (LE/BE), and
+// MSB-packed bit depths (10, 12, 14-bit, etc.).
+// Multi-byte loads use std.bytes.load_* so LLVM can emit a single unaligned
+// load instead of per-byte assembly. Packed 10/12/14-bit rows use specialized
+// kernels; other depths keep the generic bit accumulator.
+
+@inline(always)
+@overflow(wrap)
+priv fn apply_curve(v: u16, curve: [u16], has_curve: bool, curve_last: u64) -> u16 {
+    if has_curve { curve[std.num.min(v.to_u64(), curve_last)] } else { v }
+}
+
+@overflow(wrap)
+priv fn decode_16(
+    tile_data: [u8],
+    mut dst: [u16],
+    dst_base: u64,
+    dst_stride: u64,
+    row_samples: u64,
+    copy_samples: u64,
+    copy_h: u64,
+    little: bool,
+    curve: [u16],
+    has_curve: bool,
+    curve_last: u64,
+) fails { lamaraw.DecodeError } {
+    let len = tile_data.len()
+    let y: u64 = 0u64
+    while y < copy_h {
+        let src_row = lamaraw.limits.mul(lamaraw.limits.mul(y, row_samples)?, 2u64)?
+        let dst_row = lamaraw.limits.add(dst_base, lamaraw.limits.mul(y, dst_stride)?)?
+        let need = lamaraw.limits.mul(copy_samples, 2u64)?
+        if !lamaraw.limits.range_ok(src_row, need, len) {
+            fail .Corrupt { msg: "uncompressed 16-bit tile truncated" }
+        }
+        if !lamaraw.limits.range_ok(dst_row, copy_samples, dst.len()) {
+            fail .Corrupt { msg: "uncompressed destination out of bounds" }
+        }
+        let x: u64 = 0u64
+        if little {
+            while x < copy_samples {
+                let v = std.bytes.load_u16_le(tile_data, src_row + x * 2u64)
+                dst[dst_row + x] = apply_curve(v, curve, has_curve, curve_last)
+                x = x + 1u64
+            }
+        } else {
+            while x < copy_samples {
+                let v = std.bytes.load_u16_be(tile_data, src_row + x * 2u64)
+                dst[dst_row + x] = apply_curve(v, curve, has_curve, curve_last)
+                x = x + 1u64
+            }
+        }
+        y = y + 1u64
+    }
+}
+
+@overflow(wrap)
+priv fn decode_8(
+    tile_data: [u8],
+    mut dst: [u16],
+    dst_base: u64,
+    dst_stride: u64,
+    row_samples: u64,
+    copy_samples: u64,
+    copy_h: u64,
+    curve: [u16],
+    has_curve: bool,
+    curve_last: u64,
+) fails { lamaraw.DecodeError } {
+    let len = tile_data.len()
+    let y: u64 = 0u64
+    while y < copy_h {
+        let src_row = lamaraw.limits.mul(y, row_samples)?
+        let dst_row = lamaraw.limits.add(dst_base, lamaraw.limits.mul(y, dst_stride)?)?
+        if !lamaraw.limits.range_ok(src_row, copy_samples, len) {
+            fail .Corrupt { msg: "uncompressed 8-bit tile truncated" }
+        }
+        if !lamaraw.limits.range_ok(dst_row, copy_samples, dst.len()) {
+            fail .Corrupt { msg: "uncompressed destination out of bounds" }
+        }
+        let x: u64 = 0u64
+        while x < copy_samples {
+            let v = tile_data[src_row + x].to_u16()
+            dst[dst_row + x] = apply_curve(v, curve, has_curve, curve_last)
+            x = x + 1u64
+        }
+        y = y + 1u64
+    }
+}
+
+/// MSB-packed 12-bit: two samples in three bytes.
+@overflow(wrap)
+priv fn decode_12(
+    tile_data: [u8],
+    mut dst: [u16],
+    dst_base: u64,
+    dst_stride: u64,
+    row_samples: u64,
+    copy_samples: u64,
+    copy_h: u64,
+    curve: [u16],
+    has_curve: bool,
+    curve_last: u64,
+) fails { lamaraw.DecodeError } {
+    let row_bits = lamaraw.limits.mul(row_samples, 12u64)?
+    let row_bytes = lamaraw.limits.add(row_bits, 7u64)? / 8u64
+    let len = tile_data.len()
+    let y: u64 = 0u64
+    while y < copy_h {
+        let src_row = lamaraw.limits.mul(y, row_bytes)?
+        let dst_row = lamaraw.limits.add(dst_base, lamaraw.limits.mul(y, dst_stride)?)?
+        if !lamaraw.limits.range_ok(src_row, row_bytes, len) {
+            fail .Corrupt { msg: "packed uncompressed tile truncated" }
+        }
+        if !lamaraw.limits.range_ok(dst_row, copy_samples, dst.len()) {
+            fail .Corrupt { msg: "uncompressed destination out of bounds" }
+        }
+        let pairs = copy_samples / 2u64
+        let i: u64 = 0u64
+        while i < pairs {
+            let p = src_row + i * 3u64
+            let b0 = tile_data[p].to_u16()
+            let b1 = tile_data[p + 1u64].to_u16()
+            let b2 = tile_data[p + 2u64].to_u16()
+            let v0 = (b0 << 4u16) | (b1 >> 4u16)
+            let v1 = ((b1 & 15u16) << 8u16) | b2
+            dst[dst_row + i * 2u64] = apply_curve(v0, curve, has_curve, curve_last)
+            dst[dst_row + i * 2u64 + 1u64] = apply_curve(v1, curve, has_curve, curve_last)
+            i = i + 1u64
+        }
+        if (copy_samples & 1u64) != 0u64 {
+            let p = src_row + pairs * 3u64
+            if p + 1u64 >= len {
+                fail .Corrupt { msg: "packed uncompressed tile truncated" }
+            }
+            let b0 = tile_data[p].to_u16()
+            let b1 = tile_data[p + 1u64].to_u16()
+            let v0 = (b0 << 4u16) | (b1 >> 4u16)
+            dst[dst_row + pairs * 2u64] = apply_curve(v0, curve, has_curve, curve_last)
+        }
+        y = y + 1u64
+    }
+}
+
+/// MSB-packed 14-bit: four samples in seven bytes.
+@overflow(wrap)
+priv fn decode_14(
+    tile_data: [u8],
+    mut dst: [u16],
+    dst_base: u64,
+    dst_stride: u64,
+    row_samples: u64,
+    copy_samples: u64,
+    copy_h: u64,
+    curve: [u16],
+    has_curve: bool,
+    curve_last: u64,
+) fails { lamaraw.DecodeError } {
+    let row_bits = lamaraw.limits.mul(row_samples, 14u64)?
+    let row_bytes = lamaraw.limits.add(row_bits, 7u64)? / 8u64
+    let len = tile_data.len()
+    let y: u64 = 0u64
+    while y < copy_h {
+        let src_row = lamaraw.limits.mul(y, row_bytes)?
+        let dst_row = lamaraw.limits.add(dst_base, lamaraw.limits.mul(y, dst_stride)?)?
+        if !lamaraw.limits.range_ok(src_row, row_bytes, len) {
+            fail .Corrupt { msg: "packed uncompressed tile truncated" }
+        }
+        if !lamaraw.limits.range_ok(dst_row, copy_samples, dst.len()) {
+            fail .Corrupt { msg: "uncompressed destination out of bounds" }
+        }
+        let groups = copy_samples / 4u64
+        let g: u64 = 0u64
+        while g < groups {
+            let p = src_row + g * 7u64
+            // 7-byte group: load 8 when available, otherwise assemble.
+            let w: u64 = if p + 8u64 <= len {
+                std.bytes.load_u64_be(tile_data, p)
+            } else {
+                let b0 = tile_data[p].to_u64()
+                let b1 = tile_data[p + 1u64].to_u64()
+                let b2 = tile_data[p + 2u64].to_u64()
+                let b3 = tile_data[p + 3u64].to_u64()
+                let b4 = tile_data[p + 4u64].to_u64()
+                let b5 = tile_data[p + 5u64].to_u64()
+                let b6 = tile_data[p + 6u64].to_u64()
+                (b0 << 56u64) | (b1 << 48u64) | (b2 << 40u64) | (b3 << 32u64)
+                    | (b4 << 24u64) | (b5 << 16u64) | (b6 << 8u64)
+            }
+            let v0 = ((w >> 50u64) & 0x3FFFu64).to_u16()
+            let v1 = ((w >> 36u64) & 0x3FFFu64).to_u16()
+            let v2 = ((w >> 22u64) & 0x3FFFu64).to_u16()
+            let v3 = ((w >> 8u64) & 0x3FFFu64).to_u16()
+            let o = dst_row + g * 4u64
+            dst[o] = apply_curve(v0, curve, has_curve, curve_last)
+            dst[o + 1u64] = apply_curve(v1, curve, has_curve, curve_last)
+            dst[o + 2u64] = apply_curve(v2, curve, has_curve, curve_last)
+            dst[o + 3u64] = apply_curve(v3, curve, has_curve, curve_last)
+            g = g + 1u64
+        }
+        let done = groups * 4u64
+        if done < copy_samples {
+            let buf: u64 = 0u64
+            let bits: u32 = 0u32
+            let pos = src_row + groups * 7u64
+            let x = done
+            while x < copy_samples {
+                while bits < 14u32 {
+                    if pos >= len {
+                        fail .Corrupt { msg: "packed uncompressed tile truncated" }
+                    }
+                    buf = (buf << 8u64) | tile_data[pos].to_u64()
+                    pos = pos + 1u64
+                    bits = bits + 8u32
+                }
+                bits = bits - 14u32
+                let v = ((buf >> bits.to_u64()) & 0x3FFFu64).to_u16()
+                dst[dst_row + x] = apply_curve(v, curve, has_curve, curve_last)
+                x = x + 1u64
+            }
+        }
+        y = y + 1u64
+    }
+}
+
+/// MSB-packed 10-bit: four samples in five bytes.
+@overflow(wrap)
+priv fn decode_10(
+    tile_data: [u8],
+    mut dst: [u16],
+    dst_base: u64,
+    dst_stride: u64,
+    row_samples: u64,
+    copy_samples: u64,
+    copy_h: u64,
+    curve: [u16],
+    has_curve: bool,
+    curve_last: u64,
+) fails { lamaraw.DecodeError } {
+    let row_bits = lamaraw.limits.mul(row_samples, 10u64)?
+    let row_bytes = lamaraw.limits.add(row_bits, 7u64)? / 8u64
+    let len = tile_data.len()
+    let y: u64 = 0u64
+    while y < copy_h {
+        let src_row = lamaraw.limits.mul(y, row_bytes)?
+        let dst_row = lamaraw.limits.add(dst_base, lamaraw.limits.mul(y, dst_stride)?)?
+        if !lamaraw.limits.range_ok(src_row, row_bytes, len) {
+            fail .Corrupt { msg: "packed uncompressed tile truncated" }
+        }
+        if !lamaraw.limits.range_ok(dst_row, copy_samples, dst.len()) {
+            fail .Corrupt { msg: "uncompressed destination out of bounds" }
+        }
+        let groups = copy_samples / 4u64
+        let g: u64 = 0u64
+        while g < groups {
+            let p = src_row + g * 5u64
+            let b0 = tile_data[p].to_u64()
+            let b1 = tile_data[p + 1u64].to_u64()
+            let b2 = tile_data[p + 2u64].to_u64()
+            let b3 = tile_data[p + 3u64].to_u64()
+            let b4 = tile_data[p + 4u64].to_u64()
+            let w = (b0 << 32u64) | (b1 << 24u64) | (b2 << 16u64) | (b3 << 8u64) | b4
+            let o = dst_row + g * 4u64
+            dst[o] = apply_curve(((w >> 30u64) & 0x3FFu64).to_u16(), curve, has_curve, curve_last)
+            dst[o + 1u64] = apply_curve(((w >> 20u64) & 0x3FFu64).to_u16(), curve, has_curve, curve_last)
+            dst[o + 2u64] = apply_curve(((w >> 10u64) & 0x3FFu64).to_u16(), curve, has_curve, curve_last)
+            dst[o + 3u64] = apply_curve((w & 0x3FFu64).to_u16(), curve, has_curve, curve_last)
+            g = g + 1u64
+        }
+        let done = groups * 4u64
+        if done < copy_samples {
+            let buf: u64 = 0u64
+            let bits: u32 = 0u32
+            let pos = src_row + groups * 5u64
+            let x = done
+            while x < copy_samples {
+                while bits < 10u32 {
+                    if pos >= len {
+                        fail .Corrupt { msg: "packed uncompressed tile truncated" }
+                    }
+                    buf = (buf << 8u64) | tile_data[pos].to_u64()
+                    pos = pos + 1u64
+                    bits = bits + 8u32
+                }
+                bits = bits - 10u32
+                let v = ((buf >> bits.to_u64()) & 0x3FFu64).to_u16()
+                dst[dst_row + x] = apply_curve(v, curve, has_curve, curve_last)
+                x = x + 1u64
+            }
+        }
+        y = y + 1u64
+    }
+}
+
+@overflow(wrap)
+priv fn decode_packed_generic(
+    tile_data: [u8],
+    mut dst: [u16],
+    dst_base: u64,
+    dst_stride: u64,
+    row_samples: u64,
+    copy_samples: u64,
+    copy_h: u64,
+    bps: u32,
+    curve: [u16],
+    has_curve: bool,
+    curve_last: u64,
+) fails { lamaraw.DecodeError } {
+    let row_bits = lamaraw.limits.mul(row_samples, bps.to_u64())?
+    let row_bytes = lamaraw.limits.add(row_bits, 7u64)? / 8u64
+    let mask = ((1u32 << bps) - 1u32).to_u64()
+    let len = tile_data.len()
+    let y: u64 = 0u64
+    while y < copy_h {
+        let src_row = lamaraw.limits.mul(y, row_bytes)?
+        let dst_row = lamaraw.limits.add(dst_base, lamaraw.limits.mul(y, dst_stride)?)?
+        if !lamaraw.limits.range_ok(src_row, row_bytes, len) {
+            fail .Corrupt { msg: "packed uncompressed tile truncated" }
+        }
+        if !lamaraw.limits.range_ok(dst_row, copy_samples, dst.len()) {
+            fail .Corrupt { msg: "uncompressed destination out of bounds" }
+        }
+        let buf: u64 = 0u64
+        let bits: u32 = 0u32
+        let pos = src_row
+        let x: u64 = 0u64
+        while x < copy_samples {
+            while bits < bps {
+                if pos >= len {
+                    fail .Corrupt { msg: "packed uncompressed tile truncated" }
+                }
+                buf = (buf << 8u64) | tile_data[pos].to_u64()
+                pos = pos + 1u64
+                bits = bits + 8u32
+            }
+            bits = bits - bps
+            let v = ((buf >> bits.to_u64()) & mask).to_u16()
+            dst[dst_row + x] = apply_curve(v, curve, has_curve, curve_last)
+            x = x + 1u64
+        }
+        y = y + 1u64
+    }
+}
+
+@overflow(wrap)
+pub fn decode_tile_into(
+    tile_data: [u8],
+    mut dst: [u16],
+    dst_base: u64,
+    dst_stride: u64,
+    tile_w: u64,
+    tile_h: u64,
+    cpp: u64,
+    bps: u32,
+    little: bool,
+    copy_w: u64,
+    copy_h: u64,
+    curve: [u16],
+) fails { lamaraw.DecodeError } {
+    let _ = tile_h
+    if bps == 0u32 || bps > 16u32 {
+        fail .Unsupported { msg: "unsupported uncompressed BitsPerSample: $bps" }
+    }
+    if cpp == 0u64 || tile_w == 0u64 || tile_h == 0u64 {
+        fail .Corrupt { msg: "uncompressed tile geometry is zero" }
+    }
+    let row_samples = lamaraw.limits.mul(tile_w, cpp)?
+    let copy_samples = lamaraw.limits.mul(copy_w, cpp)?
+    let has_curve = curve.len() > 0u64
+    let curve_last = if has_curve { curve.len() - 1u64 } else { 0u64 }
+
+    if bps == 16u32 {
+        decode_16(tile_data, mut dst, dst_base, dst_stride, row_samples, copy_samples, copy_h, little, curve, has_curve, curve_last)?
+    } else if bps == 8u32 {
+        decode_8(tile_data, mut dst, dst_base, dst_stride, row_samples, copy_samples, copy_h, curve, has_curve, curve_last)?
+    } else if bps == 12u32 {
+        decode_12(tile_data, mut dst, dst_base, dst_stride, row_samples, copy_samples, copy_h, curve, has_curve, curve_last)?
+    } else if bps == 14u32 {
+        decode_14(tile_data, mut dst, dst_base, dst_stride, row_samples, copy_samples, copy_h, curve, has_curve, curve_last)?
+    } else if bps == 10u32 {
+        decode_10(tile_data, mut dst, dst_base, dst_stride, row_samples, copy_samples, copy_h, curve, has_curve, curve_last)?
+    } else if bps >= 1u32 && bps < 16u32 {
+        decode_packed_generic(tile_data, mut dst, dst_base, dst_stride, row_samples, copy_samples, copy_h, bps, curve, has_curve, curve_last)?
+    } else {
+        fail .Unsupported { msg: "unsupported uncompressed BitsPerSample: $bps" }
+    }
+}

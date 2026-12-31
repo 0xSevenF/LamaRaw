@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw_dev
+
+pub fn usage() -> str {
+    "lamaraw-dev — local LamaRaw tools (Blood)
+
+usage:
+  lamaraw-dev compile-cameras [--src DIR] [--out FILE]
+  lamaraw-dev import-cameras [--libraw DIR] [--rawmakase DIR] [--out DIR] [--fetch] [--overwrite-measured]
+  lamaraw-dev crosscheck-rawspeed CAMERAS_XML [--src DIR] [--limit N]
+  lamaraw-dev gen-synthetic [--out DIR]
+  lamaraw-dev gen-synth [--out DIR] [--width N] [--height N]
+  lamaraw-dev gen-edge [--out DIR]
+  lamaraw-dev gen-fmt-edge FMT --out DIR
+  lamaraw-dev gen-tiff-corpus [--out DIR] [--large]
+  lamaraw-dev run-fuzz --bin PATH [--seconds N] [--timeout N] [--seed N]
+  lamaraw-dev edge-harness --cli PATH --fuzz PATH [--dir DIR] [--timeout N]
+  lamaraw-dev edge-fuzz --bin PATH [--seconds N] [--timeout N] [--seed N]
+  lamaraw-dev prop-decode --cli PATH [--count N] [--seed N]
+"
+}
+
+pub fn main() -> u8 fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host, std.os.Libc } {
+        let args = std.os.args()
+        if args.len() < 1u64 {
+            std.sys.Stdio.write_out(usage())?
+            return 1u8
+        }
+        let cmd = args[0u64]
+        let rest = args.view_of()[1u64..args.len()]
+        if cmd == "compile-cameras" {
+            cmd_compile(rest)?
+        } else if cmd == "import-cameras" {
+            cmd_import(rest)?
+        } else if cmd == "crosscheck-rawspeed" {
+            cmd_crosscheck(rest)?
+        } else if cmd == "gen-synthetic" {
+            cmd_gen_synthetic(rest)?
+        } else if cmd == "gen-synth" {
+            cmd_gen_synth(rest)?
+        } else if cmd == "gen-edge" {
+            cmd_gen_edge(rest)?
+        } else if cmd == "gen-fmt-edge" {
+            cmd_gen_fmt_edge(rest)?
+        } else if cmd == "run-fuzz" {
+            cmd_run_fuzz(rest)?
+        } else if cmd == "edge-harness" {
+            cmd_edge_harness(rest)?
+        } else if cmd == "edge-fuzz" {
+            cmd_edge_fuzz(rest)?
+        } else if cmd == "prop-decode" {
+            cmd_prop_decode(rest)?
+        } else if cmd == "gen-tiff-corpus" {
+            cmd_gen_tiff_corpus(rest)?
+        } else if cmd == "gen-huge" {
+            cmd_gen_huge(rest)?
+        } else {
+            std.sys.Stdio.write_out(usage())?
+            1u8
+        }
+    }
+}

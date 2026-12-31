@@ -1,0 +1,9 @@
+prefix=@PREFIX@
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: LamaRaw
+Description: Decode-only camera RAW library
+Version: 0.2.0
+Libs: -L${libdir} -llamaraw
+Cflags: -I${includedir}

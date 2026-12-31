@@ -1,0 +1,43 @@
+# Synthetic RAWmakase camera table for the importer golden fixture.
+
+[[camera]]
+make = "Canon"
+model = "EOS 5D"
+dng = false
+raw_size = [100, 80]
+visible = [2, 2, 96, 76]
+wb_scale = [0.9600, 0.9600]
+source = "compat-observed"
+
+[[camera]]
+make = "Fujifilm"
+model = "X-T5"
+bits = 14
+iso = [160, 12800]
+black = 1024
+white = 16000
+cfa = [0, 1, 1, 2]
+source = "measured"
+
+[[name]]
+make = "Canon"
+model = "EOS 5D CLASSIC"
+is = "EOS 5D"
+source = "compat-observed"
+
+[[canonical]]
+make = "Canon"
+model = "EOS 5DS"
+canonical = ["Canon", "EOS 5D"]
+source = "compat-observed"
+
+[[headerless]]
+file_size = 1234
+make = "Olympus"
+model = "E-M10 Mark II"
+raw_size = [64, 48]
+bits = 12
+visible = [0, 0, 64, 48]
+black = 256
+cfa = "RGGB"
+source = "compat-observed"

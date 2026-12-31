@@ -1,0 +1,365 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Speed-lab runner. Generates synthetic payloads in-process and prints
+// median microseconds for each scenario.
+namespace lamaraw_lab
+
+priv fn median(mut xs: Vec<u64>) -> u64 {
+    xs.sort()
+    xs[xs.len() / 2u64]
+}
+
+priv fn us(ns: u64) -> u64 { ns / 1000u64 }
+
+priv fn line(name: str, med_ns: u64, extra: str) -> str {
+    "$name	${us(med_ns)}	$extra
+"
+}
+
+@overflow(wrap)
+priv fn checksum_u16(v: [u16]) -> u64 {
+    let s: u64 = 0u64
+    let i: u64 = 0u64
+    while i < v.len() {
+        s = s + v[i].to_u64()
+        i = i + 4096u64
+    }
+    s
+}
+
+pub fn main() fails { std.sys.IoError, std.os.Errno } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let runs: u64 = 7u64
+        std.sys.Stdio.write_out("scenario	median_us	note
+")?
+        std.sys.Stdio.write_out("meta	0	threads=${std.tasks.Tasks.width()}
+")?
+
+        // ----- 0. allocation / first touch -----
+        let sizes: Vec<u64> = [19152896u64, 52664320u64, 103370000u64]
+        let a_fill = Vec.with_capacity<u64>(runs)
+        let a_zero = Vec.with_capacity<u64>(runs)
+        let a_cap = Vec.with_capacity<u64>(runs)
+        let t_st = Vec.with_capacity<u64>(runs)
+        let t_pt = Vec.with_capacity<u64>(runs)
+        let si: u64 = 0u64
+        while si < sizes.len() {
+            let n = sizes[si]
+            a_fill.clear()
+            a_zero.clear()
+            a_cap.clear()
+            t_st.clear()
+            t_pt.clear()
+            // warmup
+            let warm = lamaraw.perf.alloc.output_u16(n)
+            lamaraw.perf.alloc.serial_touch_u16(mut warm)
+            let r: u64 = 0u64
+            while r < runs {
+                let t0 = std.perf.now_ns()
+                let v = lamaraw.perf.alloc.output_u16(n)
+                let t1 = std.perf.now_ns()
+                a_fill.push(t1 - t0)
+                let _k = checksum_u16(v.view_of())
+
+                t0 = std.perf.now_ns()
+                let z = Vec.zeroed_u8(n * 2u64)
+                t1 = std.perf.now_ns()
+                a_zero.push(t1 - t0)
+                let _k2 = z[0u64].to_u64() + z[z.len() - 1u64].to_u64()
+
+                t0 = std.perf.now_ns()
+                let c = Vec.with_capacity<u16>(n)
+                t1 = std.perf.now_ns()
+                a_cap.push(t1 - t0)
+                let _k3 = c.cap()
+
+                t0 = std.perf.now_ns()
+                let vs = lamaraw.perf.alloc.output_u16(n)
+                lamaraw.perf.alloc.serial_touch_u16(mut vs)
+                t1 = std.perf.now_ns()
+                t_st.push(t1 - t0)
+                let _k4 = vs[0u64]
+
+                t0 = std.perf.now_ns()
+                let vp = lamaraw.perf.alloc.output_u16(n)
+                lamaraw.perf.alloc.parallel_touch_u16(mut vp, 262144u64)
+                t1 = std.perf.now_ns()
+                t_pt.push(t1 - t0)
+                let _k5 = vp[0u64]
+                r = r + 1u64
+            }
+            std.sys.Stdio.write_out(line("alloc.filled_u16.n$n", median(mut a_fill), "alloc_only"))?
+            std.sys.Stdio.write_out(line("alloc.zeroed_u8.n$n", median(mut a_zero), "bytes=2n"))?
+            std.sys.Stdio.write_out(line("alloc.with_capacity.n$n", median(mut a_cap), "len=0"))?
+            std.sys.Stdio.write_out(line("alloc.filled_serial_touch.n$n", median(mut t_st), "first_touch"))?
+            std.sys.Stdio.write_out(line("alloc.filled_par_touch.n$n", median(mut t_pt), "first_touch"))?
+            si = si + 1u64
+        }
+
+        // ----- 1. bit readers, 8M fields of 12 bits -----
+        let fields: u64 = 8000000u64
+        let raw = lamaraw.perf.synth.random_bytes((fields * 12u64 + 7u64) / 8u64, 1u64)
+        let b32 = Vec.with_capacity<u64>(runs)
+        let b64b = Vec.with_capacity<u64>(runs)
+        let b64w = Vec.with_capacity<u64>(runs)
+        let blsb = Vec.with_capacity<u64>(runs)
+        let balw = Vec.with_capacity<u64>(runs)
+        let r: u64 = 0u64
+        while r < runs {
+            let t0 = std.perf.now_ns()
+            let s1 = lamaraw.perf.bits.sum_msb32(raw.view_of(), fields, 12u32)
+            let t1 = std.perf.now_ns()
+            b32.push(t1 - t0)
+            t0 = std.perf.now_ns()
+            let s2 = lamaraw.perf.bits.sum_msb64_byte(raw.view_of(), fields, 12u32)
+            t1 = std.perf.now_ns()
+            b64b.push(t1 - t0)
+            t0 = std.perf.now_ns()
+            let s3 = lamaraw.perf.bits.sum_msb64_word(raw.view_of(), fields, 12u32)
+            t1 = std.perf.now_ns()
+            b64w.push(t1 - t0)
+            t0 = std.perf.now_ns()
+            let s4 = lamaraw.perf.bits.sum_lsb64(raw.view_of(), fields, 12u32)
+            t1 = std.perf.now_ns()
+            blsb.push(t1 - t0)
+            let rr = lamaraw.perf.bits.Msb64.new()
+            t0 = std.perf.now_ns()
+            let s5: u64 = 0u64
+            let i: u64 = 0u64
+            while i < fields {
+                s5 = s5 + rr.get_always(raw.view_of(), 12u32).to_u64()
+                i = i + 1u64
+            }
+            t1 = std.perf.now_ns()
+            balw.push(t1 - t0)
+            let _keep = s1 + s2 + s3 + s4 + s5
+            r = r + 1u64
+        }
+        std.sys.Stdio.write_out(line("bits.msb32_byte", median(mut b32), "8M x 12"))?
+        std.sys.Stdio.write_out(line("bits.msb64_byte", median(mut b64b), "8M x 12"))?
+        std.sys.Stdio.write_out(line("bits.msb64_word", median(mut b64w), "8M x 12"))?
+        std.sys.Stdio.write_out(line("bits.lsb64_word", median(mut blsb), "8M x 12"))?
+        std.sys.Stdio.write_out(line("bits.msb64_always", median(mut balw), "8M x 12"))?
+
+        // JPEG stuffed vs unstuffed 64-bit readers on the same LJ92 payload
+        let njpg: u64 = 4000000u64
+        let (plain, _) = lamaraw.perf.synth.ljpeg_pred1(njpg, 5u64, false)
+        let (stuffed, _) = lamaraw.perf.synth.ljpeg_pred1(njpg, 5u64, true)
+        let jp = Vec.with_capacity<u64>(runs)
+        let ju = Vec.with_capacity<u64>(runs)
+        r = 0u64
+        while r < runs {
+            let t0 = std.perf.now_ns()
+            let s = lamaraw.perf.bits.sum_msb64_word(plain.view_of(), njpg, 8u32)
+            let t1 = std.perf.now_ns()
+            ju.push(t1 - t0)
+            t0 = std.perf.now_ns()
+            let s2 = lamaraw.perf.bits.sum_jpeg64(stuffed.view_of(), njpg, 8u32)
+            t1 = std.perf.now_ns()
+            jp.push(t1 - t0)
+            let _k = s + s2
+            r = r + 1u64
+        }
+        std.sys.Stdio.write_out(line("bits.unstuffed_word", median(mut ju), "4M x 8 on LJ bytes"))?
+        std.sys.Stdio.write_out(line("bits.jpeg_stuffed", median(mut jp), "4M x 8"))?
+
+        // ----- 2. Huffman LUT sizes + fused predictor -----
+        let nh: u64 = 4000000u64
+        let (hbytes, hsamples) = lamaraw.perf.synth.ljpeg_pred1(nh, 9u64, false)
+        let tab = lamaraw.perf.synth.default_ljpeg_table()
+        let lut_sizes: Vec<u32> = [8u32, 11u32, 12u32, 16u32]
+        let td = Vec.with_capacity<u64>(runs)
+        let tf = Vec.with_capacity<u64>(runs)
+        let li: u64 = 0u64
+        while li < lut_sizes.len() {
+            let bits = lut_sizes[li]
+            let h = lamaraw.perf.huff.Lut.build(tab.counts.view_of(), tab.symbols.view_of(), bits)
+            td.clear()
+            tf.clear()
+            r = 0u64
+            while r < runs {
+                let diffs = Vec.filled<i32>(nh, 0i32)
+                let t0 = std.perf.now_ns()
+                lamaraw.perf.huff.decode_diffs(h, hbytes.view_of(), mut diffs, nh)
+                let t1 = std.perf.now_ns()
+                td.push(t1 - t0)
+                let dst = lamaraw.perf.alloc.output_u16(nh)
+                t0 = std.perf.now_ns()
+                lamaraw.perf.par.decode_pred1_slice(h, hbytes.view_of(), mut dst.view_of_mut(), nh, 16383i32)
+                t1 = std.perf.now_ns()
+                tf.push(t1 - t0)
+                let _k = diffs[0u64].to_i64() + dst[0u64].to_i64() + hsamples[0u64].to_i64()
+                r = r + 1u64
+            }
+            std.sys.Stdio.write_out(line("huff.lut${bits}.diffs", median(mut td), "4M symbols"))?
+            std.sys.Stdio.write_out(line("huff.lut${bits}.fused_pred1", median(mut tf), "4M symbols"))?
+            li = li + 1u64
+        }
+
+        // ----- 3. speculative parallel Huffman -----
+        let ns: u64 = 2000000u64
+        let (sbytes, _) = lamaraw.perf.synth.ljpeg_pred1(ns, 21u64, false)
+        let h11 = lamaraw.perf.huff.Lut.build(tab.counts.view_of(), tab.symbols.view_of(), 11u32)
+        let ts = Vec.with_capacity<u64>(runs)
+        let tp = Vec.with_capacity<u64>(runs)
+        r = 0u64
+        while r < runs {
+            let t0 = std.perf.now_ns()
+            let (sd, _) = lamaraw.perf.par.serial_diffs(h11, sbytes.view_of(), ns)
+            let t1 = std.perf.now_ns()
+            ts.push(t1 - t0)
+            t0 = std.perf.now_ns()
+            let pd = lamaraw.perf.par.parallel_diffs_mutex(h11, sbytes.view_of(), ns, std.tasks.Tasks.width())
+            t1 = std.perf.now_ns()
+            tp.push(t1 - t0)
+            let eq: u64 = 0u64
+            let zi: u64 = 0u64
+            while zi < ns {
+                if sd[zi] != pd[zi] { eq = 1u64 }
+                zi = zi + 1u64
+            }
+            let _k = sd[0u64].to_i64() + pd[0u64].to_i64() + eq.to_i64()
+            r = r + 1u64
+        }
+        std.sys.Stdio.write_out(line("parhuff.serial", median(mut ts), "2M symbols"))?
+        std.sys.Stdio.write_out(line("parhuff.speculative", median(mut tp), "2M symbols"))?
+
+        // ----- 4. strip scheduling -----
+        let strips_n: u64 = 64u64
+        let per: u64 = 262144u64
+        let strip_bytes = Vec.with_capacity<Vec<u8>>(strips_n)
+        let sidx: u64 = 0u64
+        while sidx < strips_n {
+            let (b, _) = lamaraw.perf.synth.ljpeg_pred1(per, 100u64 + sidx, false)
+            strip_bytes.push(b)
+            sidx = sidx + 1u64
+        }
+        let tss = Vec.with_capacity<u64>(runs)
+        let tsp = Vec.with_capacity<u64>(runs)
+        r = 0u64
+        while r < runs {
+            let t0 = std.perf.now_ns()
+            let out_s = lamaraw.perf.alloc.output_u16(strips_n * per)
+            let si2: u64 = 0u64
+            while si2 < strips_n {
+                lamaraw.perf.par.decode_pred1_slice(h11, strip_bytes[si2].view_of(), mut out_s.slice_mut(si2 * per, si2 * per + per), per, 16383i32)
+                si2 = si2 + 1u64
+            }
+            let t1 = std.perf.now_ns()
+            tss.push(t1 - t0)
+            t0 = std.perf.now_ns()
+            let out_p = lamaraw.perf.alloc.output_u16(strips_n * per)
+            std.tasks.par_for_chunks_mut(mut out_p[0u64..strips_n * per], per) { ci, mut band =>
+                lamaraw.perf.par.decode_pred1_slice(h11, strip_bytes[ci].view_of(), mut band, per, 16383i32)
+            }
+            t1 = std.perf.now_ns()
+            tsp.push(t1 - t0)
+            let _k = out_s[0u64].to_u64() + out_p[0u64].to_u64()
+            r = r + 1u64
+        }
+        std.sys.Stdio.write_out(line("sched.strips_serial", median(mut tss), "64 x 256K"))?
+        std.sys.Stdio.write_out(line("sched.strips_parallel", median(mut tsp), "64 x 256K"))?
+
+        // chunk size sweep on 12-bit unpack of 24M samples
+        let nu: u64 = 24000000u64
+        let packed12 = lamaraw.perf.synth.packed(nu, 12u32, 4u64)
+        let chunks: Vec<u64> = [64u64, 1024u64, 16384u64, 262144u64, 1048576u64]
+        let tc = Vec.with_capacity<u64>(runs)
+        let ci: u64 = 0u64
+        while ci < chunks.len() {
+            let ch = chunks[ci]
+            tc.clear()
+            r = 0u64
+            while r < runs {
+                let dst = lamaraw.perf.alloc.output_u16(nu)
+                let t0 = std.perf.now_ns()
+                lamaraw.perf.unpack.unpack12_parallel(packed12.view_of(), mut dst, ch / 2u64)
+                let t1 = std.perf.now_ns()
+                tc.push(t1 - t0)
+                let _k = dst[0u64]
+                r = r + 1u64
+            }
+            std.sys.Stdio.write_out(line("sched.unpack12_chunk$ch", median(mut tc), "24M samples"))?
+            ci = ci + 1u64
+        }
+
+        // ----- 5. mmap vs read -----
+        let blob = lamaraw.perf.synth.raw16_le(20000000u64, 8u64)
+        std.sys.Fs.write("/tmp/lamaraw-lab-synth.bin", blob)?
+        let tr = Vec.with_capacity<u64>(runs)
+        let tm = Vec.with_capacity<u64>(runs)
+        r = 0u64
+        while r < runs {
+            let t0 = std.perf.now_ns()
+            let bytes = std.sys.Fs.read("/tmp/lamaraw-lab-synth.bin")?
+            let mut_sum: u64 = 0u64
+            let i: u64 = 0u64
+            while i < bytes.len() {
+                mut_sum = mut_sum + bytes[i].to_u64()
+                i = i + 4096u64
+            }
+            let t1 = std.perf.now_ns()
+            tr.push(t1 - t0)
+            t0 = std.perf.now_ns()
+            let m = std.sys.Fs.mmap_ro_os(std.path.OsPath.from_str("/tmp/lamaraw-lab-synth.bin"))?
+            let view = m.view_of()
+            let ms: u64 = 0u64
+            i = 0u64
+            while i < view.len() {
+                ms = ms + view[i].to_u64()
+                i = i + 4096u64
+            }
+            std.ReadMap.close(move m)?
+            t1 = std.perf.now_ns()
+            tm.push(t1 - t0)
+            let _k = mut_sum + ms
+            r = r + 1u64
+        }
+        std.sys.Stdio.write_out(line("mem.read_scan", median(mut tr), "40MB synth"))?
+        std.sys.Stdio.write_out(line("mem.mmap_scan", median(mut tm), "40MB synth"))?
+
+        // ----- 6. unpack -----
+        let packed10 = lamaraw.perf.synth.packed(nu, 10u32, 4u64)
+        let packed14 = lamaraw.perf.synth.packed(nu, 14u32, 4u64)
+        let u12b = Vec.with_capacity<u64>(runs)
+        let u12 = Vec.with_capacity<u64>(runs)
+        let u10 = Vec.with_capacity<u64>(runs)
+        let u14 = Vec.with_capacity<u64>(runs)
+        let u12p = Vec.with_capacity<u64>(runs)
+        r = 0u64
+        while r < runs {
+            let d = lamaraw.perf.alloc.output_u16(nu)
+            let t0 = std.perf.now_ns()
+            lamaraw.perf.unpack.unpack12_bytes(packed12.view_of(), mut d)
+            let t1 = std.perf.now_ns()
+            u12b.push(t1 - t0)
+            d = lamaraw.perf.alloc.output_u16(nu)
+            t0 = std.perf.now_ns()
+            lamaraw.perf.unpack.unpack12(packed12.view_of(), mut d)
+            t1 = std.perf.now_ns()
+            u12.push(t1 - t0)
+            d = lamaraw.perf.alloc.output_u16(nu)
+            t0 = std.perf.now_ns()
+            lamaraw.perf.unpack.unpack10(packed10.view_of(), mut d)
+            t1 = std.perf.now_ns()
+            u10.push(t1 - t0)
+            d = lamaraw.perf.alloc.output_u16(nu)
+            t0 = std.perf.now_ns()
+            lamaraw.perf.unpack.unpack14(packed14.view_of(), mut d)
+            t1 = std.perf.now_ns()
+            u14.push(t1 - t0)
+            d = lamaraw.perf.alloc.output_u16(nu)
+            t0 = std.perf.now_ns()
+            lamaraw.perf.unpack.unpack12_parallel(packed12.view_of(), mut d, 131072u64)
+            t1 = std.perf.now_ns()
+            u12p.push(t1 - t0)
+            let _k = d[0u64]
+            r = r + 1u64
+        }
+        std.sys.Stdio.write_out(line("unpack12.bytes", median(mut u12b), "24M"))?
+        std.sys.Stdio.write_out(line("unpack12.sliced", median(mut u12), "24M"))?
+        std.sys.Stdio.write_out(line("unpack10.sliced", median(mut u10), "24M"))?
+        std.sys.Stdio.write_out(line("unpack14.sliced", median(mut u14), "24M"))?
+        std.sys.Stdio.write_out(line("unpack12.parallel", median(mut u12p), "24M"))?
+    }
+}

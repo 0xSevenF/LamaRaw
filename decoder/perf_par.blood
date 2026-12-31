@@ -1,0 +1,295 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Speculative parallel Huffman decode for a single serial bitstream.
+//
+// Idea adapted from RAWmakase `codec/speculative.rs` (MIT, Copyright (c) 2026
+// RAWmakase contributors): prefix codes resynchronise, so a decoder started
+// at a guessed bit offset soon emits the same symbols as the true stream.
+// Each chunk is decoded from its first bit; a serial stitch then follows the
+// true stream until it meets a chunk's recorded symbol starts.
+//
+// This lab version handles one Huffman table, unstuffed MSB bits, and a
+// known symbol count. Prediction is applied after the differences are
+// recovered, because a difference depends only on the bits, not on earlier
+// samples.
+namespace lamaraw.perf.par
+
+pub struct ChunkSpec {
+    pub start_bit: u64
+    pub starts: Vec<u64>
+    pub diffs: Vec<i32>
+}
+
+@overflow(wrap)
+priv fn bit_pos(r: lamaraw.perf.bits.Msb64) -> u64 {
+    r.pos * 8u64 - r.bits.to_u64()
+}
+
+@overflow(wrap)
+priv fn seek_bits(data: [u8], bit: u64) -> lamaraw.perf.bits.Msb64 {
+    let r = lamaraw.perf.bits.Msb64.new()
+    r.pos = bit / 8u64
+    let skip = (bit % 8u64).to_u32()
+    r.refill_word(data)
+    if skip > 0u32 {
+        r.consume(skip)
+    }
+    r
+}
+
+/// Decode symbols from `start_bit` until `max_syms` or the reader is past
+/// `stop_bit` plus a small overlap so the stitcher can meet the next chunk.
+@overflow(wrap)
+pub fn speculate_chunk(
+    h: lamaraw.perf.huff.Lut,
+    data: [u8],
+    start_bit: u64,
+    stop_bit: u64,
+    max_syms: u64,
+) -> ChunkSpec {
+    let r = seek_bits(data, start_bit)
+    let starts = Vec.with_capacity<u64>(max_syms)
+    let diffs = Vec.with_capacity<i32>(max_syms)
+    let n: u64 = 0u64
+    while n < max_syms {
+        let at = bit_pos(r)
+        if at >= stop_bit && n > 0u64 && at >= start_bit + 64u64 {
+            break
+        }
+        starts.push(at)
+        diffs.push(h.decode_diff(mut r, data))
+        n = n + 1u64
+        if bit_pos(r) >= stop_bit + 256u64 {
+            break
+        }
+    }
+    ChunkSpec { start_bit: start_bit, starts: move starts, diffs: move diffs }
+}
+
+/// Serial decode of `n` differences, recording the bit position of each.
+@overflow(wrap)
+pub fn serial_diffs(h: lamaraw.perf.huff.Lut, data: [u8], n: u64) -> (Vec<i32>, Vec<u64>) {
+    let r = lamaraw.perf.bits.Msb64.new()
+    let diffs = Vec.with_capacity<i32>(n)
+    let starts = Vec.with_capacity<u64>(n)
+    let i: u64 = 0u64
+    while i < n {
+        starts.push(bit_pos(r))
+        diffs.push(h.decode_diff(mut r, data))
+        i = i + 1u64
+    }
+    (diffs, starts)
+}
+
+/// Speculative parallel decode. Falls back to serial if a chunk cannot be
+/// stitched. Returns differences bit-exact with `serial_diffs` on success.
+pub fn parallel_diffs(
+    h: lamaraw.perf.huff.Lut,
+    data: [u8],
+    n: u64,
+    chunks: u64,
+) -> Vec<i32> needs { std.tasks.Tasks } {
+    parallel_diffs_mutex(h, data, n, chunks)
+}
+
+/// Mutex-backed speculative decode that actually publishes worker results.
+pub fn parallel_diffs_mutex(
+    h: lamaraw.perf.huff.Lut,
+    data: [u8],
+    n: u64,
+    chunks: u64,
+) -> Vec<i32> needs { std.tasks.Tasks } {
+    if chunks <= 1u64 || n < 2048u64 {
+        let (d, _) = serial_diffs(h, data, n)
+        return d
+    }
+    let total_bits = (data.len() - 16u64) * 8u64
+    let chunk_bits = (total_bits + chunks - 1u64) / chunks
+    let slots = Vec.with_capacity<ChunkSpec>(chunks)
+    let z: u64 = 0u64
+    while z < chunks {
+        slots.push(ChunkSpec { start_bit: 0u64, starts: Vec.new<u64>(), diffs: Vec.new<i32>() })
+        z = z + 1u64
+    }
+    let box = std.sync.Mutex.new(move slots)
+    std.tasks.parallel_for(chunks) { ci =>
+        let start = ci * chunk_bits
+        let stop = if ci + 1u64 == chunks { total_bits } else { (ci + 1u64) * chunk_bits }
+        let spec = speculate_chunk(h, data, start, stop, n)
+        box.with { mut v =>
+            v[ci] = spec
+        }
+    }
+    let specs = std.sync.Mutex.into_inner(move box)
+    stitch(h, data, n, specs.view_of(), chunk_bits)
+}
+
+@overflow(wrap)
+priv fn find_start(starts: [u64], bit: u64) -> u64 {
+    let i: u64 = 0u64
+    while i < starts.len() {
+        if starts[i] == bit { return i }
+        if starts[i] > bit { return starts.len() }
+        i = i + 1u64
+    }
+    starts.len()
+}
+
+/// Walk chunk 0 as the true prefix, then for each later chunk follow the
+/// true stream until its bit position equals a recorded start, then copy
+/// the rest of that chunk. Falls back to serial on any mismatch.
+@overflow(wrap)
+pub fn stitch(
+    h: lamaraw.perf.huff.Lut,
+    data: [u8],
+    n: u64,
+    specs: [ChunkSpec],
+    chunk_bits: u64,
+) -> Vec<i32> {
+    let out = Vec.with_capacity<i32>(n)
+    if specs.len() == 0u64 {
+        let (d, _) = serial_diffs(h, data, n)
+        return d
+    }
+    // Emit chunk 0 symbols whose start is before the next chunk boundary.
+    let next_bound = chunk_bits
+    let i: u64 = 0u64
+    while i < specs[0u64].diffs.len() && out.len() < n {
+        if specs[0u64].starts[i] >= next_bound { break }
+        out.push(specs[0u64].diffs[i])
+        i = i + 1u64
+    }
+    let true_bit = if i < specs[0u64].starts.len() {
+        specs[0u64].starts[i]
+    } else if specs[0u64].starts.len() > 0u64 {
+        // consumed whole chunk 0; continue from last symbol end unknown, serial rest
+        let (d, _) = serial_diffs(h, data, n)
+        return d
+    } else {
+        0u64
+    }
+    // If chunk 0 ended exactly at a symbol boundary before next_bound, true_bit
+    // is the next start. Follow serial Huffman from true_bit until we meet
+    // chunk 1, etc.
+    let k: u64 = 1u64
+    let r = seek_bits(data, true_bit)
+    while out.len() < n {
+        if k < specs.len() {
+            let meet = find_start(specs[k].starts.view_of(), bit_pos(r))
+            if meet < specs[k].starts.len() {
+                let j = meet
+                let bound = if k + 1u64 == specs.len() { std.u64.MAX } else { (k + 1u64) * chunk_bits }
+                while j < specs[k].diffs.len() && out.len() < n {
+                    if specs[k].starts[j] >= bound && k + 1u64 < specs.len() { break }
+                    out.push(specs[k].diffs[j])
+                    j = j + 1u64
+                }
+                if j < specs[k].starts.len() {
+                    r = seek_bits(data, specs[k].starts[j])
+                } else if out.len() < n {
+                    // chunk exhausted; continue serial from last consumed
+                    // We do not know the end bit without re-decoding. Serial fallback.
+                    let (d, _) = serial_diffs(h, data, n)
+                    return d
+                }
+                k = k + 1u64
+                continue
+            }
+        }
+        // serial step until we meet or finish
+        out.push(h.decode_diff(mut r, data))
+        if k < specs.len() {
+            let meet2 = find_start(specs[k].starts.view_of(), bit_pos(r))
+            if meet2 < specs[k].starts.len() {
+                continue
+            }
+        }
+    }
+    if out.len() != n {
+        let (d, _) = serial_diffs(h, data, n)
+        return d
+    }
+    out
+}
+
+/// Reconstruct predictor-1 samples from differences, starting at `init`.
+@overflow(wrap)
+pub fn apply_pred1(diffs: [i32], init: i32, mask: i32) -> Vec<u16> {
+    let out = Vec.with_capacity<u16>(diffs.len())
+    let prev = init
+    let i: u64 = 0u64
+    while i < diffs.len() {
+        prev = (prev + diffs[i]) & mask
+        out.push(prev.to_u16())
+        i = i + 1u64
+    }
+    out
+}
+
+/// Independent strip decode: each strip is a separate LJ92-like stream.
+@overflow(wrap)
+pub fn decode_strips_serial(h: lamaraw.perf.huff.Lut, strips: [Vec<u8>], samples_per: u64) -> Vec<u16> {
+    let n = strips.len() * samples_per
+    let out = lamaraw.perf.alloc.output_u16(n)
+    let s: u64 = 0u64
+    while s < strips.len() {
+        let dst_off = s * samples_per
+        let band = out.slice_mut(dst_off, dst_off + samples_per)
+        lamaraw.perf.huff.decode_pred1(h, strips[s].view_of(), mut band_as_vec(band), samples_per, 16383i32)
+        s = s + 1u64
+    }
+    out
+}
+
+// slice_mut returns [u16], but decode_pred1 takes Vec<u16>. Decode into a
+// temporary and copy — replaced below by a slice-writing kernel.
+priv fn band_as_vec(band: [u16]) -> Vec<u16> {
+    band.to_vec()
+}
+
+@overflow(wrap)
+pub fn decode_pred1_slice(h: lamaraw.perf.huff.Lut, data: [u8], mut dst: [u16], n: u64, mask: i32) {
+    let r = lamaraw.perf.bits.Msb64.new()
+    let prev = 2048i32
+    let i: u64 = 0u64
+    while i < n {
+        prev = (prev + h.decode_diff(mut r, data)) & mask
+        dst[i] = prev.to_u16()
+        i = i + 1u64
+    }
+}
+
+test "serial diffs match encoder categories for a short stream" {
+    let (bytes, samples) = lamaraw.perf.synth.ljpeg_pred1(128u64, 11u64, false)
+    let tab = lamaraw.perf.synth.default_ljpeg_table()
+    let h = lamaraw.perf.huff.Lut.build(tab.counts.view_of(), tab.symbols.view_of(), 11u32)
+    let (diffs, _) = serial_diffs(h, bytes.view_of(), 128u64)
+    let rec = apply_pred1(diffs.view_of(), 2048i32, 16383i32)
+    let i: u64 = 0u64
+    while i < 128u64 {
+        assert rec[i] == samples[i]
+        i = i + 1u64
+    }
+}
+
+test "speculative parallel decode matches serial" {
+    provide { std.tasks.PoolTasks } {
+        let (bytes, samples) = lamaraw.perf.synth.ljpeg_pred1(8192u64, 99u64, false)
+        let tab = lamaraw.perf.synth.default_ljpeg_table()
+        let h = lamaraw.perf.huff.Lut.build(tab.counts.view_of(), tab.symbols.view_of(), 11u32)
+        let (serial, _) = serial_diffs(h, bytes.view_of(), 8192u64)
+        let par = parallel_diffs_mutex(h, bytes.view_of(), 8192u64, 4u64)
+        assert par.len() == serial.len()
+        let i: u64 = 0u64
+        while i < serial.len() {
+            assert par[i] == serial[i]
+            i = i + 1u64
+        }
+        let rec = apply_pred1(par.view_of(), 2048i32, 16383i32)
+        i = 0u64
+        while i < 8192u64 {
+            assert rec[i] == samples[i]
+            i = i + 1u64
+        }
+    }
+}

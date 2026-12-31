@@ -1,0 +1,962 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Leica"
+
+[[camera]]
+model = "C (Typ 112)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "DMC-LF1", origin = "rawmakase" },
+  { name = "Leica C (Typ 112)", origin = "libraw" },
+]
+matrix = [9379, -3267, -816, -3227, 11560, 1881, -926, 1928, 5340]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-LF1", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C-Lux"
+aliases = [
+  { name = "DC-ZS200", origin = "rawmakase" },
+]
+matrix = [7790, -2736, -755, -3452, 11870, 1769, -628, 1647, 4898]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-ZS200", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C-Lux / CAM-DC25"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica C-Lux / CAM-DC25", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "CL"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica CL", origin = "libraw" },
+]
+matrix = [7743, -2896, -921, -4211, 12271, 2169, -697, 1562, 5491]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "CL", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-Lux (Typ 109)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "DMC-LX100", origin = "rawmakase" },
+  { name = "Leica D-Lux (Typ 109)", origin = "libraw" },
+]
+matrix = [8844, -3538, -768, -3709, 11762, 2200, -698, 1792, 5220]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-LX100", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-LUX 3"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "DMC-LX2", origin = "rawmakase" },
+]
+crop = [18, 16, 4247, 2399]
+crop_origin = "rawmakase"
+matrix = [8047, -2810, -624, -6449, 13519, 3272, -1701, 2146, 7050]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-LX2", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4330x2439"
+dng = false
+raw_width = 4330
+raw_height = 2439
+visible = [18, 16, 4247, 2399]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "D-LUX 4"
+aliases = [
+  { name = "DMC-LX3", origin = "rawmakase" },
+]
+matrix = [8128, -2668, -655, -6134, 13307, 3161, -1782, 2568, 6083]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-LX3", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-LUX 5"
+aliases = [
+  { name = "DMC-LX5", origin = "rawmakase" },
+]
+matrix = [10909, -4295, -948, -1333, 9306, 2399, 22, 1738, 4582]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-LX5", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-LUX 6"
+aliases = [
+  { name = "DMC-LX7", origin = "rawmakase" },
+]
+matrix = [10148, -3743, -991, -2837, 11366, 1659, -701, 1893, 4899]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-LX7", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-Lux 7"
+aliases = [
+  { name = "DC-LX100M2", origin = "rawmakase" },
+]
+matrix = [8585, -3127, -833, -4005, 12250, 1953, -650, 1494, 4862]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-LX100M2", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-LUX2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica D-LUX2", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-LUX3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica D-LUX3", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-LUX4"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica D-LUX4", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-LUX5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica D-LUX5", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-LUX6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica D-LUX6", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-LUX7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica D-LUX7", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "D-Lux8"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica D-Lux8", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Digilux 2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "DMC-LC1", origin = "rawmakase" },
+  { name = "Leica Digilux 2", origin = "libraw" },
+]
+matrix = [11340, -4069, -1276, -7555, 15265, 2448, -2960, 3426, 7686]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-LC1", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Digilux 3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "DMC-L1", origin = "rawmakase" },
+  { name = "Leica Digilux 3", origin = "libraw" },
+]
+crop = [0, 0, 3167, 2367]
+crop_origin = "rawmakase"
+matrix = [8054, -1886, -1025, -8348, 16367, 2040, -2805, 3542, 7630]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-L1", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3177x2367"
+dng = false
+raw_width = 3177
+raw_height = 2367
+visible = [0, 0, 3167, 2367]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "Digital-Modul-R"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica Digital-Modul-R", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M (Typ 2"
+supported = false
+supported_origin = "libraw"
+matrix = [7199, -2140, -712, -4005, 13327, 649, -810, 2521, 6673]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "M (Typ 2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M (Typ 240)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M (Typ 240)", origin = "libraw" },
+]
+matrix = [7199, -2140, -712, -4005, 13327, 649, -810, 2521, 6673]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M (Typ 262)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M (Typ 262)", origin = "libraw" },
+]
+matrix = [7199, -2140, -712, -4005, 13327, 649, -810, 2521, 6673]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M-D (Typ 262)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M-D (Typ 262)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M-E"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M-E", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M-P"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M-P", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M10", origin = "libraw" },
+]
+matrix = [9090, -3342, -740, -4006, 13456, 493, -569, 2266, 6871]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "M10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M10 Monochrom"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M10 Monochrom", origin = "libraw" },
+]
+matrix = [9090, -3342, -740, -4006, 13456, 493, -569, 2266, 6871]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M10-D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M10-D", origin = "libraw" },
+]
+matrix = [9090, -3342, -740, -4006, 13456, 493, -569, 2266, 6871]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M10-P"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M10-P", origin = "libraw" },
+]
+matrix = [9090, -3342, -740, -4006, 13456, 493, -569, 2266, 6871]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M10-R"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M10-R", origin = "libraw" },
+]
+matrix = [5296, -1881, -423, -5483, 13367, 2327, -1226, 2594, 5550]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M11"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M11", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M11 Monochrom"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M11 Monochrom", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M8"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M8", origin = "libraw" },
+]
+matrix = [7675, -2196, -305, -5860, 14119, 1856, -2425, 4006, 6578]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "M8", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M8.2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M8.2", origin = "libraw" },
+]
+matrix = [7675, -2196, -305, -5860, 14119, 1856, -2425, 4006, 6578]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "M9"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica M9", origin = "libraw" },
+]
+matrix = [6687, -1751, -291, -3556, 11373, 2492, -548, 2204, 7146]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "M9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Monochrom (Typ 240)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica Monochrom (Typ 240)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Monochrom (Typ 246)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica Monochrom (Typ 246)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Q (Typ 116)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica Q (Typ 116)", origin = "libraw" },
+]
+matrix = [10068, -4043, -1068, -5319, 14268, 1044, -765, 1701, 6522]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Q (Typ 116)", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Q-P"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica Q-P", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Q2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica Q2", origin = "libraw" },
+]
+matrix = [12312, -5440, -1307, -6408, 15499, 824, -1075, 1677, 7220]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "Q2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Q2 Monochrom"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica Q2 Monochrom", origin = "libraw" },
+]
+matrix = [12312, -5440, -1307, -6408, 15499, 824, -1075, 1677, 7220]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Q3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica Q3", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Q3 43"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica Q3 43", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "R8"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica R8", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica S", origin = "libraw" },
+]
+matrix = [5749, -1072, -382, -4274, 12432, 2048, -1166, 3104, 7105]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S (Typ 007)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica S (Typ 007)", origin = "libraw" },
+]
+matrix = [6063, -2234, -231, -5210, 13787, 1500, -1043, 2866, 6997]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S (Typ 007)", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica S2", origin = "libraw" },
+]
+matrix = [5627, -721, -447, -4423, 12456, 2192, -1048, 2948, 7379]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "S3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica S3", origin = "libraw" },
+]
+matrix = [5092, -1630, -470, -6313, 14297, 2170, -1603, 3135, 5982]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "S3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SL (Typ 601)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica SL (Typ 601)", origin = "libraw" },
+]
+matrix = [11492, -4930, -1188, -5593, 14673, 873, -609, 1474, 6343]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SL (Typ 601)", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SL2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica SL2", origin = "libraw" },
+]
+crop = [0, 0, 8392, 5613]
+crop_origin = "rawmakase"
+matrix = [12312, -5440, -1307, -6408, 15499, 824, -1075, 1677, 7220]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "dng-8424x5632"
+dng = true
+raw_width = 8424
+raw_height = 5632
+visible = [0, 0, 8392, 5613]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SL2-S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica SL2-S", origin = "libraw" },
+]
+matrix = [9824, -3853, -754, -3835, 11729, 2387, -483, 1403, 5684]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SL3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica SL3", origin = "libraw" },
+]
+matrix = [5749, -1072, -382, -4274, 12432, 2048, -1166, 3104, 7105]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "T"
+supported = false
+supported_origin = "libraw"
+matrix = [6295, -1679, -475, -5586, 13046, 2837, -1410, 1889, 7075]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "T", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "T (Typ 701)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica T (Typ 701)", origin = "libraw" },
+]
+matrix = [6295, -1679, -475, -5586, 13046, 2837, -1410, 1889, 7075]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "TL"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica TL", origin = "libraw" },
+]
+matrix = [6295, -1679, -475, -5586, 13046, 2837, -1410, 1889, 7075]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "TL2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica TL2", origin = "libraw" },
+]
+matrix = [6375, -2062, -732, -4878, 12838, 2262, -877, 1705, 6204]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "TL2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "V-Lux (Typ 114)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "DMC-FZ1000", origin = "rawmakase" },
+  { name = "Leica V-Lux (Typ 114)", origin = "libraw" },
+]
+matrix = [7830, -2696, -763, -3325, 11667, 1866, -641, 1712, 4824]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-FZ1000", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "V-LUX 1"
+aliases = [
+  { name = "DMC-FZ50", origin = "rawmakase" },
+]
+matrix = [7906, -2709, -594, -6231, 13352, 3220, -1923, 2631, 6538]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-FZ50", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "V-LUX 4"
+aliases = [
+  { name = "DMC-FZ200", origin = "rawmakase" },
+]
+matrix = [8112, -2563, -740, -3730, 11784, 2197, -941, 2075, 4933]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-FZ200", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "V-Lux 5"
+aliases = [
+  { name = "DC-FZ1000M2", origin = "rawmakase" },
+]
+matrix = [9803, -4185, -992, -4066, 12578, 1628, -838, 1824, 5288]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-FZ1000M2", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "V-LUX1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica V-LUX1", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "V-LUX2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica V-LUX2", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "V-LUX3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica V-LUX3", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "V-LUX4"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica V-LUX4", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "V-LUX5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica V-LUX5", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X"
+supported = false
+supported_origin = "libraw"
+matrix = [9062, -3198, -828, -4065, 11772, 2603, -761, 1468, 6458]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X (Typ 113)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica X (Typ 113)", origin = "libraw" },
+]
+matrix = [9062, -3198, -828, -4065, 11772, 2603, -761, 1468, 6458]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X VARIO (Typ 107)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica X VARIO (Typ 107)", origin = "libraw" },
+]
+matrix = [9062, -3198, -828, -4065, 11772, 2603, -761, 1468, 6458]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X-E (Typ 102)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica X-E (Typ 102)", origin = "libraw" },
+]
+matrix = [9062, -3198, -828, -4065, 11772, 2603, -761, 1468, 6458]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X-U (Typ 113)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica X-U (Typ 113)", origin = "libraw" },
+]
+matrix = [9062, -3198, -828, -4065, 11772, 2603, -761, 1468, 6458]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica X1", origin = "libraw" },
+]
+matrix = [9055, -2611, -666, -4906, 12652, 2519, -555, 1384, 7417]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Leica X2", origin = "libraw" },
+]
+matrix = [8336, -2853, -699, -4425, 11989, 2760, -954, 1625, 6396]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "X2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+

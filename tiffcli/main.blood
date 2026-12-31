@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw_tiff_cli
+
+priv fn median_u64(mut xs: Vec<u64>) -> (u64, u64) {
+    xs.sort()
+    let n = xs.len()
+    (xs[n / 2u64], xs[0u64])
+}
+
+priv fn fmt_ms(ns: u64) -> str {
+    let hundredths = (ns + 5000u64) / 10000u64
+    let whole = hundredths / 100u64
+    let frac = hundredths % 100u64
+    if frac < 10u64 { "${whole}.0${frac}" } else { "${whole}.${frac}" }
+}
+
+priv fn run_bench(args: [str]) needs { std.sys.Fs, std.sys.Stdio, std.tasks.Tasks } fails { std.sys.IoError, lamaraw.DecodeError } {
+    let runs: u64 = 5u64
+    let files = Vec.new<str>()
+    let i: u64 = 0u64
+    while i < args.len() {
+        if args[i] == "--runs" && i + 1u64 < args.len() {
+            runs = std.num.parse_u64(args[i + 1u64]) catch { _ => 5u64 }
+            i = i + 2u64
+        } else {
+            files.push(args[i].clone())
+            i = i + 1u64
+        }
+    }
+    let threads = std.tasks.Tasks.width()
+    std.sys.Stdio.write_out("decoder	threads	file	decode_ms_median	decode_ms_min	bytes	peak_rss_kb
+")?
+    let fi: u64 = 0u64
+    while fi < files.len() {
+        let path = files[fi]
+        let warm = try lamaraw_tiff.decode_file(path)
+        match move warm {
+            .Ok(_) => {},
+            .Err(e) => {
+                std.sys.Stdio.write_out("lamaraw	${threads}	${path}	error(${e.message()})			
+")?
+                fi = fi + 1u64
+                continue
+            },
+        }
+        let samples = Vec.with_capacity<u64>(runs)
+        let nbytes: u64 = 0u64
+        let r: u64 = 0u64
+        while r < runs {
+            let t0 = std.perf.now_ns()
+            let img = lamaraw_tiff.decode_file(path)?
+            let t1 = std.perf.now_ns()
+            samples.push(t1 - t0)
+            nbytes = img.data.len()
+            r = r + 1u64
+        }
+        let rss = std.perf.peak_rss_bytes() ?? 0u64
+        let (med, mn) = median_u64(mut samples)
+        let line = "lamaraw	${threads}	${path}	${fmt_ms(med)}	${fmt_ms(mn)}	${nbytes}	${rss / 1024u64}
+"
+        std.sys.Stdio.write_out(line)?
+        fi = fi + 1u64
+    }
+}
+
+pub fn main() fails { std.sys.IoError, lamaraw.DecodeError } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let args = std.os.args()
+        if args.len() < 1u64 {
+            std.sys.Stdio.write_out("usage: tiff dump <in.tif> <out.bin> | tiff bench [--runs N] <file>...\n")?
+            return
+        }
+        if args[0u64] == "bench" {
+            run_bench(args.view_of()[1u64..args.len()])?
+            return
+        }
+        let path = if args[0u64] == "dump" && args.len() >= 3u64 { args[1u64] } else { args[0u64] }
+        let outp = if args[0u64] == "dump" && args.len() >= 3u64 { args[2u64] } else if args.len() >= 2u64 { args[1u64] } else { "" }
+        if outp.is_empty() {
+            std.sys.Stdio.write_out("usage: tiff dump <in.tif> <out.bin>\n")?
+            return
+        }
+        let decoded = try lamaraw_tiff.decode_file(path)
+        match move decoded {
+            .Ok(img) => {
+                std.sys.Fs.write(outp, img.data)?
+                let msg = "ok ${img.width}x${img.height} bps=${img.bits_per_sample} spp=${img.samples_per_pixel} bytes=${img.data.len()}\n"
+                std.sys.Stdio.write_out(msg)?
+            },
+            .Err(e) => {
+                std.sys.Stdio.write_out("error ${e.message()}\n")?
+            },
+        }
+    }
+}

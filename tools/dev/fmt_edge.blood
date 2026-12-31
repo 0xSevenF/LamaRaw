@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Format-specific synthetic edge fixtures.
+namespace lamaraw_dev
+
+priv fn tiff_entry(tag: u16, typ: u16, count: u32, val: u32) -> Vec<u8> {
+    let b = std.bytes.Bytes.new()
+    b.push_u16_le(tag)
+    b.push_u16_le(typ)
+    b.push_u32_le(count)
+    b.push_u32_le(val)
+    std.bytes.Bytes.into_vec(move b)
+}
+
+priv fn appendb(mut dst: Vec<u8>, src: [u8]) {
+    for b in src { dst.push(b) }
+}
+
+priv fn wcase(out: str, name: str, data: [u8], expect: str, mut man: Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    write_bytes(join_path(out, name), data)?
+    man.push("$name $expect")
+}
+
+priv fn gen_tiff_fmt(out: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let man = Vec.new<str>()
+    wcase(out, "empty.bin", empty_bytes().view_of(), "error", mut man)?
+    let hdr = std.bytes.Bytes.new()
+    hdr.push_byte(73u8); hdr.push_byte(73u8)
+    hdr.push_u16_le(43u16); hdr.push_u16_le(8u16); hdr.push_u16_le(0u16)
+    hdr.push_u32_le(0xFFFFFFFFu32); hdr.push_u32_le(0xFFFFFFFFu32)
+    wcase(out, "bigtiff_offset_max.bin", std.bytes.Bytes.into_vec(move hdr).view_of(), "error", mut man)?
+    let bad = std.bytes.Bytes.new()
+    bad.push_byte(73u8); bad.push_byte(73u8)
+    bad.push_u16_le(43u16); bad.push_u16_le(4u16); bad.push_u16_le(0u16)
+    let i: u64 = 0u64
+    while i < 8u64 { bad.push_byte(0u8); i = i + 1u64 }
+    wcase(out, "bigtiff_bad_offsize.bin", std.bytes.Bytes.into_vec(move bad).view_of(), "error", mut man)?
+
+    let entries = Vec.new<(u16, u16, u32, u32)>()
+    entries.push((256u16, 4u16, 1u32, 100000u32))
+    entries.push((257u16, 4u16, 1u32, 100000u32))
+    entries.push((258u16, 3u16, 1u32, 8u32))
+    entries.push((259u16, 3u16, 1u32, 1u32))
+    entries.push((262u16, 3u16, 1u32, 1u32))
+    entries.push((273u16, 4u16, 1u32, 0u32))
+    entries.push((277u16, 3u16, 1u32, 1u32))
+    entries.push((278u16, 4u16, 1u32, 100000u32))
+    entries.push((279u16, 4u16, 1u32, 16u32))
+    let n = entries.len()
+    let ifd: u32 = 8u32
+    let strip = ifd + 2u32 + 12u32 * n.to_u32() + 4u32
+    let body = std.bytes.Bytes.new()
+    body.push_byte(73u8); body.push_byte(73u8)
+    body.push_u16_le(42u16); body.push_u32_le(ifd)
+    body.push_u16_le(n.to_u16())
+    for e in entries {
+        let v = if e.0 == 273u16 { strip } else { e.3 }
+        body.push_bytes(tiff_entry(e.0, e.1, e.2, v).view_of())
+    }
+    body.push_u32_le(0u32)
+    i = 0u64
+    while i < 16u64 { body.push_byte(0u8); i = i + 1u64 }
+    wcase(out, "huge_dims.bin", std.bytes.Bytes.into_vec(move body).view_of(), "error", mut man)?
+
+    let past = std.bytes.Bytes.new()
+    past.push_byte(73u8); past.push_byte(73u8)
+    past.push_u16_le(42u16); past.push_u32_le(0xFFFFFFF0u32)
+    wcase(out, "ifd_past_eof.bin", std.bytes.Bytes.into_vec(move past).view_of(), "error", mut man)?
+
+    let ventries = Vec.new<(u16, u16, u32, u32)>()
+    ventries.push((256u16, 4u16, 1u32, 2u32))
+    ventries.push((257u16, 4u16, 1u32, 2u32))
+    ventries.push((258u16, 3u16, 1u32, 8u32))
+    ventries.push((259u16, 3u16, 1u32, 1u32))
+    ventries.push((262u16, 3u16, 1u32, 1u32))
+    ventries.push((273u16, 4u16, 1u32, 0u32))
+    ventries.push((277u16, 3u16, 1u32, 1u32))
+    ventries.push((278u16, 4u16, 1u32, 2u32))
+    ventries.push((279u16, 4u16, 1u32, 4u32))
+    let vn = ventries.len()
+    let vstrip = 8u32 + 2u32 + 12u32 * vn.to_u32() + 4u32
+    let vb = std.bytes.Bytes.new()
+    vb.push_byte(73u8); vb.push_byte(73u8)
+    vb.push_u16_le(42u16); vb.push_u32_le(8u32)
+    vb.push_u16_le(vn.to_u16())
+    for e in ventries {
+        let v = if e.0 == 273u16 { vstrip } else { e.3 }
+        vb.push_bytes(tiff_entry(e.0, e.1, e.2, v).view_of())
+    }
+    vb.push_u32_le(0u32)
+    vb.push_byte(1u8); vb.push_byte(2u8); vb.push_byte(3u8); vb.push_byte(4u8)
+    wcase(out, "valid_2x2_ok.bin", std.bytes.Bytes.into_vec(move vb).view_of(), "ok", mut man)?
+
+    let text = std.text.join(man, "\n")
+    write_text(join_path(out, "manifest.txt"), "$text
+")?
+    man.len()
+}
+
+priv fn gen_arw(out: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    let man = Vec.new<str>()
+    wcase(out, "empty.bin", empty_bytes().view_of(), "error", mut man)?
+    wcase(out, "short.bin", [73u8, 73u8, 42u8, 0u8].to_vec().view_of(), "error", mut man)?
+    let bad = Vec.filled<u8>(16u64, 0u8)
+    bad[0u64] = 88u8; bad[1u64] = 88u8; bad[2u64] = 88u8; bad[3u64] = 88u8
+    wcase(out, "bad_magic.bin", bad.view_of(), "error", mut man)?
+    let cyc = std.bytes.Bytes.new()
+    cyc.push_byte(73u8); cyc.push_byte(73u8); cyc.push_u16_le(42u16); cyc.push_u32_le(8u32)
+    cyc.push_u16_le(1u16)
+    cyc.push_bytes(tiff_entry(256u16, 4u16, 1u32, 8u32).view_of())
+    cyc.push_u32_le(8u32)
+    wcase(out, "ifd_cycle.bin", std.bytes.Bytes.into_vec(move cyc).view_of(), "error", mut man)?
+    // remaining ARW cases are unused on main; write the same bytes as the previous generator
+    let entries = Vec.new<(u16, u16, u32, u32)>()
+    entries.push((256u16, 4u16, 1u32, 8000u32))
+    entries.push((257u16, 4u16, 1u32, 8000u32))
+    entries.push((258u16, 3u16, 1u32, 12u32))
+    entries.push((259u16, 3u16, 1u32, 32767u32))
+    entries.push((262u16, 3u16, 1u32, 32803u32))
+    entries.push((273u16, 4u16, 1u32, 0u32))
+    entries.push((279u16, 4u16, 1u32, 16u32))
+    let n = entries.len()
+    let strip = 8u32 + 2u32 + 12u32 * n.to_u32() + 4u32
+    let body = std.bytes.Bytes.new()
+    body.push_byte(73u8); body.push_byte(73u8); body.push_u16_le(42u16); body.push_u32_le(8u32)
+    body.push_u16_le(n.to_u16())
+    for e in entries {
+        let v = if e.0 == 273u16 { strip } else { e.3 }
+        body.push_bytes(tiff_entry(e.0, e.1, e.2, v).view_of())
+    }
+    body.push_u32_le(0u32)
+    let i: u64 = 0u64
+    while i < 16u64 { body.push_byte(0u8); i = i + 1u64 }
+    wcase(out, "arw1_huge_tiny_strip.bin", std.bytes.Bytes.into_vec(move body).view_of(), "error", mut man)?
+    let text = std.text.join(man, "\n")
+    write_text(join_path(out, "manifest.txt"), "$text
+")?
+    man.len()
+}
+
+pub fn cmd_gen_fmt_edge(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    if args.len() < 1u64 {
+        std.sys.Stdio.eprintln("usage: lamaraw-dev gen-fmt-edge FMT --out DIR")
+        return 1u8
+    }
+    let fmt = args[0u64]
+    let out = arg_value_or(args, "--out", "tests/edge/$fmt")
+    ensure_dir(out)?
+    let n = if fmt == "tiff" {
+        gen_tiff_fmt(out)?
+    } else if fmt == "arw" {
+        gen_arw(out)?
+    } else {
+        std.sys.Stdio.eprintln("unsupported fmt $fmt")
+        return 1u8
+    }
+    std.sys.Stdio.write_out("$fmt: $n cases
+")?
+    0u8
+}

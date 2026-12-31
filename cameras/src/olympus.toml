@@ -1,0 +1,2014 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Olympus"
+
+[[camera]]
+model = "AIR A01"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "AIR-A01", origin = "libraw" },
+  { name = "Olympus AIR A01", origin = "libraw" },
+]
+white = 4065
+white_origin = "libraw"
+matrix = [8992, -3093, -639, -2563, 10721, 2122, -437, 1270, 5473]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "AIR A01", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "AIR A01", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "AIR-A01"
+hints = [
+  { name = "libraw_normalized_model", value = "AIR-A01", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C-3030Z"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "C3030Z", origin = "libraw" },
+  { name = "Olympus C-3030Z", origin = "libraw" },
+]
+hints = [
+  { name = "libraw_normalized_model", value = "C-3030Z", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C-350Z"
+aliases = [
+  { name = "C350Z", origin = "libraw" },
+  { name = "D560Z", origin = "libraw" },
+  { name = "X200", origin = "libraw" },
+  { name = "X200,D560Z,C350Z", origin = "libraw" },
+]
+hints = [
+  { name = "libraw_normalized_model", value = "C-350Z", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C-5050Z"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "C5050Z", origin = "libraw" },
+  { name = "Olympus C-5050Z", origin = "libraw" },
+]
+matrix = [10633, -3234, -1285, -7460, 15570, 1967, -1917, 2510, 6299]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "C-5050Z", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "C-5050Z", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "C5050Z", origin = "libraw" },
+  { name = "canonical", value = "Olympus C-5050Z", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C-5060WZ"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "C5060WZ", origin = "libraw" },
+  { name = "Olympus C-5060WZ", origin = "libraw" },
+]
+matrix = [10445, -3361, -1307, -7662, 15691, 2058, -1135, 1175, 7602]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "C-5060WZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "C-5060WZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "C5060WZ", origin = "libraw" },
+  { name = "canonical", value = "Olympus C-5060WZ", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C-7000Z"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "C7000Z", origin = "libraw" },
+  { name = "C70Z", origin = "libraw" },
+  { name = "C70Z,C7000Z", origin = "libraw" },
+]
+matrix = [10793, -3791, -1146, -7498, 15177, 2488, -1390, 1577, 7321]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "C-7000Z", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "C-7000Z", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C-7070WZ"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "C7070WZ", origin = "libraw" },
+  { name = "Olympus C-7070WZ", origin = "libraw" },
+]
+matrix = [10252, -3531, -1095, -7114, 14850, 2436, -1451, 1723, 6365]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "C-7070WZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "C-7070WZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "C7070WZ", origin = "libraw" },
+  { name = "canonical", value = "Olympus C-7070WZ", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C-70Z / C-7000Z"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus C-70Z / C-7000Z", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C-740UZ"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "C740UZ", origin = "libraw" },
+  { name = "Olympus C-740UZ", origin = "libraw" },
+]
+hints = [
+  { name = "libraw_normalized_model", value = "C-740UZ", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C-770UZ"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "C770UZ", origin = "libraw" },
+  { name = "Olympus C-770UZ", origin = "libraw" },
+]
+cfa = "BGGR"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [0, 0, 2304, 1718]
+crop_origin = "libraw"
+hints = [
+  { name = "libraw_normalized_model", value = "C-770UZ", origin = "libraw" },
+  { name = "headerless_file_size", value = 5939200, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-5939200"
+raw_width = 2304
+raw_height = 1718
+cfa = "BGGR"
+cfa_origin = "libraw"
+crop = [0, 0, 2304, 1718]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "C-8080WZ"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "C8080WZ", origin = "libraw" },
+  { name = "Olympus C-8080WZ", origin = "libraw" },
+]
+matrix = [8606, -2508, -1014, -8238, 15714, 2703, -943, 979, 7760]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "C-8080WZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "C-8080WZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "C8080WZ", origin = "libraw" },
+  { name = "canonical", value = "Olympus C-8080WZ", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C3030Z"
+hints = [
+  { name = "libraw_normalized_model", value = "C3030Z", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C70Z,C7000Z"
+hints = [
+  { name = "libraw_normalized_model", value = "C70Z,C7000Z", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C740UZ"
+hints = [
+  { name = "libraw_normalized_model", value = "C740UZ", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "C770UZ"
+hints = [
+  { name = "libraw_normalized_model", value = "C770UZ", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-1", origin = "libraw" },
+]
+matrix = [11847, -4767, -945, -7027, 15878, 1089, -2699, 4123, 8312]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-10", origin = "libraw" },
+]
+white = 1023
+white_origin = "rawmakase"
+matrix = [12970, -4703, -1433, -7466, 15843, 1644, -2191, 2451, 6668]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-10", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 1023
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-20 / E-20N / E-20P"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-20 / E-20N / E-20P", origin = "libraw" },
+]
+white = 1023
+white_origin = "libraw"
+matrix = [13414, -4950, -1517, -7166, 15293, 1960, -2325, 2664, 7212]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-20,E-20N,E-20P"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "E-20", origin = "rawmakase" },
+  { name = "E-20N", origin = "libraw" },
+  { name = "E-20P", origin = "libraw" },
+]
+white = 1023
+white_origin = "rawmakase"
+matrix = [13414, -4950, -1517, -7166, 15293, 1960, -2325, 2664, 7212]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "E-20,E-20N,E-20P", origin = "libraw" },
+  { name = "canonical", value = "Olympus E-20", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "E-20", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-20", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 1023
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-3", origin = "libraw" },
+]
+white = 4015
+white_origin = "rawmakase"
+matrix = [9487, -2875, -1115, -7533, 15606, 2010, -1618, 2100, 7389]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-3", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4015
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-30"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-30", origin = "libraw" },
+]
+white = 4015
+white_origin = "rawmakase"
+matrix = [8144, -1861, -1111, -7763, 15894, 1929, -1865, 2542, 7607]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-30", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-30", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4015
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-300"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-300", origin = "libraw" },
+]
+crop = [0, 0, 3340, 2504]
+crop_origin = "rawmakase"
+matrix = [7828, -1761, -348, -5788, 14071, 1830, -2853, 4518, 6557]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-300", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-300", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3360x2504"
+dng = false
+raw_width = 3360
+raw_height = 2504
+visible = [0, 0, 3340, 2504]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-330"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-330", origin = "libraw" },
+]
+crop = [0, 0, 3250, 2450]
+crop_origin = "rawmakase"
+matrix = [8962, -2473, -1084, -7980, 15990, 2067, -2319, 3035, 8249]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-330", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-330", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3280x2450"
+dng = false
+raw_width = 3280
+raw_height = 2450
+visible = [0, 0, 3250, 2450]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-400"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-400", origin = "libraw" },
+]
+matrix = [6169, -1482, -21, -7107, 14760, 2536, -2904, 3581, 8568]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-400", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-400", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-410"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-410", origin = "libraw" },
+]
+white = 3500
+white_origin = "rawmakase"
+matrix = [8856, -2582, -1026, -7761, 15767, 2081, -2009, 2576, 7469]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-410", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-410", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3500
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-420"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-420", origin = "libraw" },
+]
+white = 4015
+white_origin = "rawmakase"
+matrix = [8745, -2425, -1095, -7594, 15613, 2073, -1780, 2309, 7416]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-420", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-420", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4015
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-450"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-450", origin = "libraw" },
+]
+white = 4015
+white_origin = "rawmakase"
+matrix = [8745, -2425, -1095, -7594, 15613, 2073, -1780, 2309, 7416]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-450", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-450", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4015
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-5", origin = "libraw" },
+]
+white = 3604
+white_origin = "rawmakase"
+matrix = [11200, -3783, -1325, -4576, 12593, 2206, -695, 1742, 7504]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-5", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3604
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-500"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-500", origin = "libraw" },
+]
+white = 3967
+white_origin = "rawmakase"
+crop = [0, 0, 3340, 2504]
+crop_origin = "rawmakase"
+matrix = [8136, -1968, -299, -5481, 13742, 1871, -2556, 4205, 6631]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-500", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-500", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3360x2504"
+dng = false
+raw_width = 3360
+raw_height = 2504
+visible = [0, 0, 3340, 2504]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3967
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-510"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-510", origin = "libraw" },
+]
+white = 3500
+white_origin = "rawmakase"
+matrix = [8785, -2528, -1033, -7639, 15624, 2112, -1782, 2300, 7817]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-510", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-510", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3500
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-520"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-520", origin = "libraw" },
+]
+white = 4015
+white_origin = "rawmakase"
+matrix = [8343, -2322, -1020, -7596, 15635, 2048, -1748, 2269, 7287]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-520", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-520", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4015
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-600"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-600", origin = "libraw" },
+]
+white = 4015
+white_origin = "rawmakase"
+matrix = [8453, -2198, -1092, -7609, 15681, 2008, -1725, 2337, 7824]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-600", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-600", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4015
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-620"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-620", origin = "libraw" },
+]
+white = 4015
+white_origin = "rawmakase"
+matrix = [8453, -2198, -1092, -7609, 15681, 2008, -1725, 2337, 7824]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-620", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-620", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4015
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-M1", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [7687, -1984, -606, -4327, 11928, 2721, -1381, 2339, 6452]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-M1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M1 Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E-M1_M2", origin = "libraw" },
+  { name = "E-M1MarkII", origin = "libraw" },
+  { name = "Olympus E-M1 Mark II", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [9383, -3170, -763, -2457, 10702, 2020, -384, 1236, 5552]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-M1 Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M1 Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M1MarkII", origin = "libraw" },
+  { name = "canonical", value = "Olympus E-M1 Mark II", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M1 Mark III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E-M1_M3", origin = "libraw" },
+  { name = "E-M1MarkIII", origin = "libraw" },
+  { name = "Olympus E-M1 Mark III", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [11896, -5110, -1076, -3181, 11378, 2048, -519, 1224, 5166]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-M1 Mark III", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M1 Mark III", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M1MarkIII", origin = "libraw" },
+  { name = "canonical", value = "Olympus E-M1 Mark III", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-M10", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [8380, -2630, -639, -2887, 10725, 2496, -627, 1427, 5438]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-M10", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M10 Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E-M10_M2", origin = "libraw" },
+  { name = "E-M10MarkII", origin = "libraw" },
+  { name = "Olympus E-M10 Mark II", origin = "libraw" },
+  { name = "piX 5oo", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [8380, -2630, -639, -2887, 10725, 2496, -627, 1427, 5438]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "E-M10 Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M10MarkII", origin = "libraw" },
+  { name = "canonical", value = "Olympus E-M10 Mark II", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M10 Mark III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E-M10_M3", origin = "libraw" },
+  { name = "E-M10MarkIII", origin = "libraw" },
+  { name = "Olympus E-M10 Mark III", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [8380, -2630, -639, -2887, 10725, 2496, -627, 1427, 5438]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "E-M10 Mark III", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M10 Mark IV"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E-M10_M4", origin = "libraw" },
+  { name = "E-M10MarkIV", origin = "libraw" },
+  { name = "Olympus E-M10 Mark IV", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [9476, -3182, -765, -2613, 10958, 1893, -449, 1315, 5268]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-M10 Mark IV", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M10 Mark IV", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M10MarkIV", origin = "libraw" },
+  { name = "canonical", value = "Olympus E-M10 Mark IV", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M10_M2"
+hints = [
+  { name = "libraw_normalized_model", value = "E-M10_M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-M10_M3"
+hints = [
+  { name = "libraw_normalized_model", value = "E-M10_M3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-M10_M4"
+hints = [
+  { name = "libraw_normalized_model", value = "E-M10_M4", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-M10MarkIIIS"
+supported = true
+supported_origin = "rawmakase"
+white = 4000
+white_origin = "rawmakase"
+matrix = [8380, -2630, -639, -2887, 10725, 2496, -627, 1427, 5438]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M1_M2"
+hints = [
+  { name = "libraw_normalized_model", value = "E-M1_M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-M1_M3"
+hints = [
+  { name = "libraw_normalized_model", value = "E-M1_M3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-M1X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-M1X", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [11896, -5110, -1076, -3181, 11378, 2048, -519, 1224, 5166]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-M1X", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M1X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-M5", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [8380, -2630, -639, -2887, 10725, 2496, -627, 1427, 5438]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-M5", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M5 Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E-M5_M2", origin = "libraw" },
+  { name = "E-M5MarkII", origin = "libraw" },
+  { name = "Olympus E-M5 Mark II", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [0, 0, 9274, 6926]
+crop_origin = "rawmakase"
+matrix = [9422, -3258, -711, -2655, 10898, 2015, -512, 1354, 5512]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-M5 Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M5 Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M5MarkII", origin = "libraw" },
+  { name = "canonical", value = "Olympus E-M5 Mark II", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-9280x6932"
+dng = false
+raw_width = 9280
+raw_height = 6932
+visible = [0, 0, 9274, 6926]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M5 Mark III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "E-M5_M3", origin = "libraw" },
+  { name = "E-M5MarkIII", origin = "libraw" },
+  { name = "Olympus E-M5 Mark III", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [11896, -5110, -1076, -3181, 11378, 2048, -519, 1224, 5166]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-M5 Mark III", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M5 Mark III", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-M5MarkIII", origin = "libraw" },
+  { name = "canonical", value = "Olympus E-M5 Mark III", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-M5_M2"
+hints = [
+  { name = "libraw_normalized_model", value = "E-M5_M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-M5_M3"
+hints = [
+  { name = "libraw_normalized_model", value = "E-M5_M3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-P1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-P1", origin = "libraw" },
+]
+white = 4093
+white_origin = "libraw"
+matrix = [8343, -2050, -1021, -7715, 15705, 2103, -1831, 2380, 8235]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-P1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-P1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-P2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-P2", origin = "libraw" },
+]
+white = 4093
+white_origin = "libraw"
+matrix = [8343, -2050, -1021, -7715, 15705, 2103, -1831, 2380, 8235]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-P2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-P2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-P3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-P3", origin = "libraw" },
+]
+white = 3843
+white_origin = "rawmakase"
+matrix = [7575, -2159, -571, -3722, 11341, 2725, -1434, 2819, 6271]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-P3", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-P3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3843
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-P5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-P5", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [8380, -2630, -639, -2887, 10725, 2496, -627, 1427, 5438]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-P5", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-P5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-P7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-P7", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [9476, -3182, -765, -2613, 10958, 1893, -449, 1315, 5268]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-P7", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-P7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-PL1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PL1", origin = "libraw" },
+]
+white = 3604
+white_origin = "rawmakase"
+matrix = [11408, -4289, -1215, -4286, 12385, 2118, -387, 1467, 7787]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PL1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PL1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3604
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-PL10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PL10", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [9197, -3190, -659, -2606, 10830, 2039, -458, 1250, 5458]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PL10", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PL10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-PL1s"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PL1s", origin = "libraw" },
+]
+matrix = [11409, -3872, -1393, -4572, 12757, 2003, -709, 1810, 7415]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PL1s", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PL1s", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "E-PL2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PL2", origin = "libraw" },
+]
+white = 3604
+white_origin = "rawmakase"
+matrix = [15030, -5552, -1806, -3987, 12387, 1767, -592, 1670, 7023]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PL2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PL2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3604
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-PL3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PL3", origin = "libraw" },
+]
+white = 3962
+white_origin = "rawmakase"
+matrix = [7575, -2159, -571, -3722, 11341, 2725, -1434, 2819, 6271]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PL3", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PL3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3962
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-PL5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PL5", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [8380, -2630, -639, -2887, 10725, 2496, -627, 1427, 5438]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PL5", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PL5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-PL6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PL6", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [8380, -2630, -639, -2887, 10725, 2496, -627, 1427, 5438]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PL6", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PL6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-PL7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PL7", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [9197, -3190, -659, -2606, 10830, 2039, -458, 1250, 5458]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PL7", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PL7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-PL8"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PL8", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [9197, -3190, -659, -2606, 10830, 2039, -458, 1250, 5458]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PL8", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PL8", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-PL9"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PL9", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [8380, -2630, -639, -2887, 10725, 2496, -627, 1427, 5438]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PL9", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PL9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-PM1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PM1", origin = "libraw" },
+]
+white = 3933
+white_origin = "rawmakase"
+matrix = [7575, -2159, -571, -3722, 11341, 2725, -1434, 2819, 6271]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PM1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PM1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3933
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "E-PM2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus E-PM2", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [8380, -2630, -639, -2887, 10725, 2496, -627, 1427, 5438]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "E-PM2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "E-PM2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "OM-1"
+supported = false
+supported_origin = "libraw"
+matrix = [9488, -3984, -714, -2887, 10945, 2229, -137, 960, 5786]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "OM-1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "OM-1 Mark II"
+aliases = [
+  { name = "OM-1_M2", origin = "libraw" },
+  { name = "OM-1MarkII", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "OM-3"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "OM-5"
+supported = false
+supported_origin = "libraw"
+matrix = [11896, -5110, -1076, -3181, 11378, 2048, -519, 1224, 5166]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "OM-5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "OM-5MarkII"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Pen-F"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus Pen-F", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [9476, -3182, -765, -2613, 10958, 1893, -449, 1315, 5268]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PEN-F", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "PEN-F", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SH-2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus SH-2", origin = "libraw" },
+  { name = "SH-3", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [10156, -3425, -1077, -2611, 11177, 1624, -385, 1592, 5080]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SH-2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SH-2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SH-3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus SH-3", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SP-3"
+supported = false
+supported_origin = "libraw"
+matrix = [11766, -4445, -1067, -6901, 14421, 2707, -1029, 1217, 7572]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SP-3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SP-310"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus SP-310", origin = "libraw" },
+  { name = "SP310", origin = "libraw" },
+]
+matrix = [11766, -4445, -1067, -6901, 14421, 2707, -1029, 1217, 7572]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_normalized_model", value = "SP-310", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SP-320"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus SP-320", origin = "libraw" },
+  { name = "SP320", origin = "libraw" },
+]
+matrix = [11766, -4445, -1067, -6901, 14421, 2707, -1029, 1217, 7572]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_normalized_model", value = "SP-320", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SP-350"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus SP-350", origin = "libraw" },
+  { name = "SP350", origin = "libraw" },
+]
+matrix = [12078, -4836, -1069, -6671, 14306, 2578, -786, 939, 7418]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SP-350", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP-350", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP350", origin = "libraw" },
+  { name = "canonical", value = "Olympus SP-350", origin = "rawmakase" },
+  { name = "wb_scale", value = [0.96, 0.96], origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+origin = "rawmakase"
+
+[[camera]]
+model = "SP-500UZ"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus SP-500UZ", origin = "libraw" },
+  { name = "SP500UZ", origin = "libraw" },
+]
+white = 4095
+white_origin = "libraw"
+matrix = [9493, -3415, -666, -5211, 12334, 3260, -1548, 2262, 6482]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SP-500UZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP-500UZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP500UZ", origin = "libraw" },
+  { name = "canonical", value = "Olympus SP-500UZ", origin = "rawmakase" },
+  { name = "wb_scale", value = [0.96, 0.96], origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+origin = "rawmakase"
+
+[[camera]]
+model = "SP-510UZ"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus SP-510UZ", origin = "libraw" },
+  { name = "SP510UZ", origin = "libraw" },
+]
+white = 4094
+white_origin = "libraw"
+matrix = [10593, -3607, -1010, -5881, 13127, 3084, -1200, 1805, 6721]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SP-510UZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP-510UZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP510UZ", origin = "libraw" },
+  { name = "canonical", value = "Olympus SP-510UZ", origin = "rawmakase" },
+  { name = "wb_scale", value = [0.9558, 0.9551], origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+origin = "rawmakase"
+
+[[camera]]
+model = "SP-550UZ"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus SP-550UZ", origin = "libraw" },
+  { name = "SP550UZ", origin = "libraw" },
+]
+white = 4094
+white_origin = "libraw"
+matrix = [11597, -4006, -1049, -5432, 12799, 2957, -1029, 1750, 6516]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SP-550UZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP-550UZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP550UZ", origin = "libraw" },
+  { name = "canonical", value = "Olympus SP-550UZ", origin = "rawmakase" },
+  { name = "wb_scale", value = [0.9578, 0.9575], origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+origin = "rawmakase"
+
+[[camera]]
+model = "SP-560UZ"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus SP-560UZ", origin = "libraw" },
+  { name = "SP560UZ", origin = "libraw" },
+]
+white = 4089
+white_origin = "libraw"
+matrix = [10915, -3677, -982, -5587, 12986, 2911, -1168, 1968, 6223]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SP-560UZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP-560UZ", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SP-565UZ"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus SP-565UZ", origin = "libraw" },
+  { name = "SP565UZ", origin = "libraw" },
+]
+white = 3212
+white_origin = "rawmakase"
+matrix = [11856, -4469, -1159, -4814, 12368, 2756, -993, 1779, 5589]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SP-565UZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP-565UZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP565UZ", origin = "libraw" },
+  { name = "canonical", value = "Olympus SP-565UZ", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3212
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "SP-570UZ"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus SP-570UZ", origin = "libraw" },
+  { name = "SP570UZ", origin = "libraw" },
+]
+matrix = [11522, -4044, -1146, -4736, 12172, 2904, -988, 1829, 6039]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SP-570UZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP-570UZ", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "SP570UZ", origin = "libraw" },
+  { name = "canonical", value = "Olympus SP-570UZ", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SP310"
+hints = [
+  { name = "libraw_normalized_model", value = "SP310", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SP320"
+hints = [
+  { name = "libraw_normalized_model", value = "SP320", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SP560UZ"
+hints = [
+  { name = "libraw_normalized_model", value = "SP560UZ", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "Stylus 1s"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus Stylus 1s", origin = "libraw" },
+]
+matrix = [8360, -2420, -880, -3928, 12353, 1739, -1381, 2416, 5173]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "STYLUS1,1s"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "Olympus Stylus 1", origin = "libraw" },
+  { name = "Stylus 1", origin = "rawmakase" },
+  { name = "STYLUS1", origin = "libraw" },
+  { name = "STYLUS1s", origin = "libraw" },
+]
+white = 3900
+white_origin = "rawmakase"
+crop = [0, 0, 3984, 2992]
+crop_origin = "rawmakase"
+matrix = [8360, -2420, -880, -3928, 12353, 1739, -1381, 2416, 5173]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "STYLUS1,1s", origin = "libraw" },
+  { name = "canonical", value = "Olympus Stylus 1", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "STYLUS 1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "Stylus 1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "STYLUS1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4000x2992"
+dng = false
+raw_width = 4000
+raw_height = 2992
+visible = [0, 0, 3984, 2992]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3900
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4000x2992"
+dng = false
+raw_width = 4000
+raw_height = 2992
+visible = [0, 0, 3984, 2992]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3900
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "TG-"
+supported = false
+supported_origin = "libraw"
+matrix = [10899, -3833, -1082, -2112, 10736, 1575, -267, 1452, 5269]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "TG-", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "TG-4"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus TG-4", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [0, 0, 4624, 3472]
+crop_origin = "rawmakase"
+matrix = [11426, -4159, -1126, -2066, 10678, 1593, -120, 1327, 4998]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "TG-4", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "TG-4", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4640x3472"
+dng = false
+raw_width = 4640
+raw_height = 3472
+visible = [0, 0, 4624, 3472]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "TG-5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus TG-5", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [10899, -3833, -1082, -2112, 10736, 1575, -267, 1452, 5269]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "TG-5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "TG-6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus TG-6", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+matrix = [10899, -3833, -1082, -2112, 10736, 1575, -267, 1452, 5269]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "TG-6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "TG-7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus TG-7", origin = "libraw" },
+]
+matrix = [10899, -3833, -1082, -2112, 10736, 1575, -267, 1452, 5269]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_normalized_model", value = "TG-7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X200 / D-560Z / C-350Z"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus X200 / D-560Z / C-350Z", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "X200,D560Z,C350Z"
+hints = [
+  { name = "libraw_normalized_model", value = "X200,D560Z,C350Z", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "XZ-1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus XZ-1", origin = "libraw" },
+]
+white = 3900
+white_origin = "rawmakase"
+matrix = [10901, -4095, -1074, -1141, 9208, 2293, -62, 1417, 5158]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "XZ-1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "XZ-1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3900
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "XZ-10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus XZ-10", origin = "libraw" },
+]
+white = 3900
+white_origin = "rawmakase"
+matrix = [9777, -3483, -925, -2886, 11297, 1800, -602, 1663, 5134]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "XZ-10", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "XZ-10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3900
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "XZ-2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Olympus XZ-2", origin = "libraw" },
+]
+white = 3900
+white_origin = "rawmakase"
+matrix = [9777, -3483, -925, -2886, 11297, 1800, -602, 1663, 5134]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "XZ-2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "XZ-2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3900
+white_origin = "rawmakase"
+origin = "rawmakase"
+

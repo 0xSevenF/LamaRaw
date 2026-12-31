@@ -1,0 +1,236 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# LamaRaw CI: build and test on Linux, Windows and macOS for every pull request
+# and every push to main. Uses synthetic fixtures only; no private samples.
+#
+# Intel macOS is not supported; macOS builds are Apple silicon (arm64) only.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  BLOOD_VERSION: "0.0.28"
+  BLOOD_CPU: generic
+  FUZZ_SECONDS: "30"
+
+jobs:
+  test:
+    name: test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-latest
+          - name: windows-x64
+            os: windows-latest
+          - name: macos-arm64
+            os: macos-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Blood ${{ env.BLOOD_VERSION }}
+        uses: ./.github/actions/setup-blood
+        with:
+          version: ${{ env.BLOOD_VERSION }}
+
+      # ---------------------------------------------------------------- Unix
+      - name: Build (release)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          blood --version
+          blood check
+          mkdir -p build
+          if [ "$RUNNER_OS" = "Darwin" ]; then shared=build/liblamaraw.dylib; else shared=build/liblamaraw.so; fi
+          blood build lamaraw-cabi --emit cdylib --release -o "$shared" --emit-header build/lamaraw_gen.h
+          blood build lamaraw_cli.main --release --opt 3 -o lamaraw
+          blood build lamaraw_dev.main --release -o lamaraw-dev
+          ls -la build lamaraw lamaraw-dev
+
+      - name: Importer golden tests
+        if: runner.os != 'Windows'
+        shell: bash
+        run: sh scripts/test_importer.sh
+
+      - name: Generate synthetic fixtures
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./lamaraw-dev gen-synthetic --out tests/synthetic/out
+          ./lamaraw-dev gen-tiff-corpus --out lamaraw-tiff-corpus
+          ./lamaraw-dev gen-edge --out tests/edge
+          if [ -f tools/dev/fmt_edge.blood ]; then
+            ./lamaraw-dev gen-fmt-edge tiff --out tests/edge/tiff
+          fi
+
+      - name: Unit, synthetic truth-hash and edge-case tests
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LAMARAW_ROOT="$PWD"
+          export LAMARAW_SYNTH="$PWD/tests/synthetic/out"
+          export LAMARAW_TIFF_CORPUS="$PWD/lamaraw-tiff-corpus"
+          export LAMARAW_EDGE="$PWD/tests/edge"
+          blood test --release --timeout 20
+
+      - name: Edge-case harness and property tests
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          blood build lamaraw_fuzz.main --release -o lamaraw-fuzz
+          ./lamaraw-dev edge-harness --cli ./lamaraw --fuzz ./lamaraw-fuzz --dir tests/edge --timeout 1
+          ./lamaraw-dev prop-decode --cli ./lamaraw --count 12 --seed 1
+
+      - name: Fuzz smoke (${{ env.FUZZ_SECONDS }} s)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds "$FUZZ_SECONDS" --timeout 5 --seed 1
+          ./lamaraw-dev edge-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 1 --seed 1
+
+      - name: C ABI tests
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Darwin" ]; then shared=build/liblamaraw.dylib; else shared=build/liblamaraw.so; fi
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            # scripts/test_c.sh builds the library, compiles tests/c/test_abi.c and
+            # examples/c/decode.c against it, and runs both.
+            sh scripts/test_c.sh
+          else
+            # macOS: same checks as scripts/test_c.sh, linked against the .dylib.
+            cc=${CC:-clang}
+            mkdir -p tests/synthetic/out
+            "$cc" -std=c11 -O2 -o build/gen_uncomp16 tests/c/gen_uncomp16.c
+            ./build/gen_uncomp16 tests/synthetic/out/uncomp16.dng
+            "$cc" -std=c11 -Wall -Wextra -I include -I build tests/c/test_abi.c capi/lamaraw_util.c \
+              -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/test_abi
+            "$cc" -std=c11 -Wall -Wextra -I include -I build examples/c/decode.c capi/lamaraw_util.c \
+              -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/lamaraw_decode_example
+            ./build/test_abi
+            ./build/lamaraw_decode_example tests/synthetic/out/uncomp16.dng
+          fi
+          sh scripts/check_abi.sh "$shared"
+          ./lamaraw bench tests/synthetic/out/uncomp16.dng
+
+      # ------------------------------------------------------------- Windows
+      - name: Build (release)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          blood --version
+          blood check
+          if ($LASTEXITCODE -ne 0) { throw "blood check failed" }
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          blood build lamaraw-cabi --emit cdylib --release -o build\lamaraw.dll --emit-header build\lamaraw_gen.h
+          if ($LASTEXITCODE -ne 0) { throw "cdylib build failed" }
+          # LamaRaw ships dynamically linked libraries only.
+          blood build lamaraw_cli.main --release --opt 3 -o lamaraw.exe
+          if ($LASTEXITCODE -ne 0) { throw "CLI build failed" }
+          blood build lamaraw_dev.main --release -o lamaraw-dev
+          if ($LASTEXITCODE -ne 0) { throw "lamaraw-dev build failed" }
+          Get-ChildItem build, lamaraw*, lamaraw-dev* | Format-Table Name, Length
+
+      - name: Importer golden tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          powershell -NoProfile -File scripts/test_importer.ps1
+          if ($LASTEXITCODE -ne 0) { throw "importer golden fixture failed" }
+
+      - name: Generate synthetic fixtures
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dev = if (Test-Path .\lamaraw-dev.exe) { ".\lamaraw-dev.exe" } else { ".\lamaraw-dev" }
+          & $dev gen-synthetic --out tests/synthetic/out
+          if ($LASTEXITCODE -ne 0) { throw "gen-synthetic failed" }
+          & $dev gen-tiff-corpus --out lamaraw-tiff-corpus
+          if ($LASTEXITCODE -ne 0) { throw "gen-tiff-corpus failed" }
+          & $dev gen-edge --out tests/edge
+          if ($LASTEXITCODE -ne 0) { throw "gen-edge failed" }
+          if (Test-Path tools/dev/fmt_edge.blood) {
+            & $dev gen-fmt-edge tiff --out tests/edge/tiff
+            if ($LASTEXITCODE -ne 0) { throw "gen-fmt-edge failed" }
+          }
+
+      - name: Unit, synthetic truth-hash and edge-case tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:LAMARAW_ROOT = (Get-Location).Path
+          $env:LAMARAW_SYNTH = Join-Path (Get-Location).Path "tests\synthetic\out"
+          $env:LAMARAW_TIFF_CORPUS = Join-Path (Get-Location).Path "lamaraw-tiff-corpus"
+          $env:LAMARAW_EDGE = Join-Path (Get-Location).Path "tests\edge"
+          blood test --release --timeout 20
+          if ($LASTEXITCODE -ne 0) { throw "blood test failed" }
+
+      - name: Edge-case harness and property tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dev = if (Test-Path .\lamaraw-dev.exe) { ".\lamaraw-dev.exe" } else { ".\lamaraw-dev" }
+          blood build lamaraw_fuzz.main --release -o lamaraw-fuzz.exe
+          if ($LASTEXITCODE -ne 0) { throw "fuzzer build failed" }
+          $fuzz = if (Test-Path .\lamaraw-fuzz.exe) { ".\lamaraw-fuzz.exe" } else { ".\lamaraw-fuzz" }
+          $cli = if (Test-Path .\lamaraw.exe) { ".\lamaraw.exe" } else { ".\lamaraw" }
+          & $dev edge-harness --cli $cli --fuzz $fuzz --dir tests/edge --timeout 1
+          if ($LASTEXITCODE -ne 0) { throw "edge harness failed" }
+          & $dev prop-decode --cli $cli --count 12 --seed 1
+          if ($LASTEXITCODE -ne 0) { throw "property tests failed" }
+
+      - name: Fuzz smoke
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dev = if (Test-Path .\lamaraw-dev.exe) { ".\lamaraw-dev.exe" } else { ".\lamaraw-dev" }
+          $fuzz = if (Test-Path .\lamaraw-fuzz.exe) { ".\lamaraw-fuzz.exe" } else { ".\lamaraw-fuzz" }
+          & $dev run-fuzz --bin $fuzz --seconds $env:FUZZ_SECONDS --timeout 5 --seed 1
+          if ($LASTEXITCODE -ne 0) { throw "fuzz smoke failed" }
+          & $dev edge-fuzz --bin $fuzz --seconds 10 --timeout 1 --seed 1
+          if ($LASTEXITCODE -ne 0) { throw "edge fuzz smoke failed" }
+
+      - name: C ABI checks
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          powershell -NoProfile -File scripts/check_abi.ps1 -Lib build\lamaraw.dll
+          if ($LASTEXITCODE -ne 0) { throw "ABI check failed" }
+          $cli = if (Test-Path .\lamaraw.exe) { ".\lamaraw.exe" } else { ".\lamaraw" }
+          & $cli bench tests/synthetic/out/uncomp16.dng
+          if ($LASTEXITCODE -ne 0) { throw "CLI decode of synthetic DNG failed" }
+
+      # ------------------------------------------------------------- Common
+      - name: Privacy gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/privacy_check.sh --rev HEAD --history

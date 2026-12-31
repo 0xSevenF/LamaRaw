@@ -1,0 +1,549 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Sigma"
+
+[[camera]]
+model = "DP"
+supported = false
+supported_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [13100, -3638, -847, 6855, 2369, 580, 2723, 3218, 3251]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DP", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "dp0 Quattro"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma dp0 Quattro", origin = "libraw" },
+]
+black = 2047
+black_origin = "libraw"
+matrix = [13801, -3390, -1016, 5535, 3802, 877, 1848, 4245, 3730]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "dp0 Quattro", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "dp0 Quattro (DNG only)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma dp0 Quattro (DNG only)", origin = "libraw" },
+]
+black = 2047
+black_origin = "libraw"
+matrix = [13801, -3390, -1016, 5535, 3802, 877, 1848, 4245, 3730]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DP1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma DP1", origin = "libraw" },
+]
+white = 4095
+white_origin = "libraw"
+matrix = [12774, -2591, -394, -5333, 14676, 207, 15, -21, 12127]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DP1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DP1 Merrill"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma DP1 Merrill", origin = "libraw" },
+]
+black = 31
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [5133, -1895, -353, 4978, 744, 144, 3837, 3069, 2777]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DP1 Merrill", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "dp1 Quattro"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma dp1 Quattro", origin = "libraw" },
+]
+black = 2047
+black_origin = "libraw"
+matrix = [13801, -3390, -1016, 5535, 3802, 877, 1848, 4245, 3730]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "dp1 Quattro", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "dp1 Quattro (DNG only)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma dp1 Quattro (DNG only)", origin = "libraw" },
+]
+black = 2047
+black_origin = "libraw"
+matrix = [13801, -3390, -1016, 5535, 3802, 877, 1848, 4245, 3730]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DP1S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma DP1S", origin = "libraw" },
+]
+white = 4095
+white_origin = "libraw"
+matrix = [12774, -2591, -394, -5333, 14676, 207, 15, -21, 12127]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DP1X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma DP1X", origin = "libraw" },
+]
+white = 4095
+white_origin = "libraw"
+matrix = [13704, -2452, -857, -5413, 15073, 186, -89, 151, 9820]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DP1X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DP2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma DP2", origin = "libraw" },
+]
+white = 4095
+white_origin = "libraw"
+matrix = [13100, -3638, -847, 6855, 2369, 580, 2723, 3218, 3251]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DP2 Merrill"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma DP2 Merrill", origin = "libraw" },
+]
+black = 31
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [5133, -1895, -353, 4978, 744, 144, 3837, 3069, 2777]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DP2 Merrill", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "dp2 Quattro"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma dp2 Quattro", origin = "libraw" },
+]
+black = 2047
+black_origin = "libraw"
+matrix = [13801, -3390, -1016, 5535, 3802, 877, 1848, 4245, 3730]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "dp2 Quattro", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "dp2 Quattro (DNG only)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma dp2 Quattro (DNG only)", origin = "libraw" },
+]
+black = 2047
+black_origin = "libraw"
+matrix = [13801, -3390, -1016, 5535, 3802, 877, 1848, 4245, 3730]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DP2S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma DP2S", origin = "libraw" },
+]
+white = 4095
+white_origin = "libraw"
+matrix = [13100, -3638, -847, 6855, 2369, 580, 2723, 3218, 3251]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DP2X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma DP2X", origin = "libraw" },
+]
+white = 4095
+white_origin = "libraw"
+matrix = [13100, -3638, -847, 6855, 2369, 580, 2723, 3218, 3251]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DP3 Merrill"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma DP3 Merrill", origin = "libraw" },
+]
+black = 31
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [5133, -1895, -353, 4978, 744, 144, 3837, 3069, 2777]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DP3 Merrill", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "dp3 Quattro"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma dp3 Quattro", origin = "libraw" },
+]
+black = 2047
+black_origin = "libraw"
+matrix = [13801, -3390, -1016, 5535, 3802, 877, 1848, 4245, 3730]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "dp3 Quattro", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "dp3 Quattro (DNG only)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma dp3 Quattro (DNG only)", origin = "libraw" },
+]
+black = 2047
+black_origin = "libraw"
+matrix = [13801, -3390, -1016, 5535, 3802, 877, 1848, 4245, 3730]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "fp"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma fp", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "fp L"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma fp L", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "sd Quattro"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma sd Quattro", origin = "libraw" },
+]
+black = 2047
+black_origin = "libraw"
+matrix = [1295, 108, -311, 256, 828, -65, -28, 750, 254]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "sd Quattro", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "sd Quattro (DNG only)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma sd Quattro (DNG only)", origin = "libraw" },
+]
+black = 2047
+black_origin = "libraw"
+matrix = [1295, 108, -311, 256, 828, -65, -28, 750, 254]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "sd Quattro H"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma sd Quattro H", origin = "libraw" },
+]
+black = 256
+black_origin = "libraw"
+matrix = [1295, 108, -311, 256, 828, -65, -28, 750, 254]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "sd Quattro H", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "sd Quattro H (DNG only)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma sd Quattro H (DNG only)", origin = "libraw" },
+]
+black = 256
+black_origin = "libraw"
+matrix = [1295, 108, -311, 256, 828, -65, -28, 750, 254]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SD1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma SD1", origin = "libraw" },
+]
+black = 31
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [5133, -1895, -353, 4978, 744, 144, 3837, 3069, 2777]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SD1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SD1 Merrill"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma SD1 Merrill", origin = "libraw" },
+]
+black = 31
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [5133, -1895, -353, 4978, 744, 144, 3837, 3069, 2777]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SD10"
+supported = false
+supported_origin = "libraw"
+black = 15
+black_origin = "libraw"
+white = 16383
+white_origin = "libraw"
+matrix = [6787, -1682, 575, -3091, 8357, 160, 217, -369, 12314]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SD10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SD10 (raw decode only)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma SD10 (raw decode only)", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+white = 16383
+white_origin = "libraw"
+matrix = [6787, -1682, 575, -3091, 8357, 160, 217, -369, 12314]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SD14"
+supported = false
+supported_origin = "libraw"
+black = 15
+black_origin = "libraw"
+white = 16383
+white_origin = "libraw"
+matrix = [13589, -2509, -739, -5440, 15104, 193, -61, 105, 10554]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SD14", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SD14 (raw decode only)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma SD14 (raw decode only)", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+white = 16383
+white_origin = "libraw"
+matrix = [13589, -2509, -739, -5440, 15104, 193, -61, 105, 10554]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SD15"
+supported = false
+supported_origin = "libraw"
+black = 15
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [13556, -2537, -730, -5462, 15144, 195, -61, 106, 10577]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SD15", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SD15 (raw decode only)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma SD15 (raw decode only)", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [13556, -2537, -730, -5462, 15144, 195, -61, 106, 10577]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SD9"
+supported = false
+supported_origin = "libraw"
+black = 15
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [13564, -2537, -751, -5465, 15154, 194, -67, 116, 10425]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "SD9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "SD9 (raw decode only)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Sigma SD9 (raw decode only)", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+white = 4095
+white_origin = "libraw"
+matrix = [13564, -2537, -751, -5465, 15154, 194, -67, 116, 10425]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+

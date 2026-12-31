@@ -1,0 +1,16 @@
+# Pinned upstream revisions used to regenerate the LamaRaw camera database.
+# The importer clones these when --libraw / --rawmakase are omitted.
+# RawSpeed cameras.xml is intentionally absent: it is CC-BY-SA 3.0 and is
+# never an input to the LamaRaw database.
+
+[libraw]
+version = "0.22.3"
+git = "https://github.com/LibRaw/LibRaw.git"
+tag = "0.22.3"
+rev = "cf02d66eb5c19d4e46df7aee0582e47a4918509a"
+license = "LGPL-2.1-or-later OR CDDL-1.0"
+
+[rawmakase]
+git = "https://github.com/pch/rawmakase.git"
+rev = "a007184046fbe5d723e8f3eaa0adf4728fbe96cf"
+license = "MIT"

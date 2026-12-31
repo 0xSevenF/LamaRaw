@@ -1,0 +1,309 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Large synthetic DNG/TIFF files for huge-file measurements. No camera samples.
+namespace lamaraw_dev
+
+priv fn huge_gradient(width: u64, height: u64, cpp: u64) -> Vec<u16> {
+    let n = width * height * cpp
+    let out = Vec.with_capacity<u16>(n)
+    let i: u64 = 0u64
+    while i < n {
+        out.push(((i * 17u64 + 3u64) & 65535u64).to_u16())
+        i = i + 1u64
+    }
+    out
+}
+
+priv fn u16le_all(samples: [u16]) -> Vec<u8> {
+    let b = std.bytes.Bytes.with_capacity(samples.len() * 2u64)
+    for s in samples {
+        b.push_u16_le(s)
+    }
+    std.bytes.Bytes.into_vec(move b)
+}
+
+priv fn tile_bytes(img: [u16], width: u64, height: u64, cpp: u64, tile_w: u64, tile_h: u64, tx: u64, ty: u64) -> Vec<u8> {
+    let b = std.bytes.Bytes.new()
+    let y: u64 = 0u64
+    while y < tile_h {
+        let x: u64 = 0u64
+        while x < tile_w {
+            let c: u64 = 0u64
+            while c < cpp {
+                let sample = if ty + y < height && tx + x < width {
+                    img[((ty + y) * width + (tx + x)) * cpp + c]
+                } else {
+                    0u16
+                }
+                b.push_u16_le(sample)
+                c = c + 1u64
+            }
+            x = x + 1u64
+        }
+        y = y + 1u64
+    }
+    std.bytes.Bytes.into_vec(move b)
+}
+
+priv fn wrap_huge_dng(width: u32, height: u32, cpp: u16, compression: u16, tiles: [Vec<u8>], tile_w: u32, tile_h: u32, photometric: u16) -> Vec<u8> {
+    let entries = Vec.new<IfdEnt>()
+    entries.push(IfdEnt { tag: 254u16, typ: 4u16, count: 1u32, inline_v: 0u32, has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    entries.push(IfdEnt { tag: 256u16, typ: 4u16, count: 1u32, inline_v: width, has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    entries.push(IfdEnt { tag: 257u16, typ: 4u16, count: 1u32, inline_v: height, has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    entries.push(IfdEnt { tag: 258u16, typ: 3u16, count: 1u32, inline_v: 16u32, has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    entries.push(IfdEnt { tag: 259u16, typ: 3u16, count: 1u32, inline_v: compression.to_u32(), has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    entries.push(IfdEnt { tag: 262u16, typ: 3u16, count: 1u32, inline_v: photometric.to_u32(), has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    let make = Vec.new<u8>()
+    for b in std.bytes.of_str("LamaRaw") { make.push(b) }
+    make.push(0u8)
+    let model = Vec.new<u8>()
+    for b in std.bytes.of_str("HugeSynth") { model.push(b) }
+    model.push(0u8)
+    entries.push(IfdEnt { tag: 271u16, typ: 2u16, count: make.len().to_u32(), inline_v: 0u32, has_inline: false, extra: make, has_extra: true })
+    entries.push(IfdEnt { tag: 272u16, typ: 2u16, count: model.len().to_u32(), inline_v: 0u32, has_inline: false, extra: model, has_extra: true })
+    entries.push(IfdEnt { tag: 277u16, typ: 3u16, count: 1u32, inline_v: cpp.to_u32(), has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    if photometric == 32803u16 {
+        entries.push(IfdEnt { tag: 33421u16, typ: 3u16, count: 2u32, inline_v: 2u32 | (2u32 << 16u32), has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+        entries.push(IfdEnt { tag: 33422u16, typ: 1u16, count: 4u32, inline_v: 0u32 | (1u32 << 8u32) | (1u32 << 16u32) | (2u32 << 24u32), has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    }
+    entries.push(IfdEnt { tag: 50706u16, typ: 1u16, count: 4u32, inline_v: 1u32 | (4u32 << 8u32), has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    entries.push(IfdEnt { tag: 50717u16, typ: 3u16, count: 1u32, inline_v: 65535u32, has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    entries.push(IfdEnt { tag: 322u16, typ: 4u16, count: 1u32, inline_v: tile_w, has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    entries.push(IfdEnt { tag: 323u16, typ: 4u16, count: 1u32, inline_v: tile_h, has_inline: true, extra: Vec.new<u8>(), has_extra: false })
+    let z = Vec.new<u8>()
+    let counts = std.bytes.Bytes.new()
+    for t in tiles {
+        z.push(0u8); z.push(0u8); z.push(0u8); z.push(0u8)
+        counts.push_u32_le(t.len().to_u32())
+    }
+    entries.push(IfdEnt { tag: 324u16, typ: 4u16, count: tiles.len().to_u32(), inline_v: 0u32, has_inline: false, extra: z, has_extra: true })
+    entries.push(IfdEnt { tag: 325u16, typ: 4u16, count: tiles.len().to_u32(), inline_v: 0u32, has_inline: false, extra: std.bytes.Bytes.into_vec(move counts), has_extra: true })
+    entries.sort_by({ (a: IfdEnt, b: IfdEnt) -> Ordering =>
+        if a.tag < b.tag { .Less } else if a.tag > b.tag { .Greater } else { .Equal }
+    })
+    let n_entries = entries.len()
+    let ifd_off: u64 = 8u64
+    let extra_off = ifd_off + 2u64 + n_entries * 12u64 + 4u64
+    let extras = std.bytes.Bytes.new()
+    let extra_offsets = Map.new<u16, u32>()
+    for e in entries {
+        if !e.has_extra || e.tag == 324u16 || e.tag == 325u16 { continue }
+        extra_offsets.insert(e.tag, (extra_off + extras.len()).to_u32())
+        extras.push_bytes(e.extra.view_of())
+        if extras.len() % 2u64 == 1u64 { extras.push_byte(0u8) }
+    }
+    let tile_table_off = extra_off + extras.len()
+    let zpad: u64 = 0u64
+    while zpad < tiles.len() * 8u64 {
+        extras.push_byte(0u8)
+        zpad = zpad + 1u64
+    }
+    if extras.len() % 2u64 == 1u64 { extras.push_byte(0u8) }
+    let data_off = extra_off + extras.len()
+    let buf = std.bytes.Bytes.new()
+    buf.push_byte(73u8); buf.push_byte(73u8)
+    buf.push_u16_le(42u16)
+    buf.push_u32_le(ifd_off.to_u32())
+    buf.push_u16_le(n_entries.to_u16())
+    let tile_offsets = Vec.new<u32>()
+    let cursor = data_off
+    for part in tiles {
+        tile_offsets.push(cursor.to_u32())
+        cursor = cursor + part.len()
+    }
+    for e in entries {
+        let value = if e.tag == 324u16 {
+            tile_table_off.to_u32()
+        } else if e.tag == 325u16 {
+            (tile_table_off + tiles.len() * 4u64).to_u32()
+        } else if e.has_extra {
+            extra_offsets.get(e.tag) catch { _ => 0u32 }
+        } else {
+            e.inline_v
+        }
+        buf.push_u16_le(e.tag)
+        buf.push_u16_le(e.typ)
+        buf.push_u32_le(e.count)
+        buf.push_u32_le(value)
+    }
+    buf.push_u32_le(0u32)
+    buf.push_bytes(extras.view_of())
+    let out = std.bytes.Bytes.into_vec(move buf)
+    let i: u64 = 0u64
+    while i < tile_offsets.len() {
+        patch_u32_le(mut out, tile_table_off + i * 4u64, tile_offsets[i])
+        i = i + 1u64
+    }
+    let cstart = tile_table_off + tile_offsets.len() * 4u64
+    i = 0u64
+    while i < tiles.len() {
+        patch_u32_le(mut out, cstart + i * 4u64, tiles[i].len().to_u32())
+        i = i + 1u64
+    }
+    while out.len() < data_off { out.push(0u8) }
+    for part in tiles {
+        for b in part { out.push(b) }
+    }
+    out
+}
+
+priv fn wrap_tiff_strips(img: [u16], width: u64, height: u64, rows_per_strip: u64) -> Vec<u8> {
+    let payloads = Vec.new<Vec<u8>>()
+    let y: u64 = 0u64
+    while y < height {
+        let y2 = if y + rows_per_strip < height { y + rows_per_strip } else { height }
+        let b = std.bytes.Bytes.new()
+        let yy = y
+        while yy < y2 {
+            let x: u64 = 0u64
+            while x < width {
+                b.push_u16_le(img[yy * width + x])
+                x = x + 1u64
+            }
+            yy = yy + 1u64
+        }
+        payloads.push(std.bytes.Bytes.into_vec(move b))
+        y = y + rows_per_strip
+    }
+    let n: u16 = 9u16
+    let ifd_off: u32 = 8u32
+    let extra_off = ifd_off + 2u32 + 12u32 * n.to_u32() + 4u32
+    let offsets_table = extra_off
+    let counts_table = extra_off + payloads.len().to_u32() * 4u32
+    let data_off = counts_table + payloads.len().to_u32() * 4u32
+    let buf = std.bytes.Bytes.new()
+    buf.push_byte(73u8); buf.push_byte(73u8)
+    buf.push_u16_le(42u16)
+    buf.push_u32_le(ifd_off)
+    buf.push_u16_le(n)
+    let tags = [
+        (256u16, 4u16, 1u32, width.to_u32()),
+        (257u16, 4u16, 1u32, height.to_u32()),
+        (258u16, 3u16, 1u32, 16u32),
+        (259u16, 3u16, 1u32, 1u32),
+        (262u16, 3u16, 1u32, 1u32),
+        (273u16, 4u16, payloads.len().to_u32(), offsets_table),
+        (277u16, 3u16, 1u32, 1u32),
+        (278u16, 4u16, 1u32, rows_per_strip.to_u32()),
+        (279u16, 4u16, payloads.len().to_u32(), counts_table),
+    ]
+    for t in tags {
+        buf.push_u16_le(t.0)
+        buf.push_u16_le(t.1)
+        buf.push_u32_le(t.2)
+        buf.push_u32_le(t.3)
+    }
+    buf.push_u32_le(0u32)
+    let cursor = data_off
+    let offs = Vec.new<u32>()
+    for p in payloads {
+        offs.push(cursor)
+        cursor = cursor + p.len().to_u32()
+    }
+    for o in offs { buf.push_u32_le(o) }
+    for p in payloads { buf.push_u32_le(p.len().to_u32()) }
+    for p in payloads { buf.push_bytes(p.view_of()) }
+    std.bytes.Bytes.into_vec(move buf)
+}
+
+pub fn cmd_gen_huge(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let out = arg_value_or(args, "--out", temp_path("lamaraw-huge"))
+    let lj = arg_flag(args, "--lj")
+    ensure_dir(out)?
+    let w: u64 = 11808u64
+    let h: u64 = 8754u64
+    let tw: u64 = 256u64
+    let th: u64 = 256u64
+    let img = huge_gradient(w, h, 1u64)
+    let tiles = Vec.new<Vec<u8>>()
+    let ty: u64 = 0u64
+    while ty < h {
+        let tx: u64 = 0u64
+        while tx < w {
+            tiles.push(tile_bytes(img.view_of(), w, h, 1u64, tw, th, tx, ty))
+            tx = tx + tw
+        }
+        ty = ty + th
+    }
+    write_bytes(join_path(out, "gfx100-uncomp-tiled.dng"), wrap_huge_dng(w.to_u32(), h.to_u32(), 1u16, 1u16, tiles.view_of(), tw.to_u32(), th.to_u32(), 32803u16).view_of())?
+    write_bytes(join_path(out, "gfx100-uncomp-tiled.u16le"), u16le_all(img.view_of()).view_of())?
+    write_bytes(join_path(out, "gfx100-uncomp.tif"), wrap_tiff_strips(img.view_of(), w, h, 64u64).view_of())?
+    let files = Vec.new<str>()
+    files.push("gfx100-uncomp-tiled.dng")
+    files.push("gfx100-uncomp.tif")
+    if lj {
+        std.sys.Stdio.write_out("encoding GFX LJ tiles...
+")?
+        let lj_tiles = Vec.new<Vec<u8>>()
+        // LJ encode uses the same tile pixels; rebuild sample tiles
+        ty = 0u64
+        while ty < h {
+            let tx: u64 = 0u64
+            while tx < w {
+                let pix = Vec.new<u16>()
+                let yy: u64 = 0u64
+                while yy < th {
+                    let xx: u64 = 0u64
+                    while xx < tw {
+                        let sample = if ty + yy < h && tx + xx < w { img[(ty + yy) * w + (tx + xx)] } else { 0u16 }
+                        pix.push(sample)
+                        xx = xx + 1u64
+                    }
+                    yy = yy + 1u64
+                }
+                lj_tiles.push(encode_ljpeg(pix.view_of(), tw, th, 16u64, 1u64))
+                tx = tx + tw
+            }
+            ty = ty + th
+        }
+        write_bytes(join_path(out, "gfx100-lj-tiled.dng"), wrap_huge_dng(w.to_u32(), h.to_u32(), 1u16, 7u16, lj_tiles.view_of(), tw.to_u32(), th.to_u32(), 32803u16).view_of())?
+        files.push("gfx100-lj-tiled.dng")
+    }
+    let pw: u64 = 8192u64
+    let ph: u64 = 4096u64
+    let pimg = huge_gradient(pw, ph, 3u64)
+    let ptiles = Vec.new<Vec<u8>>()
+    ty = 0u64
+    while ty < ph {
+        let tx: u64 = 0u64
+        while tx < pw {
+            ptiles.push(tile_bytes(pimg.view_of(), pw, ph, 3u64, tw, th, tx, ty))
+            tx = tx + tw
+        }
+        ty = ty + th
+    }
+    write_bytes(join_path(out, "pixelshift-3cpp-uncomp.dng"), wrap_huge_dng(pw.to_u32(), ph.to_u32(), 3u16, 1u16, ptiles.view_of(), 256u32, 256u32, 34892u16).view_of())?
+    write_bytes(join_path(out, "pixelshift-3cpp-uncomp.u16le"), u16le_all(pimg.view_of()).view_of())?
+    files.push("pixelshift-3cpp-uncomp.dng")
+    // manifest written to match the generator's JSON layout for the uncompressed set
+    let man = "{
+  \"files\": [
+    {
+      \"name\": \"gfx100-uncomp-tiled.dng\",
+      \"width\": 11808,
+      \"height\": 8754,
+      \"cpp\": 1,
+      \"kind\": \"dng-uncomp\"
+    },
+    {
+      \"name\": \"gfx100-uncomp.tif\",
+      \"width\": 11808,
+      \"height\": 8754,
+      \"cpp\": 1,
+      \"kind\": \"tiff-uncomp\"
+    },
+    {
+      \"name\": \"pixelshift-3cpp-uncomp.dng\",
+      \"width\": 8192,
+      \"height\": 4096,
+      \"cpp\": 3,
+      \"kind\": \"dng-3cpp-uncomp\"
+    }
+  ]
+}
+"
+    write_text(join_path(out, "manifest.json"), man)?
+    std.sys.Stdio.write_out("wrote ${files.len()} files to $out
+")?
+    0u8
+}

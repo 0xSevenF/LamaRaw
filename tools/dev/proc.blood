@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw_dev
+
+pub struct RunResult {
+    pub kind: str
+    pub detail: str
+    pub code: u8
+    pub stdout: str
+}
+
+pub fn run_timeout(bin: str, args: [str], timeout_ns: u64) -> RunResult needs { std.sys.Process } {
+    let cmd = std.sys.command(bin)
+    for a in args {
+        std.sys.arg(mut cmd, a)
+    }
+    if timeout_ns > 0u64 {
+        std.sys.timeout(mut cmd, timeout_ns)
+    }
+    let ran = try { std.sys.Process.run(cmd)? } catch {
+        std.sys.IoError { .. } => {
+            return RunResult { kind: "hang", detail: "timeout", code: 124u8, stdout: "" }
+        },
+        std.sys.Nonzero { output } => {
+            let out = output
+            if out.timed_out {
+                return RunResult { kind: "hang", detail: "timeout", code: 124u8, stdout: out.stdout }
+            }
+            let code = match out.status {
+                .Code { code } => code,
+                .Signal { number } => 128u8 + number,
+                .Unknown => 1u8,
+            }
+            let kind = if code == 101u8 || code == 134u8 || code == 139u8 { "crash" } else { "error" }
+            let detail = if !out.stderr.is_empty() { out.stderr.clone() } else if !out.stdout.is_empty() { out.stdout.clone() } else { "exit $code" }
+            return RunResult { kind: kind, detail: detail, code: code, stdout: out.stdout }
+        },
+    }
+    if ran.timed_out {
+        RunResult { kind: "hang", detail: "timeout", code: 124u8, stdout: ran.stdout.clone() }
+    } else {
+        RunResult { kind: "ok", detail: ran.stdout.clone(), code: 0u8, stdout: ran.stdout }
+    }
+}
+
+pub fn run_ok(bin: str, args: [str]) -> bool needs { std.sys.Process } {
+    let r = run_timeout(bin, args, 0u64)
+    r.kind == "ok"
+}

@@ -1,0 +1,614 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Hand-crafted edge-case fixtures. Byte-identical to the Blood generator.
+namespace lamaraw_dev
+
+priv fn u16b(v: u16) -> Vec<u8> {
+    let b = std.bytes.Bytes.new()
+    b.push_u16_le(v)
+    std.bytes.Bytes.into_vec(move b)
+}
+
+priv fn u32b(v: u32) -> Vec<u8> {
+    let b = std.bytes.Bytes.new()
+    b.push_u32_le(v)
+    std.bytes.Bytes.into_vec(move b)
+}
+
+priv fn append(mut dst: Vec<u8>, src: [u8]) {
+    for b in src {
+        dst.push(b)
+    }
+}
+
+pub fn pixels16(width: u64, height: u64) -> Vec<u8> {
+    let b = std.bytes.Bytes.new()
+    let i: u64 = 0u64
+    while i < width * height {
+        b.push_u16_le(((i * 17u64) & 65535u64).to_u16())
+        i = i + 1u64
+    }
+    std.bytes.Bytes.into_vec(move b)
+}
+
+priv struct EdgeEnt {
+    tag: u16
+    typ: u16
+    count: u32
+    payload: Vec<u8>
+}
+
+pub fn build_dng(
+    width: u32,
+    height: u32,
+    pixels: [u8],
+    bps: u16,
+    cpp: u16,
+    compression: u16,
+    photometric: u16,
+    tile_w: Option<u32>,
+    tile_h: Option<u32>,
+    rows_per_strip: Option<u32>,
+    black: Option<u32>,
+    white: Option<u32>,
+    curve: Option<Vec<u16>>,
+    cfa: Option<(u16, u16, Vec<u8>)>,
+) -> Vec<u8> {
+    let entries = Vec.new<EdgeEnt>()
+    entries.push(EdgeEnt { tag: 256u16, typ: 4u16, count: 1u32, payload: u32b(width) })
+    entries.push(EdgeEnt { tag: 257u16, typ: 4u16, count: 1u32, payload: u32b(height) })
+    let bps_p = u16b(bps)
+    bps_p.push(0u8)
+    bps_p.push(0u8)
+    entries.push(EdgeEnt { tag: 258u16, typ: 3u16, count: 1u32, payload: bps_p })
+    let c_p = u16b(compression)
+    c_p.push(0u8)
+    c_p.push(0u8)
+    entries.push(EdgeEnt { tag: 259u16, typ: 3u16, count: 1u32, payload: c_p })
+    let p_p = u16b(photometric)
+    p_p.push(0u8)
+    p_p.push(0u8)
+    entries.push(EdgeEnt { tag: 262u16, typ: 3u16, count: 1u32, payload: p_p })
+    let cpp_p = u16b(cpp)
+    cpp_p.push(0u8)
+    cpp_p.push(0u8)
+    entries.push(EdgeEnt { tag: 277u16, typ: 3u16, count: 1u32, payload: cpp_p })
+    entries.push(EdgeEnt { tag: 50706u16, typ: 1u16, count: 4u32, payload: [1u8, 4u8, 0u8, 0u8].to_vec() })
+    match cfa {
+        .Some(c) => {
+            let cp = std.bytes.Bytes.new()
+            cp.push_u16_le(c.0)
+            cp.push_u16_le(c.1)
+            entries.push(EdgeEnt { tag: 33421u16, typ: 3u16, count: 2u32, payload: std.bytes.Bytes.into_vec(move cp) })
+            entries.push(EdgeEnt { tag: 33422u16, typ: 1u16, count: c.2.len().to_u32(), payload: c.2.clone() })
+        },
+        .None => {},
+    }
+    match black {
+        .Some(v) => entries.push(EdgeEnt { tag: 50714u16, typ: 4u16, count: 1u32, payload: u32b(v) }),
+        .None => {},
+    }
+    match white {
+        .Some(v) => entries.push(EdgeEnt { tag: 50717u16, typ: 4u16, count: 1u32, payload: u32b(v) }),
+        .None => {},
+    }
+    match curve {
+        .Some(cv) => {
+            let cb = std.bytes.Bytes.new()
+            for v in cv {
+                cb.push_u16_le(v)
+            }
+            entries.push(EdgeEnt { tag: 50712u16, typ: 3u16, count: cv.len().to_u32(), payload: std.bytes.Bytes.into_vec(move cb) })
+        },
+        .None => {},
+    }
+    let tiled = tile_w.is_some() && tile_h.is_some()
+    if tiled {
+        entries.push(EdgeEnt { tag: 322u16, typ: 4u16, count: 1u32, payload: u32b(tile_w ?? 0u32) })
+        entries.push(EdgeEnt { tag: 323u16, typ: 4u16, count: 1u32, payload: u32b(tile_h ?? 0u32) })
+        entries.push(EdgeEnt { tag: 324u16, typ: 4u16, count: 1u32, payload: u32b(0u32) })
+        entries.push(EdgeEnt { tag: 325u16, typ: 4u16, count: 1u32, payload: u32b(pixels.len().to_u32()) })
+    } else {
+        let rps = rows_per_strip ?? height
+        entries.push(EdgeEnt { tag: 278u16, typ: 4u16, count: 1u32, payload: u32b(rps) })
+        entries.push(EdgeEnt { tag: 273u16, typ: 4u16, count: 1u32, payload: u32b(0u32) })
+        entries.push(EdgeEnt { tag: 279u16, typ: 4u16, count: 1u32, payload: u32b(pixels.len().to_u32()) })
+    }
+    entries.sort_by({ (a: EdgeEnt, b: EdgeEnt) -> Ordering =>
+        if a.tag < b.tag { .Less } else if a.tag > b.tag { .Greater } else { .Equal }
+    })
+    let ifd_off: u64 = 8u64
+    let ifd_size = 2u64 + 12u64 * entries.len() + 4u64
+    let data_off = ifd_off + ifd_size
+    let blobs = Vec.new<u8>()
+    let placed = Vec.new<(u16, u16, u32, u32)>()
+    for e in entries {
+        if e.tag == 273u16 || e.tag == 324u16 {
+            placed.push((e.tag, e.typ, e.count, 0u32))
+            continue
+        }
+        if e.payload.len() <= 4u64 {
+            let inline = e.payload.clone()
+            while inline.len() < 4u64 {
+                inline.push(0u8)
+            }
+            placed.push((e.tag, e.typ, e.count, read_u32_le(inline.view_of(), 0u64)))
+        } else {
+            let off = data_off + blobs.len()
+            append(mut blobs, e.payload.view_of())
+            if blobs.len() % 2u64 == 1u64 {
+                blobs.push(0u8)
+            }
+            placed.push((e.tag, e.typ, e.count, off.to_u32()))
+        }
+    }
+    let pixel_at = data_off + blobs.len()
+    let out = Vec.new<u8>()
+    out.push(73u8)
+    out.push(73u8)
+    append(mut out, u16b(42u16).view_of())
+    append(mut out, u32b(ifd_off.to_u32()).view_of())
+    append(mut out, u16b(placed.len().to_u16()).view_of())
+    for p in placed {
+        let val = if p.0 == 273u16 || p.0 == 324u16 { pixel_at.to_u32() } else { p.3 }
+        append(mut out, u16b(p.0).view_of())
+        append(mut out, u16b(p.1).view_of())
+        append(mut out, u32b(p.2).view_of())
+        append(mut out, u32b(val).view_of())
+    }
+    append(mut out, u32b(0u32).view_of())
+    append(mut out, blobs.view_of())
+    while out.len() < pixel_at {
+        out.push(0u8)
+    }
+    append(mut out, pixels)
+    out
+}
+
+priv fn default_cfa() -> Option<(u16, u16, Vec<u8>)> {
+    .Some((2u16, 2u16, [0u8, 1u8, 1u8, 2u8].to_vec()))
+}
+
+pub fn simple_dng(width: u32, height: u32, pixels: [u8]) -> Vec<u8> {
+    build_dng(width, height, pixels, 16u16, 1u16, 1u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa())
+}
+
+pub fn encode_ljpeg_edge(pixels: [u16], width: u64, height: u64, predictor: u64) -> Vec<u8> {
+    let counts = Vec.filled<u8>(16u64, 0u8)
+    counts[7u64] = 17u8
+    let dht = std.bytes.Bytes.new()
+    dht.push_byte(0xFFu8)
+    dht.push_byte(0xC4u8)
+    dht.push_u16_be(2u16 + 1u16 + 16u16 + 17u16)
+    dht.push_byte(0u8)
+    for c in counts { dht.push_byte(c) }
+    let s: u8 = 0u8
+    while s < 17u8 {
+        dht.push_byte(s)
+        s = s + 1u8
+    }
+    let bits = BitWriter.new()
+    let y: u64 = 0u64
+    while y < height {
+        let x: u64 = 0u64
+        while x < width {
+            let cur = pixels[y * width + x].to_u64()
+            let pred = if x == 0u64 {
+                if y == 0u64 { 32768u64 } else { pixels[(y - 1u64) * width].to_u64() }
+            } else {
+                pixels[y * width + x - 1u64].to_u64()
+            }
+            let diff = cur.to_i64() - pred.to_i64()
+            let sym: u64 = 0u64
+            let extra: u64 = 0u64
+            let n: u64 = 0u64
+            if diff == 0i64 {
+                sym = 0u64
+            } else if diff == -32768i64 || diff == 32768i64 {
+                sym = 16u64
+            } else {
+                let ad = if diff < 0i64 { (0i64 - diff).to_u64() } else { diff.to_u64() }
+                n = bits_needed_edge(ad)
+                sym = n
+                extra = if diff > 0i64 { diff.to_u64() } else { (diff + ((1i64 << n.to_i64()) - 1i64)).to_u64() }
+            }
+            bits.put(sym, 8u64)
+            if n > 0u64 {
+                bits.put(extra, n)
+            }
+            x = x + 1u64
+        }
+        y = y + 1u64
+    }
+    let entropy = bits.finish()
+    let out = std.bytes.Bytes.new()
+    out.push_byte(0xFFu8)
+    out.push_byte(0xD8u8)
+    out.push_byte(0xFFu8)
+    out.push_byte(0xC3u8)
+    out.push_u16_be(11u16)
+    out.push_byte(16u8)
+    out.push_u16_be(height.to_u16())
+    out.push_u16_be(width.to_u16())
+    out.push_byte(1u8)
+    out.push_byte(1u8)
+    out.push_byte(0x11u8)
+    out.push_byte(0u8)
+    out.push_bytes(std.bytes.Bytes.into_vec(move dht).view_of())
+    out.push_byte(0xFFu8)
+    out.push_byte(0xDAu8)
+    out.push_u16_be(8u16)
+    out.push_byte(1u8)
+    out.push_byte(1u8)
+    out.push_byte(0u8)
+    out.push_byte(predictor.to_u8())
+    out.push_byte(0u8)
+    out.push_byte(0u8)
+    out.push_bytes(entropy.view_of())
+    out.push_byte(0xFFu8)
+    out.push_byte(0xD9u8)
+    std.bytes.Bytes.into_vec(move out)
+}
+
+priv fn bits_needed_edge(v0: u64) -> u64 {
+    let v = v0
+    let n: u64 = 0u64
+    while v > 0u64 {
+        n = n + 1u64
+        v = v >> 1u64
+    }
+    n
+}
+
+priv fn write_edge_case(out_dir: str, name: str, data: [u8], expect: str, mut manifest: Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    write_bytes(join_path(out_dir, name), data)?
+    manifest.push("$name $expect")
+}
+
+priv fn patch_tag_u32(mut data: Vec<u8>, tag: u16, count: Option<u32>, value: Option<u32>) {
+    let nent = read_u16_le(data.view_of(), 8u64)
+    let i: u64 = 0u64
+    while i < nent.to_u64() {
+        let p = 10u64 + i * 12u64
+        if read_u16_le(data.view_of(), p) == tag {
+            match count {
+                .Some(c) => patch_u32_le(mut data, p + 4u64, c),
+                .None => {},
+            }
+            match value {
+                .Some(v) => patch_u32_le(mut data, p + 8u64, v),
+                .None => {},
+            }
+        }
+        i = i + 1u64
+    }
+}
+
+priv fn patch_tag_type(mut data: Vec<u8>, tag: u16, typ: u16) {
+    let nent = read_u16_le(data.view_of(), 8u64)
+    let i: u64 = 0u64
+    while i < nent.to_u64() {
+        let p = 10u64 + i * 12u64
+        if read_u16_le(data.view_of(), p) == tag {
+            patch_u16_le(mut data, p + 2u64, typ)
+        }
+        i = i + 1u64
+    }
+}
+
+pub fn generate_edge(out_dir: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+    ensure_dir(out_dir)?
+    let manifest = Vec.new<str>()
+    write_edge_case(out_dir, "empty.bin", empty_bytes().view_of(), "error", mut manifest)?
+    let n: u64 = 1u64
+    while n <= 7u64 {
+        let buf = Vec.new<u8>()
+        let src = [73u8, 73u8, 42u8, 0u8]
+        let i: u64 = 0u64
+        while i < n {
+            if i < 4u64 { buf.push(src[i]) } else { buf.push(0u8) }
+            i = i + 1u64
+        }
+        write_edge_case(out_dir, "short_${n}.bin", buf.view_of(), "error", mut manifest)?
+        n = n + 1u64
+    }
+    write_edge_case(out_dir, "wrong_magic.bin", [88u8, 88u8, 88u8, 88u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8].to_vec().view_of(), "error", mut manifest)?
+    let jpeg = Vec.new<u8>()
+    jpeg.push(0xFFu8)
+    jpeg.push(0xD8u8)
+    jpeg.push(0xFFu8)
+    jpeg.push(0xD9u8)
+    let z: u64 = 0u64
+    while z < 8u64 { jpeg.push(0u8); z = z + 1u64 }
+    write_edge_case(out_dir, "jpeg_not_raw.bin", jpeg.view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "png_not_raw.bin", [0x89u8, 80u8, 78u8, 71u8, 13u8, 10u8, 0x1Au8, 10u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8].to_vec().view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "text_not_raw.bin", std.bytes.of_str("not a raw file\n").view_of(), "error", mut manifest)?
+
+    let cyc = Vec.new<u8>()
+    cyc.push(73u8); cyc.push(73u8)
+    append(mut cyc, u16b(42u16).view_of())
+    append(mut cyc, u32b(8u32).view_of())
+    append(mut cyc, u16b(1u16).view_of())
+    append(mut cyc, u16b(256u16).view_of())
+    append(mut cyc, u16b(4u16).view_of())
+    append(mut cyc, u32b(1u32).view_of())
+    append(mut cyc, u32b(8u32).view_of())
+    append(mut cyc, u32b(8u32).view_of())
+    write_edge_case(out_dir, "ifd_self_cycle.bin", cyc.view_of(), "error", mut manifest)?
+
+    let ab = Vec.new<u8>()
+    ab.push(73u8); ab.push(73u8)
+    append(mut ab, u16b(42u16).view_of())
+    append(mut ab, u32b(8u32).view_of())
+    append(mut ab, u16b(1u16).view_of())
+    append(mut ab, u16b(256u16).view_of())
+    append(mut ab, u16b(4u16).view_of())
+    append(mut ab, u32b(1u32).view_of())
+    append(mut ab, u32b(4u32).view_of())
+    append(mut ab, u32b(26u32).view_of())
+    append(mut ab, u16b(1u16).view_of())
+    append(mut ab, u16b(257u16).view_of())
+    append(mut ab, u16b(4u16).view_of())
+    append(mut ab, u32b(1u32).view_of())
+    append(mut ab, u32b(4u32).view_of())
+    append(mut ab, u32b(8u32).view_of())
+    write_edge_case(out_dir, "ifd_ab_cycle.bin", ab.view_of(), "error", mut manifest)?
+
+    let bomb = Vec.new<u8>()
+    bomb.push(73u8); bomb.push(73u8)
+    append(mut bomb, u16b(42u16).view_of())
+    append(mut bomb, u32b(8u32).view_of())
+    let n_ifd: u64 = 300u64
+    let i: u64 = 0u64
+    while i < n_ifd {
+        let nxt = if i + 1u64 < n_ifd { 8u32 + ((i + 1u64) * 18u64).to_u32() } else { 0u32 }
+        append(mut bomb, u16b(1u16).view_of())
+        append(mut bomb, u16b(330u16).view_of())
+        append(mut bomb, u16b(4u16).view_of())
+        append(mut bomb, u32b(1u32).view_of())
+        append(mut bomb, u32b(nxt).view_of())
+        append(mut bomb, u32b(0u32).view_of())
+        i = i + 1u64
+    }
+    write_edge_case(out_dir, "subifd_depth_bomb.bin", bomb.view_of(), "error", mut manifest)?
+
+    let past = Vec.new<u8>()
+    past.push(73u8); past.push(73u8)
+    append(mut past, u16b(42u16).view_of())
+    append(mut past, u32b(0xFFFF0000u32).view_of())
+    write_edge_case(out_dir, "ifd_past_eof.bin", past.view_of(), "error", mut manifest)?
+
+    let badc = Vec.new<u8>()
+    badc.push(73u8); badc.push(73u8)
+    append(mut badc, u16b(42u16).view_of())
+    append(mut badc, u32b(8u32).view_of())
+    append(mut badc, u16b(60000u16).view_of())
+    z = 0u64
+    while z < 8u64 { badc.push(0u8); z = z + 1u64 }
+    write_edge_case(out_dir, "ifd_entries_past_eof.bin", badc.view_of(), "error", mut manifest)?
+
+    let huge = simple_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of())
+    patch_tag_u32(mut huge, 273u16, .Some(0xFFFFFFFFu32), .Some(0xFFFFFFF0u32))
+    write_edge_case(out_dir, "tag_count_u32max.bin", huge.view_of(), "error", mut manifest)?
+
+    let wrong = simple_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of())
+    patch_tag_type(mut wrong, 256u16, 11u16)
+    write_edge_case(out_dir, "wrong_tag_type.bin", wrong.view_of(), "error", mut manifest)?
+
+    write_edge_case(out_dir, "duplicate_width_ok.bin", simple_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of()).view_of(), "ok", mut manifest)?
+
+    let bt = Vec.new<u8>()
+    bt.push(73u8); bt.push(73u8)
+    append(mut bt, u16b(43u16).view_of())
+    append(mut bt, u16b(8u16).view_of())
+    append(mut bt, u16b(0u16).view_of())
+    append(mut bt, u32b(0u32).view_of())
+    append(mut bt, u32b(1u32).view_of())
+    write_edge_case(out_dir, "bigtiff_offset_gt_4g.bin", bt.view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "bigtiff_magic.bin", [77u8, 77u8, 0u8, 0x2Bu8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8].to_vec().view_of(), "error", mut manifest)?
+
+    let off_hi = simple_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of())
+    patch_tag_u32(mut off_hi, 273u16, .None, .Some(0xFFFFFFFFu32))
+    write_edge_case(out_dir, "strip_offset_past_eof.bin", off_hi.view_of(), "error", mut manifest)?
+
+    write_edge_case(out_dir, "width_zero.bin", simple_dng(0u32, 4u32, [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8].to_vec().view_of()).view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "height_zero.bin", simple_dng(4u32, 0u32, [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8].to_vec().view_of()).view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "cpp_zero.bin", build_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of(), 16u16, 0u16, 1u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "bps_zero.bin", build_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of(), 0u16, 1u16, 1u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "bps_17.bin", build_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of(), 17u16, 1u16, 1u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "bps_32.bin", build_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of(), 32u16, 1u16, 1u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "huge_dims.bin", simple_dng(100000u32, 100000u32, [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8].to_vec().view_of()).view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "dims_overflow.bin", build_dng(0xFFFFFFFFu32, 0xFFFFFFFFu32, [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8].to_vec().view_of(), 16u16, 4u16, 1u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+
+    let tw0 = build_dng(8u32, 8u32, pixels16(8u64, 8u64).view_of(), 16u16, 1u16, 1u16, 32803u16, .Some(4u32), .Some(4u32), .None, .Some(0u32), .None, .None, default_cfa())
+    patch_tag_u32(mut tw0, 322u16, .None, .Some(0u32))
+    write_edge_case(out_dir, "tile_width_zero.bin", tw0.view_of(), "error", mut manifest)?
+
+    let rps0 = build_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of(), 16u16, 1u16, 1u16, 32803u16, .None, .None, .Some(4u32), .Some(0u32), .None, .None, default_cfa())
+    patch_tag_u32(mut rps0, 278u16, .None, .Some(0u32))
+    write_edge_case(out_dir, "rows_per_strip_zero.bin", rps0.view_of(), "error", mut manifest)?
+
+    write_edge_case(out_dir, "too_few_strips.bin", build_dng(4u32, 8u32, pixels16(4u64, 4u64).view_of(), 16u16, 1u16, 1u16, 32803u16, .None, .None, .Some(4u32), .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+    let trunc_pix = pixels16(8u64, 8u64)
+    write_edge_case(out_dir, "strip_truncated.bin", simple_dng(8u32, 8u32, trunc_pix.view_of()[0u64..10u64]).view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "tile_larger_than_image_ok.bin", build_dng(6u32, 5u32, pixels16(8u64, 8u64).view_of(), 16u16, 1u16, 1u16, 32803u16, .Some(8u32), .Some(8u32), .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "ok", mut manifest)?
+    write_edge_case(out_dir, "valid_uncomp16_ok.bin", simple_dng(8u32, 4u32, pixels16(8u64, 4u64).view_of()).view_of(), "ok", mut manifest)?
+    write_edge_case(out_dir, "bps1_packed_ok.bin", build_dng(8u32, 2u32, [0xAAu8, 0x55u8].to_vec().view_of(), 1u16, 1u16, 1u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "ok", mut manifest)?
+    write_edge_case(out_dir, "black_gt_white_ok.bin", build_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of(), 16u16, 1u16, 1u16, 32803u16, .None, .None, .None, .Some(4000u32), .Some(100u32), .None, default_cfa()).view_of(), "ok", mut manifest)?
+    write_edge_case(out_dir, "short_curve_ok.bin", build_dng(4u32, 2u32, pixels16(4u64, 2u64).view_of(), 16u16, 1u16, 1u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .Some([0u16, 1u16, 2u16].to_vec()), default_cfa()).view_of(), "ok", mut manifest)?
+
+    let huge_curve = build_dng(4u32, 2u32, pixels16(4u64, 2u64).view_of(), 16u16, 1u16, 1u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .Some([0u16, 1u16].to_vec()), default_cfa())
+    patch_tag_u32(mut huge_curve, 50712u16, .Some(0xFFFFFFFFu32), .None)
+    write_edge_case(out_dir, "huge_curve_count.bin", huge_curve.view_of(), "ok", mut manifest)?
+
+    write_edge_case(out_dir, "cfa_dim_zero_ok.bin", build_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of(), 16u16, 1u16, 1u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, .Some((0u16, 2u16, Vec.new<u8>()))).view_of(), "ok", mut manifest)?
+    write_edge_case(out_dir, "cfa_dim_huge_ok.bin", build_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of(), 16u16, 1u16, 1u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, .Some((1000u16, 1000u16, [0u8, 1u8].to_vec()))).view_of(), "ok", mut manifest)?
+
+    let pix = Vec.new<u16>()
+    let y: u64 = 0u64
+    while y < 4u64 {
+        let x: u64 = 0u64
+        while x < 8u64 {
+            pix.push(((x + y * 3u64) & 65535u64).to_u16())
+            x = x + 1u64
+        }
+        y = y + 1u64
+    }
+    let lj = encode_ljpeg_edge(pix.view_of(), 8u64, 4u64, 1u64)
+    write_edge_case(out_dir, "valid_lj92_ok.bin", build_dng(8u32, 4u32, lj.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "ok", mut manifest)?
+
+    let bad = lj.clone()
+    match find_bytes(bad.view_of(), [0xFFu8, 0xC4u8].to_vec().view_of()) {
+        .Some(at) => {
+            bad[at + 5u64] = 8u8
+            let k: u64 = 1u64
+            while k < 16u64 {
+                bad[at + 5u64 + k] = 0u8
+                k = k + 1u64
+            }
+        },
+        .None => {},
+    }
+    write_edge_case(out_dir, "huffman_oversubscribed.bin", build_dng(8u32, 4u32, bad.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+
+    let empty = lj.clone()
+    match find_bytes(empty.view_of(), [0xFFu8, 0xC4u8].to_vec().view_of()) {
+        .Some(at) => {
+            let k: u64 = 0u64
+            while k < 16u64 {
+                empty[at + 5u64 + k] = 0u8
+                k = k + 1u64
+            }
+        },
+        .None => {},
+    }
+    write_edge_case(out_dir, "huffman_empty.bin", build_dng(8u32, 4u32, empty.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+
+    let nodht = Vec.new<u8>()
+    nodht.push(0xFFu8)
+    nodht.push(0xD8u8)
+    let ii: u64 = 2u64
+    while ii < lj.len() {
+        nodht.push(lj[ii])
+        ii = ii + 1u64
+    }
+    match find_bytes(nodht.view_of(), [0xFFu8, 0xC4u8].to_vec().view_of()) {
+        .Some(at) => {
+            let seglen = (nodht[at + 2u64].to_u64() << 8u64) | nodht[at + 3u64].to_u64()
+            let kept = Vec.new<u8>()
+            let j: u64 = 0u64
+            while j < nodht.len() {
+                if j < at || j >= at + 2u64 + seglen {
+                    kept.push(nodht[j])
+                }
+                j = j + 1u64
+            }
+            write_edge_case(out_dir, "huffman_missing.bin", build_dng(8u32, 4u32, kept.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+        },
+        .None => {
+            write_edge_case(out_dir, "huffman_missing.bin", build_dng(8u32, 4u32, nodht.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+        },
+    }
+
+    let pred0 = lj.clone()
+    match find_bytes(pred0.view_of(), [0xFFu8, 0xDAu8].to_vec().view_of()) {
+        .Some(at) => { pred0[at + 7u64] = 0u8 },
+        .None => {},
+    }
+    write_edge_case(out_dir, "predictor_0.bin", build_dng(8u32, 4u32, pred0.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+    let pred8 = lj.clone()
+    match find_bytes(pred8.view_of(), [0xFFu8, 0xDAu8].to_vec().view_of()) {
+        .Some(at) => { pred8[at + 7u64] = 8u8 },
+        .None => {},
+    }
+    write_edge_case(out_dir, "predictor_8.bin", build_dng(8u32, 4u32, pred8.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+
+    let ncomp0 = lj.clone()
+    match find_bytes(ncomp0.view_of(), [0xFFu8, 0xC3u8].to_vec().view_of()) {
+        .Some(at) => { ncomp0[at + 9u64] = 0u8 },
+        .None => {},
+    }
+    write_edge_case(out_dir, "ncomp_0.bin", build_dng(8u32, 4u32, ncomp0.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+    let ncomp5 = lj.clone()
+    match find_bytes(ncomp5.view_of(), [0xFFu8, 0xC3u8].to_vec().view_of()) {
+        .Some(at) => { ncomp5[at + 9u64] = 5u8 },
+        .None => {},
+    }
+    write_edge_case(out_dir, "ncomp_5.bin", build_dng(8u32, 4u32, ncomp5.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+
+    let table_id = lj.clone()
+    match find_bytes(table_id.view_of(), [0xFFu8, 0xDAu8].to_vec().view_of()) {
+        .Some(at) => { table_id[at + 6u64] = 0x70u8 },
+        .None => {},
+    }
+    write_edge_case(out_dir, "sos_table_id.bin", build_dng(8u32, 4u32, table_id.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+
+    let prec0 = lj.clone()
+    match find_bytes(prec0.view_of(), [0xFFu8, 0xC3u8].to_vec().view_of()) {
+        .Some(at) => { prec0[at + 4u64] = 0u8 },
+        .None => {},
+    }
+    write_edge_case(out_dir, "precision_0.bin", build_dng(8u32, 4u32, prec0.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+
+    match find_bytes(lj.view_of(), [0xFFu8, 0xDAu8].to_vec().view_of()) {
+        .Some(sos) => {
+            write_edge_case(out_dir, "lj92_mid_symbol.bin", build_dng(8u32, 4u32, lj.view_of()[0u64..sos + 8u64], 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+        },
+        .None => {
+            write_edge_case(out_dir, "lj92_mid_symbol.bin", build_dng(8u32, 4u32, lj.view_of()[0u64..20u64], 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+        },
+    }
+
+    let bomb_lj = lj.clone()
+    match find_bytes(bomb_lj.view_of(), [0xFFu8, 0xC3u8].to_vec().view_of()) {
+        .Some(at) => {
+            bomb_lj[at + 5u64] = 0x10u8
+            bomb_lj[at + 6u64] = 0x00u8
+            bomb_lj[at + 7u64] = 0x10u8
+            bomb_lj[at + 8u64] = 0x00u8
+        },
+        .None => {},
+    }
+    write_edge_case(out_dir, "lj92_cpu_bomb.bin", build_dng(8u32, 4u32, bomb_lj.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+
+    let rst = Vec.new<u8>()
+    rst.push(lj[0u64]); rst.push(lj[1u64])
+    rst.push(0xFFu8); rst.push(0xDDu8); rst.push(0u8); rst.push(4u8); rst.push(0u8); rst.push(1u8)
+    ii = 2u64
+    while ii < lj.len() { rst.push(lj[ii]); ii = ii + 1u64 }
+    write_edge_case(out_dir, "restart_missing.bin", build_dng(8u32, 4u32, rst.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+
+    let extra = Vec.new<u8>()
+    ii = 0u64
+    while ii + 2u64 < lj.len() { extra.push(lj[ii]); ii = ii + 1u64 }
+    extra.push(0xFFu8); extra.push(0xD0u8)
+    extra.push(lj[lj.len() - 2u64]); extra.push(lj[lj.len() - 1u64])
+    write_edge_case(out_dir, "restart_extra.bin", build_dng(8u32, 4u32, extra.view_of(), 16u16, 1u16, 7u16, 32803u16, .None, .None, .None, .Some(0u32), .None, .None, default_cfa()).view_of(), "ok", mut manifest)?
+
+    let rat = simple_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of())
+    patch_tag_type(mut rat, 50714u16, 5u16)
+    patch_tag_u32(mut rat, 50714u16, .Some(1u32), .None)
+    write_edge_case(out_dir, "rational_den_zero.bin", rat.view_of(), "ok", mut manifest)?
+
+    write_edge_case(out_dir, "too_many_strips_ok.bin", simple_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of()).view_of(), "ok", mut manifest)?
+    write_edge_case(out_dir, "second_strip_missing.bin", build_dng(4u32, 4u32, pixels16(4u64, 2u64).view_of(), 16u16, 1u16, 1u16, 32803u16, .None, .None, .Some(2u32), .Some(0u32), .None, .None, default_cfa()).view_of(), "error", mut manifest)?
+    write_edge_case(out_dir, "valid_strips_ok.bin", build_dng(4u32, 4u32, pixels16(4u64, 4u64).view_of(), 16u16, 1u16, 1u16, 32803u16, .None, .None, .Some(4u32), .Some(0u32), .None, .None, default_cfa()).view_of(), "ok", mut manifest)?
+
+    let valid = simple_dng(8u32, 4u32, pixels16(8u64, 4u64).view_of())
+    let half = valid.len() / 2u64
+    let cut = if half < 8u64 { 8u64 } else { half }
+    write_edge_case(out_dir, "truncated_mapped.bin", valid.view_of()[0u64..cut], "error", mut manifest)?
+
+    let text = std.text.join(manifest, "\n")
+    write_text(join_path(out_dir, "manifest.txt"), "$text
+")?
+    manifest.len()
+}
+
+pub fn cmd_gen_edge(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let out = arg_value_or(args, "--out", join_path(repo_root(), "tests/edge"))
+    let n = generate_edge(out)?
+    std.sys.Stdio.write_out("wrote $n edge cases to $out
+")?
+    0u8
+}

@@ -1,0 +1,6079 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Canon"
+
+[[camera]]
+model = "DIGITAL IXUS 95 IS"
+matrix = [14847, -5310, -2081, 1431, 7936, 839, 1463, -447, 4304]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 1000D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS DIGITAL REBEL XS", origin = "rawmakase" },
+  { name = "EOS Kiss F", origin = "rawmakase" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [42, 18, 3906, 2602]
+crop_origin = "rawmakase"
+matrix = [6772, -1140, -977, -7818, 15123, 2927, -1244, 1437, 7533]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 1000D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 1000D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3948x2622"
+dng = false
+raw_width = 3948
+raw_height = 2622
+visible = [42, 18, 3906, 2602]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso100"
+dng = false
+iso = 100
+white = 3600
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 1000D / Digital Rebel XS / Kiss F"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 1000D / Digital Rebel XS / Kiss F", origin = "libraw" },
+]
+white = 3651
+white_origin = "libraw"
+matrix = [6771, -1139, -977, -7818, 15123, 2928, -1244, 1437, 7533]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 100D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS REBEL SL1", origin = "rawmakase" },
+]
+white = 13583
+white_origin = "libraw"
+crop = [72, 52, 5208, 3476]
+crop_origin = "rawmakase"
+matrix = [6602, -841, -939, -4472, 12458, 2247, -975, 2039, 6148]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 100D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 100D", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5280x3528"
+dng = false
+raw_width = 5280
+raw_height = 3528
+visible = [72, 52, 5208, 3476]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 100D / Rebel SL1 / Kiss X7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 100D / Rebel SL1 / Kiss X7", origin = "libraw" },
+]
+white = 13583
+white_origin = "libraw"
+matrix = [6602, -841, -939, -4472, 12458, 2247, -975, 2039, 6148]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 10D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 10D", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [64, 12, 3088, 2056]
+crop_origin = "rawmakase"
+matrix = [8250, -2044, -1127, -8092, 15606, 2664, -2893, 3453, 8348]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 10D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 10D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3152x2068"
+dng = false
+raw_width = 3152
+raw_height = 2068
+visible = [64, 12, 3088, 2056]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 1100D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS REBEL T3", origin = "rawmakase" },
+]
+white = 13584
+white_origin = "libraw"
+crop = [62, 18, 4290, 2856]
+crop_origin = "rawmakase"
+matrix = [6444, -904, -893, -4563, 12308, 2535, -903, 2016, 6728]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 1100D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 1100D", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4352x2874"
+dng = false
+raw_width = 4352
+raw_height = 2874
+visible = [62, 18, 4290, 2856]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 1100D / Rebel T3 / Kiss X50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 1100D / Rebel T3 / Kiss X50", origin = "libraw" },
+]
+white = 13584
+white_origin = "libraw"
+matrix = [6444, -904, -893, -4563, 12308, 2535, -903, 2016, 6728]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 1200D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS REBEL T5", origin = "rawmakase" },
+]
+white = 14274
+white_origin = "libraw"
+crop = [142, 52, 5202, 3464]
+crop_origin = "rawmakase"
+matrix = [6461, -907, -882, -4300, 12184, 2378, -819, 1944, 5931]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 1200D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 1200D", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5344x3516"
+dng = false
+raw_width = 5344
+raw_height = 3516
+visible = [142, 52, 5202, 3464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 1200D / Kiss X70 / REBEL T5 / Hi"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 1200D / Kiss X70 / REBEL T5 / Hi", origin = "libraw" },
+]
+white = 14274
+white_origin = "libraw"
+matrix = [6461, -907, -882, -4300, 12184, 2378, -819, 1944, 5931]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 1300D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS Kiss X80", origin = "rawmakase" },
+  { name = "EOS Rebel T6", origin = "rawmakase" },
+]
+white = 15000
+white_origin = "rawmakase"
+crop = [142, 52, 5202, 3464]
+crop_origin = "rawmakase"
+matrix = [6939, -1016, -866, -4428, 12473, 2177, -1175, 2178, 6162]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 1300D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 1300D", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5344x3516"
+dng = false
+raw_width = 5344
+raw_height = 3516
+visible = [142, 52, 5202, 3464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15000
+white_origin = "rawmakase"
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 1300D / Rebel T6 / Kiss X80"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 1300D / Rebel T6 / Kiss X80", origin = "libraw" },
+]
+white = 14274
+white_origin = "libraw"
+matrix = [6939, -1016, -866, -4428, 12473, 2177, -1175, 2178, 6162]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 1500D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS 2000D", origin = "rawmakase" },
+  { name = "EOS Rebel T7", origin = "rawmakase" },
+]
+crop = [76, 36, 6020, 4015]
+crop_origin = "rawmakase"
+matrix = [8300, -2110, -1120, -4917, 12694, 2482, -938, 2141, 5666]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 1500D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 1500D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6096x4051"
+dng = false
+raw_width = 6096
+raw_height = 4051
+visible = [76, 36, 6020, 4015]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 1500D / 2000D / Rebel T7 / Kiss X90"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 1500D / 2000D / Rebel T7 / Kiss X90", origin = "libraw" },
+]
+matrix = [8300, -2110, -1120, -4917, 12694, 2482, -938, 2141, 5666]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 200D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS Kiss X9", origin = "rawmakase" },
+  { name = "EOS Rebel SL2", origin = "rawmakase" },
+]
+crop = [264, 36, 6024, 4020]
+crop_origin = "rawmakase"
+matrix = [7377, -742, -998, -4235, 11981, 2549, -673, 1918, 5538]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 200D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 200D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6288x4056"
+dng = false
+raw_width = 6288
+raw_height = 4056
+visible = [264, 36, 6024, 4020]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 200D / Rebel SL2 / Kiss X9"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 200D / Rebel SL2 / Kiss X9", origin = "libraw" },
+]
+matrix = [7377, -742, -998, -4235, 11981, 2549, -673, 1918, 5538]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 20D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 20D", origin = "libraw" },
+]
+white = 4095
+white_origin = "libraw"
+crop = [74, 12, 3522, 2348]
+crop_origin = "rawmakase"
+matrix = [6599, -537, -891, -8071, 15783, 2424, -1984, 2234, 7462]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 20D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 20D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3596x2360"
+dng = false
+raw_width = 3596
+raw_height = 2360
+visible = [74, 12, 3522, 2348]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 20Da"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 20Da", origin = "libraw" },
+]
+matrix = [14155, -5065, -1382, -6550, 14633, 2039, -1623, 1824, 6561]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 20Da", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 250D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS 200D II", origin = "rawmakase" },
+  { name = "EOS Rebel SL3", origin = "rawmakase" },
+]
+matrix = [9079, -1923, -1236, -4677, 12454, 2492, -922, 2319, 5565]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 250D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 250D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 250D / 200D II / Rebel SL3 / Kiss X10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 250D / 200D II / Rebel SL3 / Kiss X10", origin = "libraw" },
+]
+matrix = [9079, -1923, -1236, -4677, 12454, 2492, -922, 2319, 5565]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 3000D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS 4000D", origin = "rawmakase" },
+  { name = "EOS Rebel T100", origin = "rawmakase" },
+]
+crop = [142, 52, 5202, 3464]
+crop_origin = "rawmakase"
+matrix = [6939, -1016, -866, -4428, 12473, 2177, -1175, 2178, 6162]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 3000D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 3000D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5344x3516"
+dng = false
+raw_width = 5344
+raw_height = 3516
+visible = [142, 52, 5202, 3464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 3000D / 4000D / Rebel T100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 3000D / 4000D / Rebel T100", origin = "libraw" },
+]
+matrix = [6939, -1016, -866, -4428, 12473, 2177, -1175, 2178, 6162]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 300D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS DIGITAL REBEL", origin = "rawmakase" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [64, 12, 3088, 2056]
+crop_origin = "rawmakase"
+matrix = [8250, -2044, -1127, -8092, 15606, 2664, -2893, 3453, 8348]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 300D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 300D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3152x2068"
+dng = false
+raw_width = 3152
+raw_height = 2068
+visible = [64, 12, 3088, 2056]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 300D / Digital Rebel / Kiss"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 300D / Digital Rebel / Kiss Digital", origin = "libraw" },
+  { name = "EOS 300D / Digital Rebel / Kiss Digital", origin = "libraw" },
+]
+white = 4000
+white_origin = "libraw"
+matrix = [8250, -2044, -1127, -8092, 15606, 2664, -2893, 3453, 8348]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 30D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 30D", origin = "libraw" },
+]
+white = 3398
+white_origin = "rawmakase"
+crop = [74, 12, 3522, 2348]
+crop_origin = "rawmakase"
+matrix = [6256, -303, -1000, -7879, 15621, 2396, -1713, 1905, 7047]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 30D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 30D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3596x2360"
+dng = false
+raw_width = 3596
+raw_height = 2360
+visible = [74, 12, 3522, 2348]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3398
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 350D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS 350D DIGITAL", origin = "rawmakase" },
+  { name = "EOS DIGITAL REBEL XT", origin = "rawmakase" },
+  { name = "EOS Kiss Digital N", origin = "rawmakase" },
+]
+white = 4095
+white_origin = "libraw"
+crop = [42, 14, 3474, 2314]
+crop_origin = "rawmakase"
+matrix = [6019, -617, -966, -8645, 15882, 2975, -1530, 1719, 7642]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 350D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 350D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3516x2328"
+dng = false
+raw_width = 3516
+raw_height = 2328
+visible = [42, 14, 3474, 2314]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 350D / Digital Rebel XT / Kiss Digital N"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 350D / Digital Rebel XT / Kiss Digital N", origin = "libraw" },
+]
+white = 4095
+white_origin = "libraw"
+matrix = [6018, -617, -965, -8645, 15881, 2975, -1530, 1719, 7642]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 400D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS 400D DIGITAL", origin = "rawmakase" },
+  { name = "EOS DIGITAL REBEL XTi", origin = "rawmakase" },
+]
+white = 3650
+white_origin = "rawmakase"
+crop = [42, 18, 3906, 2602]
+crop_origin = "rawmakase"
+matrix = [7054, -1501, -990, -8156, 15544, 2812, -1278, 1414, 7797]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 400D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 400D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3948x2622"
+dng = false
+raw_width = 3948
+raw_height = 2622
+visible = [42, 18, 3906, 2602]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3650
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 400D / Digital Rebel XTi / Kiss Digital X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 400D / Digital Rebel XTi / Kiss Digital X", origin = "libraw" },
+]
+white = 3726
+white_origin = "libraw"
+matrix = [7054, -1501, -990, -8156, 15544, 2812, -1278, 1414, 7796]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 40D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 40D", origin = "libraw" },
+]
+white = 13600
+white_origin = "rawmakase"
+crop = [30, 18, 3908, 2602]
+crop_origin = "rawmakase"
+matrix = [6070, -746, -856, -7652, 15365, 2442, -2025, 2553, 7314]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 40D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 40D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3944x2622"
+dng = false
+raw_width = 3944
+raw_height = 2622
+visible = [30, 18, 3908, 2602]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-1944x1296"
+dng = false
+raw_width = 1944
+raw_height = 1296
+white = 13600
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 13600
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 450D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS DIGITAL REBEL XSi", origin = "rawmakase" },
+]
+white = 14605
+white_origin = "libraw"
+crop = [22, 18, 4290, 2856]
+crop_origin = "rawmakase"
+matrix = [5784, -261, -821, -7539, 15064, 2673, -1982, 2681, 7427]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 450D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 450D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4312x2876"
+dng = false
+raw_width = 4312
+raw_height = 2876
+visible = [22, 18, 4290, 2856]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1-409600"
+dng = false
+iso_min = 1
+iso_max = 409600
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 450D / Digital Rebel XSi / Kiss X2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 450D / Digital Rebel XSi / Kiss X2", origin = "libraw" },
+]
+white = 14605
+white_origin = "libraw"
+matrix = [5784, -262, -821, -7539, 15064, 2672, -1982, 2681, 7427]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 500D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS Kiss X3", origin = "rawmakase" },
+  { name = "EOS REBEL T1i", origin = "rawmakase" },
+]
+white = 13433
+white_origin = "libraw"
+crop = [62, 26, 4770, 3178]
+crop_origin = "rawmakase"
+matrix = [4763, 712, -646, -6821, 14399, 2640, -1921, 3276, 6561]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 500D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 500D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4832x3204"
+dng = false
+raw_width = 4832
+raw_height = 3204
+visible = [62, 26, 4770, 3178]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1-409600"
+dng = false
+iso_min = 1
+iso_max = 409600
+white = 15600
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso100"
+dng = false
+iso = 100
+white = 13200
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 500D / Rebel T1i / Kiss X3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 500D / Rebel T1i / Kiss X3", origin = "libraw" },
+]
+white = 13433
+white_origin = "libraw"
+matrix = [4763, 712, -646, -6821, 14399, 2640, -1921, 3276, 6561]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 50D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 50D", origin = "libraw" },
+]
+white = 13200
+white_origin = "rawmakase"
+crop = [62, 52, 4770, 3176]
+crop_origin = "rawmakase"
+matrix = [4920, 616, -593, -6494, 13965, 2784, -1774, 3178, 7004]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 50D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 50D", origin = "libraw" },
+  { name = "aspect_crop", value = false, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3344x2178"
+dng = false
+raw_width = 3344
+raw_height = 2178
+visible = [0, 0, 3272, 2178]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4832x3228"
+dng = false
+raw_width = 4832
+raw_height = 3228
+visible = [62, 52, 4770, 3176]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-2376x1584"
+dng = false
+raw_width = 2376
+raw_height = 1584
+white = 13200
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3344x2178"
+dng = false
+raw_width = 3344
+raw_height = 2178
+white = 13200
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1-409600"
+dng = false
+iso_min = 1
+iso_max = 409600
+white = 13200
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 550D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS Kiss X4", origin = "rawmakase" },
+  { name = "EOS REBEL T2i", origin = "rawmakase" },
+]
+white = 15000
+white_origin = "rawmakase"
+crop = [142, 52, 5202, 3464]
+crop_origin = "rawmakase"
+matrix = [6941, -1164, -857, -3825, 11597, 2534, -416, 1540, 6039]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 550D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 550D", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5344x3516"
+dng = false
+raw_width = 5344
+raw_height = 3516
+visible = [142, 52, 5202, 3464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15000
+white_origin = "rawmakase"
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 550D / Rebel T2i / Kiss X4"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 550D / Rebel T2i / Kiss X4", origin = "libraw" },
+]
+white = 15831
+white_origin = "libraw"
+matrix = [6941, -1164, -857, -3825, 11597, 2534, -416, 1540, 6039]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 5D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 5D", origin = "libraw" },
+]
+white = 3692
+white_origin = "rawmakase"
+crop = [90, 34, 4386, 2920]
+crop_origin = "rawmakase"
+matrix = [6347, -479, -972, -8297, 15954, 2480, -1967, 2132, 7649]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 5D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 5D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4476x2954"
+dng = false
+raw_width = 4476
+raw_height = 2954
+visible = [90, 34, 4386, 2920]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso400"
+dng = false
+iso = 400
+white = 3698
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso100"
+dng = false
+iso = 100
+white = 3709
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3692
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 5D Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 5D Mark II", origin = "libraw" },
+]
+white = 15600
+white_origin = "rawmakase"
+crop = [158, 52, 5634, 3752]
+crop_origin = "rawmakase"
+matrix = [4716, 603, -830, -7798, 15474, 2480, -1496, 1937, 6651]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 5D Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 5D Mark II", origin = "libraw" },
+  { name = "aspect_crop", value = false, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "dng-5792x3804"
+dng = true
+raw_width = 5792
+raw_height = 3804
+visible = [158, 52, 5634, 3752]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3872x2574"
+dng = false
+raw_width = 3872
+raw_height = 2574
+visible = [0, 0, 3866, 2574]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-5792x3804"
+dng = false
+raw_width = 5792
+raw_height = 3804
+visible = [158, 52, 5634, 3752]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-2808x1872"
+dng = false
+raw_width = 2808
+raw_height = 1872
+white = 15600
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3872x2574"
+dng = false
+raw_width = 3872
+raw_height = 2574
+white = 15600
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1-409600"
+dng = false
+iso_min = 1
+iso_max = 409600
+white = 15600
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso320"
+dng = false
+iso = 320
+white = 12700
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso160"
+dng = false
+iso = 160
+white = 12700
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 5D Mark III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 5D Mark III", origin = "libraw" },
+]
+white = 13000
+white_origin = "rawmakase"
+crop = [122, 80, 5796, 3870]
+crop_origin = "rawmakase"
+matrix = [6722, -635, -963, -4287, 12460, 2028, -908, 2162, 5668]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 5D Mark III", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 5D Mark III", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5920x3950"
+dng = false
+raw_width = 5920
+raw_height = 3950
+visible = [122, 80, 5796, 3870]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-2880x1920"
+dng = false
+raw_width = 2880
+raw_height = 1920
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3960x2640"
+dng = false
+raw_width = 3960
+raw_height = 2640
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1-409600"
+dng = false
+iso_min = 1
+iso_max = 409600
+white = 15000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso160"
+dng = false
+iso = 160
+white = 13100
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso320"
+dng = false
+iso = 320
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso640"
+dng = false
+iso = 640
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso2500"
+dng = false
+iso = 2500
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1250"
+dng = false
+iso = 1250
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 5D Mark IV"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 5D Mark IV", origin = "libraw" },
+]
+white = 14008
+white_origin = "rawmakase"
+crop = [136, 42, 6744, 4502]
+crop_origin = "rawmakase"
+matrix = [6446, -366, -864, -4436, 12204, 2513, -952, 2496, 6348]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 5D Mark IV", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 5D Mark IV", origin = "libraw" },
+  { name = "aspect_crop", value = false, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5040x3360"
+dng = false
+raw_width = 5040
+raw_height = 3360
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6880x4544"
+dng = false
+raw_width = 6880
+raw_height = 4544
+visible = [136, 42, 6744, 4502]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3360x2240"
+dng = false
+raw_width = 3360
+raw_height = 2240
+white = 14008
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-5040x3360"
+dng = false
+raw_width = 5040
+raw_height = 3360
+white = 14008
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 5DS"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 5DS", origin = "libraw" },
+]
+white = 13000
+white_origin = "rawmakase"
+crop = [160, 64, 8736, 5856]
+crop_origin = "rawmakase"
+matrix = [6250, -711, -808, -5153, 12794, 2636, -1249, 2198, 5610]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 5DS", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 5DS", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8896x5920"
+dng = false
+raw_width = 8896
+raw_height = 5920
+visible = [160, 64, 8736, 5856]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4320x2880"
+dng = false
+raw_width = 4320
+raw_height = 2880
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6480x4320"
+dng = false
+raw_width = 6480
+raw_height = 4320
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 5DS R"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 5DS R", origin = "libraw" },
+]
+white = 13000
+white_origin = "rawmakase"
+crop = [160, 64, 8736, 5856]
+crop_origin = "rawmakase"
+matrix = [6250, -711, -808, -5153, 12794, 2636, -1249, 2198, 5610]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_normalized_model", value = "EOS 5DS R", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-8896x5920"
+dng = false
+raw_width = 8896
+raw_height = 5920
+visible = [160, 64, 8736, 5856]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4320x2880"
+dng = false
+raw_width = 4320
+raw_height = 2880
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6480x4320"
+dng = false
+raw_width = 6480
+raw_height = 4320
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 600D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS REBEL T3i", origin = "rawmakase" },
+]
+white = 13584
+white_origin = "libraw"
+crop = [142, 52, 5202, 3464]
+crop_origin = "rawmakase"
+matrix = [6461, -907, -882, -4300, 12184, 2378, -819, 1944, 5931]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 600D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 600D", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5344x3516"
+dng = false
+raw_width = 5344
+raw_height = 3516
+visible = [142, 52, 5202, 3464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 600D / Rebel T3i / Kiss X5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 600D / Rebel T3i / Kiss X5", origin = "libraw" },
+]
+white = 13584
+white_origin = "libraw"
+matrix = [6461, -907, -882, -4300, 12184, 2378, -819, 1944, 5931]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 60D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 60D", origin = "libraw" },
+]
+white = 12000
+white_origin = "rawmakase"
+crop = [142, 52, 5202, 3464]
+crop_origin = "rawmakase"
+matrix = [6719, -994, -925, -4408, 12426, 2211, -887, 2129, 6051]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 60D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 60D", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5344x3516"
+dng = false
+raw_width = 5344
+raw_height = 3516
+visible = [142, 52, 5202, 3464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-2592x1728"
+dng = false
+raw_width = 2592
+raw_height = 1728
+white = 12000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3888x2592"
+dng = false
+raw_width = 3888
+raw_height = 2592
+white = 12000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 60Da"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 60Da", origin = "libraw" },
+]
+white = 12279
+white_origin = "libraw"
+matrix = [17492, -7240, -2023, -1791, 10323, 1701, -186, 1329, 5406]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 60Da", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 650D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS REBEL T4i", origin = "rawmakase" },
+]
+white = 13645
+white_origin = "libraw"
+crop = [72, 52, 5208, 3476]
+crop_origin = "rawmakase"
+matrix = [6602, -841, -939, -4472, 12458, 2247, -975, 2039, 6148]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 650D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 650D", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5280x3528"
+dng = false
+raw_width = 5280
+raw_height = 3528
+visible = [72, 52, 5208, 3476]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 650D / Rebel T4i / Kiss X6i"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 650D / Rebel T4i / Kiss X6i", origin = "libraw" },
+]
+white = 13645
+white_origin = "libraw"
+matrix = [6602, -841, -939, -4472, 12458, 2247, -975, 2039, 6148]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 6D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 6D", origin = "libraw" },
+]
+white = 13000
+white_origin = "rawmakase"
+crop = [72, 38, 5496, 3670]
+crop_origin = "rawmakase"
+matrix = [7034, -804, -1014, -4420, 12564, 2058, -851, 1994, 5758]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 6D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 6D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5568x3708"
+dng = false
+raw_width = 5568
+raw_height = 3708
+visible = [72, 38, 5496, 3670]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-2736x1824"
+dng = false
+raw_width = 2736
+raw_height = 1824
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4104x2736"
+dng = false
+raw_width = 4104
+raw_height = 2736
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1-409600"
+dng = false
+iso_min = 1
+iso_max = 409600
+white = 15000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1250"
+dng = false
+iso = 1250
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso320"
+dng = false
+iso = 320
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso160"
+dng = false
+iso = 160
+white = 13100
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso640"
+dng = false
+iso = 640
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 6D Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 6D Mark II", origin = "libraw" },
+]
+white = 10000
+white_origin = "rawmakase"
+crop = [120, 44, 6264, 4180]
+crop_origin = "rawmakase"
+matrix = [6875, -970, -932, -4691, 12459, 2501, -874, 1953, 5809]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 6D Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 6D Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4680x3132"
+dng = false
+raw_width = 4680
+raw_height = 3132
+visible = [0, 12, 4680, 3120]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6384x4224"
+dng = false
+raw_width = 6384
+raw_height = 4224
+visible = [120, 44, 6264, 4180]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3120x2082"
+dng = false
+raw_width = 3120
+raw_height = 2082
+white = 10000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4680x3132"
+dng = false
+raw_width = 4680
+raw_height = 3132
+white = 10000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 700D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS REBEL T5i", origin = "rawmakase" },
+]
+white = 15360
+white_origin = "libraw"
+crop = [72, 52, 5208, 3476]
+crop_origin = "rawmakase"
+matrix = [6602, -841, -939, -4472, 12458, 2247, -975, 2039, 6148]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 700D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 700D", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5280x3528"
+dng = false
+raw_width = 5280
+raw_height = 3528
+visible = [72, 52, 5208, 3476]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 700D / Rebel T5i / Kiss X7i"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 700D / Rebel T5i / Kiss X7i", origin = "libraw" },
+]
+white = 15360
+white_origin = "libraw"
+matrix = [6602, -841, -939, -4472, 12458, 2247, -975, 2039, 6148]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 70D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 70D", origin = "libraw" },
+]
+white = 13000
+white_origin = "rawmakase"
+crop = [72, 38, 5496, 3670]
+crop_origin = "rawmakase"
+matrix = [7034, -804, -1014, -4420, 12564, 2058, -851, 1994, 5758]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 70D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 70D", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5568x3708"
+dng = false
+raw_width = 5568
+raw_height = 3708
+visible = [72, 38, 5496, 3670]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-2736x1824"
+dng = false
+raw_width = 2736
+raw_height = 1824
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4104x2736"
+dng = false
+raw_width = 4104
+raw_height = 2736
+white = 13000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15000
+white_origin = "rawmakase"
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 750D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS Rebel T6i", origin = "rawmakase" },
+]
+white = 15360
+white_origin = "libraw"
+crop = [72, 34, 6024, 4022]
+crop_origin = "rawmakase"
+matrix = [6362, -823, -847, -4426, 12109, 2616, -743, 1857, 5635]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 750D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 750D", origin = "libraw" },
+  { name = "normal_white", value = true, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6096x4056"
+dng = false
+raw_width = 6096
+raw_height = 4056
+visible = [72, 34, 6024, 4022]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 750D / Rebel T6i / Kiss X8i"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 750D / Rebel T6i / Kiss X8i", origin = "libraw" },
+]
+white = 15360
+white_origin = "libraw"
+matrix = [6362, -823, -847, -4426, 12109, 2616, -743, 1857, 5635]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 760D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS Rebel T6s", origin = "rawmakase" },
+]
+white = 15360
+white_origin = "libraw"
+crop = [72, 34, 6024, 4022]
+crop_origin = "rawmakase"
+matrix = [6362, -823, -847, -4426, 12109, 2616, -743, 1857, 5635]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 760D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 760D", origin = "libraw" },
+  { name = "normal_white", value = true, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6096x4056"
+dng = false
+raw_width = 6096
+raw_height = 4056
+visible = [72, 34, 6024, 4022]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 760D / Rebel T6S / 8000D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 760D / Rebel T6S / 8000D", origin = "libraw" },
+]
+white = 15360
+white_origin = "libraw"
+matrix = [6362, -823, -847, -4426, 12109, 2616, -743, 1857, 5635]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 77D"
+supported = false
+supported_origin = "libraw"
+crop = [264, 36, 6024, 4020]
+crop_origin = "rawmakase"
+matrix = [7377, -742, -998, -4235, 11981, 2549, -673, 1918, 5538]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 77D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 77D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6288x4056"
+dng = false
+raw_width = 6288
+raw_height = 4056
+visible = [264, 36, 6024, 4020]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 77D / 9000D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 77D / 9000D", origin = "libraw" },
+]
+matrix = [7377, -742, -998, -4235, 11981, 2549, -673, 1918, 5538]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 7D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 7D", origin = "libraw" },
+]
+white = 9000
+white_origin = "rawmakase"
+crop = [158, 52, 5202, 3464]
+crop_origin = "rawmakase"
+matrix = [6844, -996, -856, -3876, 11761, 2396, -593, 1772, 6198]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 7D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 7D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "dng-5360x3516"
+dng = true
+raw_width = 5360
+raw_height = 3516
+visible = [158, 52, 5202, 3464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-5360x3516"
+dng = false
+raw_width = 5360
+raw_height = 3516
+visible = [158, 52, 5202, 3464]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-2592x1728"
+dng = false
+raw_width = 2592
+raw_height = 1728
+white = 9000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3888x2592"
+dng = false
+raw_width = 3888
+raw_height = 2592
+white = 9000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1-409600"
+dng = false
+iso_min = 1
+iso_max = 409600
+white = 12600
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso100"
+dng = false
+iso = 100
+white = 13600
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 7D Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 7D Mark II", origin = "libraw" },
+]
+white = 11700
+white_origin = "rawmakase"
+crop = [72, 38, 5496, 3670]
+crop_origin = "rawmakase"
+matrix = [7268, -1082, -969, -4186, 11839, 2663, -825, 2029, 5839]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 7D Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 7D Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5568x3708"
+dng = false
+raw_width = 5568
+raw_height = 3708
+visible = [72, 38, 5496, 3670]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-2736x1824"
+dng = false
+raw_width = 2736
+raw_height = 1824
+white = 11700
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4104x2736"
+dng = false
+raw_width = 4104
+raw_height = 2736
+white = 11700
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1-409600"
+dng = false
+iso_min = 1
+iso_max = 409600
+white = 13400
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 800D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS REBEL T7i", origin = "rawmakase" },
+]
+crop = [264, 36, 6024, 4020]
+crop_origin = "rawmakase"
+matrix = [6970, -512, -968, -4425, 12161, 2553, -739, 1982, 5601]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 800D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 800D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6288x4056"
+dng = false
+raw_width = 6288
+raw_height = 4056
+visible = [264, 36, 6024, 4020]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 800D / Rebel T7i / Kiss X9i"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 800D / Rebel T7i / Kiss X9i", origin = "libraw" },
+]
+matrix = [6970, -512, -968, -4425, 12161, 2553, -739, 1982, 5601]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 80D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 80D", origin = "libraw" },
+]
+white = 11892
+white_origin = "rawmakase"
+crop = [264, 36, 6024, 4020]
+crop_origin = "rawmakase"
+matrix = [7457, -671, -937, -4849, 12495, 2643, -1213, 2354, 5492]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 80D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 80D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4536x3024"
+dng = false
+raw_width = 4536
+raw_height = 3024
+visible = [36, 18, 4500, 3000]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6288x4056"
+dng = false
+raw_width = 6288
+raw_height = 4056
+visible = [264, 36, 6024, 4020]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3000x2000"
+dng = false
+raw_width = 3000
+raw_height = 2000
+white = 11892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4536x3024"
+dng = false
+raw_width = 4536
+raw_height = 3024
+white = 11892
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS 850D"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS Rebel T8i", origin = "rawmakase" },
+]
+matrix = [9079, -1923, -1236, -4677, 12454, 2492, -922, 2319, 5565]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 850D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 850D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 850D / Rebel T8i / Kiss X10i"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 850D / Rebel T8i / Kiss X10i", origin = "libraw" },
+]
+matrix = [9079, -1923, -1236, -4677, 12454, 2492, -922, 2319, 5565]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS 90D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS 90D", origin = "libraw" },
+]
+matrix = [11498, -3759, -1516, -5073, 12954, 2349, -892, 1867, 6118]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS 90D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS 90D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS C500"
+supported = false
+supported_origin = "libraw"
+black = 853
+black_origin = "libraw"
+matrix = [17851, -10604, 922, -7425, 16662, 763, -3660, 3636, 22278]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS C500", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS D2000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS D2000", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS D2000C"
+aliases = [
+  { name = "DCS520C", origin = "rawmakase" },
+]
+matrix = [24542, -10860, -3401, -1490, 11370, -297, 2858, -605, 3225]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Kodak DCS520C", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS D30"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS D30", origin = "libraw" },
+]
+crop = [48, 6, 2176, 1448]
+crop_origin = "rawmakase"
+matrix = [9900, -2771, -1324, -7072, 14229, 3140, -2790, 3344, 8861]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS D30", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS D30", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2224x1456"
+dng = false
+raw_width = 2224
+raw_height = 1456
+visible = [48, 6, 2176, 1448]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS D60"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS D60", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [64, 12, 3088, 2056]
+crop_origin = "rawmakase"
+matrix = [6211, -1358, -896, -8557, 15766, 3012, -3001, 3507, 8567]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS D60", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS D60", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3152x2068"
+dng = false
+raw_width = 3152
+raw_height = 2068
+visible = [64, 12, 3088, 2056]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS M"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS M", origin = "libraw" },
+]
+crop = [72, 52, 5208, 3476]
+crop_origin = "rawmakase"
+matrix = [6602, -841, -939, -4472, 12458, 2247, -975, 2039, 6148]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS M", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS M", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5280x3528"
+dng = false
+raw_width = 5280
+raw_height = 3528
+visible = [72, 52, 5208, 3476]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS M10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS M10", origin = "libraw" },
+]
+white = 16000
+white_origin = "rawmakase"
+crop = [72, 52, 5208, 3476]
+crop_origin = "rawmakase"
+matrix = [6400, -480, -888, -5294, 13416, 2047, -1296, 2203, 6137]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS M10", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS M10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5280x3528"
+dng = false
+raw_width = 5280
+raw_height = 3528
+visible = [72, 52, 5208, 3476]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS M100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS M100", origin = "libraw" },
+]
+white = 13200
+white_origin = "rawmakase"
+crop = [264, 36, 6024, 4020]
+crop_origin = "rawmakase"
+matrix = [8532, -701, -1167, -4095, 11879, 2508, -797, 2424, 7010]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS M100", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS M100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6288x4056"
+dng = false
+raw_width = 6288
+raw_height = 4056
+visible = [264, 36, 6024, 4020]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 13200
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS M2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS M2", origin = "libraw" },
+]
+crop = [72, 52, 5208, 3476]
+crop_origin = "rawmakase"
+matrix = [6400, -480, -888, -5294, 13416, 2047, -1296, 2203, 6137]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS M2", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS M2", origin = "libraw" },
+  { name = "white_max", value = 15000, origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5280x3528"
+dng = false
+raw_width = 5280
+raw_height = 3528
+visible = [72, 52, 5208, 3476]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white_max = 15000
+white_max_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS M200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS M200", origin = "libraw" },
+]
+matrix = [10463, -2173, -1437, -4856, 12635, 2482, -1216, 2915, 7237]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS M200", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS M200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS M3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS M3", origin = "libraw" },
+]
+white = 13200
+white_origin = "rawmakase"
+crop = [72, 34, 6024, 4022]
+crop_origin = "rawmakase"
+matrix = [6362, -823, -847, -4426, 12109, 2616, -743, 1857, 5635]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS M3", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS M3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6096x4056"
+dng = false
+raw_width = 6096
+raw_height = 4056
+visible = [72, 34, 6024, 4022]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso100"
+dng = false
+iso = 100
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 13200
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS M5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS M5", origin = "libraw" },
+]
+white = 16000
+white_origin = "rawmakase"
+crop = [264, 36, 6024, 4020]
+crop_origin = "rawmakase"
+matrix = [8532, -701, -1167, -4095, 11879, 2508, -797, 2424, 7010]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS M5", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS M5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6288x4056"
+dng = false
+raw_width = 6288
+raw_height = 4056
+visible = [264, 36, 6024, 4020]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS M50"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS KISS M", origin = "rawmakase" },
+]
+matrix = [8532, -701, -1167, -4095, 11879, 2508, -797, 2424, 7010]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS M50", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS M50", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS M50 / Kiss M"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS M50 / Kiss M", origin = "libraw" },
+]
+matrix = [8532, -701, -1167, -4095, 11879, 2508, -797, 2424, 7010]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS M50 Mark II"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "EOS M50m2", origin = "rawmakase" },
+]
+matrix = [10463, -2173, -1437, -4856, 12635, 2482, -1216, 2915, 7237]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS M50 Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS M50 Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS M50 Mark II / Kiss M2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS M50 Mark II / Kiss M2", origin = "libraw" },
+]
+matrix = [10463, -2173, -1437, -4856, 12635, 2482, -1216, 2915, 7237]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS M6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS M6", origin = "libraw" },
+]
+white = 16000
+white_origin = "rawmakase"
+crop = [264, 36, 6024, 4020]
+crop_origin = "rawmakase"
+matrix = [8532, -701, -1167, -4095, 11879, 2508, -797, 2424, 7010]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS M6", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS M6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6288x4056"
+dng = false
+raw_width = 6288
+raw_height = 4056
+visible = [264, 36, 6024, 4020]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS M6 Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS M6 Mark II", origin = "libraw" },
+]
+matrix = [11498, -3759, -1516, -5073, 12954, 2349, -892, 1867, 6118]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS M6 Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS M6 Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS R"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R", origin = "libraw" },
+]
+crop = [146, 48, 6742, 4498]
+crop_origin = "rawmakase"
+matrix = [8293, -1789, -1094, -5025, 12925, 2327, -1199, 2769, 6108]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4352x2850"
+dng = false
+raw_width = 4352
+raw_height = 2850
+visible = [144, 46, 4208, 2804]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6888x4546"
+dng = false
+raw_width = 6888
+raw_height = 4546
+visible = [146, 48, 6742, 4498]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R1", origin = "libraw" },
+]
+matrix = [9020, -2275, -1209, -4916, 12856, 2284, -923, 1953, 5928]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R1", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS R10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R10", origin = "libraw" },
+]
+white = 16384
+white_origin = "rawmakase"
+crop = [168, 52, 6000, 4000]
+crop_origin = "rawmakase"
+matrix = [9269, -2012, -1107, -3990, 11762, 2527, -569, 2093, 4913]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R10", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16384
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6192x4060"
+dng = false
+raw_width = 6192
+raw_height = 4060
+visible = [168, 52, 6000, 4000]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R100", origin = "libraw" },
+]
+matrix = [8230, -1515, -1032, -4179, 12005, 2454, -649, 2076, 4711]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R100", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS R3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R3", origin = "libraw" },
+]
+crop = [160, 120, 6032, 4032]
+crop_origin = "rawmakase"
+matrix = [9423, -2839, -1195, -4532, 12377, 2415, -483, 1374, 5276]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R3", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6192x4152"
+dng = false
+raw_width = 6192
+raw_height = 4152
+visible = [160, 120, 6032, 4032]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R5", origin = "libraw" },
+]
+white = 16384
+white_origin = "rawmakase"
+crop = [144, 112, 8191, 5463]
+crop_origin = "rawmakase"
+matrix = [9766, -2953, -1254, -4276, 12116, 2433, -437, 1336, 5131]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R5", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16384
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-5248x3510"
+dng = false
+raw_width = 5248
+raw_height = 3510
+visible = [144, 108, 5087, 3391]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-8352x5586"
+dng = false
+raw_width = 8352
+raw_height = 5586
+visible = [144, 112, 8191, 5463]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R5 C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R5 C", origin = "libraw" },
+]
+matrix = [9766, -2953, -1254, -4276, 12116, 2433, -437, 1336, 5131]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_normalized_model", value = "EOS R5 C", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS R5 Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R5 Mark II", origin = "libraw" },
+  { name = "EOS R5m2", origin = "rawmakase" },
+]
+white = 16384
+white_origin = "rawmakase"
+crop = [258, 162, 8222, 5488]
+crop_origin = "rawmakase"
+matrix = [9396, -2598, -1207, -4408, 12296, 2369, -505, 1575, 6077]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R5 Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R5 Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16384
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-5376x3574"
+dng = false
+raw_width = 5376
+raw_height = 3574
+visible = [258, 162, 5118, 3412]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-8480x5650"
+dng = false
+raw_width = 8480
+raw_height = 5650
+visible = [258, 162, 8222, 5488]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R50", origin = "libraw" },
+]
+white = 16384
+white_origin = "rawmakase"
+crop = [168, 52, 6000, 4000]
+crop_origin = "rawmakase"
+matrix = [9269, -2012, -1107, -3990, 11762, 2527, -569, 2093, 4913]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R50", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R50", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16384
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6192x4060"
+dng = false
+raw_width = 6192
+raw_height = 4060
+visible = [168, 52, 6000, 4000]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R50 V"
+supported = true
+supported_origin = "rawmakase"
+white = 16384
+white_origin = "rawmakase"
+crop = [168, 52, 6000, 4000]
+crop_origin = "rawmakase"
+matrix = [9089, -1810, -1209, -4294, 12116, 2454, -498, 1862, 4923]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16384
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6192x4060"
+dng = false
+raw_width = 6192
+raw_height = 4060
+visible = [168, 52, 6000, 4000]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R6", origin = "libraw" },
+]
+white = 16384
+white_origin = "rawmakase"
+crop = [72, 38, 5496, 3670]
+crop_origin = "rawmakase"
+matrix = [8293, -1611, -1132, -4759, 12711, 2275, -1013, 2415, 5509]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R6", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16384
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3584x2386"
+dng = false
+raw_width = 3584
+raw_height = 2386
+visible = [156, 108, 3407, 2271]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-5568x3708"
+dng = false
+raw_width = 5568
+raw_height = 3708
+visible = [72, 38, 5496, 3670]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R6 Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R6 Mark II", origin = "libraw" },
+  { name = "EOS R6m2", origin = "rawmakase" },
+]
+crop = [154, 96, 6022, 4024]
+crop_origin = "rawmakase"
+matrix = [9539, -2795, -1224, -4175, 11998, 2458, -465, 1755, 6048]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R6 Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R6 Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3936x2612"
+dng = false
+raw_width = 3936
+raw_height = 2612
+visible = [180, 108, 3743, 2495]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6188x4120"
+dng = false
+raw_width = 6188
+raw_height = 4120
+visible = [154, 96, 6022, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R6 Mark III"
+supported = true
+supported_origin = "rawmakase"
+crop = [172, 108, 6959, 4639]
+crop_origin = "rawmakase"
+matrix = [8309, -1786, -1095, -4851, 12736, 2353, -956, 1911, 5534]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4512x2994"
+dng = false
+raw_width = 4512
+raw_height = 2994
+visible = [180, 108, 4319, 2879]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7144x4760"
+dng = false
+raw_width = 7144
+raw_height = 4760
+visible = [172, 108, 6959, 4639]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R7", origin = "libraw" },
+]
+white = 16384
+white_origin = "rawmakase"
+crop = [144, 72, 6984, 4660]
+crop_origin = "rawmakase"
+matrix = [10424, -3138, -1300, -4221, 11938, 2584, -547, 1658, 6183]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R7", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16384
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-7128x4732"
+dng = false
+raw_width = 7128
+raw_height = 4732
+visible = [144, 72, 6984, 4660]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R8"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS R8", origin = "libraw" },
+]
+white = 16384
+white_origin = "rawmakase"
+crop = [154, 96, 6022, 4024]
+crop_origin = "rawmakase"
+matrix = [9539, -2795, -1224, -4175, 11998, 2458, -465, 1755, 6048]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS R8", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS R8", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16384
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-6188x4120"
+dng = false
+raw_width = 6188
+raw_height = 4120
+visible = [154, 96, 6022, 4024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS R8 Mark II"
+supported = true
+supported_origin = "rawmakase"
+white = 16384
+white_origin = "rawmakase"
+matrix = [9539, -2795, -1224, -4175, 11998, 2458, -465, 1755, 6048]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16384
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS Ra"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS Ra", origin = "libraw" },
+]
+matrix = [22880, -11531, -2223, -2034, 10469, 1809, 316, 1401, 5769]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS Ra", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS RP"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS RP", origin = "libraw" },
+]
+crop = [112, 44, 3910, 2612]
+crop_origin = "rawmakase"
+matrix = [8608, -2097, -1178, -5425, 13265, 2383, -1149, 2238, 5680]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS RP", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS RP", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4032x2656"
+dng = false
+raw_width = 4032
+raw_height = 2656
+visible = [112, 44, 3910, 2612]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS-1D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1D", origin = "libraw" },
+]
+white = 3500
+white_origin = "rawmakase"
+matrix = [6805, -179, -1020, -8097, 16416, 1687, -3266, 4236, 7690]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1D", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1D", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3500
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS-1D C"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1D C", origin = "libraw" },
+]
+white = 15438
+white_origin = "libraw"
+matrix = [6847, -614, -1014, -4669, 12737, 2139, -1197, 2488, 6846]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1D C", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1D C", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "EOS-1D Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1D Mark II", origin = "libraw" },
+]
+white = 3700
+white_origin = "rawmakase"
+crop = [74, 12, 3522, 2348]
+crop_origin = "rawmakase"
+matrix = [6264, -582, -724, -8312, 15948, 2505, -1743, 1919, 8664]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1D Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1D Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3596x2360"
+dng = false
+raw_width = 3596
+raw_height = 2360
+visible = [74, 12, 3522, 2348]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3700
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS-1D Mark II N"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1D Mark II N", origin = "libraw" },
+]
+white = 3711
+white_origin = "rawmakase"
+crop = [74, 12, 3522, 2348]
+crop_origin = "rawmakase"
+matrix = [6241, -466, -822, -8180, 15825, 2500, -1801, 1937, 8042]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1D Mark II N", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1D Mark II N", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3596x2360"
+dng = false
+raw_width = 3596
+raw_height = 2360
+visible = [74, 12, 3522, 2348]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3711
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS-1D Mark III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1D Mark III", origin = "libraw" },
+]
+white = 15100
+white_origin = "rawmakase"
+crop = [76, 20, 3908, 2600]
+crop_origin = "rawmakase"
+matrix = [6290, -540, -976, -8350, 16145, 2311, -1714, 1858, 7326]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1D Mark III", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1D Mark III", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3984x2622"
+dng = false
+raw_width = 3984
+raw_height = 2622
+visible = [76, 20, 3908, 2600]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15100
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS-1D Mark IV"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1D Mark IV", origin = "libraw" },
+]
+white = 12000
+white_origin = "rawmakase"
+crop = [142, 46, 4916, 3272]
+crop_origin = "rawmakase"
+matrix = [6014, -220, -795, -4109, 12014, 2361, -561, 1824, 5787]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1D Mark IV", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1D Mark IV", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5120x3318"
+dng = false
+raw_width = 5120
+raw_height = 3318
+visible = [142, 46, 4916, 3272]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-2448x1632"
+dng = false
+raw_width = 2448
+raw_height = 1632
+white = 12000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3672x2448"
+dng = false
+raw_width = 3672
+raw_height = 2448
+white = 12000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1-409600"
+dng = false
+iso_min = 1
+iso_max = 409600
+white = 15100
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS-1D X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1D X", origin = "libraw" },
+]
+white = 15438
+white_origin = "libraw"
+crop = [126, 100, 5218, 3482]
+crop_origin = "rawmakase"
+matrix = [6847, -614, -1014, -4669, 12737, 2139, -1197, 2488, 6846]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1D X", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1D X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5344x3584"
+dng = false
+raw_width = 5344
+raw_height = 3584
+visible = [126, 100, 5218, 3482]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-iso1-409600"
+dng = false
+iso_min = 1
+iso_max = 409600
+white = 15100
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS-1D X Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1D X Mark II", origin = "libraw" },
+]
+white = 14888
+white_origin = "rawmakase"
+crop = [72, 38, 5496, 3670]
+crop_origin = "rawmakase"
+matrix = [7596, -978, -967, -4808, 12571, 2503, -1398, 2567, 5752]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1D X Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1D X Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5568x3708"
+dng = false
+raw_width = 5568
+raw_height = 3708
+visible = [72, 38, 5496, 3670]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-2736x1824"
+dng = false
+raw_width = 2736
+raw_height = 1824
+white = 14888
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4104x2736"
+dng = false
+raw_width = 4104
+raw_height = 2736
+white = 14888
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS-1D X Mark III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1D X Mark III", origin = "libraw" },
+]
+white = 16050
+white_origin = "rawmakase"
+crop = [72, 38, 5496, 3670]
+crop_origin = "rawmakase"
+matrix = [8971, -2022, -1242, -5405, 13249, 2380, -1280, 2483, 6072]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1D X Mark III", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1D X Mark III", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16050
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-5568x3708"
+dng = false
+raw_width = 5568
+raw_height = 3708
+visible = [72, 38, 5496, 3670]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS-1Ds"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1Ds", origin = "libraw" },
+]
+white = 3514
+white_origin = "rawmakase"
+matrix = [3925, 4060, -1739, -8973, 16552, 2545, -3287, 3945, 8243]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1Ds", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1Ds", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3514
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS-1Ds Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1Ds Mark II", origin = "libraw" },
+]
+white = 4060
+white_origin = "rawmakase"
+crop = [98, 14, 5010, 3335]
+crop_origin = "rawmakase"
+matrix = [6517, -602, -867, -8181, 15926, 2378, -1618, 1771, 7633]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1Ds Mark II", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1Ds Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5108x3349"
+dng = false
+raw_width = 5108
+raw_height = 3349
+visible = [98, 14, 5010, 3335]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4060
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "EOS-1Ds Mark III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon EOS-1Ds Mark III", origin = "libraw" },
+]
+white = 15100
+white_origin = "rawmakase"
+crop = [62, 20, 5640, 3752]
+crop_origin = "rawmakase"
+matrix = [5858, -211, -930, -8254, 16018, 2354, -1732, 1888, 7448]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "EOS-1Ds Mark III", origin = "libraw" },
+  { name = "libraw_normalized_model", value = "EOS-1Ds Mark III", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5712x3774"
+dng = false
+raw_width = 5712
+raw_height = 3774
+visible = [62, 20, 5640, 3752]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 15100
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "IXUS 160"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [8, 16, 5184, 3888]
+crop_origin = "libraw"
+matrix = [11657, -3781, -1136, -3544, 11262, 2283, -160, 1219, 4700]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "IXUS 160", origin = "libraw" },
+  { name = "headerless_file_size", value = 30858240, origin = "libraw" },
+  { name = "headerless_file_size", value = 30858240, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-30858240"
+raw_width = 5248
+raw_height = 3920
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [8, 16, 5184, 3888]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-30858240"
+raw_width = 5248
+raw_height = 3920
+bits = 12
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot 600"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot 600", origin = "libraw" },
+]
+matrix = [-3822, 10019, 1311, 4085, -157, 3386, -5341, 10829, 4812, -1969, 10969, 1126]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot 600", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A3300 IS"
+supported = false
+supported_origin = "libraw"
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [8, 16, 4640, 3480]
+crop_origin = "libraw"
+matrix = [10826, -3654, -1023, -3215, 11310, 1906, 0, 999, 4960]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A3300 IS", origin = "libraw" },
+  { name = "headerless_file_size", value = 24724224, origin = "libraw" },
+  { name = "headerless_file_size", value = 24724224, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-24724224"
+raw_width = 4704
+raw_height = 3504
+cfa = "GBRG"
+cfa_origin = "libraw"
+crop = [8, 16, 4640, 3480]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-24724224"
+raw_width = 4704
+raw_height = 3504
+bits = 12
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot A3300 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A3300 IS (CHDK hack)", origin = "libraw" },
+]
+matrix = [10826, -3654, -1023, -3215, 11310, 1906, 0, 999, 4960]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A410 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A410 (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A460"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [4, 4, 2616, 1960]
+crop_origin = "libraw"
+matrix = [6493, -2338, -885, -1589, 5934, 697, -445, 1368, 2543]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A460", origin = "libraw" },
+  { name = "headerless_file_size", value = 6553440, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-6553440"
+raw_width = 2664
+raw_height = 1968
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [4, 4, 2616, 1960]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "PowerShot A460 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A460 (CHDK hack)", origin = "libraw" },
+]
+matrix = [6493, -2338, -885, -1589, 5934, 697, -445, 1368, 2543]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A470"
+supported = false
+supported_origin = "libraw"
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [12, 7, 3096, 2326]
+crop_origin = "libraw"
+matrix = [12513, -4407, -1242, -2680, 10276, 2405, -878, 2215, 4734]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A470", origin = "libraw" },
+  { name = "headerless_file_size", value = 9243240, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-9243240"
+raw_width = 3152
+raw_height = 2346
+cfa = "GBRG"
+cfa_origin = "libraw"
+crop = [12, 7, 3096, 2326]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "PowerShot A470 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A470 (CHDK hack)", origin = "libraw" },
+]
+matrix = [12513, -4407, -1242, -2680, 10276, 2405, -878, 2215, 4734]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A480 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A480 (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A5", origin = "libraw" },
+]
+matrix = [-5707, 10308, 2002, 2662, 1829, 4139, -6265, 11063, 6033, -2659, 11911, 593]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A5 Zoom"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A5 Zoom", origin = "libraw" },
+]
+matrix = [-5707, 10308, 2002, 2662, 1829, 4139, -6265, 11063, 6033, -2659, 11911, 593]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A50", origin = "libraw" },
+]
+matrix = [-6233, 10706, 1825, 3260, 821, 3980, -6512, 10745, 6287, -2539, 12232, 262]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A50", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A530"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [10, 6, 2620, 1984]
+crop_origin = "libraw"
+matrix = [7252, -2405, -1223, -2102, 6560, 523, -112, 704, 3007]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A530", origin = "libraw" },
+  { name = "headerless_file_size", value = 6653280, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-6653280"
+raw_width = 2672
+raw_height = 1992
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [10, 6, 2620, 1984]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "PowerShot A530 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A530 (CHDK hack)", origin = "libraw" },
+]
+matrix = [7252, -2405, -1223, -2102, 6560, 523, -112, 704, 3007]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A540 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A540 (CHDK hack)", origin = "libraw" },
+]
+matrix = [-5707, 10308, 2002, 2662, 1829, 4139, -6265, 11063, 6033, -2659, 11911, 593]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A550 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A550 (CHDK hack)", origin = "libraw" },
+]
+matrix = [-5707, 10308, 2002, 2662, 1829, 4139, -6265, 11063, 6033, -2659, 11911, 593]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A560 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A560 (CHDK hack)", origin = "libraw" },
+]
+matrix = [-5707, 10308, 2002, 2662, 1829, 4139, -6265, 11063, 6033, -2659, 11911, 593]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A570 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A570 IS (CHDK hack)", origin = "libraw" },
+]
+matrix = [-5707, 10308, 2002, 2662, 1829, 4139, -6265, 11063, 6033, -2659, 11911, 593]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A590 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A590 IS (CHDK hack)", origin = "libraw" },
+]
+matrix = [-5707, 10308, 2002, 2662, 1829, 4139, -6265, 11063, 6033, -2659, 11911, 593]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A610"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [12, 8, 2616, 1960]
+crop_origin = "libraw"
+matrix = [15591, -6402, -1592, -5365, 13198, 2168, -1300, 1824, 5075]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A610", origin = "libraw" },
+  { name = "headerless_file_size", value = 6573120, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-6573120"
+raw_width = 2672
+raw_height = 1968
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [12, 8, 2616, 1960]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "PowerShot A610 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A610 (CHDK hack)", origin = "libraw" },
+]
+matrix = [15591, -6402, -1592, -5365, 13198, 2168, -1300, 1824, 5075]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A620"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [36, 12, 3112, 2328]
+crop_origin = "libraw"
+matrix = [15265, -6193, -1558, -4125, 12116, 2010, -888, 1639, 5220]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A620", origin = "libraw" },
+  { name = "headerless_file_size", value = 9219600, origin = "libraw" },
+  { name = "headerless_file_size", value = 9219600, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-9219600"
+raw_width = 3152
+raw_height = 2340
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [36, 12, 3112, 2328]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-9219600"
+raw_width = 3152
+raw_height = 2340
+bits = 10
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot A620 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A620 (CHDK hack)", origin = "libraw" },
+]
+matrix = [15265, -6193, -1558, -4125, 12116, 2010, -888, 1639, 5220]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A630"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [12, 6, 3288, 2472]
+crop_origin = "libraw"
+matrix = [14201, -5308, -1757, -6087, 14472, 1617, -2191, 3105, 5348]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A630", origin = "libraw" },
+  { name = "headerless_file_size", value = 10383120, origin = "libraw" },
+  { name = "headerless_file_size", value = 10383120, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-10383120"
+raw_width = 3344
+raw_height = 2484
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [12, 6, 3288, 2472]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-10383120"
+raw_width = 3344
+raw_height = 2484
+bits = 10
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot A630 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A630 (CHDK hack)", origin = "libraw" },
+]
+matrix = [14201, -5308, -1757, -6087, 14472, 1617, -2191, 3105, 5348]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A640"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [12, 6, 3672, 2760]
+crop_origin = "libraw"
+matrix = [13124, -5329, -1390, -3602, 11658, 1944, -1612, 2863, 4885]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A640", origin = "libraw" },
+  { name = "headerless_file_size", value = 12945240, origin = "libraw" },
+  { name = "headerless_file_size", value = 12945240, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-12945240"
+raw_width = 3736
+raw_height = 2772
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [12, 6, 3672, 2760]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-12945240"
+raw_width = 3736
+raw_height = 2772
+bits = 10
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot A640 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A640 (CHDK hack)", origin = "libraw" },
+]
+matrix = [13124, -5329, -1390, -3602, 11658, 1944, -1612, 2863, 4885]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A650 IS"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [48, 12, 4032, 3024]
+crop_origin = "libraw"
+matrix = [9427, -3036, -959, -2581, 10671, 1911, -1039, 1982, 4430]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A650 IS", origin = "libraw" },
+  { name = "headerless_file_size", value = 15636240, origin = "libraw" },
+  { name = "headerless_file_size", value = 15636240, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-15636240"
+raw_width = 4104
+raw_height = 3048
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [48, 12, 4032, 3024]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-15636240"
+raw_width = 4104
+raw_height = 3048
+bits = 10
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot A650 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A650 IS (CHDK hack)", origin = "libraw" },
+]
+matrix = [9427, -3036, -959, -2581, 10671, 1911, -1039, 1982, 4430]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A710 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A710 IS (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot A720 IS"
+supported = false
+supported_origin = "libraw"
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [6, 5, 3298, 2472]
+crop_origin = "libraw"
+matrix = [14573, -5482, -1546, -1266, 9799, 1468, -1040, 1912, 3810]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot A720 IS", origin = "libraw" },
+  { name = "headerless_file_size", value = 10341600, origin = "libraw" },
+  { name = "headerless_file_size", value = 10341600, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-10341600"
+raw_width = 3336
+raw_height = 2480
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [6, 5, 3298, 2472]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-10341600"
+raw_width = 3336
+raw_height = 2480
+bits = 10
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot A720 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot A720 IS (CHDK hack)", origin = "libraw" },
+]
+matrix = [14573, -5482, -1546, -1266, 9799, 1468, -1040, 1912, 3810]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot D10"
+supported = false
+supported_origin = "libraw"
+black = 127
+black_origin = "libraw"
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [10, 22, 4012, 3004]
+crop_origin = "libraw"
+matrix = [14052, -5229, -1156, -1325, 9420, 2252, -498, 1957, 4116]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot D10", origin = "libraw" },
+  { name = "headerless_file_size", value = 18763488, origin = "libraw" },
+  { name = "headerless_file_size", value = 18763488, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-18763488"
+raw_width = 4104
+raw_height = 3048
+cfa = "GBRG"
+cfa_origin = "libraw"
+crop = [10, 22, 4012, 3004]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-18763488"
+raw_width = 4104
+raw_height = 3048
+bits = 12
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot D10 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot D10 (CHDK hack)", origin = "libraw" },
+]
+black = 127
+black_origin = "libraw"
+matrix = [14052, -5229, -1156, -1325, 9420, 2252, -498, 1957, 4116]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot ELPH 130 IS"
+matrix = [14052, -5229, -1156, -1325, 9420, 2252, -498, 1957, 4116]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot ELPH 130 IS / IXUS 140 / IXY 110F (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot ELPH 130 IS / IXUS 140 / IXY 110F (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot ELPH 160 / IXUS 160 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot ELPH 160 / IXUS 160 (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot G1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G1", origin = "libraw" },
+]
+matrix = [-5686, 10300, 2223, 4725, -1157, 4383, -6128, 10783, 6163, -2688, 12093, 604]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot G1 X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G1 X", origin = "libraw" },
+]
+white = 16000
+white_origin = "rawmakase"
+crop = [80, 50, 4404, 3316]
+crop_origin = "rawmakase"
+matrix = [7378, -1255, -1043, -4088, 12251, 2048, -876, 1946, 5805]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G1 X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4496x3366"
+dng = false
+raw_width = 4496
+raw_height = 3366
+visible = [80, 50, 4404, 3316]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G1 X Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G1 X Mark II", origin = "libraw" },
+]
+white = 16000
+white_origin = "rawmakase"
+crop = [80, 50, 4400, 3316]
+crop_origin = "rawmakase"
+matrix = [7378, -1255, -1043, -4088, 12251, 2048, -876, 1946, 5805]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G1 X Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4480x3366"
+dng = false
+raw_width = 4480
+raw_height = 3366
+visible = [80, 50, 4400, 3316]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G1 X Mark III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G1 X Mark III", origin = "libraw" },
+]
+white = 16000
+white_origin = "rawmakase"
+crop = [264, 36, 6024, 4020]
+crop_origin = "rawmakase"
+matrix = [8532, -701, -1167, -4095, 11879, 2508, -797, 2424, 7010]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G1 X Mark III", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-6288x4056"
+dng = false
+raw_width = 6288
+raw_height = 4056
+visible = [264, 36, 6024, 4020]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G10", origin = "libraw" },
+]
+crop = [12, 10, 4432, 3326]
+crop_origin = "rawmakase"
+matrix = [11093, -3906, -1028, -5047, 12492, 2879, -1003, 1750, 5561]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4480x3348"
+dng = false
+raw_width = 4480
+raw_height = 3348
+visible = [12, 10, 4432, 3326]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G11"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G11", origin = "libraw" },
+]
+crop = [8, 16, 3684, 2760]
+crop_origin = "rawmakase"
+matrix = [12177, -4817, -1069, -1612, 9864, 2049, -98, 850, 4471]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G11", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3744x2784"
+dng = false
+raw_width = 3744
+raw_height = 2784
+visible = [8, 16, 3684, 2760]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G12"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G12", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [52, 12, 3684, 2760]
+crop_origin = "rawmakase"
+matrix = [13244, -5501, -1248, -1508, 9858, 1935, -270, 1083, 4366]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G12", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3744x2784"
+dng = false
+raw_width = 3744
+raw_height = 2784
+visible = [52, 12, 3684, 2760]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G15"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G15", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [104, 12, 4048, 3047]
+crop_origin = "rawmakase"
+matrix = [7474, -2301, -567, -4056, 11456, 2975, -222, 716, 4181]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G15", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4160x3124"
+dng = false
+raw_width = 4160
+raw_height = 3124
+visible = [104, 12, 4048, 3047]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G16"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G16", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [120, 30, 4024, 3018]
+crop_origin = "rawmakase"
+matrix = [8020, -2687, -682, -3704, 11879, 2052, -965, 1921, 5556]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G16", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4192x3062"
+dng = false
+raw_width = 4192
+raw_height = 3062
+visible = [120, 30, 4024, 3018]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G2", origin = "libraw" },
+]
+crop = [12, 6, 2312, 1720]
+crop_origin = "rawmakase"
+matrix = [9194, -2787, -1059, -8098, 15657, 2608, -2610, 3064, 7867]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2376x1728"
+dng = false
+raw_width = 2376
+raw_height = 1728
+visible = [12, 6, 2312, 1720]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G3", origin = "libraw" },
+]
+crop = [12, 6, 2312, 1720]
+crop_origin = "rawmakase"
+matrix = [9326, -2882, -1084, -7940, 15447, 2677, -2620, 3090, 7740]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2376x1728"
+dng = false
+raw_width = 2376
+raw_height = 1728
+visible = [12, 6, 2312, 1720]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G3 X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G3 X", origin = "libraw" },
+]
+white = 16000
+white_origin = "rawmakase"
+crop = [96, 18, 5536, 3692]
+crop_origin = "rawmakase"
+matrix = [9701, -3857, -921, -3149, 11537, 1817, -786, 1817, 5147]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G3 X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5632x3710"
+dng = false
+raw_width = 5632
+raw_height = 3710
+visible = [96, 18, 5536, 3692]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G5", origin = "libraw" },
+]
+crop = [12, 6, 2616, 1960]
+crop_origin = "rawmakase"
+matrix = [9869, -2972, -942, -7314, 15098, 2369, -1898, 2536, 7282]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2672x1968"
+dng = false
+raw_width = 2672
+raw_height = 1968
+visible = [12, 6, 2616, 1960]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G5 X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G5 X", origin = "libraw" },
+]
+white = 16000
+white_origin = "rawmakase"
+crop = [96, 18, 5536, 3692]
+crop_origin = "rawmakase"
+matrix = [9602, -3823, -937, -2984, 11495, 1675, -407, 1415, 5049]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G5 X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5632x3710"
+dng = false
+raw_width = 5632
+raw_height = 3710
+visible = [96, 18, 5536, 3692]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G5 X Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G5 X Mark II", origin = "libraw" },
+]
+crop = [96, 18, 5536, 3692]
+crop_origin = "rawmakase"
+matrix = [11629, -5713, -914, -2706, 11090, 1842, -206, 1225, 5515]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G5 X Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5632x3710"
+dng = false
+raw_width = 5632
+raw_height = 3710
+visible = [96, 18, 5536, 3692]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G6", origin = "libraw" },
+]
+crop = [44, 12, 3112, 2328]
+crop_origin = "rawmakase"
+matrix = [9876, -3774, -871, -7613, 14807, 3071, -1448, 1305, 7485]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3160x2344"
+dng = false
+raw_width = 3160
+raw_height = 2344
+visible = [44, 12, 3112, 2328]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G7 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G7 (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot G7 X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G7 X", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [96, 18, 5536, 3692]
+crop_origin = "rawmakase"
+matrix = [9602, -3823, -937, -2984, 11495, 1675, -407, 1415, 5049]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G7 X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5632x3710"
+dng = false
+raw_width = 5632
+raw_height = 3710
+visible = [96, 18, 5536, 3692]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G7 X Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G7 X Mark II", origin = "libraw" },
+]
+white = 16000
+white_origin = "rawmakase"
+crop = [96, 18, 5536, 3692]
+crop_origin = "rawmakase"
+matrix = [9602, -3823, -937, -2984, 11495, 1675, -407, 1415, 5049]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G7 X Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5632x3710"
+dng = false
+raw_width = 5632
+raw_height = 3710
+visible = [96, 18, 5536, 3692]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G7 X Mark III"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G7 X Mark III", origin = "libraw" },
+]
+crop = [96, 18, 5536, 3692]
+crop_origin = "rawmakase"
+matrix = [11629, -5713, -914, -2706, 11090, 1842, -206, 1225, 5515]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G7 X Mark III", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5632x3710"
+dng = false
+raw_width = 5632
+raw_height = 3710
+visible = [96, 18, 5536, 3692]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G9"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G9", origin = "libraw" },
+]
+crop = [48, 12, 4032, 3024]
+crop_origin = "rawmakase"
+matrix = [7368, -2141, -598, -5621, 13254, 2625, -1419, 1696, 5743]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4104x3048"
+dng = false
+raw_width = 4104
+raw_height = 3048
+visible = [48, 12, 4032, 3024]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G9 X"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G9 X", origin = "libraw" },
+]
+white = 16000
+white_origin = "rawmakase"
+crop = [96, 18, 5536, 3692]
+crop_origin = "rawmakase"
+matrix = [9602, -3823, -937, -2984, 11495, 1675, -407, 1415, 5049]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G9 X", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5632x3710"
+dng = false
+raw_width = 5632
+raw_height = 3710
+visible = [96, 18, 5536, 3692]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot G9 X Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot G9 X Mark II", origin = "libraw" },
+]
+white = 16000
+white_origin = "rawmakase"
+crop = [96, 18, 5536, 3692]
+crop_origin = "rawmakase"
+matrix = [10056, -4131, -944, -2576, 11143, 1625, -238, 1294, 5179]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot G9 X Mark II", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5632x3710"
+dng = false
+raw_width = 5632
+raw_height = 3710
+visible = [96, 18, 5536, 3692]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot Pro1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot Pro1", origin = "libraw" },
+]
+crop = [4, 6, 3288, 2472]
+crop_origin = "rawmakase"
+matrix = [10062, -3522, -1000, -7643, 15117, 2730, -765, 817, 7322]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot Pro1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3344x2484"
+dng = false
+raw_width = 3344
+raw_height = 2484
+visible = [4, 6, 3288, 2472]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot Pro70"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot Pro70", origin = "libraw" },
+]
+black = 34
+black_origin = "libraw"
+matrix = [-5106, 10695, 1576, 3820, 53, 4566, -6497, 10736, 6701, -3336, 11887, 1394]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot Pro70", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot Pro90"
+supported = false
+supported_origin = "libraw"
+matrix = [-5912, 10768, 2288, 4612, -989, 4333, -6153, 10897, 5944, -2907, 12288, 624]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot Pro90", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot Pro90 IS"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot Pro90 IS", origin = "libraw" },
+]
+matrix = [-5912, 10768, 2288, 4612, -989, 4333, -6153, 10897, 5944, -2907, 12288, 624]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot S100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S100", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [104, 12, 4048, 3047]
+crop_origin = "rawmakase"
+matrix = [7968, -2565, -636, -2873, 10697, 2513, 180, 667, 4211]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S100", origin = "libraw" },
+  { name = "headerless_file_size", value = 19493760, origin = "libraw" },
+  { name = "headerless_file_size", value = 19493760, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-19493760"
+raw_width = 4160
+raw_height = 3124
+cfa = "GBRG"
+cfa_origin = "libraw"
+crop = [104, 12, 4048, 3046]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "native-4160x3124"
+dng = false
+raw_width = 4160
+raw_height = 3124
+visible = [104, 12, 4048, 3047]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "headerless-19493760"
+raw_width = 4160
+raw_height = 3124
+bits = 12
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S100V"
+supported = true
+supported_origin = "rawmakase"
+white = 4000
+white_origin = "rawmakase"
+crop = [104, 12, 4048, 3047]
+crop_origin = "rawmakase"
+matrix = [7968, -2565, -636, -2873, 10697, 2513, 180, 667, 4211]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4160x3124"
+dng = false
+raw_width = 4160
+raw_height = 3124
+visible = [104, 12, 4048, 3047]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S110"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S110", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [104, 12, 4048, 3047]
+crop_origin = "rawmakase"
+matrix = [8039, -2643, -654, -3783, 11230, 2930, -206, 690, 4194]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S110", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4160x3124"
+dng = false
+raw_width = 4160
+raw_height = 3124
+visible = [104, 12, 4048, 3047]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S120"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S120", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [120, 32, 4022, 3015]
+crop_origin = "rawmakase"
+matrix = [6961, -1685, -695, -4625, 12945, 1836, -1114, 2152, 5518]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S120", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4192x3062"
+dng = false
+raw_width = 4192
+raw_height = 3062
+visible = [120, 32, 4022, 3015]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S2 IS"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [12, 8, 2616, 1960]
+crop_origin = "rawmakase"
+matrix = [5477, -1435, -992, -1868, 6639, 510, -58, 792, 2670]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S2 IS", origin = "libraw" },
+  { name = "headerless_file_size", value = 6573120, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-6573120"
+raw_width = 2672
+raw_height = 1968
+bits = 10
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S2 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S2 IS (CHDK hack)", origin = "libraw" },
+]
+matrix = [5477, -1435, -992, -1868, 6639, 510, -58, 792, 2670]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot S3 IS"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [44, 8, 2840, 2128]
+crop_origin = "libraw"
+matrix = [14062, -5199, -1446, -4712, 12470, 2243, -1286, 2028, 4836]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S3 IS", origin = "libraw" },
+  { name = "headerless_file_size", value = 7710960, origin = "libraw" },
+  { name = "headerless_file_size", value = 7710960, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-7710960"
+raw_width = 2888
+raw_height = 2136
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [44, 8, 2840, 2128]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-7710960"
+raw_width = 2888
+raw_height = 2136
+bits = 10
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S3 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S3 IS (CHDK hack)", origin = "libraw" },
+]
+matrix = [14062, -5199, -1446, -4712, 12470, 2243, -1286, 2028, 4836]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot S30"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S30", origin = "libraw" },
+]
+crop = [4, 8, 2088, 1550]
+crop_origin = "rawmakase"
+matrix = [10744, -3813, -1142, -7962, 15966, 2075, -2492, 2805, 7744]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S30", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2144x1560"
+dng = false
+raw_width = 2144
+raw_height = 1560
+visible = [4, 8, 2088, 1550]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S40"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S40", origin = "libraw" },
+]
+crop = [12, 6, 2312, 1720]
+crop_origin = "rawmakase"
+matrix = [8606, -2573, -949, -8237, 15489, 2974, -2649, 3076, 9100]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S40", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2376x1728"
+dng = false
+raw_width = 2376
+raw_height = 1728
+visible = [12, 6, 2312, 1720]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S45"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S45", origin = "libraw" },
+]
+crop = [12, 6, 2312, 1720]
+crop_origin = "rawmakase"
+matrix = [8251, -2410, -964, -8047, 15430, 2823, -2380, 2824, 8119]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S45", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2376x1728"
+dng = false
+raw_width = 2376
+raw_height = 1728
+visible = [12, 6, 2312, 1720]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S5 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S5 IS (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot S50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S50", origin = "libraw" },
+]
+crop = [12, 6, 2616, 1960]
+crop_origin = "rawmakase"
+matrix = [8979, -2658, -871, -7721, 15500, 2357, -1773, 2366, 6634]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S50", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2672x1968"
+dng = false
+raw_width = 2672
+raw_height = 1968
+visible = [12, 6, 2616, 1960]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S60"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S60", origin = "libraw" },
+]
+crop = [12, 6, 2616, 1960]
+crop_origin = "rawmakase"
+matrix = [8794, -2482, -797, -7804, 15403, 2572, -1422, 1996, 7083]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S60", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-2672x1968"
+dng = false
+raw_width = 2672
+raw_height = 1968
+visible = [12, 6, 2616, 1960]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S70"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S70", origin = "libraw" },
+]
+crop = [44, 12, 3112, 2328]
+crop_origin = "rawmakase"
+matrix = [9976, -3810, -832, -7115, 14463, 2906, -902, 989, 7889]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S70", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3160x2344"
+dng = false
+raw_width = 3160
+raw_height = 2344
+visible = [44, 12, 3112, 2328]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S90"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S90", origin = "libraw" },
+]
+crop = [8, 16, 3684, 2760]
+crop_origin = "rawmakase"
+matrix = [12374, -5016, -1049, -1677, 9902, 2078, -83, 852, 4683]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S90", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3744x2784"
+dng = false
+raw_width = 3744
+raw_height = 2784
+visible = [8, 16, 3684, 2760]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot S95"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot S95", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [52, 12, 3684, 2760]
+crop_origin = "rawmakase"
+matrix = [13440, -5896, -1279, -1236, 9598, 1931, -180, 1001, 4651]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot S95", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3744x2784"
+dng = false
+raw_width = 3744
+raw_height = 2784
+visible = [52, 12, 3684, 2760]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot SD1200 IS / Digital IXUS 95 IS / IXY Digital 110 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SD1200 IS / Digital IXUS 95 IS / IXY Digital 110 IS (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SD300"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [12, 12, 2344, 1752]
+crop_origin = "libraw"
+matrix = [6526, -1720, -1075, -1390, 5945, 602, -90, 820, 2380]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SD300", origin = "libraw" },
+  { name = "headerless_file_size", value = 5298000, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-5298000"
+raw_width = 2400
+raw_height = 1766
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [12, 12, 2344, 1752]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "PowerShot SD300 / IXUS 40 / IXY Digital 50 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SD300 / IXUS 40 / IXY Digital 50 (CHDK hack)", origin = "libraw" },
+]
+matrix = [6526, -1720, -1075, -1390, 5945, 602, -90, 820, 2380]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SD750 / IXUS 75 / IXY Digital 90 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SD750 / IXUS 75 / IXY Digital 90 (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SD900 / Digital IXUS 900 Ti / IXY Digital 1000 (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SD900 / Digital IXUS 900 Ti / IXY Digital 1000 (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SD950 IS / Digital IXUS 960 IS / IXY Digital 2000 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SD950 IS / Digital IXUS 960 IS / IXY Digital 2000 IS (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX1 IS"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX1 IS", origin = "libraw" },
+]
+crop = [192, 12, 3960, 2760]
+crop_origin = "rawmakase"
+matrix = [6578, -259, -502, -5974, 13030, 3309, -308, 1058, 4970]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SX1 IS", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4152x2772"
+dng = false
+raw_width = 4152
+raw_height = 2772
+visible = [192, 12, 3960, 2760]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot SX10 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX10 IS (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX100 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX100 IS (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX110 IS"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [6, 12, 3684, 2760]
+crop_origin = "libraw"
+matrix = [14134, -5576, -1527, -1991, 10719, 1273, -1158, 1929, 3581]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SX110 IS", origin = "libraw" },
+  { name = "headerless_file_size", value = 15467760, origin = "libraw" },
+  { name = "headerless_file_size", value = 15467760, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-15467760"
+raw_width = 3720
+raw_height = 2772
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [6, 12, 3684, 2760]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-15467760"
+raw_width = 3720
+raw_height = 2772
+bits = 12
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot SX110 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX110 IS (CHDK hack)", origin = "libraw" },
+]
+matrix = [14134, -5576, -1527, -1991, 10719, 1273, -1158, 1929, 3581]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX120 IS"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "libraw"
+crop = [12, 9, 3672, 2760]
+crop_origin = "libraw"
+matrix = [7286, -2242, -1047, 41, 4401, 457, 269, 684, 1864]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SX120 IS", origin = "libraw" },
+  { name = "headerless_file_size", value = 15534576, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "headerless-15534576"
+raw_width = 3728
+raw_height = 2778
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [12, 9, 3672, 2760]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera]]
+model = "PowerShot SX120 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX120 IS (CHDK hack)", origin = "libraw" },
+]
+matrix = [7286, -2242, -1047, 41, 4401, 457, 269, 684, 1864]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX130 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX130 IS (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX160 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX160 IS (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX20 IS"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [24, 12, 4032, 3024]
+crop_origin = "libraw"
+matrix = [8275, -2904, -1260, -128, 5305, 505, 51, 481, 2450]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SX20 IS", origin = "libraw" },
+  { name = "headerless_file_size", value = 18653760, origin = "libraw" },
+  { name = "headerless_file_size", value = 18653760, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-18653760"
+raw_width = 4080
+raw_height = 3048
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [24, 12, 4032, 3024]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-18653760"
+raw_width = 4080
+raw_height = 3048
+bits = 12
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot SX20 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX20 IS (CHDK hack)", origin = "libraw" },
+]
+matrix = [8275, -2904, -1260, -128, 5305, 505, 51, 481, 2450]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX220 HS"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [92, 16, 4072, 3043]
+crop_origin = "libraw"
+matrix = [13898, -5076, -1447, -1405, 10109, 1297, -244, 1860, 3687]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SX220 HS", origin = "libraw" },
+  { name = "headerless_file_size", value = 19131120, origin = "libraw" },
+  { name = "headerless_file_size", value = 19131120, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-19131120"
+raw_width = 4168
+raw_height = 3060
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [92, 16, 4072, 3043]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-19131120"
+raw_width = 4168
+raw_height = 3060
+bits = 12
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot SX220 HS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX220 HS (CHDK hack)", origin = "libraw" },
+]
+matrix = [13898, -5076, -1447, -1405, 10109, 1297, -244, 1860, 3687]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX30 IS"
+supported = false
+supported_origin = "libraw"
+cfa = "GBRG"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [25, 10, 4366, 3254]
+crop_origin = "libraw"
+matrix = [13014, -4698, -1026, -2001, 9615, 2386, -164, 1423, 3759]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SX30 IS", origin = "libraw" },
+  { name = "headerless_file_size", value = 21936096, origin = "libraw" },
+  { name = "headerless_file_size", value = 21936096, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-21936096"
+raw_width = 4464
+raw_height = 3276
+cfa = "BGGR"
+cfa_origin = "libraw"
+crop = [25, 10, 4366, 3254]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-21936096"
+raw_width = 4464
+raw_height = 3276
+bits = 12
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot SX30 IS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX30 IS (CHDK hack)", origin = "libraw" },
+]
+matrix = [13014, -4698, -1026, -2001, 9615, 2386, -164, 1423, 3759]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX40 HS"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [96, 16, 4072, 3044]
+crop_origin = "libraw"
+matrix = [54480, -17404, -8039, -7505, 44044, 1136, -580, 7158, 11891]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SX40 HS", origin = "libraw" },
+  { name = "headerless_file_size", value = 19167840, origin = "libraw" },
+  { name = "headerless_file_size", value = 19167840, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-19167840"
+raw_width = 4176
+raw_height = 3060
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [96, 16, 4072, 3044]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-19167840"
+raw_width = 4176
+raw_height = 3060
+bits = 12
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot SX40 HS (CHDK hack, CR2)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX40 HS (CHDK hack, CR2)", origin = "libraw" },
+]
+matrix = [54480, -17404, -8039, -7505, 44044, 1136, -580, 7158, 11891]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX50 HS"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX50 HS", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [96, 18, 4072, 3044]
+crop_origin = "rawmakase"
+matrix = [12432, -4753, -1247, -2110, 10691, 1629, -412, 1623, 4926]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SX50 HS", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4176x3062"
+dng = false
+raw_width = 4176
+raw_height = 3062
+visible = [96, 18, 4072, 3044]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot SX510 HS"
+matrix = [14052, -5229, -1156, -1325, 9420, 2252, -498, 1957, 4116]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX510 HS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX510 HS (CHDK hack)", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX530 HS"
+matrix = [14052, -5229, -1156, -1325, 9420, 2252, -498, 1957, 4116]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot SX60 HS"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX60 HS", origin = "libraw" },
+]
+white = 4000
+white_origin = "rawmakase"
+crop = [96, 16, 4672, 3500]
+crop_origin = "rawmakase"
+matrix = [13161, -5451, -1344, -1989, 10654, 1531, -47, 1271, 4955]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SX60 HS", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4768x3516"
+dng = false
+raw_width = 4768
+raw_height = 3516
+visible = [96, 16, 4672, 3500]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot SX70 HS"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX70 HS", origin = "libraw" },
+]
+crop = [98, 18, 5246, 3932]
+crop_origin = "rawmakase"
+matrix = [18285, -8907, -1951, -1845, 10688, 1323, 364, 1101, 5139]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SX70 HS", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5344x3950"
+dng = false
+raw_width = 5344
+raw_height = 3950
+visible = [98, 18, 5246, 3932]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot SX710 HS"
+supported = false
+supported_origin = "libraw"
+cfa = "RGGB"
+cfa_rows = 2
+cfa_cols = 2
+cfa_origin = "rawmakase"
+crop = [96, 18, 5248, 3932]
+crop_origin = "libraw"
+matrix = [13161, -5451, -1344, -1989, 10654, 1531, -47, 1271, 4955]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "PowerShot SX710 HS", origin = "libraw" },
+  { name = "headerless_file_size", value = 31663200, origin = "libraw" },
+  { name = "headerless_file_size", value = 31663200, origin = "rawmakase" },
+]
+
+[[camera.mode]]
+name = "headerless-31663200"
+raw_width = 5344
+raw_height = 3950
+cfa = "RGGB"
+cfa_origin = "libraw"
+crop = [96, 18, 5248, 3932]
+crop_origin = "libraw"
+origin = "libraw"
+
+[[camera.mode]]
+name = "headerless-31663200"
+raw_width = 5344
+raw_height = 3950
+bits = 12
+origin = "rawmakase"
+
+[[camera]]
+model = "PowerShot SX710 HS (CHDK hack)"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Canon PowerShot SX710 HS (CHDK hack)", origin = "libraw" },
+]
+matrix = [13161, -5451, -1344, -1989, 10654, 1531, -47, 1271, 4955]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "PowerShot V1"
+supported = true
+supported_origin = "rawmakase"
+crop = [156, 92, 5759, 3839]
+crop_origin = "rawmakase"
+matrix = [12600, -4747, -2027, -6110, 15868, -29, 110, 479, 6011]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-5928x3944"
+dng = false
+raw_width = 5928
+raw_height = 3944
+visible = [156, 92, 5759, 3839]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+

@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Output-buffer allocation for large RAW frames.
+//
+// Blood 0.0.28 has no uninitialized `Vec<u16>` constructor: a length-n buffer
+// that can be index-written must come from `Vec.filled` or `Vec.from_fn`.
+// On Linux, `Vec.filled<u16>` is a fresh mmap/malloc whose pages stay lazy, so
+// the call itself is a few microseconds and first-touch happens later, in
+// parallel, when workers write their bands. On Windows the same call is a
+// single-threaded malloc+memset (see docs/blood-issues.md).
+namespace lamaraw.perf.alloc
+
+/// Allocates the decode output. Every sample is written by the decoder, so
+/// the zero fill is wasted work; it is still required for a safe length-n
+/// `Vec<u16>` on Blood 0.0.28.
+pub fn output_u16(n: u64) -> Vec<u16> {
+    Vec.filled<u16>(n, 0u16)
+}
+
+/// Same allocation via `Vec.zeroed_u8`, then a second buffer of u16. Used
+/// only as a lab baseline: it doubles peak memory and still cannot replace
+/// `Vec<u16>` without a typed reinterpret, which 0.0.28 does not provide.
+pub fn output_u16_via_zeroed_u8(n: u64) -> Vec<u16> {
+    let bytes = Vec.zeroed_u8(n * 2u64)
+    let out = Vec.with_capacity<u16>(n)
+    let i: u64 = 0u64
+    while i < n {
+        let lo = bytes[i * 2u64].to_u16()
+        let hi = bytes[i * 2u64 + 1u64].to_u16()
+        out.push(lo | (hi << 8u16))
+        i = i + 1u64
+    }
+    out
+}
+
+/// Serial first-touch of every page, used to measure the cost that a
+/// single-threaded memset pays up front on Windows.
+@overflow(wrap)
+pub fn serial_touch_u16(mut v: Vec<u16>) {
+    let n = v.len()
+    let i: u64 = 0u64
+    while i < n {
+        v[i] = 1u16
+        i = i + 1u64
+    }
+}
+
+/// Parallel first-touch: each worker writes its own band so page faults
+/// happen on several cores. This is the Windows-applicable pattern once the
+/// allocator returns lazy pages (`VirtualAlloc` MEM_COMMIT, or `calloc` of a
+/// large block).
+@overflow(wrap)
+pub fn parallel_touch_u16(mut v: Vec<u16>, chunk: u64) needs { std.tasks.Tasks } {
+    let n = v.len()
+    if n == 0u64 { return }
+    let c = if chunk == 0u64 { 262144u64 } else { chunk }
+    std.tasks.par_for_chunks_mut(mut v[0u64..n], c) { _ci, mut band =>
+        let i: u64 = 0u64
+        while i < band.len() {
+            band[i] = 1u16
+            i = i + 1u64
+        }
+    }
+}
+
+test "output_u16 has the requested length and zeros" {
+    let v = output_u16(1024u64)
+    assert v.len() == 1024u64
+    assert v[0u64] == 0u16
+    assert v[1023u64] == 0u16
+}
+
+test "parallel touch writes every sample" {
+    provide { std.tasks.PoolTasks } {
+        let v = output_u16(10000u64)
+        parallel_touch_u16(mut v, 1024u64)
+        assert v[0u64] == 1u16
+        assert v[9999u64] == 1u16
+        let s: u64 = 0u64
+        let i: u64 = 0u64
+        while i < v.len() {
+            s = s + v[i].to_u64()
+            i = i + 1u64
+        }
+        assert s == 10000u64
+    }
+}

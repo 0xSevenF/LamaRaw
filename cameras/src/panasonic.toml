@@ -1,0 +1,2248 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+#
+# Camera facts in this file were imported from:
+#   LibRaw 0.22.3, Copyright 2008-2025 LibRaw LLC (info@libraw.org)
+#   LibRaw is LGPL-2.1 or CDDL-1.0. LibRaw uses code from dcraw.c,
+#   copyright 1997-2018 Dave Coffin. Color matrices are from Adobe DNG
+#   Converter unless otherwise noted in LibRaw's colordata.cpp.
+#   RAWmakase rawmakase-raw tables at commit
+#   a007184046fbe5d723e8f3eaa0adf4728fbe96cf, Copyright (c) 2026
+#   RAWmakase contributors, MIT License.
+#
+# RawSpeed cameras.xml (CC-BY-SA 3.0) was not used.
+# Origin of every value is one of: libraw, rawmakase, measured.
+# Values stated in a RAW file (DNG tags, maker notes) override this table
+# at decode time. See docs/cameras.md.
+
+make = "Panasonic"
+
+[[camera]]
+model = "AG-GH4"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic AG-GH4", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-FZ1000 II / FZ1000M2 / DC-FZ10002"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-FZ1000 II / FZ1000M2 / DC-FZ10002", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-FZ1000M2"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "DC-FZ10002", origin = "libraw" },
+  { name = "V-Lux 5", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [9803, -4185, -992, -4066, 12578, 1628, -838, 1824, 5288]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-FZ1000M2", origin = "libraw" },
+  { name = "canonical", value = "Panasonic DC-FZ1000M2", origin = "rawmakase" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-FZ80 / FZ81 / FZ82 / FZ83 / FZ85"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-FZ80 / FZ81 / FZ82 / FZ83 / FZ85", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8550, -2908, -842, -3195, 11529, 1881, -338, 1603, 4631]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-FZ82"
+aliases = [
+  { name = "DC-FZ80", origin = "rawmakase" },
+  { name = "DC-FZ81", origin = "libraw" },
+  { name = "DC-FZ83", origin = "libraw" },
+  { name = "DC-FZ85", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [11532, -4324, -1066, -2375, 10847, 1749, -564, 1699, 4351]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-FZ80", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DC-FZ80", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-G100 / G110"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-G100 / G110", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8370, -2869, -710, -3389, 11372, 2298, -640, 1599, 4887]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-G100D"
+matrix = [8370, -2869, -710, -3389, 11372, 2298, -640, 1599, 4887]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-G110"
+aliases = [
+  { name = "DC-G100", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8370, -2869, -710, -3389, 11372, 2298, -640, 1599, 4887]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-G100", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DC-G100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-G9"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-G9", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+crop = [0, 0, 10402, 7794]
+crop_origin = "rawmakase"
+matrix = [7685, -2375, -634, -3687, 11700, 2249, -748, 1546, 5111]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-G9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-10480x7794"
+dng = false
+raw_width = 10480
+raw_height = 7794
+visible = [0, 0, 10402, 7794]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-G9 Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-G9 Mark II", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7685, -2375, -634, -3687, 11700, 2249, -748, 1546, 5111]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-G90 / G95 / G91 / G99"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-G90 / G95 / G91 / G99", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7685, -2375, -634, -3687, 11700, 2249, -748, 1546, 5111]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-G95"
+aliases = [
+  { name = "DC-G90", origin = "libraw" },
+  { name = "DC-G91", origin = "libraw" },
+  { name = "DC-G99", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [9657, -3963, -748, -3361, 11378, 2258, -568, 1415, 5158]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-G99", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DC-G99", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-G95D"
+matrix = [9657, -3963, -748, -3361, 11378, 2258, -568, 1415, 5158]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-G97"
+matrix = [9657, -3963, -748, -3361, 11378, 2258, -568, 1415, 5158]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-G9M2"
+supported = false
+supported_origin = "libraw"
+crop = [8, 8, 11544, 8664]
+crop_origin = "rawmakase"
+matrix = [8325, -3456, -623, -4330, 12089, 2528, -860, 2646, 5984]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-G9M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-11560x8680"
+dng = false
+raw_width = 11560
+raw_height = 8680
+visible = [8, 8, 11544, 8664]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-GF10 / GF90"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-GF10 / GF90", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7610, -2780, -576, -4614, 12195, 2733, -1375, 2393, 6490]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-GH5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-GH5", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7641, -2336, -605, -3218, 11299, 2187, -485, 1338, 5121]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-GH5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-GH5 Mark II"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-GH5 Mark II", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7641, -2336, -605, -3218, 11299, 2187, -485, 1338, 5121]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-GH5M2"
+supported = false
+supported_origin = "libraw"
+white = 4088
+white_origin = "rawmakase"
+matrix = [9300, -3659, -755, -2981, 10988, 2287, -190, 1077, 5016]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-GH5M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4088
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-GH5S"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-GH5S", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [6929, -2355, -708, -4192, 12534, 1828, -1097, 1989, 5195]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-GH5s", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-iso800"
+dng = false
+iso = 800
+white = 8000
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-GH6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-GH6", origin = "libraw" },
+]
+black = 2048
+black_origin = "libraw"
+black_if_missing = true
+crop = [8, 8, 11544, 8664]
+crop_origin = "rawmakase"
+matrix = [7949, -3491, -710, -3435, 11681, 1977, -503, 1622, 5065]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-GH6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-11560x8680"
+dng = false
+raw_width = 11560
+raw_height = 8680
+visible = [8, 8, 11544, 8664]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-GH7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-GH7", origin = "libraw" },
+]
+matrix = [8573, -3575, -678, -4252, 12079, 2451, -808, 2524, 5936]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-GH7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-GX7MK3"
+aliases = [
+  { name = "DC-GX9", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7564, -2263, -606, -3148, 11239, 2177, -540, 1435, 4853]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-GX9", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DC-GX9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-GX800 / GX850, DC-GF9"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-GX800 / GX850, DC-GF9", origin = "libraw" },
+]
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-GX850"
+aliases = [
+  { name = "DC-GF9", origin = "rawmakase" },
+  { name = "DC-GX800", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7610, -2780, -576, -4614, 12195, 2733, -1375, 2393, 6490]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-GF9", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DC-GF9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-GX880"
+aliases = [
+  { name = "DC-GF10", origin = "rawmakase" },
+  { name = "DC-GF90", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7610, -2780, -576, -4614, 12195, 2733, -1375, 2393, 6490]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-GF10", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DC-GF10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-GX9 / GX7mkIII"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-GX9 / GX7mkIII", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7564, -2263, -606, -3148, 11239, 2177, -540, 1435, 4853]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-LX100M2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "D-Lux 7", origin = "libraw" },
+  { name = "Panasonic DC-LX100M2", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8585, -3127, -833, -4005, 12250, 1953, -650, 1494, 4862]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-LX100M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-S1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-S1", origin = "libraw" },
+]
+white = 16380
+white_origin = "rawmakase"
+matrix = [9744, -3905, -779, -4899, 12807, 2324, -798, 1630, 5827]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-S1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16380
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-S1H"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-S1H", origin = "libraw" },
+]
+white = 16380
+white_origin = "rawmakase"
+matrix = [9397, -3719, -805, -5425, 13326, 2309, -972, 1715, 6034]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-S1H", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16380
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-S1M2"
+supported = true
+supported_origin = "rawmakase"
+white = 16380
+white_origin = "rawmakase"
+matrix = [10730, -4442, -922, -4478, 12504, 2199, -380, 1198, 6039]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16380
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-S1M2ES"
+matrix = [11333, -4794, -1062, -3912, 12027, 2115, 42, 784, 5904]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-S1R"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-S1R", origin = "libraw" },
+]
+white = 16380
+white_origin = "rawmakase"
+crop = [0, 0, 8392, 5620]
+crop_origin = "rawmakase"
+matrix = [11822, -5321, -1249, -5958, 15114, 766, -614, 1264, 7043]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-S1R", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16380
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-8448x5632"
+dng = false
+raw_width = 8448
+raw_height = 5632
+visible = [0, 0, 8392, 5620]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-S1RM2"
+supported = true
+supported_origin = "rawmakase"
+white = 16380
+white_origin = "rawmakase"
+matrix = [9941, -4056, -871, -3745, 11604, 2433, -254, 1132, 5526]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 16380
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-S5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-S5", origin = "libraw" },
+]
+white = 16380
+white_origin = "rawmakase"
+matrix = [9744, -3905, -779, -4899, 12807, 2324, -798, 1630, 5827]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-S5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 16380
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-S5 MkII"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-S5 MkII", origin = "libraw" },
+]
+matrix = [9744, -3905, -779, -4899, 12807, 2324, -798, 1630, 5827]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-S5D"
+supported = true
+supported_origin = "rawmakase"
+white = 16380
+white_origin = "rawmakase"
+matrix = [9744, -3905, -779, -4899, 12807, 2324, -798, 1630, 5827]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-14bit"
+dng = false
+bits = 14
+white = 16380
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DC-S5M2"
+supported = false
+supported_origin = "libraw"
+matrix = [10308, -4206, -783, -4088, 12102, 2229, -125, 1051, 5912]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-S5M2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-S5M2X"
+matrix = [10308, -4206, -783, -4088, 12102, 2229, -125, 1051, 5912]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-S9"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-S9", origin = "libraw" },
+]
+matrix = [9983, -3890, -841, -4180, 12164, 2263, -249, 1139, 5766]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DC-S9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-TZ91"
+aliases = [
+  { name = "DC-TZ90", origin = "libraw" },
+  { name = "DC-TZ92", origin = "libraw" },
+  { name = "DC-TZ93", origin = "libraw" },
+  { name = "DC-ZS70", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [9052, -3117, -883, -3045, 11346, 1927, -205, 1520, 4730]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-ZS70", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DC-ZS70", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-TZ95D"
+matrix = [12194, -5340, -1329, -3035, 11394, 1858, -50, 1418, 5219]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-TZ96"
+aliases = [
+  { name = "DC-TZ95", origin = "libraw" },
+  { name = "DC-TZ97", origin = "libraw" },
+  { name = "DC-ZS80", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [12194, -5340, -1329, -3035, 11394, 1858, -50, 1418, 5219]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-ZS80", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DC-ZS80", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-ZS200 / ZS220, DC-TZ200 / TZ202 / TZ220, DC-TX2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-ZS200 / ZS220, DC-TZ200 / TZ202 / TZ220, DC-TX2", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7790, -2736, -755, -3452, 11870, 1769, -628, 1647, 4898]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-ZS200D"
+aliases = [
+  { name = "C-Lux", origin = "libraw" },
+  { name = "CAM-DC25", origin = "libraw" },
+  { name = "DC-TX2", origin = "libraw" },
+  { name = "DC-TZ200", origin = "libraw" },
+  { name = "DC-TZ200D", origin = "libraw" },
+  { name = "DC-TZ202", origin = "libraw" },
+  { name = "DC-TZ202D", origin = "libraw" },
+  { name = "DC-TZ220", origin = "libraw" },
+  { name = "DC-TZ220D", origin = "libraw" },
+  { name = "DC-ZS200", origin = "rawmakase" },
+  { name = "DC-ZS220", origin = "libraw" },
+  { name = "DC-ZS220D", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7790, -2736, -755, -3452, 11870, 1769, -628, 1647, 4898]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DC-ZS200", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DC-ZS200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-ZS200D / ZS220D, DC-TZ200D / TZ202D / TZ220D"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-ZS200D / ZS220D, DC-TZ200D / TZ202D / TZ220D", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7790, -2736, -755, -3452, 11870, 1769, -628, 1647, 4898]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-ZS70, DC-TZ90 / TZ91 / TZ92 / TZ93"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-ZS70, DC-TZ90 / TZ91 / TZ92 / TZ93", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [9052, -3117, -883, -3045, 11346, 1927, -205, 1520, 4730]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DC-ZS80, DC-TZ95 / TZ96 / TZ97"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DC-ZS80, DC-TZ95 / TZ96 / TZ97", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [12194, -5340, -1329, -3035, 11394, 1858, -50, 1418, 5219]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-CM1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-CM1", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8770, -3194, -820, -2871, 11281, 1803, -513, 1552, 4434]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-CM1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FX150"
+supported = false
+supported_origin = "libraw"
+aliases = [
+  { name = "DMC-FX180", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+crop = [0, 0, 4429, 3324]
+crop_origin = "rawmakase"
+matrix = [9082, -2907, -925, -6119, 13377, 3058, -1797, 2641, 5609]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-FX150", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4508x2962"
+dng = false
+raw_width = 4508
+raw_height = 2962
+visible = [0, 0, 4429, 2958]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4508x3330"
+dng = false
+raw_width = 4508
+raw_height = 3330
+visible = [0, 0, 4429, 3324]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-FX150 / FX180"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FX150 / FX180", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [9082, -2907, -925, -6119, 13377, 3058, -1797, 2641, 5609]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ100", origin = "libraw" },
+  { name = "V-LUX 2", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [16197, -6146, -1761, -2393, 10765, 1869, 366, 2238, 5248]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-FZ100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ1000"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ1000", origin = "libraw" },
+  { name = "V-LUX (Typ 114)", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7830, -2696, -763, -3325, 11667, 1866, -641, 1712, 4824]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-FZ1000", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ150"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ150", origin = "libraw" },
+  { name = "V-LUX 3", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [11904, -4541, -1189, -2355, 10899, 1662, -296, 1586, 4289]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-FZ150", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ18"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ18", origin = "libraw" },
+]
+crop = [10, 0, 3290, 2463]
+crop_origin = "rawmakase"
+matrix = [9932, -3059, -936, -5809, 13330, 2752, -1267, 2155, 5575]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-FZ18", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3330x2463"
+dng = false
+raw_width = 3330
+raw_height = 2463
+visible = [10, 0, 3290, 2463]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-FZ200"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ200", origin = "libraw" },
+  { name = "V-LUX 4", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [8112, -2563, -740, -3730, 11784, 2197, -941, 2075, 4933]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-FZ200", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ2000"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "DMC-FZ2500", origin = "rawmakase" },
+  { name = "DMC-FZH1", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7386, -2443, -743, -3437, 11864, 1757, -608, 1660, 4766]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-FZ2500", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-FZ2500", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-iso80"
+dng = false
+iso = 80
+white = 2095
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-FZ2000 / FZ2500 / FZH1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ2000 / FZ2500 / FZH1", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [8112, -2563, -740, -3730, 11784, 2197, -941, 2075, 4933]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ28"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ28", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 3990
+white_origin = "libraw"
+crop = [0, 0, 3664, 2448]
+crop_origin = "rawmakase"
+matrix = [10109, -3488, -993, -5412, 12812, 2916, -1305, 2140, 5543]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-FZ28", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3724x2450"
+dng = false
+raw_width = 3724
+raw_height = 2450
+visible = [0, 0, 3664, 2448]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-FZ30"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ30", origin = "libraw" },
+]
+white = 3988
+white_origin = "libraw"
+crop = [0, 0, 3287, 2458]
+crop_origin = "rawmakase"
+matrix = [10977, -4030, -1142, -7918, 15490, 2600, -1669, 2072, 8246]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-FZ30", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3304x2458"
+dng = false
+raw_width = 3304
+raw_height = 2458
+visible = [0, 0, 3287, 2458]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-FZ300 / FZ330"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ300 / FZ330", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [8378, -2798, -769, -3068, 11410, 1877, -538, 1792, 4623]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ330"
+aliases = [
+  { name = "DMC-FZ300", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [8378, -2798, -769, -3068, 11410, 1877, -538, 1792, 4623]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-FZ300", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-FZ300", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ35 / FZ38"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ35 / FZ38", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [9938, -2780, -890, -4604, 12393, 2480, -1117, 2304, 4620]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ38"
+supported = true
+supported_origin = "rawmakase"
+aliases = [
+  { name = "DMC-FZ35", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+crop = [0, 0, 4016, 3016]
+crop_origin = "rawmakase"
+matrix = [9938, -2780, -890, -4604, 12393, 2480, -1117, 2304, 4620]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-FZ35", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-FZ35", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4060x3018"
+dng = false
+raw_width = 4060
+raw_height = 3018
+visible = [0, 0, 4016, 3016]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-4060x3018"
+dng = false
+raw_width = 4060
+raw_height = 3018
+visible = [0, 0, 4016, 3016]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-FZ40 / FZ42 / FZ45"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ40 / FZ42 / FZ45", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [13639, -5535, -1371, -1698, 9633, 2430, 316, 1152, 4108]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ45"
+aliases = [
+  { name = "DC-FZ40", origin = "libraw" },
+  { name = "DC-FZ42", origin = "libraw" },
+  { name = "DC-FZ45", origin = "libraw" },
+  { name = "DMC-FZ40", origin = "rawmakase" },
+  { name = "DMC-FZ42", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [13639, -5535, -1371, -1698, 9633, 2430, 316, 1152, 4108]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-FZ40", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-FZ40", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ50"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ50", origin = "libraw" },
+  { name = "V-LUX 1", origin = "libraw" },
+  { name = "V-LUX1", origin = "libraw" },
+]
+crop = [4, 0, 3671, 2748]
+crop_origin = "rawmakase"
+matrix = [7906, -2709, -594, -6231, 13352, 3220, -1923, 2631, 6538]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-FZ50", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3690x2751"
+dng = false
+raw_width = 3690
+raw_height = 2751
+visible = [4, 0, 3671, 2748]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-FZ70 / FZ72"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ70 / FZ72", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [11532, -4324, -1066, -2375, 10847, 1749, -564, 1699, 4351]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ72"
+aliases = [
+  { name = "DMC-FZ70", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [11532, -4324, -1066, -2375, 10847, 1749, -564, 1699, 4351]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-FZ70", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-FZ70", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-FZ8"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-FZ8", origin = "libraw" },
+]
+white = 3967
+white_origin = "libraw"
+crop = [4, 0, 3096, 2319]
+crop_origin = "rawmakase"
+matrix = [8986, -2756, -801, -6341, 13576, 3077, -1476, 2144, 6379]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-FZ8", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3130x2319"
+dng = false
+raw_width = 3130
+raw_height = 2319
+visible = [4, 0, 3096, 2319]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-G1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-G1", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 3988
+white_origin = "libraw"
+matrix = [8199, -2065, -1056, -8124, 16156, 2033, -2458, 3022, 7220]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-G1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-G10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-G10", origin = "libraw" },
+]
+white = 3900
+white_origin = "rawmakase"
+matrix = [10113, -3400, -1114, -4765, 12683, 2317, -377, 1437, 6710]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-G10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3900
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-G2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-G2", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 3900
+white_origin = "rawmakase"
+matrix = [10113, -3400, -1114, -4765, 12683, 2317, -377, 1437, 6710]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-G2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3900
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-G3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-G3", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [6763, -1919, -863, -3868, 11515, 2684, -1216, 2387, 5879]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-G3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-G5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-G5", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [7798, -2562, -740, -3879, 11584, 2613, -1055, 2248, 5434]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-G5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-G6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-G6", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [8294, -2891, -651, -3869, 11590, 2595, -1183, 2267, 5352]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-G6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-G7 / G70"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-G7 / G70", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [7610, -2780, -576, -4614, 12195, 2733, -1375, 2393, 6490]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-G70"
+aliases = [
+  { name = "DMC-G7", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [7610, -2780, -576, -4614, 12195, 2733, -1375, 2393, 6490]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-G7", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-G7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-G8 / G80 / G81 / G85"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-G8 / G80 / G81 / G85", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [7610, -2780, -576, -4614, 12195, 2733, -1375, 2393, 6490]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-G85"
+aliases = [
+  { name = "DMC-G8", origin = "rawmakase" },
+  { name = "DMC-G80", origin = "libraw" },
+  { name = "DMC-G81", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [7610, -2780, -576, -4614, 12195, 2733, -1375, 2393, 6490]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-G8", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-G8", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GF1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GF1", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 3986
+white_origin = "libraw"
+matrix = [7888, -1902, -1011, -8106, 16085, 2099, -2353, 2866, 7330]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GF1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GF2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GF2", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [7888, -1902, -1011, -8106, 16085, 2099, -2353, 2866, 7330]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GF2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GF3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GF3", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [9051, -2468, -1204, -5212, 13276, 2121, -1197, 2510, 6890]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GF3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GF5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GF5", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4095
+white_origin = "libraw"
+matrix = [8228, -2945, -660, -3938, 11792, 2430, -1094, 2278, 5793]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GF5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GF6"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GF6", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8130, -2801, -946, -3520, 11289, 2552, -1314, 2511, 5791]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GF6", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GF7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GF7", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7610, -2780, -576, -4614, 12195, 2733, -1375, 2393, 6490]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GF7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GF8"
+supported = false
+supported_origin = "libraw"
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7610, -2780, -576, -4614, 12195, 2733, -1375, 2393, 6490]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GF8", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GH1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GH1", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 3986
+white_origin = "libraw"
+matrix = [6299, -1466, -532, -6535, 13852, 2969, -2331, 3112, 5984]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GH1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GH2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GH2", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 3800
+white_origin = "rawmakase"
+matrix = [7780, -2410, -806, -3913, 11724, 2484, -1018, 2390, 5298]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GH2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 3800
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-GH3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GH3", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [6559, -1752, -491, -3672, 11407, 2586, -962, 1875, 5130]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GH3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GH4"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "AG-GH4", origin = "libraw" },
+  { name = "CGO4", origin = "libraw" },
+  { name = "Panasonic DMC-GH4", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7122, -2108, -512, -3155, 11201, 2231, -541, 1423, 5045]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GH4", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GM1s"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "DMC-GM1", origin = "rawmakase" },
+  { name = "Panasonic DMC-GM1", origin = "libraw" },
+  { name = "Panasonic DMC-GM1s", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [6770, -1895, -744, -5232, 13145, 2303, -1664, 2691, 5703]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-GM1", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-GM1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GM5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GM5", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8238, -3244, -679, -3921, 11814, 2384, -836, 2022, 5852]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GM5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GX1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GX1", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [6763, -1919, -863, -3868, 11515, 2684, -1216, 2387, 5879]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GX1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GX7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GX7", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7610, -2780, -576, -4614, 12195, 2733, -1375, 2393, 6490]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GX7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GX7MK2"
+aliases = [
+  { name = "DMC-GX80", origin = "libraw" },
+  { name = "DMC-GX85", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7771, -3020, -629, -4029, 11950, 2345, -821, 1977, 6119]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-GX85", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-GX85", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GX8"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GX8", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7564, -2263, -606, -3148, 11239, 2177, -540, 1435, 4853]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-GX8", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-GX80 / GX85, DMC-GX7mkII"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-GX80 / GX85, DMC-GX7mkII", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7564, -2263, -606, -3148, 11239, 2177, -540, 1435, 4853]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-L1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "DIGILUX 3", origin = "libraw" },
+  { name = "DIGILUX3", origin = "libraw" },
+  { name = "Panasonic DMC-L1", origin = "libraw" },
+]
+white = 3967
+white_origin = "libraw"
+crop = [0, 0, 3167, 2367]
+crop_origin = "rawmakase"
+matrix = [8054, -1886, -1025, -8348, 16367, 2040, -2805, 3542, 7630]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-L1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3177x2367"
+dng = false
+raw_width = 3177
+raw_height = 2367
+visible = [0, 0, 3167, 2367]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-L10"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-L10", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+white = 4001
+white_origin = "rawmakase"
+crop = [0, 0, 3677, 2751]
+crop_origin = "rawmakase"
+matrix = [8026, -1942, -1050, -7919, 15904, 2100, -2456, 3004, 7040]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-L10", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native"
+dng = false
+white = 4001
+white_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera.mode]]
+name = "native-3710x2751"
+dng = false
+raw_width = 3710
+raw_height = 2751
+visible = [0, 0, 3677, 2751]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-LC1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "DIGILUX 2", origin = "libraw" },
+  { name = "DIGILUX2", origin = "libraw" },
+  { name = "Panasonic DMC-LC1", origin = "libraw" },
+]
+matrix = [11340, -4069, -1275, -7555, 15266, 2448, -2960, 3426, 7685]
+matrix_origin = "libraw"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-LC1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-LF1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "C (Typ 112)", origin = "libraw" },
+  { name = "Panasonic DMC-LF1", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [9379, -3267, -816, -3227, 11560, 1881, -926, 1928, 5340]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-LF1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-LX1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "D-LUX 2", origin = "libraw" },
+  { name = "D-Lux2", origin = "libraw" },
+  { name = "Panasonic DMC-LX1", origin = "libraw" },
+]
+white = 3967
+white_origin = "libraw"
+crop = [6, 0, 3858, 2170]
+crop_origin = "rawmakase"
+matrix = [10704, -4187, -1230, -8314, 15953, 2501, -920, 945, 8927]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-LX1", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-3880x2170"
+dng = false
+raw_width = 3880
+raw_height = 2170
+visible = [6, 0, 3858, 2170]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-LX100"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "D-LUX (Typ 109)", origin = "libraw" },
+  { name = "Panasonic DMC-LX100", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8844, -3538, -768, -3709, 11762, 2200, -698, 1792, 5220]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-LX100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-LX15"
+aliases = [
+  { name = "DMC-LX10", origin = "libraw" },
+  { name = "DMC-LX9", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7790, -2736, -755, -3452, 11870, 1769, -628, 1647, 4898]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-LX9", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-LX9", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-LX2"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "D-LUX 3", origin = "libraw" },
+  { name = "D-LUX3", origin = "libraw" },
+  { name = "Panasonic DMC-LX2", origin = "libraw" },
+]
+crop = [4, 0, 4247, 2390]
+crop_origin = "rawmakase"
+matrix = [8047, -2810, -624, -6449, 13519, 3272, -1701, 2146, 7050]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-LX2", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera.mode]]
+name = "native-4290x2391"
+dng = false
+raw_width = 4290
+raw_height = 2391
+visible = [4, 0, 4247, 2390]
+visible_origin = "rawmakase"
+origin = "rawmakase"
+
+[[camera]]
+model = "DMC-LX3"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "D-LUX 4", origin = "libraw" },
+  { name = "Panasonic DMC-LX3", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8128, -2668, -655, -6134, 13307, 3161, -1782, 2568, 6083]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-LX3", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-LX5"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "D-LUX 5", origin = "libraw" },
+  { name = "Panasonic DMC-LX5", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [10909, -4295, -948, -1333, 9306, 2399, 22, 1738, 4582]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-LX5", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-LX7"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "D-LUX 6", origin = "libraw" },
+  { name = "Panasonic DMC-LX7", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [10148, -3743, -991, -2837, 11366, 1659, -701, 1893, 4899]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "libraw_coeff_prefix", value = "DMC-LX7", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-LX9 / LX10 / LX15"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-LX9 / LX10 / LX15", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7790, -2736, -755, -3452, 11870, 1769, -628, 1647, 4898]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-TZ110"
+aliases = [
+  { name = "DMC-TX1", origin = "libraw" },
+  { name = "DMC-TZ100", origin = "libraw" },
+  { name = "DMC-TZ101", origin = "libraw" },
+  { name = "DMC-ZS100", origin = "rawmakase" },
+  { name = "DMC-ZS110", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7790, -2736, -755, -3452, 11870, 1769, -628, 1647, 4898]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-ZS100", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-ZS100", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-TZ61"
+aliases = [
+  { name = "DMC-TZ60", origin = "libraw" },
+  { name = "DMC-ZS40", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8607, -2822, -808, -3755, 11930, 2049, -820, 2060, 5224]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-ZS40", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-ZS40", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-TZ71"
+aliases = [
+  { name = "DMC-TZ70", origin = "libraw" },
+  { name = "DMC-ZS50", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8802, -3135, -789, -3151, 11468, 1904, -550, 1745, 4810]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-ZS50", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-ZS50", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-TZ81"
+aliases = [
+  { name = "DMC-TZ80", origin = "libraw" },
+  { name = "DMC-TZ82", origin = "libraw" },
+  { name = "DMC-TZ85", origin = "libraw" },
+  { name = "DMC-ZS60", origin = "rawmakase" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8550, -2908, -842, -3195, 11529, 1881, -338, 1603, 4631]
+matrix_origin = "rawmakase"
+hints = [
+  { name = "canonical", value = "Panasonic DMC-ZS60", origin = "rawmakase" },
+  { name = "libraw_coeff_prefix", value = "DMC-ZS60", origin = "libraw" },
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-ZS100 / ZS110, DMC-TZ100 / TZ101 / TZ110, DMC-TX1"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-ZS100 / ZS110, DMC-TZ100 / TZ101 / TZ110, DMC-TX1", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [7790, -2736, -755, -3452, 11870, 1769, -628, 1647, 4898]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-ZS40, DMC-TZ60 / TZ61"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-ZS40, DMC-TZ60 / TZ61", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8607, -2822, -808, -3755, 11930, 2049, -820, 2060, 5224]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-ZS50, DMC-TZ70 / TZ71"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-ZS50, DMC-TZ70 / TZ71", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8802, -3135, -789, -3151, 11468, 1904, -550, 1745, 4810]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+
+[[camera]]
+model = "DMC-ZS60, DMC-TZ80 / TZ81 / TZ82 / TZ85"
+supported = true
+supported_origin = "libraw"
+aliases = [
+  { name = "Panasonic DMC-ZS60, DMC-TZ80 / TZ81 / TZ82 / TZ85", origin = "libraw" },
+]
+black = 15
+black_origin = "libraw"
+black_if_missing = true
+matrix = [8550, -2908, -842, -3195, 11529, 1881, -338, 1603, 4631]
+matrix_origin = "libraw"
+hints = [
+  { name = "cfa_from_file", value = true, origin = "libraw" },
+]
+

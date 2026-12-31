@@ -1,0 +1,283 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# LamaRaw release builds. Pushing a vX.Y.Z tag builds, tests and packages the
+# library for linux-x64, linux-arm64, windows-x64 and macos-arm64,
+# then publishes a GitHub Release with SHA256SUMS and build provenance.
+# workflow_dispatch builds the same packages as workflow artifacts; it only
+# publishes a release when run on a vX.Y.Z tag.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BLOOD_VERSION: "0.0.28"
+  # Portable binaries: no host-specific CPU features baked in.
+  BLOOD_CPU: generic
+
+jobs:
+  version:
+    name: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - name: Resolve version
+        id: v
+        shell: bash
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ "$REF_TYPE" = "tag" ]; then
+            if [[ ! "$REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::tag '$REF_NAME' is not vX.Y.Z"
+              exit 1
+            fi
+            echo "version=${REF_NAME#v}" >> "$GITHUB_OUTPUT"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=0.0.0-dev.${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    name: build (${{ matrix.platform }})
+    needs: version
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            os: ubuntu-latest
+            target: linux-x64
+          - platform: linux-arm64
+            os: ubuntu-24.04-arm
+            target: linux-arm64
+          - platform: windows-x64
+            os: windows-latest
+            target: windows-x64
+          - platform: macos-arm64
+            os: macos-latest
+            target: macos-arm64
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Blood ${{ env.BLOOD_VERSION }}
+        uses: ./.github/actions/setup-blood
+        with:
+          version: ${{ env.BLOOD_VERSION }}
+
+      - name: Privacy gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/privacy_check.sh --rev HEAD --history
+
+      # ------------------------------------------------------- native Unix
+      - name: Test and build (Linux, macOS arm64)
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          blood check
+          blood build lamaraw_dev.main --release -o lamaraw-dev
+          sh scripts/test_importer.sh
+          ./lamaraw-dev gen-synthetic --out tests/synthetic/out
+          ./lamaraw-dev gen-tiff-corpus --out lamaraw-tiff-corpus
+          ./lamaraw-dev gen-edge --out tests/edge
+          if [ -f tools/dev/fmt_edge.blood ]; then ./lamaraw-dev gen-fmt-edge tiff --out tests/edge/tiff; fi
+          export LAMARAW_ROOT="$PWD"
+          export LAMARAW_SYNTH="$PWD/tests/synthetic/out"
+          export LAMARAW_TIFF_CORPUS="$PWD/lamaraw-tiff-corpus"
+          export LAMARAW_EDGE="$PWD/tests/edge"
+          blood test --release --timeout 20
+          blood build lamaraw_cli.main --release --opt 3 --lto thin -o lamaraw
+          blood build lamaraw_fuzz.main --release -o lamaraw-fuzz
+          ./lamaraw-dev edge-harness --cli ./lamaraw --fuzz ./lamaraw-fuzz --dir tests/edge --timeout 1
+          ./lamaraw-dev prop-decode --cli ./lamaraw --count 12 --seed 1
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 30 --timeout 5 --seed 1
+
+          mkdir -p build
+          if [ "$RUNNER_OS" = "Darwin" ]; then shared=build/liblamaraw.dylib; else shared=build/liblamaraw.so; fi
+          blood build lamaraw-cabi --emit cdylib --release --opt 3 -o "$shared" --emit-header build/lamaraw_gen.h
+          sh scripts/check_abi.sh "$shared"
+          ./lamaraw bench tests/synthetic/out/uncomp16.dng
+
+      # ---------------------------------------------------------- Windows
+      - name: Test and build (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          blood check
+          if ($LASTEXITCODE -ne 0) { throw "blood check failed" }
+          blood build lamaraw_dev.main --release -o lamaraw-dev
+          if ($LASTEXITCODE -ne 0) { throw "lamaraw-dev build failed" }
+          $dev = if (Test-Path .\lamaraw-dev.exe) { ".\lamaraw-dev.exe" } else { ".\lamaraw-dev" }
+          powershell -NoProfile -File scripts/test_importer.ps1
+          if ($LASTEXITCODE -ne 0) { throw "importer golden fixture failed" }
+          & $dev gen-synthetic --out tests/synthetic/out
+          if ($LASTEXITCODE -ne 0) { throw "gen-synthetic failed" }
+          & $dev gen-tiff-corpus --out lamaraw-tiff-corpus
+          if ($LASTEXITCODE -ne 0) { throw "gen-tiff-corpus failed" }
+          & $dev gen-edge --out tests/edge
+          if ($LASTEXITCODE -ne 0) { throw "gen-edge failed" }
+          if (Test-Path tools/dev/fmt_edge.blood) { & $dev gen-fmt-edge tiff --out tests/edge/tiff }
+          $env:LAMARAW_ROOT = (Get-Location).Path
+          $env:LAMARAW_SYNTH = Join-Path (Get-Location).Path "tests\synthetic\out"
+          $env:LAMARAW_TIFF_CORPUS = Join-Path (Get-Location).Path "lamaraw-tiff-corpus"
+          $env:LAMARAW_EDGE = Join-Path (Get-Location).Path "tests\edge"
+          blood test --release --timeout 20
+          if ($LASTEXITCODE -ne 0) { throw "blood test failed" }
+          blood build lamaraw_fuzz.main --release -o lamaraw-fuzz.exe
+          if ($LASTEXITCODE -ne 0) { throw "fuzzer build failed" }
+          $fuzz = if (Test-Path .\lamaraw-fuzz.exe) { ".\lamaraw-fuzz.exe" } else { ".\lamaraw-fuzz" }
+          & $dev run-fuzz --bin $fuzz --seconds 30 --timeout 5 --seed 1
+          if ($LASTEXITCODE -ne 0) { throw "fuzz failed" }
+
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          blood build lamaraw-cabi --emit cdylib --release --opt 3 -o build\lamaraw.dll --emit-header build\lamaraw_gen.h
+          if ($LASTEXITCODE -ne 0) { throw "cdylib build failed" }
+          # LamaRaw ships dynamically linked libraries only (DLL + import library).
+          blood build lamaraw_cli.main --release --opt 3 --lto thin -o lamaraw.exe
+          if ($LASTEXITCODE -ne 0) { throw "CLI build failed" }
+          powershell -NoProfile -File scripts/check_abi.ps1 -Lib build\lamaraw.dll
+          if ($LASTEXITCODE -ne 0) { throw "ABI check failed" }
+          $cli = if (Test-Path .\lamaraw.exe) { ".\lamaraw.exe" } else { ".\lamaraw" }
+          & $cli bench tests/synthetic/out/uncomp16.dng
+          if ($LASTEXITCODE -ne 0) { throw "CLI decode failed" }
+
+      # --------------------------------------------------------- package
+      - name: Package (tar.gz)
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          name="lamaraw-$VERSION-$PLATFORM"
+          pkg="dist/$name"
+          mkdir -p "$pkg/bin" "$pkg/lib" "$pkg/include"
+          cp include/lamaraw.h "$pkg/include/"
+          cp LICENSE README.md "$pkg/"
+          cp lamaraw "$pkg/bin/"
+          case "$PLATFORM" in
+            linux-*)  cp build/liblamaraw.so "$pkg/lib/" ;;
+            macos-arm64) cp build/liblamaraw.dylib "$pkg/lib/" ;;
+          esac
+          if [ -f capi/lamaraw.pc.in ]; then
+            mkdir -p "$pkg/lib/pkgconfig"
+            sed -e 's|@PREFIX@|/usr/local|' -e "s|^Version: .*|Version: $VERSION|" capi/lamaraw.pc.in > "$pkg/lib/pkgconfig/lamaraw.pc"
+          fi
+          if [ -f CHANGELOG.md ]; then cp CHANGELOG.md "$pkg/"; fi
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          ls -la dist
+
+      - name: Package (zip)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $name = "lamaraw-$env:VERSION-$env:PLATFORM"
+          $pkg = Join-Path "dist" $name
+          foreach ($d in @("bin", "lib", "include")) { New-Item -ItemType Directory -Force -Path (Join-Path $pkg $d) | Out-Null }
+          Copy-Item include\lamaraw.h (Join-Path $pkg "include")
+          Copy-Item LICENSE, README.md $pkg
+          if (Test-Path CHANGELOG.md) { Copy-Item CHANGELOG.md $pkg }
+          $cli = if (Test-Path .\lamaraw.exe) { ".\lamaraw.exe" } else { throw "lamaraw.exe missing" }
+          Copy-Item $cli (Join-Path $pkg "bin\lamaraw.exe")
+          Copy-Item build\lamaraw.dll (Join-Path $pkg "bin\lamaraw.dll")
+          # Import library, if the Blood cdylib link produced one.
+          if (Test-Path build\lamaraw.lib) { Copy-Item build\lamaraw.lib (Join-Path $pkg "lib\lamaraw.lib") }
+          else { Write-Host "::warning::build\lamaraw.lib (import library) not produced; package ships the DLL only" }
+          Compress-Archive -Path $pkg -DestinationPath "dist\$name.zip"
+          Get-ChildItem -Recurse dist | Format-Table FullName, Length
+
+      - name: Upload package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ matrix.platform }}
+          path: dist/lamaraw-${{ needs.version.outputs.version }}-${{ matrix.platform }}.*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: publish
+    needs: [version, build]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          pattern: package-*
+          merge-multiple: true
+
+      - name: Checksum
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd dist
+          ls -la
+          count=$(find . -maxdepth 1 -name "lamaraw-$VERSION-*" | wc -l)
+          if [ "$count" -ne 4 ]; then
+            echo "::error::expected 4 packages, found $count"
+            exit 1
+          fi
+          sha256sum lamaraw-"$VERSION"-* > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS
+
+      - name: Create GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          cd dist
+          if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$tag" --repo "$REPO" --clobber lamaraw-"$VERSION"-* SHA256SUMS
+          else
+            gh release create "$tag" --repo "$REPO" --verify-tag --title "LamaRaw $tag" --generate-notes \
+              lamaraw-"$VERSION"-* SHA256SUMS
+          fi

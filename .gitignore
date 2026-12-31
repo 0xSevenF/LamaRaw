@@ -1,0 +1,97 @@
+# Blood / build outputs
+.blood/
+target/
+build/
+out/
+lamaraw.h
+!include/lamaraw.h
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+*.profraw
+*.profdata
+
+# Hand-crafted edge-case fixtures are tiny synthetic binaries, not camera photos.
+!tests/edge/
+!tests/edge/**
+
+# Sample RAW files are never committed (large binaries).
+samples/*
+*.raf
+*.RAF
+*.dng
+*.DNG
+*.arw
+*.ARW
+*.nef
+*.NEF
+*.cr2
+*.CR2
+*.cr3
+*.CR3
+
+# Additional private RAW formats
+*.rw2
+*.RW2
+*.pef
+*.PEF
+*.crw
+*.CRW
+*.nrw
+*.NRW
+*.sr2
+*.SR2
+
+# Generated TIFF corpus and truth dumps (never committed).
+tiff/corpus/
+tiff/testdata/
+*.tif
+*.tiff
+*.TIF
+*.TIFF
+
+# Generated synthetic DNGs, property-test DNGs, and local fuzzer binaries.
+tests/synthetic/out/
+tests/edge/prop/
+/lamaraw
+/lamaraw.exe
+lamaraw-cli
+lamaraw-fuzz
+lamaraw-edge
+lamaraw-dev
+lamaraw-cli.exe
+lamaraw-fuzz.exe
+lamaraw-cli-pgo
+lamaraw-cli-pgo.exe
+lamaraw-audit.exe
+lamaraw-edge.exe
+lamaraw-dev.exe
+build/
+cameras/cameras.rbcd.v2
+lamaraw-tiff-corpus/
+lamaraw-fuzz-work/
+tiffexp/
+
+# Benchmark scratch output
+bench/results/
+bench/baselines/**/bin/
+
+# Libraries built from source by the baseline build scripts (not committed).
+bench/baselines/libraw/lib/
+# RawSpeed cameras.xml is copied from the RawSpeed source tree by build.sh (CC-BY-SA 3.0 data).
+bench/baselines/rawspeed/cameras.xml
+bench/baselines/rawspeed/**/cameras.xml
+
+# Camera-database importer scratch (upstream clones) and last-run JSON.
+cameras/.cache/
+cameras/last-import.json
+
+# Editor / OS noise
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

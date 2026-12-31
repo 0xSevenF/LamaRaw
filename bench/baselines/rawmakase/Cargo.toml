@@ -1,0 +1,16 @@
+[package]
+name = "rawmakase-baseline"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "LGPL-2.1-or-later"
+
+[dependencies]
+# rawmakase-raw is MIT. Pinned to a specific commit of pch/rawmakase.
+rawmakase-raw = { git = "https://github.com/pch/rawmakase", rev = "a007184046fbe5d723e8f3eaa0adf4728fbe96cf" }
+rawmakase-cancel = { git = "https://github.com/pch/rawmakase", rev = "a007184046fbe5d723e8f3eaa0adf4728fbe96cf" }
+rayon = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

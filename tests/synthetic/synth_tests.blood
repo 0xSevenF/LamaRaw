@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw_synthetic
+
+priv fn synth_dir() -> str needs { std.sys.Env } {
+    match std.sys.Env.var("LAMARAW_SYNTH") {
+        .Some(p) => p,
+        .None => "tests/synthetic/out",
+    }
+}
+
+priv fn join(dir: str, name: str) -> str {
+    if dir.ends_with("/") || dir.ends_with("\\") {
+        "$dir$name"
+    } else {
+        "$dir/$name"
+    }
+}
+
+priv fn read_u16le(bytes: [u8]) -> Vec<u16> {
+    let out = Vec.new<u16>()
+    let n = bytes.len() / 2u64
+    let i: u64 = 0u64
+    while i < n {
+        let p = i * 2u64
+        out.push(bytes[p].to_u16() | (bytes[p + 1u64].to_u16() << 8u16))
+        i = i + 1u64
+    }
+    out
+}
+
+priv fn check_case(name: str, width: u32, height: u32, make: str, model: str) needs { std.sys.Fs, std.sys.Env, std.tasks.Tasks, lamaraw.alloc.Mem, std.test.Asserts } fails { std.sys.IoError, lamaraw.DecodeError } {
+    let dir = synth_dir()
+    let dng_path = join(dir, "$name.dng")
+    let pix_path = join(dir, "$name.u16le")
+    assert std.sys.Fs.exists(dng_path)?
+    assert std.sys.Fs.exists(pix_path)?
+    let bytes = std.sys.Fs.read(dng_path)?
+    let img = lamaraw.decode_bytes(bytes.view_of())?
+    let expected = read_u16le(std.sys.Fs.read(pix_path)?.view_of())
+    assert img.width == width
+    assert img.height == height
+    assert img.cpp == 1u32
+    assert img.make == make
+    assert img.model == model
+    assert img.data.len() == expected.len()
+    let i: u64 = 0u64
+    while i < expected.len() {
+        assert img.data[i] == expected[i]
+        i = i + 1u64
+    }
+}
+
+test "synthetic uncompressed 16-bit DNG matches known pixels" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        check_case("uncomp16", 8u32, 4u32, "LamaRaw", "SynthCam")?
+    }
+}
+
+test "synthetic uncompressed 12-bit packed DNG matches known pixels" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        check_case("uncomp12", 8u32, 4u32, "LamaRaw", "Synth12")?
+    }
+}
+
+test "synthetic LJ92 DNG matches known pixels" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        check_case("lj92", 8u32, 4u32, "LamaRaw", "SynthLJ")?
+    }
+}
+
+test "synthetic tiled uncompressed DNG matches known pixels" {
+    provide { std.sys.Host, std.tasks.PoolTasks, lamaraw.alloc.Mem } {
+        check_case("tiled16", 8u32, 4u32, "LamaRaw", "SynthTile")?
+    }
+}
+
+test "synthetic DNG decode is bit-exact and honors memory limits" {
+    provide { std.tasks.PoolTasks, std.sys.Host, lamaraw.alloc.Mem } {
+        let bytes = lamaraw.dng.synth_uncompressed_dng(32u32, 16u32)
+        let img_res: Result<lamaraw.RawImage, lamaraw.DecodeError> = try lamaraw.decode_bytes(bytes.view_of())
+        let img = match move img_res {
+            .Ok(v) => v,
+            .Err(_) => {
+                assert false
+                return
+            },
+        }
+        assert img.width == 32u32
+        assert img.height == 16u32
+        assert img.data.len() == 512u64
+        assert img.data[0u64] == 0u16
+        assert img.data[1u64] == 3u16
+        assert img.data[32u64] == 5u16
+
+        let output = 512u64 * 2u64
+        let workers = std.tasks.Tasks.width()
+        let budget = lamaraw.memory.library_peak(output, workers, false)
+        let ok_opt = lamaraw.memory.DecodeOptions { max_memory: budget }
+        let ok_res: Result<lamaraw.RawImage, lamaraw.DecodeError> = try lamaraw.decode_bytes_with(bytes.view_of(), ok_opt)
+        assert ok_res.is_ok()
+
+        let tight = lamaraw.memory.DecodeOptions { max_memory: 1u64 }
+        let tight_res: Result<lamaraw.RawImage, lamaraw.DecodeError> = try lamaraw.decode_bytes_with(bytes.view_of(), tight)
+        assert tight_res.is_err()
+
+        let dst = Vec.filled<u16>(512u64, 0u16)
+        let meta_res: Result<lamaraw.RawMeta, lamaraw.DecodeError> = try lamaraw.decode_into(
+            bytes.view_of(),
+            mut dst,
+            lamaraw.memory.DecodeOptions.unlimited(),
+        )
+        let meta = match move meta_res {
+            .Ok(m) => m,
+            .Err(_) => {
+                assert false
+                return
+            },
+        }
+        assert meta.width == 32u32
+        assert dst[1u64] == 3u16
+        assert dst[32u64] == 5u16
+        assert lamaraw.fnv1a_u16(dst.view_of()) == lamaraw.fnv1a_u16(img.data.view_of())
+
+        let before = lamaraw.memory.peak_rss_bytes()
+        let again: Result<lamaraw.RawImage, lamaraw.DecodeError> = try lamaraw.decode_bytes(bytes.view_of())
+        assert again.is_ok()
+        let after = lamaraw.memory.peak_rss_bytes()
+        let bound = bytes.len() + output + lamaraw.memory.scratch_budget(workers) + 16u64 * 1024u64 * 1024u64
+        if before > 0u64 && after > 0u64 {
+            assert after <= before + bound
+        }
+    }
+}

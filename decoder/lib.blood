@@ -1,0 +1,318 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw
+
+/// Version string reported by the library and CLI.
+pub fn version() -> str {
+    "0.2.0"
+}
+
+/// Packed semantic version: major in bits 16..23, minor 8..15, patch 0..7.
+pub fn version_packed() -> u32 {
+    0x000200u32
+}
+
+/// C ABI version. Bumped only when the C ABI breaks.
+pub fn abi_version() -> u32 {
+    1u32
+}
+
+/// Container formats LamaRaw plans to support, in planned order.
+@derive(std.Eq)
+pub enum Format {
+    Dng
+    Raf
+    Arw
+    Nef
+    Cr3
+    Cr2
+    Pef
+    Rw2
+    Sr2
+    Unknown
+}
+
+/// Errors returned by LamaRaw decoders.
+@derive(std.Eq)
+pub enum DecodeError {
+    Unsupported { msg: str }
+    Corrupt { msg: str }
+    Io { msg: str }
+    Limit { msg: str }
+    Invalid { msg: str }
+    CameraDb { msg: str }
+}
+
+pub fn DecodeError.message(e: DecodeError) -> str {
+    match e {
+        .Unsupported { msg } => "unsupported: $msg",
+        .Corrupt { msg } => "corrupt: $msg",
+        .Io { msg } => "io: $msg",
+        .Limit { msg } => "limit: $msg",
+        .Invalid { msg } => "invalid: $msg",
+        .CameraDb { msg } => "camera-db: $msg",
+    }
+}
+
+/// Stable integer code for a decode error. These values are part of the C ABI.
+pub fn DecodeError.code(e: DecodeError) -> i32 {
+    match e {
+        .Invalid { .. } => 1i32,
+        .Io { .. } => 2i32,
+        .Unsupported { .. } => 3i32,
+        .Corrupt { .. } => 4i32,
+        .Limit { .. } => 5i32,
+        .CameraDb { .. } => 7i32,
+    }
+}
+
+/// Color Filter Array pattern. Colors: 0 = R, 1 = G, 2 = B.
+pub struct Cfa {
+    pub rows: u32
+    pub cols: u32
+    pub colors: Vec<u8>
+}
+
+pub fn Cfa.to_label(c: Cfa) -> str {
+    let out = ""
+    let i: u64 = 0u64
+    let n = c.colors.len()
+    while i < n {
+        let v = c.colors[i]
+        if v == 0u8 {
+            out.push("R")
+        } else if v == 1u8 {
+            out.push("G")
+        } else if v == 2u8 {
+            out.push("B")
+        } else {
+            out.push("?")
+        }
+        i = i + 1u64
+    }
+    if c.rows == 6u32 && c.cols == 6u32 {
+        "X-Trans:$out"
+    } else {
+        out
+    }
+}
+
+/// Decoded raw sensor image (no demosaicing, no color rendering).
+pub struct RawImage {
+    pub make: str
+    pub model: str
+    pub width: u32
+    pub height: u32
+    pub cpp: u32
+    pub bps: u32
+    pub black: Vec<u32>
+    pub white: u32
+    pub cfa: Option<Cfa>
+    pub data: Vec<u16>
+}
+
+/// Guesses the container format from a file name extension (case-insensitive).
+pub fn format_from_name(name: str) -> Format {
+    let lower = name.lower()
+    if lower.ends_with(".dng") {
+        Format.Dng
+    } else if lower.ends_with(".raf") {
+        Format.Raf
+    } else if lower.ends_with(".arw") {
+        Format.Arw
+    } else if lower.ends_with(".nef") || lower.ends_with(".nrw") {
+        Format.Nef
+    } else if lower.ends_with(".cr3") {
+        Format.Cr3
+    } else if lower.ends_with(".cr2") {
+        Format.Cr2
+    } else if lower.ends_with(".pef") {
+        Format.Pef
+    } else if lower.ends_with(".rw2") {
+        Format.Rw2
+    } else if lower.ends_with(".sr2") {
+        Format.Sr2
+    } else {
+        Format.Unknown
+    }
+}
+
+/// Short human-readable name of a format.
+pub fn format_name(f: Format) -> str {
+    match f {
+        Format.Dng => "DNG",
+        Format.Raf => "Fujifilm RAF",
+        Format.Arw => "Sony ARW",
+        Format.Nef => "Nikon NEF",
+        Format.Cr3 => "Canon CR3",
+        Format.Cr2 => "Canon CR2",
+        Format.Pef => "Pentax PEF",
+        Format.Rw2 => "Panasonic RW2",
+        Format.Sr2 => "Sony SR2",
+        Format.Unknown => "unknown",
+    }
+}
+
+/// FNV-1a 64-bit hash over little-endian bytes of u16 samples.
+/// Matches the LibRaw, rawler, RawSpeed and RAWmakase baseline tools.
+@overflow(wrap)
+pub fn fnv1a_u16(samples: [u16]) -> u64 {
+    let h: u64 = 14695981039346656037u64
+    let prime: u64 = 1099511628211u64
+    let n = samples.len()
+    let i: u64 = 0u64
+    while i < n {
+        let v = samples[i].to_u64()
+        h = (h ^ (v & 255u64)) * prime
+        h = (h ^ (v >> 8u64)) * prime
+        i = i + 1u64
+    }
+    h
+}
+
+/// Metadata of a decoded raw frame, without the sample buffer.
+pub struct RawMeta {
+    pub make: str
+    pub model: str
+    pub width: u32
+    pub height: u32
+    pub cpp: u32
+    pub bps: u32
+    pub black: Vec<u32>
+    pub white: u32
+    pub cfa: Option<Cfa>
+}
+
+pub fn RawImage.meta(move img: RawImage) -> RawMeta {
+    RawMeta {
+        make: img.make,
+        model: img.model,
+        width: img.width,
+        height: img.height,
+        cpp: img.cpp,
+        bps: img.bps,
+        black: img.black,
+        white: img.white,
+        cfa: img.cfa,
+    }
+}
+
+priv fn workers() -> u64 needs { std.tasks.Tasks } {
+    let n = std.tasks.Tasks.width()
+    if n == 0u64 { 1u64 } else { n }
+}
+
+/// Decodes a RAW file from memory into a raw sensor buffer plus metadata.
+pub fn decode_bytes(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    decode_bytes_with(bytes, lamaraw.memory.DecodeOptions.unlimited())?
+}
+
+/// Same decode as `decode_bytes`, with tiles processed on one thread.
+pub fn decode_bytes_serial(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if bytes.len() < 8u64 {
+        fail .Corrupt { msg: "file too small" }
+    }
+    let is_le = bytes[0u64] == 0x49u8 && bytes[1u64] == 0x49u8 && bytes[2u64] == 0x2Au8 && bytes[3u64] == 0x00u8
+    let is_be = bytes[0u64] == 0x4Du8 && bytes[1u64] == 0x4Du8 && bytes[2u64] == 0x00u8 && bytes[3u64] == 0x2Au8
+    if is_le || is_be {
+        let tf = lamaraw.tiff.parse(bytes)?
+        if lamaraw.dng.is_dng(tf, bytes) || lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
+            return lamaraw.dng.decode_serial(tf, bytes)?
+        }
+        fail .Unsupported { msg: "TIFF-based RAW format not yet implemented" }
+    }
+    fail .Unsupported { msg: "container format not yet implemented" }
+}
+
+/// Decodes from memory, refusing the decode when library allocations would
+/// exceed `opt.max_memory` (0 = unlimited). The input slice is already held
+/// by the caller and is not counted against the limit.
+pub fn decode_bytes_with(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if bytes.len() < 8u64 {
+        fail .Corrupt { msg: "file too small" }
+    }
+    // TIFF-based container (II 42 or MM 42)
+    let is_le = bytes[0u64] == 0x49u8 && bytes[1u64] == 0x49u8 && bytes[2u64] == 0x2Au8 && bytes[3u64] == 0x00u8
+    let is_be = bytes[0u64] == 0x4Du8 && bytes[1u64] == 0x4Du8 && bytes[2u64] == 0x00u8 && bytes[3u64] == 0x2Au8
+    if is_le || is_be {
+        let tf = lamaraw.tiff.parse(bytes)?
+        if lamaraw.dng.is_dng(tf, bytes) || lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
+            return lamaraw.dng.decode_with(tf, bytes, opt)?
+        }
+        fail .Unsupported { msg: "TIFF-based RAW format not yet implemented" }
+    }
+    fail .Unsupported { msg: "container format not yet implemented" }
+}
+
+/// Decodes into a caller-provided sample buffer. `dst` must hold at least
+/// `width * height * cpp` samples. The returned metadata does not include a
+/// second copy of the pixels.
+pub fn decode_into(bytes: [u8], mut dst: [u16], opt: lamaraw.memory.DecodeOptions) -> RawMeta needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if bytes.len() < 8u64 {
+        fail .Corrupt { msg: "file too small" }
+    }
+    let is_le = bytes[0u64] == 0x49u8 && bytes[1u64] == 0x49u8 && bytes[2u64] == 0x2Au8 && bytes[3u64] == 0x00u8
+    let is_be = bytes[0u64] == 0x4Du8 && bytes[1u64] == 0x4Du8 && bytes[2u64] == 0x00u8 && bytes[3u64] == 0x2Au8
+    if is_le || is_be {
+        let tf = lamaraw.tiff.parse(bytes)?
+        if lamaraw.dng.is_dng(tf, bytes) || lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
+            return lamaraw.dng.decode_into(tf, bytes, mut dst, opt)?
+        }
+        fail .Unsupported { msg: "TIFF-based RAW format not yet implemented" }
+    }
+    fail .Unsupported { msg: "container format not yet implemented" }
+}
+
+/// Decode one LinearRaw plane. Output `cpp` is 1 and peak samples are `width * height`.
+pub fn decode_plane_bytes(bytes: [u8], plane: u32) -> RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if bytes.len() < 8u64 {
+        fail .Corrupt { msg: "file too small" }
+    }
+    let tf = lamaraw.tiff.parse(bytes)?
+    if lamaraw.dng.is_dng(tf, bytes) || lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
+        return lamaraw.dng.decode_plane(tf, bytes, plane)?
+    }
+    fail .Unsupported { msg: "plane decode needs a DNG" }
+}
+
+/// Stream tiles in raster order. The callback sees tile index, origin, size, and samples.
+pub fn stream_tiles_bytes(
+    bytes: [u8],
+    cb: fn(u64, u64, u64, u64, u64, [u16]) -> (),
+) needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if bytes.len() < 8u64 {
+        fail .Corrupt { msg: "file too small" }
+    }
+    let tf = lamaraw.tiff.parse(bytes)?
+    if lamaraw.dng.is_dng(tf, bytes) || lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
+        lamaraw.dng.stream_tiles(tf, bytes, cb)?
+        return
+    }
+    fail .Unsupported { msg: "tile streaming needs a DNG" }
+}
+
+/// Library allocation budget for a frame of `output` bytes.
+pub fn decode_memory_budget(output: u64, caller_owns_output: bool) -> u64 needs { std.tasks.Tasks } {
+    lamaraw.memory.library_peak(output, workers(), caller_owns_output)
+}
+
+test "detects formats by extension" {
+    assert format_from_name("X-T5_ISO_125_Bitdepth_14_uncompressed.RAF") == Format.Raf
+    assert format_from_name("sample.dng") == Format.Dng
+    assert format_from_name("ILCE-7RM4A_ISO_250_14bits_Uncompressed RAW.ARW") == Format.Arw
+    assert format_from_name("NIKON D7100_ISO_200_14bits_Lossless.NEF") == Format.Nef
+    assert format_from_name("Canon EOS R6m2_RAW_ISO_100_nodual_nocrop.CR3") == Format.Cr3
+    assert format_from_name("photo.jpg") == Format.Unknown
+}
+
+test "fnv1a_u16 matches reference" {
+    let xs: Vec<u16> = [0x0102u16, 0x0304u16]
+    let h = fnv1a_u16(xs.view_of())
+    let expected: u64 = 14695981039346656037u64
+    let prime: u64 = 1099511628211u64
+    expected = (expected ^ 2u64).wrapping_mul(prime)
+    expected = (expected ^ 1u64).wrapping_mul(prime)
+    expected = (expected ^ 4u64).wrapping_mul(prime)
+    expected = (expected ^ 3u64).wrapping_mul(prime)
+    assert h == expected
+}

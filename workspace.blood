@@ -1,0 +1,4 @@
+Workspace {
+    members: ["decoder", "cli", "cabi", "threadcheck", "tiff", "tiffcli", "lab", "tests/synthetic", "tests/edge", "tests/fmt_edge", "fuzz", "src/native", "tools/dev"]
+    toolchain: "0.0.28"
+}

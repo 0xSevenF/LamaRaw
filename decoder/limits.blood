@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+namespace lamaraw.limits
+
+// Shared decode limits and checked arithmetic. Every product or sum that
+// comes from an untrusted length field goes through these helpers so a
+// corrupt file returns DecodeError instead of trapping or allocating wildly.
+
+pub const MAX_IFDS: u64 = 256u64
+pub const MAX_SUBIFDS: u64 = 64u64
+pub const MAX_TAG_VALUES: u64 = 1000000u64
+pub const MAX_SAMPLES: u64 = 1600000000u64
+pub const MAX_DIM: u32 = 100000u32
+pub const MAX_CPP: u32 = 4u32
+pub const MAX_BPS: u32 = 16u32
+pub const EXPANSION: u64 = 256u64
+pub const SAMPLE_FLOOR: u64 = 1048576u64
+pub const MAX_CURVE: u64 = 65536u64
+pub const MAX_LJPEG_SAMPLES: u64 = 120000000u64
+
+/// Checked u64 multiply. Overflow is Corrupt, never a trap.
+pub fn mul(a: u64, b: u64) -> u64 fails { lamaraw.DecodeError } {
+    if a != 0u64 && b > std.u64.MAX / a {
+        fail .Corrupt { msg: "integer overflow" }
+    }
+    a * b
+}
+
+/// Checked u64 add. Overflow is Corrupt, never a trap.
+pub fn add(a: u64, b: u64) -> u64 fails { lamaraw.DecodeError } {
+    if b > std.u64.MAX - a {
+        fail .Corrupt { msg: "integer overflow" }
+    }
+    a + b
+}
+
+/// Largest sample count a file of `file_len` bytes may claim.
+/// Real RAWs stay well under 256 samples per input byte; a tiny crafted
+/// file cannot demand a multi-gigabyte buffer or a multi-second decode.
+pub fn sample_budget(file_len: u64) -> u64 {
+    let scaled = if file_len > std.u64.MAX / EXPANSION {
+        std.u64.MAX
+    } else {
+        file_len * EXPANSION
+    }
+    let budget = if scaled > SAMPLE_FLOOR { scaled } else { SAMPLE_FLOOR }
+    if budget > MAX_SAMPLES { MAX_SAMPLES } else { budget }
+}
+
+/// Rejects a zero, overflowing, or over-budget sample count.
+pub fn check_samples(samples: u64, file_len: u64) fails { lamaraw.DecodeError } {
+    if samples == 0u64 {
+        fail .Corrupt { msg: "sample count is zero" }
+    }
+    if samples > sample_budget(file_len) {
+        fail .Corrupt { msg: "sample count exceeds limit for this file" }
+    }
+}
+
+/// True when `off + len` is inside `file_len` and the add does not overflow.
+pub fn range_ok(off: u64, len: u64, file_len: u64) -> bool {
+    if len > file_len { return false }
+    off <= file_len - len
+}

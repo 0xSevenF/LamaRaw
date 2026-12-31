@@ -1,0 +1,251 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Synthetic DNG builders for local thread-safety tests. No camera samples.
+namespace lamaraw
+
+priv fn push_u16_le(mut b: Vec<u8>, v: u16) {
+    b.push(v.to_u8())
+    b.push((v >> 8u16).to_u8())
+}
+
+priv fn push_u32_le(mut b: Vec<u8>, v: u32) {
+    b.push(v.to_u8())
+    b.push((v >> 8u32).to_u8())
+    b.push((v >> 16u32).to_u8())
+    b.push((v >> 24u32).to_u8())
+}
+
+priv fn push_ifd(mut b: Vec<u8>, tag: u16, typ: u16, count: u32, val: u32) {
+    push_u16_le(mut b, tag)
+    push_u16_le(mut b, typ)
+    push_u32_le(mut b, count)
+    push_u32_le(mut b, val)
+}
+
+pub fn sample_at(x: u64, y: u64, w: u64) -> u16 {
+    ((y * w + x) * 17u64 + 3u64).to_u16()
+}
+
+/// Uncompressed 16-bit LE DNG, optionally split into `strips` horizontal strips.
+pub fn synth_strips(w: u32, h: u32, strips: u32, cpp: u32) -> Vec<u8> {
+    let ww = w.to_u64()
+    let hh = h.to_u64()
+    let cc = if cpp == 0u32 { 1u64 } else { cpp.to_u64() }
+    let nstrips = if strips == 0u32 { 1u64 } else { strips.to_u64() }
+    let rps = (hh + nstrips - 1u64) / nstrips
+    let payload = Vec.new<u8>()
+    let y: u64 = 0u64
+    while y < hh {
+        let x: u64 = 0u64
+        while x < ww * cc {
+            push_u16_le(mut payload, sample_at(x, y, ww * cc))
+            x = x + 1u64
+        }
+        y = y + 1u64
+    }
+    let strip_bytes = Vec.new<Vec<u8>>()
+    let s: u64 = 0u64
+    while s < nstrips {
+        let y0 = s * rps
+        let y1 = std.num.min(hh, y0 + rps)
+        let part = Vec.new<u8>()
+        let row_bytes = ww * cc * 2u64
+        let i = y0 * row_bytes
+        let end = y1 * row_bytes
+        while i < end {
+            part.push(payload[i])
+            i = i + 1u64
+        }
+        strip_bytes.push(move part)
+        s = s + 1u64
+    }
+    pack_dng(w, h, cpp, 1u32, rps.to_u32(), strip_bytes, false, 0u32, 0u32)
+}
+
+/// Tiled uncompressed 16-bit LE DNG. Edge tiles are padded to `tw` x `th`.
+pub fn synth_tiled(w: u32, h: u32, tw: u32, th: u32) -> Vec<u8> {
+    let ww = w.to_u64()
+    let hh = h.to_u64()
+    let tw64 = tw.to_u64()
+    let th64 = th.to_u64()
+    let across = (ww + tw64 - 1u64) / tw64
+    let down = (hh + th64 - 1u64) / th64
+    let tiles = Vec.new<Vec<u8>>()
+    let ty: u64 = 0u64
+    while ty < down {
+        let tx: u64 = 0u64
+        while tx < across {
+            let part = Vec.new<u8>()
+            let y: u64 = 0u64
+            while y < th64 {
+                let x: u64 = 0u64
+                while x < tw64 {
+                    let xx = tx * tw64 + x
+                    let yy = ty * th64 + y
+                    let v = if xx < ww && yy < hh { sample_at(xx, yy, ww) } else { 0u16 }
+                    push_u16_le(mut part, v)
+                    x = x + 1u64
+                }
+                y = y + 1u64
+            }
+            tiles.push(move part)
+            tx = tx + 1u64
+        }
+        ty = ty + 1u64
+    }
+    pack_dng(w, h, 1u32, 1u32, 0u32, tiles, true, tw, th)
+}
+
+priv fn ljpeg_zeros(w: u32, h: u32) -> Vec<u8> {
+    let b = Vec.new<u8>()
+    b.push(0xFFu8)
+    b.push(0xD8u8)
+    // SOF3, 16-bit, 1 component
+    b.push(0xFFu8)
+    b.push(0xC3u8)
+    b.push(0u8)
+    b.push(11u8)
+    b.push(16u8)
+    b.push((h >> 8u32).to_u8())
+    b.push(h.to_u8())
+    b.push((w >> 8u32).to_u8())
+    b.push(w.to_u8())
+    b.push(1u8)
+    b.push(1u8)
+    b.push(0x11u8)
+    b.push(0u8)
+    // DHT: one length-1 code for symbol 0 (difference 0)
+    b.push(0xFFu8)
+    b.push(0xC4u8)
+    b.push(0u8)
+    b.push(20u8)
+    b.push(0u8)
+    b.push(1u8)
+    let z: u64 = 0u64
+    while z < 15u64 {
+        b.push(0u8)
+        z = z + 1u64
+    }
+    b.push(0u8)
+    // SOS, predictor 1
+    b.push(0xFFu8)
+    b.push(0xDAu8)
+    b.push(0u8)
+    b.push(8u8)
+    b.push(1u8)
+    b.push(1u8)
+    b.push(0u8)
+    b.push(1u8)
+    b.push(0u8)
+    b.push(0u8)
+    let nbits = w.to_u64() * h.to_u64()
+    let nbytes = (nbits + 7u64) / 8u64
+    let i: u64 = 0u64
+    while i < nbytes {
+        b.push(0u8)
+        i = i + 1u64
+    }
+    b.push(0xFFu8)
+    b.push(0xD9u8)
+    b
+}
+
+/// LJ92 DNG whose decoded samples are the lossless-JPEG predictor start value.
+pub fn synth_ljpeg_strips(w: u32, h: u32, strips: u32) -> Vec<u8> {
+    let hh = h.to_u64()
+    let nstrips = if strips == 0u32 { 1u64 } else { strips.to_u64() }
+    let rps = (hh + nstrips - 1u64) / nstrips
+    let tiles = Vec.new<Vec<u8>>()
+    let s: u64 = 0u64
+    while s < nstrips {
+        let y0 = s * rps
+        let sh = std.num.min(rps, hh - y0)
+        tiles.push(ljpeg_zeros(w, sh.to_u32()))
+        s = s + 1u64
+    }
+    pack_dng(w, h, 1u32, 7u32, rps.to_u32(), tiles, false, 0u32, 0u32)
+}
+
+priv fn pack_dng(
+    w: u32,
+    h: u32,
+    cpp: u32,
+    compression: u32,
+    rps: u32,
+    parts: Vec<Vec<u8>>,
+    tiled: bool,
+    tw: u32,
+    th: u32,
+) -> Vec<u8> {
+    let n = parts.len()
+    let ntags: u16 = if tiled { 14u16 } else { 13u16 }
+    let ifd_size = 2u64 + ntags.to_u64() * 12u64 + 4u64
+    let data_off = 8u64 + ifd_size
+    let offs = Vec.new<u32>()
+    let counts = Vec.new<u32>()
+    let off = data_off
+    let i: u64 = 0u64
+    while i < n {
+        offs.push(off.to_u32())
+        counts.push(parts[i].len().to_u32())
+        off = off + parts[i].len()
+        i = i + 1u64
+    }
+    let extra_off = off
+    let table_bytes = if n > 1u64 { n * 4u64 } else { 0u64 }
+    let off_tag = if n == 1u64 { offs[0u64] } else { extra_off.to_u32() }
+    let cnt_tag = if n == 1u64 { counts[0u64] } else { (extra_off + table_bytes).to_u32() }
+
+    let b = Vec.new<u8>()
+    b.push(0x49u8)
+    b.push(0x49u8)
+    push_u16_le(mut b, 42u16)
+    push_u32_le(mut b, 8u32)
+    push_u16_le(mut b, ntags)
+    push_ifd(mut b, 256u16, 4u16, 1u32, w)
+    push_ifd(mut b, 257u16, 4u16, 1u32, h)
+    push_ifd(mut b, 258u16, 3u16, 1u32, 16u32)
+    push_ifd(mut b, 259u16, 3u16, 1u32, compression)
+    push_ifd(mut b, 262u16, 3u16, 1u32, 32803u32)
+    if tiled {
+        push_ifd(mut b, 277u16, 3u16, 1u32, cpp)
+        push_ifd(mut b, 322u16, 4u16, 1u32, tw)
+        push_ifd(mut b, 323u16, 4u16, 1u32, th)
+        push_ifd(mut b, 324u16, 4u16, n.to_u32(), off_tag)
+        push_ifd(mut b, 325u16, 4u16, n.to_u32(), cnt_tag)
+    } else {
+        push_ifd(mut b, 273u16, 4u16, n.to_u32(), off_tag)
+        push_ifd(mut b, 277u16, 3u16, 1u32, cpp)
+        push_ifd(mut b, 278u16, 4u16, 1u32, rps)
+        push_ifd(mut b, 279u16, 4u16, n.to_u32(), cnt_tag)
+    }
+    push_ifd(mut b, 339u16, 3u16, 1u32, 1u32)
+    // DNGVersion 1.4.0.0 packed little-endian in the inline value field.
+    push_ifd(mut b, 50706u16, 1u16, 4u32, 0x00000401u32)
+    push_ifd(mut b, 50714u16, 3u16, 1u32, 0u32)
+    push_ifd(mut b, 50717u16, 4u16, 1u32, 65535u32)
+    push_u32_le(mut b, 0u32)
+    i = 0u64
+    while i < n {
+        let p = parts[i]
+        let k: u64 = 0u64
+        while k < p.len() {
+            b.push(p[k])
+            k = k + 1u64
+        }
+        i = i + 1u64
+    }
+    if n > 1u64 {
+        i = 0u64
+        while i < n {
+            push_u32_le(mut b, offs[i])
+            i = i + 1u64
+        }
+        i = 0u64
+        while i < n {
+            push_u32_le(mut b, counts[i])
+            i = i + 1u64
+        }
+    }
+    b
+}
