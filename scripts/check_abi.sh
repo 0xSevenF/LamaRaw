@@ -45,7 +45,11 @@ lamaraw_preview_extract
 "
 
 list_symbols() {
-  if command -v nm >/dev/null 2>&1; then
+  if [ "$(uname -s)" = "Darwin" ]; then
+    # Mach-O symbols have a leading underscore; LLVM nm may support -D on
+    # macOS without listing any symbols from a .dylib.
+    nm -gU "$LIB" | awk '{ sub(/^_/, "", $NF); print $NF }'
+  elif command -v nm >/dev/null 2>&1; then
     nm -D --defined-only "$LIB" 2>/dev/null || nm -gU "$LIB"
   elif command -v objdump >/dev/null 2>&1; then
     objdump -T "$LIB"
