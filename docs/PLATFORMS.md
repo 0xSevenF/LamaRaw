@@ -64,6 +64,16 @@ target but the link or SDK is missing on this host.
 Public library artifacts are built from `lamaraw-cabi` (`--emit cdylib` /
 `--emit-header`), which is the C ABI already on `main`. Static libraries are not shipped.
 
+## Android arm64 cross-build (Windows host)
+
+The Android API 28 shared library is now cross-built with Blood 0.0.28 and
+Android NDK r28c on Windows. The produced ELF is AArch64 with Android
+identification, Bionic dependencies, the stable C ABI and 16 KiB-compatible
+LOAD segments. The C ABI consumer also cross-links. Runtime execution on an
+ARM64 Android device and packaging into an APK are not yet verified.
+See [ANDROID.md](ANDROID.md) for the reproducible build and device smoke test.
+The earlier Linux-host matrix above remains historical.
+
 ## What still needs real hardware
 
 - Apple Silicon decode timings and a native `macos-arm64` link

@@ -218,13 +218,15 @@ jobs:
           & $dev edge-fuzz --bin $fuzz --seconds 10 --timeout 1 --seed 1
           if ($LASTEXITCODE -ne 0) { throw "edge fuzz smoke failed" }
 
-      - name: C ABI checks
+      - name: C ABI consumer tests
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           powershell -NoProfile -File scripts/check_abi.ps1 -Lib build\lamaraw.dll
           if ($LASTEXITCODE -ne 0) { throw "ABI check failed" }
+          powershell -NoProfile -File scripts/test_c.ps1 -SkipBuild
+          if ($LASTEXITCODE -ne 0) { throw "C ABI consumer tests failed" }
           $cli = if (Test-Path .\lamaraw.exe) { ".\lamaraw.exe" } else { ".\lamaraw" }
           & $cli bench tests/synthetic/out/uncomp16.dng
           if ($LASTEXITCODE -ne 0) { throw "CLI decode of synthetic DNG failed" }

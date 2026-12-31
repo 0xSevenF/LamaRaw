@@ -52,6 +52,8 @@ try_build macos-arm64-cli blood build lamaraw_cli.main --target macos-arm64 --re
 try_build windows-x64-cli blood build lamaraw_cli.main --target windows-x64 --release --opt 3 -o "$OUT/lamaraw-windows-x64.exe"
 try_build windows-arm64-cli blood build lamaraw_cli.main --target windows-arm64 --release --opt 3 -o "$OUT/lamaraw-windows-arm64.exe"
 try_build android-arm64-cli blood build lamaraw_cli.main --target android-arm64 --release --opt 3 -o "$OUT/lamaraw-android-arm64"
+mkdir -p "$OUT/android-arm64"
+try_build android-arm64-cdylib blood build lamaraw-cabi --target android-arm64 --emit cdylib --release --opt 3 --emit-header "$OUT/android-arm64/lamaraw_gen.h" -o "$OUT/android-arm64/liblamaraw.so"
 try_build wasm-wasi-cdylib blood build lamaraw-cabi --target wasm32-wasi --emit cdylib --emit-header "$OUT/lamaraw-wasm.h" -o "$OUT/lamaraw-wasi.wasm" --release --opt 3
 
 echo "wrote $LOG"

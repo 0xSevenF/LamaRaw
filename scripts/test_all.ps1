@@ -12,6 +12,7 @@ Set-Location $Root
 $env:LAMARAW_ROOT = $Root
 
 $SynthDir = Join-Path $Root "tests\synthetic\out"
+$TiffDir = Join-Path $Root "lamaraw-tiff-corpus"
 $FuzzBin = Join-Path $Root "lamaraw-fuzz.exe"
 $DevBin = Join-Path $Root "lamaraw-dev.exe"
 
@@ -39,7 +40,12 @@ Write-Host "== generate synthetic DNGs =="
 & $DevBin gen-synthetic --out $SynthDir
 if ($LASTEXITCODE -ne 0) { throw "synthetic DNG generation failed ($LASTEXITCODE)" }
 
+Write-Host "== generate TIFF reference corpus =="
+& $DevBin gen-tiff-corpus --out $TiffDir
+if ($LASTEXITCODE -ne 0) { throw "TIFF corpus generation failed ($LASTEXITCODE)" }
+
 Write-Host "== blood test --release =="
+$env:LAMARAW_TIFF_CORPUS = $TiffDir
 $env:LAMARAW_SYNTH = $SynthDir
 & blood test --release --timeout 20
 if ($LASTEXITCODE -ne 0) { throw "blood test failed ($LASTEXITCODE)" }
@@ -61,5 +67,8 @@ Write-Host "== C ABI library =="
 if ($LASTEXITCODE -ne 0) { throw "C ABI build failed ($LASTEXITCODE)" }
 & powershell -File (Join-Path $Root "scripts\check_abi.ps1")
 if ($LASTEXITCODE -ne 0) { throw "ABI check failed ($LASTEXITCODE)" }
+
+& powershell -NoProfile -File (Join-Path $Root "scripts\test_c.ps1") -SkipBuild
+if ($LASTEXITCODE -ne 0) { throw "C ABI consumer tests failed ($LASTEXITCODE)" }
 
 Write-Host "test_all.ps1: ok"

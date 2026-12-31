@@ -14,6 +14,10 @@ inputs:
     description: Blood version (X.Y.Z). Must match the pinned checksums below.
     required: false
     default: "0.0.28"
+  install-libtiff:
+    description: Install libtiff and its tools for native TIFF fixture generation.
+    required: false
+    default: "true"
 
 runs:
   using: composite
@@ -126,10 +130,11 @@ runs:
         # Blood on Windows needs clang.exe and lld-link.exe. Use PATH if present,
         # otherwise the LLVM bundled with Visual Studio, otherwise standalone LLVM.
         $haveClang = [bool](Get-Command clang.exe -ErrorAction SilentlyContinue)
+        $haveClangxx = [bool](Get-Command clang++.exe -ErrorAction SilentlyContinue)
         $haveLld = [bool](Get-Command lld-link.exe -ErrorAction SilentlyContinue)
         # scripts/check_abi.ps1 reads the PE export directory with llvm-readobj (or dumpbin).
         $haveExports = [bool](Get-Command llvm-readobj.exe -ErrorAction SilentlyContinue) -or [bool](Get-Command dumpbin.exe -ErrorAction SilentlyContinue)
-        if (-not ($haveClang -and $haveLld -and $haveExports)) {
+        if (-not ($haveClang -and $haveClangxx -and $haveLld -and $haveExports)) {
           $candidates = @()
           $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
           if (Test-Path $vswhere) {
@@ -138,7 +143,7 @@ runs:
           }
           $candidates += "C:\Program Files\LLVM\bin"
           foreach ($c in $candidates) {
-            if ((Test-Path (Join-Path $c "clang.exe")) -and (Test-Path (Join-Path $c "lld-link.exe")) -and ($haveExports -or (Test-Path (Join-Path $c "llvm-readobj.exe")))) {
+            if ((Test-Path (Join-Path $c "clang.exe")) -and (Test-Path (Join-Path $c "clang++.exe")) -and (Test-Path (Join-Path $c "lld-link.exe")) -and ($haveExports -or (Test-Path (Join-Path $c "llvm-readobj.exe")))) {
               $c | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
               $env:PATH = "$c;$env:PATH"
               Write-Host "Using LLVM tools from $c"
@@ -146,7 +151,7 @@ runs:
             }
           }
         }
-        foreach ($tool in @("clang.exe", "lld-link.exe")) {
+        foreach ($tool in @("clang.exe", "clang++.exe", "lld-link.exe")) {
           if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool not found on PATH" }
           & $tool --version | Select-Object -First 1
         }
@@ -174,7 +179,7 @@ runs:
     # Independent reference implementation used to generate TIFF test fixtures.
     # Both CI and the release workflow generate these fixtures.
     - name: Install libtiff (Linux, macOS)
-      if: runner.os != 'Windows'
+      if: runner.os != 'Windows' && inputs.install-libtiff == 'true'
       shell: bash
       run: |
         set -euo pipefail
@@ -195,7 +200,7 @@ runs:
         command -v cc >/dev/null 2>&1 || { echo "::error::C compiler cc not found"; exit 1; }
 
     - name: Install libtiff (Windows)
-      if: runner.os == 'Windows'
+      if: runner.os == 'Windows' && inputs.install-libtiff == 'true'
       shell: pwsh
       run: |
         $ErrorActionPreference = "Stop"

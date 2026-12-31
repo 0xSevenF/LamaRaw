@@ -114,6 +114,24 @@ pub fn c_probe_memory(bytes: [u8], mut identifiable: u32, mut decodable: u32) ->
     0i32
 }
 
+priv fn finish_open(ctx_handle: u64, move c: CContext, move opened: Result<lamaraw.api.File, lamaraw.DecodeError>) -> u64 {
+    match move opened {
+        .Ok(file) => {
+            let boxed = CFile { file: move file, ctx_handle: ctx_handle }
+            let _put = std.hot.try_box_put(ctx_handle, move c)
+            match std.hot.try_box_new_shared(move boxed) {
+                .Ok(h) => h,
+                .Err(_) => 0u64,
+            }
+        },
+        .Err(e) => {
+            let _code = fail_ctx(mut c, e)
+            let _put = std.hot.try_box_put(ctx_handle, move c)
+            0u64
+        },
+    }
+}
+
 @export("lamaraw_open_memory")
 pub fn c_open_memory(ctx_handle: u64, bytes: [u8]) -> u64 {
     let taken = std.hot.try_box_take<CContext>(ctx_handle)
@@ -121,21 +139,7 @@ pub fn c_open_memory(ctx_handle: u64, bytes: [u8]) -> u64 {
         .None => 0u64,
         .Some(c) => {
             let opened = try lamaraw.api.open_bytes(c.ctx, bytes)
-            match opened {
-                .Ok(file) => {
-                    let boxed = CFile { file: move file, ctx_handle: ctx_handle }
-                    let _put = std.hot.try_box_put(ctx_handle, move c)
-                    match std.hot.try_box_new_shared(move boxed) {
-                        .Ok(h) => h,
-                        .Err(_) => 0u64,
-                    }
-                },
-                .Err(e) => {
-                    let _code = fail_ctx(mut c, e)
-                    let _put = std.hot.try_box_put(ctx_handle, move c)
-                    0u64
-                },
-            }
+            finish_open(ctx_handle, move c, move opened)
         },
     }
 }
@@ -144,8 +148,16 @@ pub fn c_open_memory(ctx_handle: u64, bytes: [u8]) -> u64 {
 pub fn c_open_path(ctx_handle: u64, path: std.ffi.CStr) -> u64 {
     provide { std.sys.SystemFs } {
         let p = try { path.to_str()? } catch { _ => { return 0u64 } }
-        let bytes = try { std.sys.Fs.read(p)? } catch { _ => { return 0u64 } }
-        c_open_memory(ctx_handle, bytes.view_of())
+        let taken = std.hot.try_box_take<CContext>(ctx_handle)
+        match taken {
+            .None => 0u64,
+            .Some(c) => {
+                // Use the owning path entry point instead of copying its buffer
+                // through the borrowed-memory C ABI entry point.
+                let opened = try lamaraw.api.open_path(c.ctx, p)
+                finish_open(ctx_handle, move c, move opened)
+            },
+        }
     }
 }
 
