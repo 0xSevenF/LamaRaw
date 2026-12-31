@@ -64,7 +64,8 @@ LamaRaw ships dynamically linked (shared) libraries only: `liblamaraw.so` on Lin
 | Windows ARM64 | Not demonstrated on Blood 0.0.28 here |
 | macOS arm64 `.dylib` | Blood supports Darwin arm64 hosts |
 | macOS Intel | Not supported |
-| Android / iOS | Later targets, not supported yet |
+| Android ARM64 | Experimental [CI cross-build](ANDROID.md); no device/runtime validation or release packages |
+| iOS | [Static-only compiler target](PLATFORMS.md#ios-feasibility-not-a-supported-build); no verified SDK build or release package |
 
 ## Packaging plan
 

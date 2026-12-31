@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Add `lamaraw_file_as_shot_neutral_v1` for exact DNG AsShotNeutral rational values,
+  retaining ABI version 1; missing or malformed values are not synthesized.
+- Group decoder, C ABI, native code, CLI, benchmark and test packages by role.
+  Preserve public package names, include path, build entry points and output names.
+- Consolidate desktop and Android checks into one CI workflow. Android is
+  cross-built, not device-tested; iOS feasibility remains blocked.
+- Define evidence and completion criteria and add a PR evidence template.
+
 ## 0.2.0 — public API and C ABI
 
 - Stable Blood API: context, probe, metadata, open, decode, region decode,

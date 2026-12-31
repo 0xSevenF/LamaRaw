@@ -15,7 +15,7 @@ LamaRaw decodes only. It does not demosaic or render. Support the cameras covere
 ## 2. Tooling and CI
 
 - **No Python anywhere**, including developer tools, generators, benchmarks and CI. Write developer tools in Blood (`tools/dev/`), with shell scripts for Linux/macOS and PowerShell for Windows.
-- CI (`.github/workflows/ci.yml`) runs build, unit, truth and edge-case tests, a short fuzz smoke test and the privacy gate on Linux, Windows and macOS for every pull request. `.github/workflows/release.yml` builds releases for those platforms when a maintainer pushes a `vX.Y.Z` tag.
+- CI (`.github/workflows/ci.yml`) runs build, unit, truth and edge-case tests, a short fuzz smoke test and the privacy gate on Linux, Windows and macOS, plus an independent Android ARM64 cross-build, for every pull request. `.github/workflows/release.yml` builds releases for those platforms when a maintainer pushes a `vX.Y.Z` tag.
 - Benchmarks, extended fuzzing and private-corpus validation run locally. Shared runners are too noisy for benchmarks, and private samples must never be uploaded.
 - Workflows use read-only permissions by default, pin third-party actions to full commit SHAs, and never expose secrets to pull-request code. Use `pull_request`, not `pull_request_target`, for contributions.
 - Every local runner should remain usable without CI. Keep a Windows PowerShell and a Unix shell entry point for shared test suites.

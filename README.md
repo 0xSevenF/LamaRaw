@@ -29,6 +29,8 @@ The long-term goal is to support every camera that LibRaw or RawSpeed supports, 
 | Windows x64 | Supported (Blood support on native Windows is experimental) |
 | macOS on Apple Silicon | Supported |
 | macOS on Intel | Not supported |
+| Android ARM64 (API 28) | Experimental cross-build; device execution not verified |
+| iOS | Not supported; compiler static-archive/SDK feasibility pending |
 
 LamaRaw is distributed as a shared library only: `liblamaraw.so`, `liblamaraw.dylib` or `lamaraw.dll`. The library, tests and developer tools use no Python. See [docs/PLATFORMS.md](docs/PLATFORMS.md).
 
@@ -55,6 +57,7 @@ The current version is **0.2.0**. `main` decodes DNG and generic TIFF CFA/Linear
 | HEIC / HEIF | on hold | |
 | Unified camera database | **available** | 1,736 camera entries; [docs/cameras.md](docs/cameras.md) |
 | C ABI shared library | **available** | [include/lamaraw.h](include/lamaraw.h) |
+| DNG as-shot neutral metadata | Exact tag values exposed through an additive ABI-1 accessor | Synthetic memory/path/I/O cases; not full LibRaw white-balance parity |
 | Portable SIMD unpack | **available** | [docs/SIMD.md](docs/SIMD.md) |
 
 The camera database contains metadata for many more cameras than the current decoders on `main` can open. Generate a [tested camera and format matrix](docs/SUPPORT_MATRIX.md) to distinguish real decoder checks from metadata and public references. Unknown cameras can still be decoded when a DNG or generic TIFF file carries the required metadata.

@@ -39,8 +39,8 @@ BLOOD_CPU=generic blood build lamaraw-cabi --target android-arm64 --emit cdylib 
 
 ## GitHub Actions
 
-The separate **Android CI** workflow runs for every pull request and pushes
-to main or the Android port branch. The Windows Server 2025 runner uses the
+The **Android ARM64 (API 28)** job in the unified CI workflow
+(`.github/workflows/ci.yml`) runs for every pull request and push to main. It runs independently of the desktop matrix. The Windows Server 2025 runner uses the
 checksum-pinned Blood 0.0.28 setup and installs NDK r28c (28.2.13676358) via the
 Android SDK manager if absent. It runs the unchanged history privacy gate
 before building and validates the Android ELF, 16 KiB alignment, public ABI

@@ -20,8 +20,10 @@ blood build lamaraw-cabi --emit cdylib --release -o build/lamaraw.dll --emit-hea
 
 ## Platforms
 
-See the feasibility table in [RELEASING.md](RELEASING.md). Android and iOS
-are later targets. Release packages for Linux x64, Linux arm64, Windows x64
+See the feasibility table in [RELEASING.md](RELEASING.md). Android ARM64
+has an experimental [CI cross-build](ANDROID.md), not a released or
+device-tested platform. [iOS](PLATFORMS.md#ios-feasibility-not-a-supported-build)
+is blocked pending an SDK build and a decision on static linking. Release packages for Linux x64, Linux arm64, Windows x64
 and macOS Apple Silicon are built by `.github/workflows/release.yml`. Intel macOS is not supported.
 
 ## Package managers

@@ -61,7 +61,7 @@ Maintainers **squash-merge** each pull request to keep a linear history. If your
 
 ### CI and releases
 
-- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`. On Linux x64, Windows x64 and macOS Apple Silicon it runs the build, unit tests, truth and edge-case tests, a short fuzz smoke test and the privacy gate. These checks must pass before merging.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and on pushes to `main`. On Linux x64, Windows x64 and macOS Apple Silicon it runs the build, unit tests, truth and edge-case tests, a short fuzz smoke test and the privacy gate. An independent Android ARM64 (API 28) cross-build job checks ELF format, alignment, ABI exports and consumer linking. These checks must pass before merging; device runtime is not implied.
 - [`.github/workflows/release.yml`](.github/workflows/release.yml) builds shared-library releases for Linux x64, Linux arm64, Windows x64 and macOS Apple Silicon. Intel macOS is not supported. A maintainer creates a release by pushing a `vX.Y.Z` tag.
 - Benchmarks, long fuzzing and validation against the public camera corpus run **locally**. CI uses synthetic fixtures only.
 
