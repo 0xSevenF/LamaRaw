@@ -247,13 +247,15 @@ priv fn write_pred1_c1_row(
                 if !has_ff {
                     let need_bytes = (64u32 - bits) >> 3u32
                     let shift_in = need_bytes << 3u32
-                    let mask_shift = 64u32 - shift_in
-                    let chunk = (w >> mask_shift.to_u64()) << (64u32 - bits - shift_in).to_u64()
-                    buf = buf | chunk
+                    // The extra low bits are a partial *unconsumed* byte
+                    // from this FF-free word. A later fast refill overlaps
+                    // the same byte. Mask them before crossing to a reader
+                    // that expects zero padding outside the valid bit count.
+                    buf = buf | (w >> bits.to_u64())
                     bits = bits + shift_in
                     pos = pos + need_bytes.to_u64()
                 } else {
-                    r.buf = buf
+                    r.buf = if bits == 0u32 { 0u64 } else { (buf >> (64u32-bits).to_u64()) << (64u32-bits).to_u64() }
                     r.bits = bits
                     r.pos = pos
                     r.refill_slow(data)
@@ -262,7 +264,7 @@ priv fn write_pred1_c1_row(
                     pos = r.pos
                 }
             } else {
-                r.buf = buf
+                r.buf = if bits == 0u32 { 0u64 } else { (buf >> (64u32-bits).to_u64()) << (64u32-bits).to_u64() }
                 r.bits = bits
                 r.pos = pos
                 r.refill_slow(data)
@@ -293,7 +295,7 @@ priv fn write_pred1_c1_row(
                     bits = bits - sym
                 } else if sym == 16u32 { diff = 32768i32 }
             } else {
-                r.buf = buf
+                r.buf = if bits == 0u32 { 0u64 } else { (buf >> (64u32-bits).to_u64()) << (64u32-bits).to_u64() }
                 r.bits = bits
                 r.pos = pos
                 diff = ht0.decode_diff_slow(mut r, data, entry)
@@ -306,7 +308,7 @@ priv fn write_pred1_c1_row(
         row[x] = cur.to_u16()
         x = x + 1u64
     }
-    r.buf = buf
+    r.buf = if bits == 0u32 { 0u64 } else { (buf >> (64u32-bits).to_u64()) << (64u32-bits).to_u64() }
     r.bits = bits
     r.pos = pos
     cur
@@ -1507,6 +1509,30 @@ test "predictor-1 code-only high-magnitude rows match independent recurrence" {
         for i in 0u64..w*h {
             let pred = if i%w>=c { dst[i-c].to_i32() } else if i>=w { dst[i-w].to_i32() } else { 32768i32 }
             assert dst[i] == ((pred+high_magnitude_diff(i))&65535i32).to_u16()
+        }
+    }
+}
+
+
+test "predictor-1 overlapping refill preserves partial bytes across row and crop boundaries" {
+    let h=17u64
+    for w in [3u64,9u64,17u64,31u64,63u64,127u64,257u64] {
+        let jpeg=high_magnitude_scan(w,h,1u64)
+        let full=Vec.filled<u16>(w*h,0u16)
+        decode_tile_into(jpeg.view_of(),mut full.view_of_mut(),0u64,w,w,h,1u64,w,h,[])?
+        for i in 0u64..w*h {
+            let pred=if i%w>0u64 {full[i-1u64].to_i32()} else if i>=w {full[i-w].to_i32()} else {32768i32}
+            assert full[i]==((pred+high_magnitude_diff(i))&65535i32).to_u16()
+        }
+        let cw=w-1u64
+        let ch=h-1u64
+        let stride=cw+3u64
+        let crop=Vec.filled<u16>(stride*ch+2u64,0xACE1u16)
+        decode_tile_into(jpeg.view_of(),mut crop.view_of_mut(),1u64,stride,w,h,1u64,cw,ch,[])?
+        assert crop[0u64]==0xACE1u16
+        for y in 0u64..ch {
+            for x in 0u64..cw { assert crop[1u64+y*stride+x]==full[y*w+x] }
+            for x in cw..stride { assert crop[1u64+y*stride+x]==0xACE1u16 }
         }
     }
 }

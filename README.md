@@ -100,6 +100,8 @@ Four separately SHA-verified lossless mosaic DNGs converted from CC0 RawDB RAWs,
 
 Three lead RawSpeed; the X-T50 remains behind by 5.9% using the paired median ratio. See [derived DNG evidence and reproduction](bench/BASELINE.md#public-derived-lossless-dng-corpus-2027-01-01) for provenance, timings, peak memory and limitations. These are derived DNG inputs, not native RAF/RW2 support, and do not increase the native camera backlog evidence count.
 
+The subsequent [overlapping-bit refill benchmark](bench/BASELINE.md#overlapping-bit-refill-follow-up-2027-01-01) reduced X-T50 to 19.77 ms versus RawSpeed at 19.44 ms (paired median ratio 1.0110); the gap remains open. All four derived hashes remain exact.
+
 ### Historical DNG baseline (Milestone 1, 0.1.0)
 
 Source: [`bench/BASELINE.md`](bench/BASELINE.md). Decode time excludes file read. Median of 7 warm-cache runs, sequential on an idle CPU. LamaRaw Milestone 1 (`lamaraw 0.1.0`): Blood 0.0.28, `BLOOD_CPU=native`, `--release --opt 3 --lto thin`, 16 threads.

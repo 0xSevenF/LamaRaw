@@ -808,3 +808,38 @@ and RawSpeed geometry/hashes, and both C ABI output variants matched the
 truth hash. All eligible mapped and finite-memory DNG variants matched
 as well. Native CR2 metadata assertions were rechecked. Device Android and
 iOS runtime are not established by these Windows checks.
+
+## Overlapping-bit refill follow-up (2027-01-01)
+
+The one-component predictor-1 row now overlaps the partial next byte from
+an FF-free 64-bit load. The extra bits are beyond the valid bit count and
+are the same byte seen by the next fast refill. At every slow-reader or row
+boundary, explicitly clear those bits to restore the shared reader's zero
+padding invariant. No new allocation or API change.
+
+Compared against merged main `961071185c23bb6a1ce70f1f9671a1f6bcc57b0c`
+with the same four SHA-pinned derived DNGs and 11 alternating triples using
+the preceding method, all exact. Fresh measurements are separate from
+earlier runs; ratios are medians of paired process ratios.
+
+| Derived DNG | Prior ms | New ms | RawSpeed ms | New/prior paired | New/RawSpeed paired | WS prior/new/RS MiB | Private prior/new/RS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| EOS-1D X Mark II | 9.77 | 9.74 | 10.98 | 0.9939 | 0.8853 | 67.55 / 67.60 / 68.82 | 82.16 / 82.04 / 65.73 |
+| EOS 5DS | 22.10 | 22.18 | 25.93 | 1.0098 | 0.8554 | 159.98 / 160.01 / 161.36 | 144.16 / 144.06 / 158.38 |
+| DMC-GX85 | 8.56 | 8.49 | 9.18 | 0.9976 | 0.9331 | 56.10 / 56.02 / 58.06 | 73.82 / 73.55 / 54.89 |
+| X-T50 | 20.16 | 19.77 | 19.44 | 0.9867 | 1.0110 | 135.10 / 135.02 / 136.57 | 117.78 / 118.01 / 133.64 |
+
+X-T50 improved by 1.33% by paired median, with exact output and essentially
+unchanged peak memory. It remains 1.10% behind RawSpeed by the paired median.
+Do not infer a win across every DNG. More complex alternatives (fused
+magnitude shifts, right-aligned reservoir, unified and wider LUTs, weighted
+tile groups, and unstuffed direct bit-offset reads) did not achieve a robust
+improvement and were discarded. The 26-bit threshold and partial-prefix
+FF screen were not retained either.
+
+Windows release proof: 81/81 unit tests, including independent pixel
+recurrence and sentinel-checked cropped writes across seven row widths;
+62/62 edge cases; 12/12 property cases; 862 short fuzz cases with no findings
+(281 synthetic DNG, 290 synthetic CR2, 291 edge mutation); 36 ABI symbols
+and 32 concurrent synthetic C/C++ calls passed. The four derived DNGs
+matched both actual byte and typed C ABI output hashes.
