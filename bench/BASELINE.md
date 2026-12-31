@@ -692,3 +692,119 @@ rows. Optional bench-mapped --dump out.raw writes actual decoded bytes
 after the timer, and take_samples transfers the mapping without copying.
 All benchmarks and private/peak memory counters use the method in the
 preceding section. No user photos or application files are required.
+
+## Public derived lossless DNG corpus (2027-01-01)
+
+The earlier native DNG corpus does not contain the same Bayer/X-Trans
+predictor-1 tile geometry as several historical converted DNGs. Four
+additional test inputs were generated from CC0 1.0 public RawDB originals
+already listed in `corpus/manifest.tsv`, outside the repository. The
+following are **derived DNG results**, not additional native camera format
+support or replacement claims for the historical files.
+
+Reproduction: obtain the original identified by its SHA-256 below, verify
+its length and digest against the manifest, and convert with Adobe DNG
+Converter 18.0 (Windows): `-c -p0 -dng1.4 -d <external-output-dir> <input>`.
+Do not select linear/demosaiced output. Verify the resulting file hash and
+length before testing; reproductions with different byte hashes are not
+identical benchmark inputs. Local input names may be chosen to match the
+derived filenames below. No raw or converted files are committed.
+
+| Public source | Original SHA-256 | Derived local name | Derived bytes | Derived SHA-256 |
+| --- | --- | --- | ---: | --- |
+| Canon EOS-1D X Mark II RAW CR2 | `2e372710d546c9b8903a343696af4e7fd245794571f64258ab607a89dfa6aa97` | 1dx2-raw.dng | 21090746 | `143930e404fc0ab40941ed36d1c953b584d2f95b2265cf6aba1fe354f67fc2f8` |
+| Canon EOS 5DS RAW CR2 | `3fdb8b7ada3b4a69ed5756fa814bee9bd51c1c22b40e70252a46890e2855df07` | 5ds-raw.dng | 54014118 | `9a53cfd50735865fbf1bdbb0e123baddd17bda526059395791b782661c84df8d` |
+| Panasonic DMC-GX85 RW2 | `b60c6cf96efba1b21ed21a5517ddbcab2364e7ae1c349b4873226c16050b3c30` | dmc-gx85.dng | 19033550 | `b9ddf5496e3cda48faa36a97ed062ea294a32ff7589509be3d0709259ca8ed8d` |
+| Fujifilm X-T50 lossless RAF | `2353162430a3d4e47ed4adf3e220f2ccdb1ef364a10528bb492432090d448894` | x-t50.dng | 53890662 | `ee3016df19f526cc68c6b62ac669753073ef15df144e14170026f5a1fc0bccd7` |
+
+All four are 256x256 independent lossless JPEG tiles, precision 16,
+predictor 1, one mosaic sample per output pixel. Live LibRaw 0.22.3 OpenMP
+and RawSpeed develop f04002f agree with both LamaRaw Vec and mapped outputs:
+
+| Derived DNG | Raw dimensions | Tile grid | JPEG components | Exact FNV-1a LE-u16 |
+| --- | --- | --- | ---: | --- |
+| EOS-1D X Mark II | 5568x3708 | 22x15 | 2 | `f3cb78658c90f41f` |
+| EOS 5DS | 8896x5920 | 35x24 | 2 | `3e2e5ff44f538920` |
+| DMC-GX85 | 4620x3464 | 19x14 | 2 | `8e21b8bf0c460925` |
+| X-T50 | 7728x5152 | 31x21 | 1 | `611f345e42d6c9e0` |
+
+The latter two DNGs have different dimensions than their source RAWs.
+RawSpeed/rawler disagree with the LibRaw/RAWmakase native GX85 RW2 hash;
+conversion does not resolve this dispute. Nor does it establish native RAF
+decoding parity. Keep this evidence separate from the physical source
+manifest and camera backlog.
+
+The optimization uses dynamic independent tile groups when the number of
+tile rows is below twice the worker count, subject to the existing
+unlimited-memory and bounded-scratch conditions. Code-only Huffman LUT hits
+that fit in the local reader now consume their magnitudes without a cold
+call. The existing combined fast LUT and long-code fallback remain;
+a synthetic 1/2-component predictor-1 scan tests signed large magnitudes,
+long codes, category 16, byte stuffing and independent pixel recurrence.
+No ABI changes or additional full-frame allocations.
+
+Same 8-core/16-thread Windows machine, Blood 0.0.28, `BLOOD_CPU=native`,
+`--release --opt 3 --lto thin`. Compare the exact merged main
+`83d19083fe6b27cd148ff70ebd2a9413b55553b1` tree to this change, both
+using `bench-mapped`; RawSpeed uses the same boundary. The timer includes
+metadata, allocation and decoder work, excludes input read; seven warm
+decodes per process, eleven alternating process triples. Every timed
+process matched the reference hash and geometry. Column ratios are medians
+of same-triple ratios, not ratios of independently aggregated medians.
+
+| Derived DNG | Prior main ms | Candidate ms | RawSpeed ms | Candidate/prior | Candidate/RawSpeed | WS prior/new/RS MiB | Private prior/new/RS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| EOS-1D X Mark II | 10.66 | 10.14 | 11.20 | 0.9488 | 0.9033 | 67.35 / 67.38 / 68.85 | 81.96 / 82.07 / 65.72 |
+| EOS 5DS | 25.39 | 22.82 | 27.05 | 0.8978 | 0.8449 | 159.54 / 160.08 / 161.35 | 142.98 / 144.34 / 158.36 |
+| DMC-GX85 | 8.88 | 8.42 | 9.02 | 0.9408 | 0.9361 | 56.02 / 55.89 / 58.05 | 73.50 / 73.44 / 54.91 |
+| X-T50 | 32.41 | 19.93 | 18.58 | 0.6275 | 1.0589 | 134.73 / 135.18 / 136.66 | 118.18 / 118.01 / 133.69 |
+
+All four improve relative to the previous main in this run. Three lead
+RawSpeed; X-T50 is still approximately 5.9% slower by the median paired
+ratio despite the 37.3% paired time reduction. Peak working set is lower
+than RawSpeed in these four cases; private commit is mixed. Wider LUTs,
+direct one-component rectangles, earlier 24-bit refill thresholds, and
+smaller dynamic tile groups did not demonstrate a better repeatable
+speed/memory trade-off in exploratory exact-pixel screens and were not
+retained. Do not interpret any of these numbers as speedups for unrelated
+DNG modes, ordinary Vec output, the C ABI, or LamaLabPro.
+
+To rerun with PowerShell 7, use `bench/run_derived_dng.ps1 -SampleRoot
+<external-derived-directory> -Prior <prior-release-exe> -Candidate
+<candidate-release-exe> -LibRaw <libraw-omp-baseline-exe> -RawSpeed
+<rawspeed-baseline-exe> -CamerasXml <external-cameras.xml>`. The script
+verifies all four SHA-256 values, exact reference and timed outputs,
+records timings and process peak memory counters and writes the raw
+measurements to the ignored `bench/results/derived-dng.csv`.
+
+### Regression controls and local verification
+
+Eleven alternating process pairs per control (seven warm decodes each,
+all exact) compared to the same prior main. The mapped and ordinary
+iPhone paths both use the affected row kernel. The dense Vec and
+uncompressed controls exercise existing paths.
+
+| Native DNG control | Prior ms | Candidate ms | Paired ratio | WS prior/new MiB | Private prior/new MiB |
+| --- | ---: | ---: | ---: | --- | --- |
+| iPhone 6s Plus mapped | 4.37 | 4.22 | 0.9875 | 40.50 / 40.77 | 65.47 / 65.53 |
+| iPhone 6s Plus Vec | 9.08 | 8.92 | 0.9893 | 39.17 / 39.14 | 45.10 / 44.91 |
+| DJI FC6310 mapped | 4.01 | 3.92 | 0.9700 | 81.82 / 81.82 | 62.85 / 62.83 |
+| Leica M10-R Vec | 106.22 | 106.53 | 0.9958 | 139.14 / 139.14 | 125.86 / 125.93 |
+| Leica Q2 mapped | 12.10 | 11.99 | 0.9976 | 175.54 / 175.54 | 130.66 / 130.64 |
+| Pentax 645Z Vec | 144.14 | 144.21 | 1.0005 | 174.28 / 174.24 | 147.16 / 147.14 |
+| Pentax K-5 II s Vec | 37.79 | 37.92 | 1.0074 | 60.87 / 60.93 | 78.90 / 78.88 |
+
+All paired median ratios are within 1% of the prior path or better.
+Absolute times can vary with CPU conditions; the comparison is the paired
+ratio on this run, not the older absolute baselines.
+
+Windows local validation: 80/80 release tests; 62/62 edge; 12/12
+property-generated files matched serial and parallel; 843 short fuzz
+cases (276 synthetic DNG, 283 synthetic CR2, 284 edge mutation) with no
+findings. ABI export gate: 36 required symbols, C and C++ consumers,
+plus 32/32 distinct-context concurrent decodes. All six native public
+DNGs, 21 public CR2 files, and four derived DNGs matched the live LibRaw
+and RawSpeed geometry/hashes, and both C ABI output variants matched the
+truth hash. All eligible mapped and finite-memory DNG variants matched
+as well. Native CR2 metadata assertions were rechecked. Device Android and
+iOS runtime are not established by these Windows checks.
