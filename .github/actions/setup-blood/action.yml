@@ -14,6 +14,10 @@ inputs:
     description: Blood version (X.Y.Z). Must match the pinned checksums below.
     required: false
     default: "0.0.28"
+  install-libtiff:
+    description: Install libtiff and its tools for native TIFF fixture generation.
+    required: false
+    default: "true"
 
 runs:
   using: composite
@@ -175,7 +179,7 @@ runs:
     # Independent reference implementation used to generate TIFF test fixtures.
     # Both CI and the release workflow generate these fixtures.
     - name: Install libtiff (Linux, macOS)
-      if: runner.os != 'Windows'
+      if: runner.os != 'Windows' && inputs.install-libtiff == 'true'
       shell: bash
       run: |
         set -euo pipefail
@@ -196,7 +200,7 @@ runs:
         command -v cc >/dev/null 2>&1 || { echo "::error::C compiler cc not found"; exit 1; }
 
     - name: Install libtiff (Windows)
-      if: runner.os == 'Windows'
+      if: runner.os == 'Windows' && inputs.install-libtiff == 'true'
       shell: pwsh
       run: |
         $ErrorActionPreference = "Stop"

@@ -37,6 +37,20 @@ BLOOD_CPU=generic blood build lamaraw-cabi --target android-arm64 --emit cdylib 
   -o build/android/arm64-v8a/liblamaraw.so --release --opt 3
 ```
 
+## GitHub Actions
+
+The separate **Android CI** workflow runs for every pull request and pushes
+to main or the Android port branch. The Windows Server 2025 runner uses the
+checksum-pinned Blood 0.0.28 setup and installs NDK r28c (28.2.13676358) via the
+Android SDK manager if absent. It runs the unchanged history privacy gate
+before building and validates the Android ELF, 16 KiB alignment, public ABI
+exports and C consumer cross-link via the same Windows build script.
+
+After a successful run, download the `lamaraw-android-arm64-v8a-api28`
+workflow artifact for the shared library, public and generated headers,
+cross-linked test programs, C API utilities, baked camera metadata, and license. CI does not execute ARM64 Android
+binaries or certify APK integration; the device test below remains necessary.
+
 ## Runtime smoke test (ARM64 device)
 
 Run only on an authorized, connected ARM64 Android device at API 28+.
