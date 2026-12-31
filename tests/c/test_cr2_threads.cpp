@@ -1,0 +1,63 @@
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Separate host threads own separate CR2 contexts and output buffers.
+ */
+#include "lamaraw.h"
+#include <atomic>
+#include <cstdint>
+#include <cstdio>
+#include <functional>
+#include <thread>
+#include <vector>
+static uint64_t fnv(const std::vector<uint8_t> &v) {
+    uint64_t h = UINT64_C(14695981039346656037);
+    for (uint8_t b : v)
+        h = (h ^ b) * UINT64_C(1099511628211);
+    return h;
+}
+static void check(const char *path, uint64_t truth, std::atomic<unsigned> &fails,
+                  std::atomic<unsigned> &ready, std::atomic<bool> &go) {
+    const int entered = blood_thread_enter();
+    lamaraw_context ctx =
+        entered == 0 ? lamaraw_context_create(0, 0, 0, 0, 0, LAMARAW_FLAG_SAFE_MODE) : 0;
+    lamaraw_file f = ctx ? lamaraw_open_path(ctx, path) : 0;
+    const uint32_t w = f ? lamaraw_file_width(f) : 0, h = f ? lamaraw_file_height(f) : 0;
+    std::vector<uint8_t> out((size_t)w * h * 2);
+    ++ready;
+    while (!go.load(std::memory_order_acquire))
+        std::this_thread::yield();
+    if (!ctx || !f || !w || !h || lamaraw_check_trap())
+        ++fails;
+    else
+        for (unsigned i = 0; i < 8; ++i) {
+            if (lamaraw_decode(f, 0, 0, 0, 0, out.data(), out.size()) != LAMARAW_OK ||
+                lamaraw_check_trap() != 0 || fnv(out) != truth)
+                ++fails;
+        }
+    if (f)
+        lamaraw_file_destroy(f);
+    if (ctx)
+        lamaraw_context_destroy(ctx);
+    if (entered == 0)
+        blood_thread_leave();
+}
+int main(int argc, char **argv) {
+    if (argc != 3)
+        return 2;
+    std::atomic<unsigned> fails{0}, ready{0};
+    std::atomic<bool> go{false};
+    std::thread a(check, argv[1], UINT64_C(0xd355dec8d1a26889), std::ref(fails), std::ref(ready),
+                  std::ref(go));
+    std::thread b(check, argv[2], UINT64_C(0xfbe98881f1d526ab), std::ref(fails), std::ref(ready),
+                  std::ref(go));
+    while (ready.load(std::memory_order_acquire) != 2)
+        std::this_thread::yield();
+    go.store(true, std::memory_order_release);
+    a.join();
+    b.join();
+    if (fails) {
+        std::fprintf(stderr, "CR2 concurrent checks failed: %u\n", fails.load());
+        return 1;
+    }
+    std::puts("CR2 distinct-context concurrent decode: 16/16 exact");
+    return 0;
+}

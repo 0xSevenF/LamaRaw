@@ -14,7 +14,7 @@ usage:
   lamaraw-dev gen-edge [--out DIR]
   lamaraw-dev gen-fmt-edge FMT --out DIR
   lamaraw-dev gen-tiff-corpus [--out DIR] [--large]
-  lamaraw-dev run-fuzz --bin PATH [--seconds N] [--timeout N] [--seed N]
+  lamaraw-dev run-fuzz --bin PATH [--seconds N] [--timeout N] [--seed N] [--synthetic-cr2]
   lamaraw-dev edge-harness --cli PATH --fuzz PATH [--dir DIR] [--timeout N]
   lamaraw-dev edge-fuzz --bin PATH [--seconds N] [--timeout N] [--seed N]
   lamaraw-dev prop-decode --cli PATH [--count N] [--seed N]

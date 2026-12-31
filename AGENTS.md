@@ -16,7 +16,7 @@ blood test               # unit tests (auto-syncs disk)
 
 Decode-only camera RAW library, plus TIFF/BigTIFF and JPEG. Parse container, read metadata, decompress to a raw CFA / pixel buffer. **No demosaic. No rendering.** LGPL-2.1-or-later, copyright Hazhir Ahmadzadeh.
 
-`main` decodes DNG and generic TIFF CFA/LinearRaw (uncompressed + LJ92), and contains the regular TIFF/BigTIFF package, camera database, synthetic tests, C ABI and mutation fuzzer. The Android shared-library cross-build is present; device runtime has not been verified. Other RAW formats, full metadata parity and iOS remain unverified or incomplete. Confirm the current Git refs and test evidence before claiming a feature is on main.
+`main` decodes DNG and generic TIFF CFA/LinearRaw (uncompressed + LJ92), plus a limited CR2 mosaic subset, and contains the regular TIFF/BigTIFF package, camera database, synthetic tests, C ABI and mutation fuzzer. The Android shared-library cross-build is present; device runtime has not been verified. Other RAW formats, full metadata parity and iOS remain unverified or incomplete. Confirm the current Git refs and test evidence before claiming a feature is on main.
 
 ## Repo map
 

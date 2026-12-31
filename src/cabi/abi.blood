@@ -249,6 +249,20 @@ pub fn c_file_as_shot_neutral_v1(handle: u64, mut out: [u8]) -> i32 {
     ok ?? -1i32
 }
 
+@export("lamaraw_file_camera_wb_v1")
+pub fn c_file_camera_wb_v1(handle: u64, mut out: [u8]) -> i32 {
+    let ok = std.hot.try_with_box<CFile, i32>(handle) { f =>
+        let n = f.file.meta.camera_wb.len()
+        if out.len() < n * 4u64 { return -1i32 }
+        let i: u64 = 0u64
+        while i < n {
+            std.bytes.store_u32_le_slice(mut out, i * 4u64, f.file.meta.camera_wb[i])
+            i = i + 1u64
+        }
+        n.to_i32()
+    }
+    ok ?? -1i32
+}
 @export("lamaraw_file_matrix")
 pub fn c_file_matrix(handle: u64, mut out: [u8]) -> i32 {
     let ok = std.hot.try_with_box<CFile, i32>(handle) { f =>
@@ -316,16 +330,32 @@ pub fn c_decode(file_handle: u64, x: u32, y: u32, width: u32, height: u32, mut o
                         1i32
                     },
                     .Some(c) => {
+                        let area = lamaraw.api.Region { x: x, y: y, width: width, height: height }
+                        if !lamaraw.api.valid_region(f.file.meta, area) {
+                            let code = fail_ctx(mut c, .Invalid { msg: "decode region outside image" })
+                            let _putc = std.hot.try_box_put(f.ctx_handle, move c)
+                            let _putf = std.hot.try_box_put(file_handle, move f)
+                            return code
+                        }
                         let samples_w = if width == 0u32 { f.file.meta.width } else { width }
                         let samples_h = if height == 0u32 { f.file.meta.height } else { height }
                         let need = samples_w.to_u64() * samples_h.to_u64() * f.file.meta.cpp.to_u64()
-                        if out.len() < need * 2u64 {
+                        if out.len() / 2u64 < need {
                             let _putc = std.hot.try_box_put(f.ctx_handle, move c)
                             let _putf = std.hot.try_box_put(file_handle, move f)
                             return 1i32
                         }
+                        if f.file.meta.format == lamaraw.Format.Cr2 && c.ctx.options.max_memory > 0u64 {
+                            let lim = c.ctx.options.max_memory
+                            let held = f.file.bytes.len()
+                            if held >= lim || need > (lim - held) / 2u64 {
+                                let code = fail_ctx(mut c, .Limit { msg: "CR2 C ABI staging buffer exceeds max_memory" })
+                                let _putc = std.hot.try_box_put(f.ctx_handle, move c)
+                                let _putf = std.hot.try_box_put(file_handle, move f)
+                                return code
+                            }
+                        }
                         let buf = Vec.filled<u16>(need, 0u16)
-                        let area = lamaraw.api.Region { x: x, y: y, width: width, height: height }
                         let decoded = try lamaraw.api.decode_into(c.ctx, f.file, area, mut buf)
                         let code = match decoded {
                             .Ok(_) => {
@@ -362,6 +392,13 @@ pub fn c_decode_strided(file_handle: u64, x: u32, y: u32, width: u32, height: u3
                         1i32
                     },
                     .Some(c) => {
+                        let area = lamaraw.api.Region { x: x, y: y, width: width, height: height }
+                        if !lamaraw.api.valid_region(f.file.meta, area) {
+                            let code = fail_ctx(mut c, .Invalid { msg: "decode region outside image" })
+                            let _putc = std.hot.try_box_put(f.ctx_handle, move c)
+                            let _putf = std.hot.try_box_put(file_handle, move f)
+                            return code
+                        }
                         let samples_w = if width == 0u32 { f.file.meta.width } else { width }
                         let samples_h = if height == 0u32 { f.file.meta.height } else { height }
                         let tight = samples_w.to_u64() * f.file.meta.cpp.to_u64()
@@ -372,13 +409,22 @@ pub fn c_decode_strided(file_handle: u64, x: u32, y: u32, width: u32, height: u3
                             return 1i32
                         }
                         let need = if samples_h == 0u32 { 0u64 } else { (samples_h - 1u32).to_u64() * pitch + tight }
-                        if out.len() < need * 2u64 {
+                        if out.len() / 2u64 < need {
                             let _putc = std.hot.try_box_put(f.ctx_handle, move c)
                             let _putf = std.hot.try_box_put(file_handle, move f)
                             return 1i32
                         }
+                        if f.file.meta.format == lamaraw.Format.Cr2 && c.ctx.options.max_memory > 0u64 {
+                            let lim = c.ctx.options.max_memory
+                            let held = f.file.bytes.len()
+                            if held >= lim || need > (lim - held) / 2u64 {
+                                let code = fail_ctx(mut c, .Limit { msg: "CR2 C ABI staging buffer exceeds max_memory" })
+                                let _putc = std.hot.try_box_put(f.ctx_handle, move c)
+                                let _putf = std.hot.try_box_put(file_handle, move f)
+                                return code
+                            }
+                        }
                         let buf = Vec.filled<u16>(need, 0u16)
-                        let area = lamaraw.api.Region { x: x, y: y, width: width, height: height }
                         let decoded = try lamaraw.api.decode_into_strided(c.ctx, f.file, area, stride, mut buf)
                         let code = match decoded {
                             .Ok(_) => {

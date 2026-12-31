@@ -1,0 +1,22 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Synthetic CR2 test fixtures and standalone C ABI check, with an existing library.
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+mkdir -p build
+CC=${CC:-clang}
+"$CC" -std=c11 -O2 tests/c/gen_cr2.c -o build/gen_cr2
+"$CC" -std=c11 -Wall -Wextra -I include tests/c/test_cr2.c src/cabi/support/lamaraw_util.c \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_cr2
+./build/gen_cr2 build/cr2-equal.cr2 64 16 2 2 1 14
+./build/gen_cr2 build/cr2-unequal.cr2 64 16 2 3 2 14
+./build/gen_cr2 build/cr2-unsliced.cr2 60 20 4 1 3 14
+for mode in equal unequal unsliced; do
+  ./build/test_cr2 "build/cr2-$mode.cr2" "build/cr2-$mode.cr2.expected"
+done
+CXX=${CXX:-clang++}
+"$CC" -std=c11 -Wall -Wextra -I include -c src/cabi/support/lamaraw_util.c -o build/lamaraw_util.o
+"$CXX" -std=c++17 -pthread -Wall -Wextra -I include tests/c/test_cr2_threads.cpp build/lamaraw_util.o \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_cr2_threads
+./build/test_cr2_threads build/cr2-equal.cr2 build/cr2-unequal.cr2

@@ -209,6 +209,7 @@ pub fn decode_bytes(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lamaraw.al
 
 /// Same decode as `decode_bytes`, with tiles processed on one thread.
 pub fn decode_bytes_serial(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if lamaraw.formats.cr2.is_cr2(bytes) { return lamaraw.formats.cr2.decode_mosaic(bytes, lamaraw.memory.DecodeOptions.unlimited(), false)? }
     if bytes.len() < 8u64 {
         fail .Corrupt { msg: "file too small" }
     }
@@ -228,6 +229,7 @@ pub fn decode_bytes_serial(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lam
 /// exceed `opt.max_memory` (0 = unlimited). The input slice is already held
 /// by the caller and is not counted against the limit.
 pub fn decode_bytes_with(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if lamaraw.formats.cr2.is_cr2(bytes) { return lamaraw.formats.cr2.decode_mosaic(bytes, opt, true)? }
     if bytes.len() < 8u64 {
         fail .Corrupt { msg: "file too small" }
     }
@@ -248,6 +250,7 @@ pub fn decode_bytes_with(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> RawI
 /// `width * height * cpp` samples. The returned metadata does not include a
 /// second copy of the pixels.
 pub fn decode_into(bytes: [u8], mut dst: [u16], opt: lamaraw.memory.DecodeOptions) -> RawMeta needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if lamaraw.formats.cr2.is_cr2(bytes) { return lamaraw.formats.cr2.decode_mosaic_into(bytes, mut dst, opt)? }
     if bytes.len() < 8u64 {
         fail .Corrupt { msg: "file too small" }
     }

@@ -59,6 +59,8 @@ pub struct Neutral {
 pub struct Metadata {
     /// DNG AsShotNeutral (tag 50728), in camera color-plane order.
     pub as_shot_neutral: Vec<Neutral>
+    /// Camera-native as-shot channel gains in RGGB order, when recorded.
+    pub camera_wb: Vec<u32>
     pub make: str
     pub model: str
     pub width: u32
@@ -216,6 +218,11 @@ priv fn is_cr3(bytes: [u8]) -> bool {
 
 /// Identifies a container without decoding pixels.
 pub fn probe_bytes(bytes: [u8]) -> Probe {
+    if lamaraw.formats.cr2.is_cr2(bytes) {
+        let parsed = try lamaraw.formats.cr2.inspect_mosaic(bytes)
+        return Probe { format: lamaraw.Format.Cr2, format_name: "Canon CR2",
+            identifiable: true, decodable: parsed is .Ok(_) }
+    }
     if is_tiff(bytes) {
         let parsed = try lamaraw.tiff.parse(bytes)
         match parsed {
@@ -318,8 +325,44 @@ priv fn read_neutral(tf: lamaraw.tiff.TiffFile, bytes: [u8], ifd: lamaraw.tiff.I
     out
 }
 
+/// CR2 file-native metadata uses explicit sensor tags before any baked camera
+/// defaults. File crop and specular saturation may differ from a reference
+/// application's derived values; they are not asserted to be LibRaw parity.
+priv fn metadata_cr2(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.DecodeError } {
+    lamaraw.memory.check_limit(16u64 * 1024u64 * 1024u64, ctx.options.max_memory)?
+    let info = lamaraw.formats.cr2.inspect_mosaic(bytes)?
+    check_limits(ctx.options, info.width, info.height, 1u32, bytes.len())?
+    let cam = lookup_camera(ctx, info.make, info.model)?
+    let black = info.black.clone()
+    let matrix = Vec.new<i32>()
+    match cam {
+        .Some(c) => {
+            if black.is_empty() {
+                match c.black { .Some(v) => {
+                    for _ in 0u64..4u64 { black.push(v) }
+                }, .None => {} }
+            }
+            for v in c.matrix { matrix.push(v) }
+        },
+        .None => {},
+    }
+    let (rows, cols, colors) = cfa_from_label(info.cfa, 2u32, 2u32)
+    let white = if info.white > 0u32 { info.white } else { (1u32 << info.bits) - 1u32 }
+    Metadata {
+        as_shot_neutral: Vec.new<Neutral>(), camera_wb: info.wb.clone(),
+        make: info.make.clone(), model: info.model.clone(), width: info.width,
+        height: info.height, cpp: 1u32, bits: info.bits, orientation: info.orientation,
+        black: move black, white: white,
+        crop_left: info.crop[0u64], crop_top: info.crop[1u64],
+        crop_width: info.crop[2u64], crop_height: info.crop[3u64],
+        has_crop: info.crop[2u64] > 0u32 && info.crop[3u64] > 0u32,
+        cfa_rows: rows, cfa_cols: cols, cfa: move colors,
+        color_matrix: move matrix, camera_known: cam.is_some(), format: lamaraw.Format.Cr2,
+    }
+}
 /// Reads metadata without unpacking pixels. File tags win over the camera table.
 pub fn metadata_bytes(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.DecodeError } {
+    if lamaraw.formats.cr2.is_cr2(bytes) { return metadata_cr2(ctx, bytes)? }
     if !is_tiff(bytes) {
         fail .Unsupported { msg: "container format not yet implemented" }
     }
@@ -480,6 +523,7 @@ pub fn metadata_bytes(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.Dec
     }
     Metadata {
         as_shot_neutral: move neutral,
+        camera_wb: Vec.new<u32>(),
         make: make,
         model: model,
         width: width,
@@ -535,38 +579,41 @@ pub fn open_reader(ctx: Context, move bytes: Vec<u8>) -> File fails { lamaraw.De
     File { bytes: move bytes, meta: move meta }
 }
 
-priv fn copy_region(src: [u16], src_w: u32, src_h: u32, cpp: u32, area: Region, mut dst: [u16]) fails { lamaraw.DecodeError } {
-    if area.width == 0u32 || area.height == 0u32 {
-        fail .Invalid { msg: "empty decode region" }
-    }
-    if area.x + area.width > src_w || area.y + area.height > src_h {
-        fail .Invalid { msg: "decode region is outside the image" }
-    }
-    let need = area.width.to_u64() * area.height.to_u64() * cpp.to_u64()
-    if dst.len() < need {
-        fail .Invalid { msg: "output buffer is too small" }
-    }
-    let y: u32 = 0u32
-    while y < area.height {
-        let x: u32 = 0u32
-        while x < area.width {
-            let si = ((area.y + y).to_u64() * src_w.to_u64() + (area.x + x).to_u64()) * cpp.to_u64()
-            let di = (y.to_u64() * area.width.to_u64() + x.to_u64()) * cpp.to_u64()
-            let c: u32 = 0u32
-            while c < cpp {
-                dst[di + c.to_u64()] = src[si + c.to_u64()]
-                c = c + 1u32
-            }
-            x = x + 1u32
-        }
-        y = y + 1u32
-    }
+/// Full-frame when both dimensions are zero. Check subtraction before
+/// arithmetic or allocating any region/stride buffer.
+pub fn valid_region(meta: Metadata, area: Region) -> bool {
+    if area.width == 0u32 && area.height == 0u32 { return true }
+    area.width > 0u32 && area.height > 0u32
+        && area.x <= meta.width && area.y <= meta.height
+        && area.width <= meta.width - area.x && area.height <= meta.height - area.y
 }
 
+/// For CR2, a finite context limit covers the file retained by the handle,
+/// any staging/output buffer reserved by this layer and decoder scratch.
+priv fn decode_options_for(ctx: Context, file: File, reserved: u64) -> lamaraw.memory.DecodeOptions fails { lamaraw.DecodeError } {
+    let limit = ctx.options.max_memory
+    if limit == 0u64 || file.meta.format != lamaraw.Format.Cr2 {
+        return lamaraw.memory.DecodeOptions { max_memory: limit }
+    }
+    let held = lamaraw.limits.add(file.bytes.len(), reserved)?
+    if held >= limit { fail .Limit { msg: "CR2 file and output exhaust max_memory" } }
+    lamaraw.memory.DecodeOptions { max_memory: limit - held }
+}
+
+/// Copy a bounded rectangle from the full raw buffer directly to the caller's
+/// final strided buffer. No packed intermediate region is allocated.
+priv fn copy_region_strided(src: [u16], src_w: u32, cpp: u32, area: Region, pitch: u64, mut dst: [u16]) {
+    let row = area.width.to_u64() * cpp.to_u64()
+    for y in 0u64..area.height.to_u64() {
+        let off = ((area.y.to_u64() + y) * src_w.to_u64() + area.x.to_u64()) * cpp.to_u64()
+        let target = y * pitch
+        std.slice.copy_from(mut dst[target..target + row], src[off..off + row])
+    }
+}
 /// Decodes the full raw CFA image. Output is bit-exact with `lamaraw.decode_bytes`.
 pub fn decode_file(ctx: Context, file: File) -> lamaraw.RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
     check_limits(ctx.options, file.meta.width, file.meta.height, file.meta.cpp, file.bytes.len())?
-    let opt = lamaraw.memory.DecodeOptions { max_memory: ctx.options.max_memory }
+    let opt = decode_options_for(ctx, file, 0u64)?
     let img = lamaraw.decode_bytes_with(file.bytes.view_of(), opt)?
     img
 }
@@ -604,26 +651,24 @@ pub fn decode_into(ctx: Context, file: File, area: Region, mut out: [u16]) -> Me
 /// left untouched so a GPU staging buffer can keep its own pitch.
 pub fn decode_into_strided(ctx: Context, file: File, area: Region, stride: u32, mut out: [u16]) -> Metadata needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
     check_limits(ctx.options, file.meta.width, file.meta.height, file.meta.cpp, file.bytes.len())?
+    if !valid_region(file.meta, area) { fail .Invalid { msg: "decode region is outside the image" } }
     let full = area.width == 0u32 && area.height == 0u32
-    let row_w = if full { file.meta.width } else { area.width }
-    let tight = row_w * file.meta.cpp
-    let use_stride = stride != 0u32 && stride != tight
-    if full && !use_stride {
-        let opt = lamaraw.memory.DecodeOptions { max_memory: ctx.options.max_memory }
-        lamaraw.decode_into(file.bytes.view_of(), mut out, opt)?
+    let r = if full { Region { x: 0u32, y: 0u32, width: file.meta.width, height: file.meta.height } } else { area }
+    let tight = lamaraw.limits.mul(r.width.to_u64(), file.meta.cpp.to_u64())?
+    let pitch = if stride == 0u32 { tight } else { stride.to_u64() }
+    if pitch < tight { fail .Invalid { msg: "row stride smaller than width * cpp" } }
+    let need = lamaraw.limits.add(lamaraw.limits.mul((r.height - 1u32).to_u64(), pitch)?, tight)?
+    if out.len() < need { fail .Invalid { msg: "output buffer is too small" } }
+    let reserved = lamaraw.limits.mul(need, 2u64)?
+    let opt = decode_options_for(ctx, file, reserved)?
+    if full && pitch == tight {
+        lamaraw.decode_into(file.bytes.view_of(), mut out[0u64..need], opt)?
         return file.meta.clone()
     }
-    let img = decode_file(ctx, file)?
-    if full {
-        scatter_strided(img.data.view_of(), img.width, img.height, img.cpp, stride, mut out)?
-    } else {
-        let packed = Vec.filled<u16>(area.width.to_u64() * area.height.to_u64() * img.cpp.to_u64(), 0u16)
-        copy_region(img.data.view_of(), img.width, img.height, img.cpp, area, mut packed)?
-        scatter_strided(packed.view_of(), area.width, area.height, img.cpp, stride, mut out)?
-    }
+    let img = lamaraw.decode_bytes_with(file.bytes.view_of(), opt)?
+    copy_region_strided(img.data.view_of(), img.width, img.cpp, r, pitch, mut out)
     file.meta.clone()
 }
-
 pub fn preview_list(file: File) -> Vec<lamaraw.preview.Preview> fails { lamaraw.DecodeError } {
     lamaraw.preview.list(file.bytes.view_of())?
 }

@@ -12,7 +12,7 @@ LamaRaw aims to decode faster than RawSpeed, LibRaw, rawler, RAWmakase, libjpeg-
 
 Decoding means:
 
-1. Parsing the container: DNG and generic TIFF today, with RAF, ARW, NEF, CR3, RW2, PEF, CR2, IIQ and the rest of the LibRaw/RawSpeed set as they land.
+1. Parsing the container: DNG, generic TIFF and a limited Canon CR2 mosaic path today, with RAF, ARW, NEF, CR3, RW2, PEF, IIQ and the rest of the LibRaw/RawSpeed set as they land.
 2. Reading the metadata needed to interpret the sensor data: dimensions, bits per sample, black and white levels, CFA pattern, crop/active area, orientation, white balance and color matrices.
 3. Decompressing the sensor data into a plain array of raw pixel values.
 
@@ -36,7 +36,7 @@ LamaRaw is distributed as a shared library only: `liblamaraw.so`, `liblamaraw.dy
 
 ## Status
 
-The current version is **0.2.0**. `main` decodes DNG and generic TIFF CFA/LinearRaw images. Other format decoders are being merged from separate development branches.
+The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw images and a limited Canon CR2 mosaic subset. Other format decoders are being merged from separate development branches.
 
 | Format / feature | Status on `main` | Notes |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ The current version is **0.2.0**. `main` decodes DNG and generic TIFF CFA/Linear
 | Canon CR3 | in development | ISO-BMFF parser and CRX codec; `main` can only identify CR3 files |
 | Fujifilm RAF | in development | Implemented on a development branch; `main` can only identify RAF files |
 | Pentax PEF | in development | Implemented on a development branch, not yet merged |
-| Canon CR2 | in development | Benchmarking is not finished |
+| Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 5DS and 1D X II public samples; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
 | Panasonic RW2 / Leica RWL | in development | Format 4 verified on a GX85 sample; other layouts implemented but untested |
 | JPEG (JFIF/EXIF) | in development | `main` can only identify JPEG files |
 | Canon CRW, Phase One IIQ | planned | |
@@ -84,7 +84,11 @@ LamaRaw beats LibRaw (single-thread and OpenMP), rawler and RAWmakase on all 7 s
 
 Peak memory for the same machine is also in `bench/BASELINE.md` (section "Peak memory"). On the seven supported DNGs, LamaRaw's peak working set is lower than rawler's and RAWmakase's. The 1.4 GB pixel-shift DNG is the memory outlier (4383.7 MB working set).
 
-### Other formats (in development)
+### CR2 mosaic integration
+
+Two public CR2 mosaic files were reference-verified through the current CLI and C ABI. The [separate, reproducible CR2 integration benchmark](bench/BASELINE.md#cr2-mosaic-integration-public-reference-subset-2026-12-31) records timing, peak memory and comparison limits; see [CR2.md](docs/CR2.md) for metadata gaps and supported scope.
+
+### Historical other-format benchmarks (development branches)
 
 Source and measurement details: [`bench/FORMATS.md`](bench/FORMATS.md). These decoders are being merged from review branches into `main` and are not yet available on `main`. Speedup is the other library's time divided by LamaRaw's time.
 

@@ -23,3 +23,9 @@ powershell -File scripts/support_matrix.ps1 -SamplesRoot "$env:LAMARAW_SAMPLES" 
 Choose `standard` or `full` for broader coverage and the relevant formats when landing a decoder. The matrix retains camera, format and compression/bit-depth information from the public manifest, without printing sample filenames. Before decoding, the script requires the manifest's exact size and SHA-256. Pixel hash and dimensions must match the agreed LibRaw and RAWmakase reference. Disputed or missing references are not passes. Unsupported and unavailable rows remain visible; reference mismatches or execution/decode errors fail the command.
 
 Each verified physical-camera row is evidence for one exact sample and mode, not a compatibility guarantee for every file from that camera. Do not promote features from other branches into main's matrix until their decoder and truth checks land. RawSpeed XML is not imported or needed for this report; see [cameras.md](cameras.md).
+
+The Canon CR2 mosaic subset is exercised through the same support-matrix
+command with `-Formats cr2`. Keep full mosaic modes distinct from sRAW/mRAW,
+unsupported restart intervals and legacy CRW. [CR2.md](CR2.md) records two
+public reference-verified files, and distinguishes native metadata values
+from LibRaw's derived calibration and crop. Do not infer broader compatibility.

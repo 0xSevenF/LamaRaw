@@ -210,6 +210,15 @@ pub fn cmd_run_fuzz(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sy
     }
     seeds.push(std.sys.Fs.read(join_path(seeds_dir, "lj92_stream.jpg"))?)
     seeds.push(std.sys.Fs.read(join_path(seeds_dir, "header.tif"))?)
+    if arg_flag(args, "--synthetic-cr2") {
+        // The C ABI runner creates this deterministic fixture outside Git.
+        // Do not accept camera photos or arbitrary paths as a CR2 fuzz seed.
+        let path = join_path(repo_root(), "build/cr2-equal.cr2")
+        let fixture = std.sys.Fs.read_regular_bounded(path, 65536u64)?
+        seeds = Vec.new<Vec<u8>>()
+        seeds.push(fixture.view_of().to_vec())
+        std.sys.Stdio.write_out("fuzzing generated synthetic CR2 seed\n")?
+    }
 
     let findings: u64 = 0u64
     let cases: u64 = 0u64

@@ -69,7 +69,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Android fixture generator link failed" }
     & $Clang -std=c11 -Wall -Wextra -I include "tests/c/test_abi.c" "src/cabi/support/lamaraw_util.c" -L $Out -llamaraw -o "$Out/test_abi"
     if ($LASTEXITCODE -ne 0) { throw "Android C ABI consumer link failed" }
-    Write-Host "Android consumer linked; runtime test still requires a device (see docs/ANDROID.md)."
+    & $Clang -std=c11 -O2 "tests/c/gen_cr2.c" -o "$Out/gen_cr2"
+    if ($LASTEXITCODE -ne 0) { throw "Android CR2 fixture generator link failed" }
+    & $Clang -std=c11 -Wall -Wextra -I include "tests/c/test_cr2.c" "src/cabi/support/lamaraw_util.c" -L $Out -llamaraw -o "$Out/test_cr2"
+    if ($LASTEXITCODE -ne 0) { throw "Android CR2 C ABI consumer link failed" }
+    Write-Host "Android DNG and CR2 consumers linked; runtime tests still require a device (see docs/ANDROID.md)."
     Get-FileHash -Algorithm SHA256 $Lib | Format-List
 } finally {
     Pop-Location

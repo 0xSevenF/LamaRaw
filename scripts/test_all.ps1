@@ -71,4 +71,7 @@ if ($LASTEXITCODE -ne 0) { throw "ABI check failed ($LASTEXITCODE)" }
 & powershell -NoProfile -File (Join-Path $Root "scripts\test_c.ps1") -SkipBuild
 if ($LASTEXITCODE -ne 0) { throw "C ABI consumer tests failed ($LASTEXITCODE)" }
 
+Write-Host "== synthetic CR2 fuzz =="
+& $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 2 --synthetic-cr2
+if ($LASTEXITCODE -ne 0) { throw "CR2 fuzz failed" }
 Write-Host "test_all.ps1: ok"

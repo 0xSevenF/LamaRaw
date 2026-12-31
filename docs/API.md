@@ -161,3 +161,16 @@ LinearRaw with the same compressions.
 Probe only: RAF, CR3, JPEG (identify, do not unpack). Format branches
 `fmt/arw`, `fmt/rw2`, `fmt/cr3` and the TIFF/JPEG PRs plug into the same
 `open` / `decode` surface when they land.
+
+### Canon mosaic metadata
+
+The CR2 mosaic decoder exposes file-native SensorInfo crop, recorded
+per-site RGGB black levels, specular white level, orientation and recognized
+ColorData as-shot coefficients. `lamaraw_file_camera_wb_v1` returns four
+little-endian u32 gains in RGGB order (not normalized); zero values returned
+means the file's WB record was not recognized. Insufficient buffer or invalid
+handle returns -1. This is distinct from DNG `lamaraw_file_as_shot_neutral_v1`.
+An absent black vector can fall back to a baked camera entry; absent white uses
+the coded precision range. File-native levels and crop need not equal LibRaw's
+derived visible area and effective maximum. See [CR2.md](CR2.md) for evidence
+and remaining gaps.
