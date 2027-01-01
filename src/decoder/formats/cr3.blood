@@ -70,6 +70,7 @@ priv struct RawTrack {
     width: u32
     height: u32
     has_cmp1: bool
+    has_ctmd: bool
     cmp1_start: u64
     cmp1_end: u64
     has_sample: bool
@@ -93,6 +94,7 @@ priv fn parse_track(bytes: [u8], trak: IsoBox, budget_in: u64) -> (RawTrack, u64
         width: 0u32,
         height: 0u32,
         has_cmp1: false,
+        has_ctmd: false,
         cmp1_start: 0u64,
         cmp1_end: 0u64,
         has_sample: false,
@@ -134,6 +136,7 @@ priv fn parse_track(bytes: [u8], trak: IsoBox, budget_in: u64) -> (RawTrack, u64
                 budget = b2
                 if entries.len() > 0u64 {
                     let e = entries[0u64]
+                    if e.kind == fourcc(67u8,84u8,77u8,68u8) {t.has_ctmd=true}
                     if e.kind == k_craw && e.body + 28u64 <= e.end {
                         t.width = std.bytes.load_u16_be(bytes, e.body + 24u64).to_u32()
                         t.height = std.bytes.load_u16_be(bytes, e.body + 26u64).to_u32()
@@ -194,6 +197,8 @@ pub struct Cr3Plan {
     pub header: CrxHeader
     pub sample_offset: u64
     pub sample_len: u64
+    pub ctmd_offset: u64
+    pub ctmd_len: u64
 }
 
 /// Parses a CR3 ISO-BMFF container and locates the largest full-resolution RAW track.
@@ -205,12 +210,16 @@ pub fn parse_cr3_container(bytes: [u8]) -> Cr3Plan fails { Cr3Error } {
     let k_trak = fourcc(116u8, 114u8, 97u8, 107u8) // "trak"
 
     let (top, budget) = walk_boxes(bytes, 0u64, bytes.len(), MAX_BOXES)
+    let ctmd_offset=0u64
+    let ctmd_len=0u64
+    let ctmd_tracks=0u64
     let best_found = false
     let best_area: u64 = 0u64
     let best = RawTrack {
         width: 0u32,
         height: 0u32,
         has_cmp1: false,
+        has_ctmd: false,
         cmp1_start: 0u64,
         cmp1_end: 0u64,
         has_sample: false,
@@ -228,6 +237,10 @@ pub fn parse_cr3_container(bytes: [u8]) -> Cr3Plan fails { Cr3Error } {
                 if mchildren[j].kind == k_trak {
                     let (tr, b2) = parse_track(bytes, mchildren[j], budget)
                     budget = b2
+                    if tr.has_ctmd {
+                        ctmd_tracks+=1u64
+                        if tr.has_sample {ctmd_offset=tr.sample_offset;ctmd_len=tr.sample_len}
+                    }
                     if tr.has_cmp1 {
                         let area = tr.width.to_u64() * tr.height.to_u64()
                         if !best_found || area > best_area {
@@ -253,15 +266,20 @@ pub fn parse_cr3_container(bytes: [u8]) -> Cr3Plan fails { Cr3Error } {
         fail Cr3Error { message: "CR3 RAW sample extends past end of file" }
     }
     let in_mdat=false
+    let ctmd_valid=false
     for b in top {
+        if b.kind==fourcc(109u8,100u8,97u8,116u8) && ctmd_tracks==1u64 && ctmd_len>0u64 && ctmd_len<=1048576u64 && ctmd_offset>=b.body && ctmd_offset<=b.end && ctmd_len<=b.end-ctmd_offset {ctmd_valid=true}
         if b.kind==fourcc(109u8,100u8,97u8,116u8) && best.sample_len>0u64 && best.sample_offset>=b.body && best.sample_offset<=b.end && best.sample_len<=b.end-best.sample_offset {in_mdat=true}
     }
+    if ctmd_valid && ctmd_offset<best.sample_offset+best.sample_len && best.sample_offset<ctmd_offset+ctmd_len {ctmd_valid=false}
     if !in_mdat || budget==0u64 {fail Cr3Error {message:"CR3 sample outside mdat or box budget exhausted"}}
     let header = parse_crx_header(bytes[best.cmp1_start..best.cmp1_end])?
     Cr3Plan {
         header: header,
         sample_offset: best.sample_offset,
         sample_len: best.sample_len,
+        ctmd_offset:if ctmd_valid{ctmd_offset}else{0u64},
+        ctmd_len:if ctmd_valid{ctmd_len}else{0u64},
     }
 }
 
@@ -285,6 +303,8 @@ pub struct Cr3Info {
     pub crop: [u32;4]
     pub cfa: str
     pub white: u32
+    pub black: Vec<u32>
+    pub wb: Vec<u32>
 }
 
 
@@ -355,15 +375,126 @@ priv fn checked_plan(bytes:[u8]) -> Cr3Plan fails { lamaraw.DecodeError } {
     p
 }
 
-priv fn info_for(bytes:[u8], h:CrxHeader) -> Cr3Info {
+// Canon CTMD ColorData layouts from LibRaw 0.22.3 canon.cpp (LGPL-2.1).
+// Only known count+subversion pairs may supply native calibration; newer
+// layouts may share WB offset while moving black and white.
+priv struct CanonColor {
+    black:Vec<u32>
+    wb:Vec<u32>
+    white:u32
+}
+priv fn empty_color() -> CanonColor {CanonColor{black:Vec.new<u32>(),wb:Vec.new<u32>(),white:0u32}}
+priv fn color_words(v:[u16],bits:u32) -> CanonColor {
+    let color=empty_color()
+    if v.is_empty() || bits>16u32 || bits<8u32{return color}
+    let n=v.len()
+    let ver=v[0u64]
+    let wb=0u64
+    let bl=0u64
+    let bl2=0u64
+    let wh=0u64
+    if (n==1820u64 && ver==16u16)||(n==1824u64 && ver==17u16)||(n==1816u64 && (ver==18u16 || ver==19u16)) {
+        wb=0x47u64;bl=wb+0x2d1u64;bl2=wb+0x102u64;wh=wb+0x2d6u64
+    }else if (n==2024u64 && ver==32u16)||(n==3656u64 && ver==33u16) {
+        wb=0x55u64;bl=wb+0x2d1u64;bl2=wb+0x102u64;wh=wb+0x2d6u64
+    }else if (n==3973u64 && ver==34u16)||(n==3778u64 && ver==48u16) {
+        wb=0x69u64;bl=wb+0x213u64;bl2=wb+0x102u64;wh=wb+0x218u64
+    }else if n==4528u64 && ver==64u16 {
+        wb=0x69u64;bl=wb+0x227u64;bl2=wb+0x116u64;wh=wb+0x22cu64
+    }else if n==3778u64 && ver==66u16 {
+        // R6 Mark III: independently confirmed WB; black/white version
+        // offsets are not established. LibRaw 0.22.3 uses the older layout.
+        wb=0x69u64
+    }
+    if wb==0u64 || wb+4u64>n{return color}
+    for k in 0u64..4u64 {
+        if v[wb+k]==0u16{return empty_color()}
+        color.wb.push(v[wb+k].to_u32())
+    }
+    if bl==0u64 || bl+4u64>n || wh>=n{return color}
+    let white=v[wh].to_u32()
+    let max=(1u32<<bits)-1u32
+    if white==0u32 || white>max{return color}
+    let sum=0u32
+    for k in 0u64..4u64 {sum+=v[bl+k].to_u32()}
+    if sum<4u32 && bl2>0u64 && bl2+4u64<=n {bl=bl2}
+    for k in 0u64..4u64 {
+        let value=v[bl+k].to_u32()
+        if value>=white{return CanonColor{black:Vec.new<u32>(),wb:color.wb,white:0u32}}
+        color.black.push(value)
+    }
+    color.white=white
+    color
+}
+// CTMD MakerNotes are TIFF-like, but other entries may be camera-private
+// offsets that a standalone TIFF parser must reject. Read only the bounded
+// first IFD and the single ColorData SHORT entry; do not follow pointers.
+priv fn note_color(d:[u8],bits:u32) -> CanonColor {
+    if d.len()<8u64{return empty_color()}
+    let little=d[0u64]==73u8 && d[1u64]==73u8
+    let big=d[0u64]==77u8 && d[1u64]==77u8
+    if !little && !big{return empty_color()}
+    if lamaraw.tiff.read_u16(d,2u64,little)!=42u16{return empty_color()}
+    let off=lamaraw.tiff.read_u32(d,4u64,little).to_u64()
+    if !lamaraw.limits.range_ok(off,2u64,d.len()){return empty_color()}
+    let n=lamaraw.tiff.read_u16(d,off,little).to_u64()
+    if n>4096u64 || !lamaraw.limits.range_ok(off+2u64,n*12u64,d.len()){return empty_color()}
+    for k in 0u64..n {
+        let p=off+2u64+k*12u64
+        if lamaraw.tiff.read_u16(d,p,little)!=0x4001u16{continue}
+        let typ=lamaraw.tiff.read_u16(d,p+2u64,little)
+        let count=lamaraw.tiff.read_u32(d,p+4u64,little).to_u64()
+        let at=lamaraw.tiff.read_u32(d,p+8u64,little).to_u64()
+        if typ!=3u16 || count>4528u64 || count<3u64 || !lamaraw.limits.range_ok(at,count*2u64,d.len()){return empty_color()}
+        let words=Vec.with_capacity<u16>(count)
+        for j in 0u64..count {words.push(lamaraw.tiff.read_u16(d,at+2u64*j,little))}
+        return color_words(words.view_of(),bits)
+    }
+    empty_color()
+}
+priv fn ctmd_color(d:[u8],bits:u32) -> CanonColor {
+    let pos=0u64
+    let items=0u64
+    let result=empty_color()
+    while pos+6u64<=d.len() && items<128u64 {
+        items+=1u64
+        let size=std.bytes.load_u32_le(d,pos).to_u64()
+        let kind=std.bytes.load_u16_le(d,pos+4u64)
+        if size<6u64 || size>d.len()-pos{return empty_color()}
+        let end=pos+size
+        if (kind==7u16 || kind==8u16) && size>=12u64 {
+            let at=pos+12u64
+            let tags=0u64
+            while at+8u64<=end && tags<128u64 {
+                tags+=1u64
+                let len=std.bytes.load_u32_le(d,at).to_u64()
+                let tag=std.bytes.load_u32_le(d,at+4u64)
+                if len<8u64 || len>end-at{return empty_color()}
+                if tag==0x927cu32 && len>16u64 {
+                    let bytes=d[at+8u64..at+len]
+                    let color=note_color(bytes,bits)
+                    if !color.wb.is_empty(){result=color}
+                }
+                at+=len
+            }
+            if at!=end{return empty_color()}
+        }
+        pos=end
+    }
+    if pos!=d.len(){return empty_color()}
+    result
+}
+
+priv fn info_for(bytes:[u8], h:CrxHeader, ctmd_offset:u64, ctmd_len:u64) -> Cr3Info {
     let (make,model,orientation,crop)=native_metadata(bytes,h)
+    let color=if ctmd_len>0u64 {ctmd_color(bytes[ctmd_offset..ctmd_offset+ctmd_len],h.bits.to_u32())}else{empty_color()}
     Cr3Info {make:if make.is_empty() {"Canon"}else{make},model:model,width:h.width,height:h.height,
-        bits:h.bits.to_u32(),orientation:orientation,crop:crop,cfa:cfa_name(h.cfa),white:(1u32<<h.bits.to_u32())-1u32}
+        bits:h.bits.to_u32(),orientation:orientation,crop:crop,cfa:cfa_name(h.cfa),white:if color.white>0u32{color.white}else{(1u32<<h.bits.to_u32())-1u32},black:color.black,wb:color.wb}
 }
 
 pub fn inspect_mosaic(bytes:[u8]) -> Cr3Info fails { lamaraw.DecodeError } {
     let p=checked_plan(bytes)?
-    info_for(bytes,p.header)
+    info_for(bytes,p.header,p.ctmd_offset,p.ctmd_len)
 }
 
 priv fn cfa_for(label:str) -> lamaraw.Cfa {
@@ -394,22 +525,22 @@ pub fn decode_mosaic(bytes:[u8],opt:lamaraw.memory.DecodeOptions,parallel:bool) 
     lamaraw.memory.check_limit(16u64*1024u64*1024u64,opt.max_memory)?
     let p=checked_plan(bytes)?
     budget(p,false,opt.max_memory)?
-    let i=info_for(bytes,p.header)
+    let i=info_for(bytes,p.header,p.ctmd_offset,p.ctmd_len)
     let out=Vec.filled<u16>(i.width.to_u64()*i.height.to_u64(),0u16)
     decode_plan(bytes,p,mut out.view_of_mut(),parallel && opt.max_memory==0u64)?
     lamaraw.RawImage{make:i.make,model:i.model,width:i.width,height:i.height,cpp:1u32,bps:i.bits,
-        black:Vec.new<u32>(),white:i.white,cfa:.Some(cfa_for(i.cfa)),data:move out}
+        black:i.black,white:i.white,cfa:.Some(cfa_for(i.cfa)),data:move out}
 }
 
 pub fn decode_mosaic_into(bytes:[u8],mut dst:[u16],opt:lamaraw.memory.DecodeOptions) -> lamaraw.RawMeta needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError} {
     lamaraw.memory.check_limit(16u64*1024u64*1024u64,opt.max_memory)?
     let p=checked_plan(bytes)?
     budget(p,true,opt.max_memory)?
-    let i=info_for(bytes,p.header)
+    let i=info_for(bytes,p.header,p.ctmd_offset,p.ctmd_len)
     if dst.len()<i.width.to_u64()*i.height.to_u64(){fail .Invalid{msg:"CR3 output buffer too small"}}
     decode_plan(bytes,p,mut dst,opt.max_memory==0u64)?
     lamaraw.RawMeta{make:i.make,model:i.model,width:i.width,height:i.height,cpp:1u32,bps:i.bits,
-        black:Vec.new<u32>(),white:i.white,cfa:.Some(cfa_for(i.cfa))}
+        black:i.black,white:i.white,cfa:.Some(cfa_for(i.cfa))}
 }
 
 
@@ -555,7 +686,7 @@ pub fn decode_mapped(bytes:[u8], opt:lamaraw.memory.DecodeOptions) -> lamaraw.dn
     lamaraw.memory.check_limit(16u64*1024u64*1024u64,opt.max_memory)?
     let p=checked_plan(bytes)?
     budget(p,false,opt.max_memory)?
-    let i=info_for(bytes,p.header)
+    let i=info_for(bytes,p.header,p.ctmd_offset,p.ctmd_len)
     let data=lamaraw.alloc.samples_u16(i.width.to_u64()*i.height.to_u64())?
     let b=data.buf_of()
     let image=lamaraw.alloc.CrxBorrow{data:b.data,len:b.len}
@@ -563,6 +694,53 @@ pub fn decode_mapped(bytes:[u8], opt:lamaraw.memory.DecodeOptions) -> lamaraw.dn
     let result=try {decode_crx_target(p.header,sample,image,opt.max_memory==0u64)?;true} catch {_=>false}
     if !result {data.close();fail .Corrupt{msg:"CR3 mapped plane decode failed"}}
     let meta=lamaraw.RawMeta{make:i.make,model:i.model,width:i.width,height:i.height,cpp:1u32,bps:i.bits,
-        black:Vec.new<u32>(),white:i.white,cfa:.Some(cfa_for(i.cfa))}
+        black:i.black,white:i.white,cfa:.Some(cfa_for(i.cfa))}
     lamaraw.dng.mapped_raw(move meta,move data)
+}
+
+test "CR3 CTMD ColorData bounds and version gates" {
+    let n=1816u64
+    let len=12u64+8u64+26u64+n*2u64
+    let d=Vec.filled<u8>(len,0u8)
+    std.bytes.store_u32_le_slice(mut d,0u64,len.to_u32())
+    std.bytes.store_u16_le_slice(mut d,4u64,8u16)
+    std.bytes.store_u32_le_slice(mut d,12u64,(len-12u64).to_u32())
+    std.bytes.store_u32_le_slice(mut d,16u64,0x927cu32)
+    let t=20u64
+    d[t]=73u8;d[t+1u64]=73u8
+    std.bytes.store_u16_le_slice(mut d,t+2u64,42u16)
+    std.bytes.store_u32_le_slice(mut d,t+4u64,8u32)
+    std.bytes.store_u16_le_slice(mut d,t+8u64,1u16)
+    std.bytes.store_u16_le_slice(mut d,t+10u64,0x4001u16)
+    std.bytes.store_u16_le_slice(mut d,t+12u64,3u16)
+    std.bytes.store_u32_le_slice(mut d,t+14u64,n.to_u32())
+    std.bytes.store_u32_le_slice(mut d,t+18u64,26u32)
+    let v=t+26u64
+    std.bytes.store_u16_le_slice(mut d,v,18u16)
+    let wb:[u16;4]=[1531u16,1024u16,1024u16,2300u16]
+    for i in 0u64..4u64 {
+        std.bytes.store_u16_le_slice(mut d,v+2u64*(0x47u64+i),wb[i])
+        std.bytes.store_u16_le_slice(mut d,v+2u64*(0x318u64+i),511u16)
+    }
+    std.bytes.store_u16_le_slice(mut d,v+2u64*0x31du64,11606u16)
+    let color=ctmd_color(d.view_of(),14u32)
+    assert color.wb==[1531u32,1024u32,1024u32,2300u32]
+    assert color.black==[511u32,511u32,511u32,511u32] && color.white==11606u32
+    for i in 0u64..4u64 {
+        std.bytes.store_u16_le_slice(mut d,v+2u64*(0x318u64+i),0u16)
+        std.bytes.store_u16_le_slice(mut d,v+2u64*(0x149u64+i),510u16)
+    }
+    let alternate=ctmd_color(d.view_of(),14u32)
+    assert alternate.black==[510u32,510u32,510u32,510u32]
+    let short=ctmd_color(d.view_of()[0u64..len-1u64],14u32)
+    assert short.wb.is_empty() && short.black.is_empty()
+    std.bytes.store_u16_le_slice(mut d,v,66u16)
+    let unknown=ctmd_color(d.view_of(),14u32)
+    assert unknown.wb.is_empty() && unknown.white==0u32
+    let newer=Vec.filled<u16>(3778u64,0u16)
+    newer[0u64]=66u16
+    for i in 0u64..4u64 {newer[0x69u64+i]=wb[i]}
+    let partial=color_words(newer.view_of(),14u32)
+    assert partial.wb==[1531u32,1024u32,1024u32,2300u32]
+    assert partial.black.is_empty() && partial.white==0u32
 }
