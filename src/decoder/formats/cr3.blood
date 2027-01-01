@@ -401,8 +401,8 @@ priv fn color_words(v:[u16],bits:u32) -> CanonColor {
         wb=0x69u64;bl=wb+0x213u64;bl2=wb+0x102u64;wh=wb+0x218u64
     }else if n==4528u64 && ver==64u16 {
         wb=0x69u64;bl=wb+0x227u64;bl2=wb+0x116u64;wh=wb+0x22cu64
-    }else if n==3778u64 && ver==66u16 {
-        // R6 Mark III: independently confirmed WB; black/white version
+    }else if n==3778u64 && (ver==65u16 || ver==66u16) {
+        // PowerShot V1 and R6 Mark III: independently confirmed WB; black/white
         // offsets are not established. LibRaw 0.22.3 uses the older layout.
         wb=0x69u64
     }
@@ -743,4 +743,7 @@ test "CR3 CTMD ColorData bounds and version gates" {
     let partial=color_words(newer.view_of(),14u32)
     assert partial.wb==[1531u32,1024u32,1024u32,2300u32]
     assert partial.black.is_empty() && partial.white==0u32
+    newer[0u64]=65u16
+    let v1=color_words(newer.view_of(),14u32)
+    assert v1.wb==partial.wb && v1.black.is_empty() && v1.white==0u32
 }
