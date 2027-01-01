@@ -59,4 +59,6 @@ echo "== synthetic Sony ARW fuzz =="
 "$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 5 --synthetic-arw
 echo "== synthetic Fujifilm RAF fuzz =="
 "$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 6 --synthetic-raf
+echo "== synthetic Nikon NEF fuzz =="
+"$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 7 --synthetic-nef
 echo "test_all.sh: ok"

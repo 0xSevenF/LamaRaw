@@ -122,3 +122,33 @@ pub fn decode_packed12_par(
         decode_packed12_rows(src, width, start_row, num_rows, mut chunk)
     }
 }
+
+/// Tightly packed 12/14-bit rows, restarting the bit reservoir at each row.
+/// Exact input/output geometry is checked before any store. Sony/Fuji can
+/// continue using the specialized pair kernel when the layout is known.
+@overflow(wrap)
+pub fn decode_packed_bits_rows(src:[u8],width:u64,rows:u64,bps:u32,little:bool,mut dst:[u16])->bool{
+    if width==0u64 || rows==0u64 || width>lamaraw.limits.MAX_DIM.to_u64() || rows>lamaraw.limits.MAX_DIM.to_u64() ||
+        (bps!=12u32 && bps!=14u32){return false}
+    let stride=(width*bps.to_u64()+7u64)/8u64
+    if src.len()!=stride*rows || dst.len()<width*rows{return false}
+    if little && bps==12u32 && width%2u64==0u64{
+        decode_packed12_rows(src,width,0u64,rows,mut dst)
+        return true
+    }
+    let mask=(1u32<<bps)-1u32
+    for y in 0u64..rows{
+        let row=src[y*stride..(y+1u64)*stride]
+        let pos=0u64;let buf=0u32;let have=0u32
+        for x in 0u64..width{
+            while have<bps{
+                if little{buf|=row[pos].to_u32()<<have}else{buf=(buf<<8u32)|row[pos].to_u32()}
+                pos+=1u64;have+=8u32
+            }
+            have-=bps
+            if little{dst[y*width+x]=(buf&mask).to_u16();buf>>=bps}
+            else{dst[y*width+x]=((buf>>have)&mask).to_u16()}
+        }
+    }
+    true
+}

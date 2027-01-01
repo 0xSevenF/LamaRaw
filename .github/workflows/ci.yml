@@ -137,7 +137,7 @@ jobs:
             ./build/test_abi
             ./build/lamaraw_decode_example tests/synthetic/out/uncomp16.dng
             sh scripts/test_cr2_c.sh
-            for fmt in arw raf; do
+            for fmt in arw raf nef; do
               "$cc" -std=c11 -Wall -Wextra -I include "tests/c/test_${fmt}_synth.c" src/cabi/support/lamaraw_util.c \
                 -L build -llamaraw -Wl,-rpath,"$PWD/build" -o "build/test_${fmt}_synth"
               "build/test_${fmt}_synth"
@@ -152,6 +152,7 @@ jobs:
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 4 --synthetic-crw
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 5 --synthetic-arw
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 6 --synthetic-raf
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 7 --synthetic-nef
 
       # ------------------------------------------------------------- Windows
       - name: Build (release)
@@ -258,6 +259,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "synthetic Sony ARW fuzz failed" }
           & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 6 --synthetic-raf
           if ($LASTEXITCODE -ne 0) { throw "synthetic Fujifilm RAF fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 7 --synthetic-nef
+          if ($LASTEXITCODE -ne 0) { throw "synthetic Nikon NEF fuzz failed" }
 
       # ------------------------------------------------------------- Common
       - name: Privacy gate

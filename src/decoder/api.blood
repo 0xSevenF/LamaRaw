@@ -239,6 +239,10 @@ pub fn probe_bytes(bytes: [u8]) -> Probe {
                     let parsed=try lamaraw.formats.arw.inspect_mosaic(tf,bytes)
                     return Probe{format:lamaraw.Format.Arw,format_name:"Sony ARW/SR2",identifiable:true,decodable:parsed is .Ok(_)}
                 }
+                if lamaraw.formats.nef.is_nikon(tf,bytes){
+                    let parsed=try lamaraw.formats.nef.inspect_mosaic(tf,bytes)
+                    return Probe{format:lamaraw.Format.Nef,format_name:"Nikon NEF/NRW",identifiable:true,decodable:parsed is .Ok(_)}
+                }
                 if lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
                     return Probe { format: lamaraw.Format.Unknown, format_name: "TIFF/LJ92", identifiable: true, decodable: true }
                 }
@@ -449,6 +453,20 @@ priv fn metadata_arw(ctx:Context,tf:lamaraw.tiff.TiffFile,bytes:[u8]) -> Metadat
         cfa_rows:rows,cfa_cols:cols,cfa:move colors,color_matrix:move matrix,camera_known:cam.is_some(),format:lamaraw.Format.Arw}
 }
 
+priv fn metadata_nef(ctx:Context,tf:lamaraw.tiff.TiffFile,bytes:[u8])->Metadata fails {lamaraw.DecodeError}{
+    lamaraw.memory.check_limit(2u64*1024u64*1024u64,ctx.options.max_memory)?
+    let i=lamaraw.formats.nef.inspect_mosaic(tf,bytes)?
+    check_limits(ctx.options,i.width,i.height,1u32,bytes.len())?
+    let cam=lookup_camera(ctx,i.make,i.model)?
+    let matrix=Vec.new<i32>()
+    match cam {.Some(c)=>{for v in c.matrix {matrix.push(v)}},.None=>{}}
+    let rows=0u32;let cols=0u32;let colors=Vec.new<u8>()
+    if i.cfa is .Some(c){rows=c.rows;cols=c.cols;colors=c.colors.clone()}
+    Metadata{as_shot_neutral:Vec.new<Neutral>(),camera_wb:Vec.new<u32>(),optical_black:[0u32,0u32,0u32,0u32],
+        make:i.make,model:i.model,width:i.width,height:i.height,cpp:1u32,bits:i.bits,orientation:i.orientation,
+        black:Vec.new<u32>(),white:(1u32<<i.bits)-1u32,crop_left:0u32,crop_top:0u32,crop_width:0u32,crop_height:0u32,has_crop:false,
+        cfa_rows:rows,cfa_cols:cols,cfa:move colors,color_matrix:move matrix,camera_known:cam.is_some(),format:lamaraw.Format.Nef}
+}
 priv fn metadata_raf(ctx:Context,bytes:[u8]) -> Metadata fails {lamaraw.DecodeError} {
     lamaraw.memory.check_limit(2u64*1024u64*1024u64,ctx.options.max_memory)?
     let i=lamaraw.formats.raf.inspect_mosaic(bytes)?
@@ -472,6 +490,7 @@ pub fn metadata_bytes(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.Dec
     }
     let tf = lamaraw.tiff.parse(bytes)?
     if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.arw.is_sony(tf,bytes) {return metadata_arw(ctx,tf,bytes)?}
+    if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.nef.is_nikon(tf,bytes) {return metadata_nef(ctx,tf,bytes)?}
     if !lamaraw.dng.is_dng(tf, bytes) && !lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
         fail .Unsupported { msg: "TIFF-based RAW format not yet implemented" }
     }
@@ -697,7 +716,7 @@ pub fn valid_region(meta: Metadata, area: Region) -> bool {
 /// any staging/output buffer reserved by this layer and decoder scratch.
 priv fn decode_options_for(ctx: Context, file: File, reserved: u64) -> lamaraw.memory.DecodeOptions fails { lamaraw.DecodeError } {
     let limit = ctx.options.max_memory
-    if limit == 0u64 || (file.meta.format != lamaraw.Format.Cr2 && file.meta.format != lamaraw.Format.Cr3 && file.meta.format != lamaraw.Format.Crw && file.meta.format != lamaraw.Format.Arw && file.meta.format != lamaraw.Format.Raf) {
+    if limit == 0u64 || (file.meta.format != lamaraw.Format.Cr2 && file.meta.format != lamaraw.Format.Cr3 && file.meta.format != lamaraw.Format.Crw && file.meta.format != lamaraw.Format.Arw && file.meta.format != lamaraw.Format.Raf && file.meta.format != lamaraw.Format.Nef) {
         return lamaraw.memory.DecodeOptions { max_memory: limit }
     }
     let held = lamaraw.limits.add(file.bytes.len(), reserved)?

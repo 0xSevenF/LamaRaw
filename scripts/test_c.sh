@@ -31,4 +31,7 @@ sh scripts/test_cr2_c.sh
 ./build/test_raf_synth
 "$CC" -std=c11 -O2 -Wall -Wextra tests/c/test_raf_stripe_native.c src/decoder/native/raf_stripe.c -o build/test_raf_stripe_native
 ./build/test_raf_stripe_native
+"$CC" -std=c11 -Wall -Wextra -I include tests/c/test_nef_synth.c src/cabi/support/lamaraw_util.c \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_nef_synth
+./build/test_nef_synth
 echo "test_c.sh: ok"

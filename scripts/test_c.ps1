@@ -86,4 +86,8 @@ if ($LASTEXITCODE -ne 0) { throw "RAF synthetic ABI consumer failed" }
 if ($LASTEXITCODE -ne 0) { throw "RAF native stripe test link failed" }
 & build/test_raf_stripe_native.exe
 if ($LASTEXITCODE -ne 0) { throw "RAF native stripe test failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_nef_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_nef_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Nikon synthetic ABI consumer link failed" }
+& build/test_nef_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Nikon synthetic ABI consumer failed" }
 Write-Host "test_c.ps1: ok"
