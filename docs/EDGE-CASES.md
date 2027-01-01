@@ -68,6 +68,7 @@ Format-specific fixtures live on the decoder branches, under `tests/edge/<fmt>/`
 
 Each format decoder must pass the same container, size, stream, and concurrency checks, plus the format-specific cases below. Branches `fmt/nef`, `fmt/pef`, `fmt/cr2`, and `fmt/raf` were not on GitHub when this suite was written; apply this checklist when they appear.
 
+- Canon legacy EOS TIFF RAW (synthetic): exact model and RawDataOffset, thumbnail exclusion, bounds, SOF3 geometry/precision, missing or wrong EOI, finite memory, and 256 header/container mutations.
 - CR2 / CR3: ISO-BMFF box size 0, size 1 with a huge 64-bit length, box loops, CRX tile/plane/subband sizes past the sample, quantizer out of range.
 - NEF / PEF: bad Huffman tables, truncated curves, strip counts that disagree with geometry.
 - ARW: ARW2 blocks past EOF, tone-curve knots, SR2 key/length lies, encrypted SubIFD truncated.
