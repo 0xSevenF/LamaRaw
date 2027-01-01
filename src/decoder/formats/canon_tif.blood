@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Legacy EOS-1D / EOS-1Ds TIFF RAW, layout independently described by
+// LibRaw (LGPL-2.1/CDDL, Copyright (c) LibRaw LLC) and RAWmakase (MIT).
+namespace lamaraw.formats.canon_tif
+
+priv struct Location {
+    make: str
+    model: str
+    offset: u64
+    minimum_offset: u64
+}
+
+priv struct Plan {
+    info: lamaraw.formats.cr2.MosaicInfo
+    offset: u64
+    decoder: lamaraw.ljpeg.TileDecoder
+    samples: u64
+}
+
+priv const SCRATCH: u64 = 16u64 * 1024u64 * 1024u64
+
+priv fn unique(i: lamaraw.tiff.Ifd, tag: u16) -> Option<lamaraw.tiff.TiffEntry> fails { lamaraw.DecodeError } {
+    let value: Option<lamaraw.tiff.TiffEntry> = .None
+    for e in i.entries {
+        if e.tag == tag {
+            if value.is_some() { fail .Corrupt { msg: "duplicate Canon TIF tag" } }
+            value = .Some(e)
+        }
+    }
+    value
+}
+
+// A rendered TIFF of the same camera is not a RAW just because of Make/Model.
+// Require the original private RawDataOffset. The returned plan validates
+// its scalar type, bounds and SOF3 geometry before reporting decodability.
+priv fn locate(t: lamaraw.tiff.TiffFile, d: [u8]) -> Option<Location> fails { lamaraw.DecodeError } {
+    if t.bigtiff || t.ifds.is_empty() { return .None }
+    let first = t.ifds[0u64]
+    if first.find(50706u16).is_some() { return .None }
+    let make = lamaraw.tiff.get_str(t, d, first, 271u16)
+    if make != "Canon" { return .None }
+    let model = lamaraw.tiff.get_str(t, d, first, 272u16)
+    let m = model.lower()
+    if m != "canon eos-1d" && m != "eos-1d" && m != "canon eos-1ds" && m != "eos-1ds" { return .None }
+    // Reject ambiguous Make/Model and note pointers rather than interpreting
+    // a duplicate or a TIFF SubIFD thumbnail as the sensor payload.
+    let _ = unique(first, 271u16)?
+    let _ = unique(first, 272u16)?
+    let min_offset = 8u64
+    for i in t.ifds {
+        min_offset = std.num.max(min_offset, i.offset + 6u64 + 12u64 * i.entries.len())
+    }
+    let note = unique(first, 37500u16)?
+    if unique(first, 34665u16)? is .Some(ex) {
+        if ex.field_type != 4u16 || ex.count != 1u64 || ex.value_offset < 8u64 { fail .Corrupt { msg: "invalid Canon TIF Exif pointer" } }
+        let exif = lamaraw.tiff.parse_private_classic_ifd(d, ex.value_offset, t.little)?
+        min_offset = std.num.max(min_offset, exif.offset + 6u64 + 12u64 * exif.entries.len())
+        if unique(exif, 37500u16)? is .Some(n) {
+            if note.is_some() { fail .Corrupt { msg: "ambiguous Canon TIF MakerNote" } }
+            note = .Some(n)
+        }
+    }
+    let .Some(n) = note else { return .None }
+    if (n.field_type != 7u16 && n.field_type != 1u16) || n.count < 6u64 || n.count > 1048576u64 || n.value_offset < 8u64 ||
+        !lamaraw.limits.range_ok(n.value_offset, n.count, d.len()) { fail .Corrupt { msg: "invalid Canon TIF MakerNote bounds" } }
+    // Canon maker-note IFD entries are relative to the TIFF header. Only
+    // RawDataOffset's checked inline LONG is consumed, so no value offsets
+    // into the note or arbitrary external locations are followed.
+    let notes = lamaraw.tiff.parse_private_classic_ifd(d[n.value_offset..n.value_offset+n.count], 0u64, t.little)?
+    let .Some(raw) = unique(notes, 129u16)? else { return .None }
+    if raw.field_type != 4u16 || raw.count != 1u64 { fail .Corrupt { msg: "invalid Canon TIF RawDataOffset" } }
+    .Some(Location { make: make, model: model, offset: raw.value_offset,
+        minimum_offset: std.num.max(min_offset, n.value_offset + n.count) })
+}
+
+/// Recognition is deliberately confined to the two early cameras, with
+/// their Canon private tag. Normal TIFF and DNG remain on their own paths.
+pub fn is_canon_tif(t: lamaraw.tiff.TiffFile, d: [u8]) -> bool {
+    let result = try locate(t, d)
+    match result { .Ok(value) => value.is_some(), .Err(_) => false }
+}
+
+// Keep JPEG header work bounded even for an input consisting of millions
+// of tiny marker segments. The later exact validator checks tag contents.
+priv fn bound_headers(s: [u8]) fails { lamaraw.DecodeError } {
+    if s.len()<4u64 || s[0u64]!=255u8 || s[1u64]!=216u8 { fail .Corrupt { msg: "Canon TIF JPEG missing SOI" } }
+    let at=2u64
+    for _ in 0u64..256u64 {
+        while at+1u64<s.len() && at<1048576u64 && s[at]==255u8 && s[at+1u64]==255u8 { at+=1u64 }
+        if at>=1048576u64 || !lamaraw.limits.range_ok(at,4u64,s.len()) || s[at]!=255u8 { fail .Corrupt { msg: "Canon TIF JPEG header bounds" } }
+        let len=lamaraw.tiff.read_u16_be(s,at+2u64).to_u64()
+        if len<2u64 || !lamaraw.limits.range_ok(at+2u64,len,s.len()) { fail .Corrupt { msg: "Canon TIF JPEG segment bounds" } }
+        let mark=s[at+1u64]
+        if mark==218u8 { return }
+        at+=2u64+len
+    }
+    fail .Corrupt { msg: "Canon TIF JPEG header marker ceiling" }
+}
+
+priv fn prepare(t: lamaraw.tiff.TiffFile, d: [u8]) -> Plan fails { lamaraw.DecodeError } {
+    let .Some(loc) = locate(t, d)? else { fail .Unsupported { msg: "not a legacy Canon TIF RAW" } }
+    if loc.offset < loc.minimum_offset || !lamaraw.limits.range_ok(loc.offset, 4u64, d.len()) { fail .Corrupt { msg: "Canon TIF RawDataOffset outside sensor range" } }
+    let s = d[loc.offset..d.len()]
+    bound_headers(s)?
+    let td = lamaraw.ljpeg.TileDecoder.new()
+    td.parse_header(s)?
+    let w = td.width.to_u64()
+    let h = td.height.to_u64() * 2u64
+    // The pinned physical corpus reports these uncropped dimensions. Do not
+    // invent alternate modes or use the TIFF thumbnail size as the raw size.
+    let m = loc.model.lower()
+    let is_1d = m == "canon eos-1d" || m == "eos-1d"
+    if (is_1d && (w != 2496u64 || h != 1662u64)) || (!is_1d && (w != 4082u64 || h != 2718u64)) ||
+        td.ncomp != 2u64 || td.precision != 12u8 || !td.unit_sampling || td.predictor != 1u8 || td.point_transform != 0u8 || td.restart != 0u16 {
+        fail .Unsupported { msg: "unsupported Canon TIF sensor geometry or lossless JPEG layout" }
+    }
+    let samples = lamaraw.limits.mul(w, h)?
+    lamaraw.limits.check_samples(samples, s.len())?
+    // Strict SOF3/SOS validation at inspect as well as decode, with no
+    // full-frame allocation until the caller requests pixels.
+    td.validate_exact_frame(s)?
+    let orient = lamaraw.tiff.get_u32(t, d, t.ifds[0u64], 274u16) ?? 1u32
+    let info = lamaraw.formats.cr2.MosaicInfo {
+        make: loc.make, model: loc.model, width: w.to_u32(), height: h.to_u32(), bits: td.precision.to_u32(), cfa: "GRBG",
+        black: Vec.new<u32>(), white: 0u32, wb: Vec.new<u32>(), crop: [0u32,0u32,0u32,0u32],
+        optical_black: [0u32,0u32,0u32,0u32], orientation: if orient>=1u32 && orient<=8u32 { orient } else { 1u32 },
+    }
+    Plan { info: move info, offset: loc.offset, decoder: move td, samples: samples }
+}
+
+pub fn inspect_mosaic(t: lamaraw.tiff.TiffFile, d: [u8]) -> lamaraw.formats.cr2.MosaicInfo fails { lamaraw.DecodeError } {
+    let p = prepare(t, d)?
+    p.info
+}
+
+priv fn cfa() -> lamaraw.Cfa { lamaraw.Cfa { rows: 2u32, cols: 2u32, colors: [1u8,0u8,2u8,1u8] } }
+
+priv fn decode_plan(d: [u8], mut p: Plan, mut dst: [u16]) fails { lamaraw.DecodeError } {
+    if dst.len() < p.samples { fail .Invalid { msg: "Canon TIF output too small" } }
+    // Each interleaved two-component JPEG line is two sequential mosaic rows.
+    // The strict scan writes the whole row pair directly to its final offset.
+    p.decoder.decode_exact_frame_into(d[p.offset..d.len()], mut dst[0u64..p.samples])?
+}
+
+pub fn decode_mosaic(t: lamaraw.tiff.TiffFile, d: [u8], opt: lamaraw.memory.DecodeOptions) -> lamaraw.RawImage fails { lamaraw.DecodeError } {
+    lamaraw.memory.check_limit(SCRATCH, opt.max_memory)?
+    let p = prepare(t, d)?
+    lamaraw.memory.check_limit(lamaraw.limits.add(SCRATCH, lamaraw.limits.mul(p.samples, 2u64)?)?, opt.max_memory)?
+    let out = Vec.filled<u16>(p.samples, 0u16)
+    decode_plan(d, mut p, mut out[0u64..p.samples])?
+    let i = p.info
+    lamaraw.RawImage { make: i.make, model: i.model, width: i.width, height: i.height,
+        cpp: 1u32, bps: i.bits, black: i.black, white: (1u32<<i.bits)-1u32, cfa: .Some(cfa()), data: move out }
+}
+
+pub fn decode_mosaic_into(t: lamaraw.tiff.TiffFile, d: [u8], mut dst: [u16], opt: lamaraw.memory.DecodeOptions) -> lamaraw.RawMeta fails { lamaraw.DecodeError } {
+    lamaraw.memory.check_limit(SCRATCH, opt.max_memory)?
+    let p = prepare(t, d)?
+    decode_plan(d, mut p, mut dst)?
+    let i = p.info
+    lamaraw.RawMeta { make: i.make, model: i.model, width: i.width, height: i.height,
+        cpp: 1u32, bps: i.bits, black: i.black, white: (1u32<<i.bits)-1u32, cfa: .Some(cfa()) }
+}

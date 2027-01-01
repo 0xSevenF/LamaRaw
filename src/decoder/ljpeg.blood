@@ -1251,8 +1251,12 @@ priv fn decode_pred7_c3_direct(
 /// defined DC tables and component order, row-aligned interval, predictor 1.
 /// Rewalk only this uncommon layout so cached normal tile parsing is untouched.
 pub fn TileDecoder.validate_restart(td:TileDecoder,data:[u8]) fails {lamaraw.DecodeError}{
+    validate_exact_scan(td,data,true)?
+}
+
+priv fn validate_exact_scan(td:TileDecoder,data:[u8],restarted:bool) fails {lamaraw.DecodeError}{
     let w=td.width.to_u64()
-    if td.restart==0u16 || w==0u64 || td.restart.to_u64()%w!=0u64 ||
+    if w==0u64 || (restarted && (td.restart==0u16 || td.restart.to_u64()%w!=0u64)) || (!restarted && td.restart!=0u16) ||
         td.predictor!=1u8 || td.point_transform!=0u8 || !td.unit_sampling{
         fail .Unsupported{msg:"restart scan requires row-aligned unit-sampling predictor-1 SOF3"}
     }
@@ -1290,10 +1294,10 @@ pub fn TileDecoder.validate_restart(td:TileDecoder,data:[u8]) fails {lamaraw.Dec
                 p+=17u64+count
             }
         }else if mark==0xddu8{
-            if dri || len!=4u64{fail .Corrupt{msg:"restart scan duplicate or invalid DRI"}}
+            if !restarted || dri || len!=4u64{fail .Corrupt{msg:"restart scan duplicate or invalid DRI"}}
             dri=true
         }else if mark==0xdau8{
-            if !frame || !dri || len!=6u64+2u64*td.ncomp || data[b].to_u64()!=td.ncomp || end!=td.scan_offset{
+            if !frame || dri!=restarted || len!=6u64+2u64*td.ncomp || data[b].to_u64()!=td.ncomp || end!=td.scan_offset{
                 fail .Corrupt{msg:"restart scan invalid interleaved SOS"}
             }
             for c in 0u64..td.ncomp{
@@ -1312,13 +1316,15 @@ pub fn TileDecoder.validate_restart(td:TileDecoder,data:[u8]) fails {lamaraw.Dec
     fail .Corrupt{msg:"restart scan missing SOS"}
 }
 
-/// Strict restarted decode directly into the caller rectangle, retaining
+/// Strict predictor-1 decode directly into the caller rectangle, retaining
 /// just the previous first MCU and current left MCU. Each interval resets
 /// its first MCU to the precision midpoint
 /// and its first row's remaining predictors to the previous same component.
-priv fn TileDecoder.decode_restarted_into(mut td:TileDecoder,data:[u8],mut dst:[u16],dst_base:u64,
+/// With no restart interval, the whole frame is one interval.
+priv fn TileDecoder.decode_exact_scan_into(mut td:TileDecoder,data:[u8],mut dst:[u16],dst_base:u64,
     dst_stride:u64,tile_w:u64,cpp:u64,copy_w:u64,copy_h:u64,curve:[u16]) fails {lamaraw.DecodeError}{
-    td.validate_restart(data)?
+    let restarted=td.restart!=0u16
+    validate_exact_scan(td,data,restarted)?
     let w=td.width.to_u64();let hh=td.height.to_u64();let nc=td.ncomp
     let row=w*nc;let ncopy=lamaraw.limits.mul(copy_w,cpp)?
     if lamaraw.limits.mul(tile_w,cpp)?!=row || copy_w>tile_w || copy_h>hh || dst_stride<ncopy ||
@@ -1333,7 +1339,7 @@ priv fn TileDecoder.decode_restarted_into(mut td:TileDecoder,data:[u8],mut dst:[
     }
     let start=1i32<<(td.precision.to_i32()-1i32)
     let mask=((1u32<<td.precision.to_u32())-1u32).to_i32()
-    let interval=td.restart.to_u64()/w
+    let interval=if restarted{td.restart.to_u64()/w}else{hh}
     let r=lamaraw.bits.JpegBitReader.new(td.scan_offset,data.len())
     let seq=0u8
     let prev_first:[i32;4]=[0i32;4]
@@ -1352,7 +1358,9 @@ priv fn TileDecoder.decode_restarted_into(mut td:TileDecoder,data:[u8],mut dst:[
             for c in 0u64..nc{
                 let diff=td.huffman[td.scan_tables[c]].decode_diff_exact(mut r,data)?
                 let pred=if x>0u64{left[c]}else if first{start}else{prev_first[c]}
-                let v=(pred+diff)&mask
+                let value=pred+diff
+                if !restarted && (value<0i32 || value>mask){fail .Corrupt{msg:"lossless scan sample exceeds coded precision"}}
+                let v=value&mask
                 left[c]=v
                 if x==0u64{prev_first[c]=v}
                 if write && base+c<ncopy{
@@ -1363,6 +1371,19 @@ priv fn TileDecoder.decode_restarted_into(mut td:TileDecoder,data:[u8],mut dst:[
     }
     if !r.exact_marker(data,0xd9u8){fail .Corrupt{msg:"restart scan missing EOI or invalid final padding"}}
 }
+/// Validate the strict nonrestart predictor-1 SOF3/SOS headers.
+pub fn TileDecoder.validate_exact_frame(td:TileDecoder,data:[u8]) fails {lamaraw.DecodeError}{
+    validate_exact_scan(td,data,false)?
+}
+
+/// Strict, unsliced predictor-1 frame into one packed caller buffer.
+/// A nonrestart scan must have all samples and valid final EOI/padding.
+pub fn TileDecoder.decode_exact_frame_into(mut td:TileDecoder,data:[u8],mut dst:[u16]) fails {lamaraw.DecodeError}{
+    if td.restart!=0u16{fail .Unsupported{msg:"expected nonrestart lossless scan"}}
+    let w=td.width.to_u64();let h=td.height.to_u64();let nc=td.ncomp
+    td.decode_exact_scan_into(data,mut dst,0u64,w*nc,w,nc,w,h,[])?
+}
+
 /// General lossless JPEG decoder supporting all predictors 1..7 and 1..4
 /// components; restart intervals are restricted to the checked row-aligned
 /// predictor-1 SOF3 subset.
@@ -1405,7 +1426,7 @@ pub fn TileDecoder.decode_general_into(
     copy_h: u64,
     curve: [u16],
 ) fails { lamaraw.DecodeError } {
-    if td.restart!=0u16{td.decode_restarted_into(data,mut dst,dst_base,dst_stride,tile_w,cpp,copy_w,copy_h,curve)?;return}
+    if td.restart!=0u16{td.decode_exact_scan_into(data,mut dst,dst_base,dst_stride,tile_w,cpp,copy_w,copy_h,curve)?;return}
     let w = td.width.to_u64()
     let hh = td.height.to_u64()
     let ncomp = td.ncomp

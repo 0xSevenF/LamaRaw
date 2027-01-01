@@ -38,3 +38,12 @@ CXX=${CXX:-clang++}
 "$CXX" -std=c++17 -pthread -Wall -Wextra -I include tests/c/test_cr2_threads.cpp build/lamaraw_util.o \
   -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_cr2_threads
 ./build/test_cr2_threads build/cr2-equal.cr2 build/cr2-unequal.cr2
+# Canon EOS-1D/1Ds legacy thumbnail TIFF RAW: full-size synthetic mosaics,
+# matching independent expected samples, both classic-TIFF byte orders.
+"$CC" -std=c11 -O2 -Wall -Wextra tests/c/gen_canon_tif.c -o build/gen_canon_tif
+"$CC" -std=c11 -O2 -Wall -Wextra -I include tests/c/test_canon_tif.c src/cabi/support/lamaraw_util.c \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_canon_tif
+./build/gen_canon_tif build/canon-1d-synth.tif 0 0
+./build/test_canon_tif build/canon-1d-synth.tif 2496 1662
+./build/gen_canon_tif build/canon-1ds-synth.tif 1 1
+./build/test_canon_tif build/canon-1ds-synth.tif 4082 2718
