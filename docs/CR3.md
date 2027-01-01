@@ -58,3 +58,13 @@ fuzz runners include the synthetic CR3 seed. See the separate [benchmark
 proof](../bench/BASELINE.md#cr3-reference-subset-2027-01-01) for speed and
 memory. Android device and iOS runtime, all mode variants, and complete
 native metadata remain separate work.
+
+
+Exact committed-code proof: 83/83 release unit tests, 62/62 edge cases,
+12/12 properties, and 1,147 short mutation cases (278 general, 292 CR2,
+288 CR3, 289 edge) without findings. All 36 required Windows ABI exports and
+both C/C++ consumers passed. The exact public CR3 files were verified in
+ordinary and mapped output, both unlimited and finite budgets, plus the
+two distinct-context concurrent consumers and the native metadata test.
+Android API 28 ARM64 cross-build and 16 KiB alignment/41 exports passed;
+runtime remains unverified. The unchanged commit privacy gate passed.
