@@ -43,7 +43,7 @@ The unified camera database contains **1,736** provenance-tagged metadata record
 
 ### Platforms
 
-Linux x64/arm64, Windows x64 and Apple Silicon macOS are supported build targets. Windows support in Blood is experimental. Android ARM64 (API 28) has an experimental cross-build; device execution is unverified. macOS Intel and iOS are not supported. Details: [Platforms](docs/PLATFORMS.md) · [Android](docs/ANDROID.md) · [Packaging](docs/PACKAGING.md).
+Linux x64/arm64, Windows x64 and Apple Silicon macOS are supported build targets. Windows support in Blood is experimental. Android ARM64 (API 28) has an experimental cross-build; device execution is unverified. macOS Intel and iOS are not supported releases; iOS device/simulator static build/link feasibility is [experimental](docs/PLATFORMS.md#ios-feasibility-not-a-supported-build). Details: [Platforms](docs/PLATFORMS.md) · [Android](docs/ANDROID.md) · [Packaging](docs/PACKAGING.md).
 
 ## Performance
 
