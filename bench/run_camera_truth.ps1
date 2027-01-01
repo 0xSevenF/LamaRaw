@@ -28,7 +28,7 @@ if($RawSpeed){
 }
 if($Rawler){$refs.rawler=(Resolve-Path -LiteralPath $Rawler).Path}
 if($Cabi){$abi=(Resolve-Path -LiteralPath $Cabi).Path}
-$rows=@($manifest|Where-Object {$_.make -eq $Make -and $_.format -eq $Format -and $_.license -eq 'CC0 1.0' -and $_.source_url -like 'https://rawdb.dnglab.org/*'})
+$rows=@($manifest|Where-Object {$_.make -eq $Make -and $_.format -eq $Format -and $_.license -eq 'CC0 1.0' -and ($_.source_url -like 'https://rawdb.dnglab.org/*' -or $_.source_url -cmatch '^https://raw\.githubusercontent\.com/WeTransfer/format_parser/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3/Canon%20EOS%20R(10|5|7)%20%28(CRAW|RAW)%29\.CR3$')})
 if(!$rows.Count){throw 'No physical corpus samples selected'}
 if(Split-Path -Parent $Output){New-Item -ItemType Directory -Force (Split-Path -Parent $Output)|Out-Null}
 

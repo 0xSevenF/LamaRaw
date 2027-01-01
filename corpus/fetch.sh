@@ -121,7 +121,8 @@ FNR==1 {
   size=$(c["size_bytes"]); sha=$(c["sha256"]); u=$(c["source_url"]);
   kind=$(c["fetch_kind"]); member=$(c["archive_member"]); dep=$(c["derived_from"]);
   if(size !~ /^[0-9]+$/ || sha !~ /^[0-9a-f]+$/ || length(sha)!=64)fail("invalid size or hash: " p);
-  if(u !~ /^https:\/\/(rawdb\.dnglab\.org|download\.osgeo\.org\/libtiff|www\.ijg\.org|gitlab\.com\/libtiff\/libtiff|raw\.githubusercontent\.com\/libjpeg-turbo\/libjpeg-turbo|upload\.wikimedia\.org\/wikipedia\/commons)\//)fail("source is not an approved public source: " p);
+  canon_supplement=($(c["license"])=="CC0 1.0" && kind=="direct" && u ~ /^https:\/\/raw\.githubusercontent\.com\/WeTransfer\/format_parser\/c8c8661041c9e0698d0d2acc6516d87707844fa7\/spec\/fixtures\/CR3\/Canon%20EOS%20R(10|5|7)%20%28(CRAW|RAW)%29\.CR3$/);
+  if(u !~ /^https:\/\/(rawdb\.dnglab\.org|download\.osgeo\.org\/libtiff|www\.ijg\.org|gitlab\.com\/libtiff\/libtiff|raw\.githubusercontent\.com\/libjpeg-turbo\/libjpeg-turbo|upload\.wikimedia\.org\/wikipedia\/commons)\// && !canon_supplement)fail("source is not an approved public source: " p);
   if(kind!="direct" && kind!="archive" && kind!="generated" && kind!="optional")fail("invalid fetch kind: " p);
   if(kind=="archive" && (member=="" || member ~ /^\// || member ~ /(^|\/)\.\.($|\/)/))fail("unsafe archive member: " p);
   if(member=="")member="-"; if(dep=="")dep="-";

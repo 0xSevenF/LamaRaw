@@ -224,7 +224,8 @@ pub fn cmd_run_fuzz(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sy
         // Deterministic tiny CRX fixture; never a camera photograph.
         seeds = Vec.new<Vec<u8>>()
         seeds.push(synthetic_cr3())
-        std.sys.Stdio.write_out("fuzzing generated synthetic CR3 seed\n")?
+        seeds.push(synthetic_cr3_dual())
+        std.sys.Stdio.write_out("fuzzing generated synthetic CR3 single and dual-track seeds\n")?
     }
     if arg_flag(args, "--synthetic-crw") {
         seeds = Vec.new<Vec<u8>>()

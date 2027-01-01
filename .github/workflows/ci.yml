@@ -137,6 +137,8 @@ jobs:
             ./build/test_abi
             ./build/lamaraw_decode_example tests/synthetic/out/uncomp16.dng
             sh scripts/test_cr2_c.sh
+            "$cc" -std=c11 -Wall -Wextra -I include tests/c/test_cr3_tracks.c -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/test_cr3_tracks
+            ./build/test_cr3_tracks
             for fmt in arw raf nef rw2; do
               "$cc" -std=c11 -Wall -Wextra -I include "tests/c/test_${fmt}_synth.c" src/cabi/support/lamaraw_util.c \
                 -L build -llamaraw -Wl,-rpath,"$PWD/build" -o "build/test_${fmt}_synth"
@@ -362,7 +364,7 @@ jobs:
             throw "Unexpected Blood version: $version"
           }
           .\scripts\build_android.ps1 -NdkRoot $env:ANDROID_NDK_HOME
-          foreach ($file in @("liblamaraw.so", "lamaraw_gen.h", "test_abi", "gen_uncomp16", "test_cr2", "gen_cr2")) {
+          foreach ($file in @("liblamaraw.so", "lamaraw_gen.h", "test_abi", "gen_uncomp16", "test_cr2", "gen_cr2", "test_cr3_tracks")) {
             $out = Join-Path "build/android/arm64-v8a" $file
             if (-not (Test-Path -LiteralPath $out -PathType Leaf) -or (Get-Item -LiteralPath $out).Length -eq 0) {
               throw "Missing or empty output: $out"
@@ -380,6 +382,7 @@ jobs:
             build/android/arm64-v8a/gen_uncomp16
             build/android/arm64-v8a/gen_cr2
             build/android/arm64-v8a/test_cr2
+            build/android/arm64-v8a/test_cr3_tracks
             include/lamaraw.h
             src/cabi/support/lamaraw_util.c
             cameras/cameras.rbcd

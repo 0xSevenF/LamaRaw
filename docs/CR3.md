@@ -7,7 +7,7 @@ single sample inside an `mdat` with a bounded box walk. Supported CRX headers
 use versions 0x0100 or 0x0200, four Bayer phases, encoding 0, even image/tile
 geometry, and level count 0 (lossless RAW) or 3 (wavelet CRAW). Vertically
 stacked wavelet tiles, multi-sample burst rolls, extra dual-pixel planes and
-other modes are not claimed. The 97 public CR3 manifest entries are not all
+other modes are not claimed. The 103 public CR3 manifest entries are not all
 verified.
 
 ## Architecture and memory
@@ -152,3 +152,58 @@ WB 1739/1024/1024/2166, specular white 14558. EOS R6 Mark II RAW: black
 with SHA-pinned inputs and 36 required Windows ABI exports. Current
 repeated speed and memory evidence is in
 [the CTMD benchmark rerun](../bench/BASELINE.md#cr3-ctmd-reference-rerun-2027-01-01).
+
+## Explicit full-resolution RAW image tracks (2027-01-01)
+
+The additive ABI-1 borrowed-input API exposes equally sized full-resolution
+CRX tracks by physical track order. The historical primary decode remains
+index zero and unchanged. Smaller CRX/JPEG previews are excluded. An indexed
+query validates each candidate's CMP1 header, dimensions and independent
+non-overlapping single-sample range inside mdat, with a bounded track/box count.
+A malformed alternate cannot silently select another frame. The primary-only
+legacy API still works when a malformed secondary track is present.
+
+The public CC0 EOS R CRAW dual-pixel file, SHA-256
+`cfd118af4477ef37538eb953421572a7a5c80694e59764049223107cc0c9ae83`,
+was retrieved from the [independent CC0 distribution](https://github.com/tellodaniel/revelraw-sample-raw-files)
+and matched the existing pinned original bytes and size (29,045,112 bytes).
+Both full 6888×4546 mosaics (31,312,848 u16 samples each) matched live
+LibRaw 0.22.3's explicit shot selection on Linux x64 with Blood 0.0.28:
+
+| Index | LibRaw raw_count | LibRaw FNV-1a | LamaRaw indexed typed FNV-1a |
+| --- | ---: | --- | --- |
+| 0, primary | 2 | `7316f2cf5ea315d1` | `7316f2cf5ea315d1` |
+| 1, secondary | 2 | `996498456540c8e8` | `996498456540c8e8` |
+
+Code commit `e0555f5aa7103e1b072b666e7c023c40e99d271a`.
+The primary also matched the agreed manifest references, normal CLI, legacy
+file-byte/typed outputs and the generic borrowed decode. It adds one, not two,
+exact physical files to the pinned Canon coverage. Primary CTMD black
+511/511/511/511, WB 2009/1024/1024/1567 and specular white 14008 passed the
+native color C ABI check against LibRaw's black, cam_mul and linear_max.
+LamaRaw's native crop (156,58,6720,4480) differs from LibRaw's active-area
+rectangle (146,48,6742,4498); we do not claim crop or full metadata parity.
+No secondary calibration is guessed.
+
+Reproduce after building the pinned library and LamaRaw C ABI:
+
+```sh
+c++ -O2 -I /path/to/LibRaw bench/baselines/libraw/cr3_tracks.cpp \
+  /path/to/LibRaw/lib/libraw.a -lz -o build/libraw_cr3_tracks
+build/libraw_cr3_tracks /path/to/eos-r.cr3 0
+build/libraw_cr3_tracks /path/to/eos-r.cr3 1
+clang -std=c11 -O2 -I include tests/c/test_cr3_tracks.c \
+  -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/test_cr3_tracks
+build/test_cr3_tracks
+build/test_cr3_tracks /path/to/eos-r.cr3 7316f2cf5ea315d1 996498456540c8e8
+```
+
+See [sample proof](../bench/evidence/canon-cr3-indexed-linux-2027-01-01.tsv)
+and [indexed API contract](API.md#explicit-cr3-full-resolution-image-selection-abi-1).
+Six additional CC0 R10/R5/R7 primary RAW/CRAW fixtures from the [WeTransfer format_parser CR3 fixtures](https://github.com/WeTransfer/format_parser/tree/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3) matched the Windows CLI, both legacy C ABI paths and live LibRaw 0.22.3, RAWmakase 0.1.0 and rawler 0.8.0. RawSpeed develop-f04002f returned an error, not a conflicting successful decode. The files are now pinned in the manifest: 29/103 CR3 and 100/267 Canon physical files have exact evidence. See the [Windows reference matrix](../bench/evidence/canon-cr3-indexed-windows-2027-01-01.csv). The EOS R indexed pair also matched live LibRaw on Windows. Windows passed 101/101 unit tests, 40 required ABI exports, all C/C++ consumers and 1,107 fuzz cases; 23 previously available pinned Canon samples matched exactly. Android API 28 ARM64 cross-build verified 16 KiB ELF alignment, 45 exported symbols and linked the indexed CR3 C consumer. Android device execution and macOS CI remain unverified.
+No speed or peak-memory improvement is claimed here. Multi-sample burst-roll
+frame selection, secondary calibration and additional dual-pixel bodies remain
+open. Linux C ABI test scripts passed all consumers and 40 required exports;
+the focused CR3 tests passed and 38,572 seeded single/dual-track mutations
+completed without findings. The full Linux suite could not generate its TIFF
+corpus because this environment lacks libtiff development headers.

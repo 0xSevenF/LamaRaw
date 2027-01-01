@@ -34,7 +34,7 @@ from LibRaw's derived calibration and crop. Do not infer broader compatibility.
 
 The current camera evidence ledger includes six public DNG pixel-exact comparisons with live LibRaw and RawSpeed and separate CLI/typed C ABI performance measurements. See [combined DNG benchmark results](../bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) and the earlier typed-output ABI measurements. All six tested public DNGs are faster than RawSpeed on the specified standalone mapped or Vec path. These optimizations do not expand camera or compression coverage. No complete DNG metadata or mode-parity claim follows.
 
-The Canon CR3 RAW/CRAW subset is now covered by [CR3.md](CR3.md): twenty-two public exact physical samples, scoped parallel decoding, mapped output and typed C ABI. Do not infer native CR3 support across all 97 physical corpus modes.
+The Canon CR3 RAW/CRAW subset is now covered by [CR3.md](CR3.md): 29 pinned public exact physical samples, scoped parallel decoding, mapped output and typed C ABI; two distinct full-resolution tracks verified on one EOS R dual-pixel sample. Do not infer native CR3 support across all 103 physical corpus modes or burst-roll frame selection.
 
 Native Canon CRW has seven exact physical CIFF samples; see [CRW.md](CRW.md). Fujifilm RAF adds one exact native X-T50 lossless X-Trans physical sample, with partial native calibration and crop metadata evidence; see [RAF.md](RAF.md). Sony ARW/SR2 and Nikon NEF/NRW remain synthetic-tested only; [ARW.md](ARW.md) and [NEF.md](NEF.md) describe the covered subsets. Do not infer other physical RAF or Sony/Nikon camera support.
 

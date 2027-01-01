@@ -19,6 +19,19 @@ priv fn exercise(bytes: [u8]) needs { std.tasks.Tasks, lamaraw.alloc.Mem } {
         .Ok(img) => { img.close() },
         .Err(_) => {},
     }
+    if lamaraw.formats.cr3.is_cr3(bytes) {
+        let opts=lamaraw.api.Options.defaults()
+        opts.max_width=128u32;opts.max_height=128u32;opts.max_samples=16384u64
+        opts.max_memory=32u64*1024u64*1024u64
+        let ctx=lamaraw.api.Context.open(opts)
+        for index in [0u32,1u32,2u32]{
+            let shape=try lamaraw.api.cr3_memory_image_shape(ctx,bytes,index)
+            if shape is .Ok(m){
+                let out=Vec.filled<u16>(m[0u64].to_u64()*m[1u64].to_u64(),0u16)
+                let _decoded=try lamaraw.api.decode_cr3_memory_image_into(ctx,bytes,index,mut out.view_of_mut())
+            }
+        }
+    }
     let tiff = try lamaraw_tiff.decode_bytes(bytes)
     match tiff {
         .Ok(_) => {},

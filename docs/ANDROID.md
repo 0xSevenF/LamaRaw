@@ -69,8 +69,9 @@ adb shell "mkdir -p $remote/cameras $remote/tests/synthetic/out"
 adb push build/android/arm64-v8a/liblamaraw.so "$remote/"
 adb push build/android/arm64-v8a/gen_uncomp16 "$remote/"
 adb push build/android/arm64-v8a/test_abi "$remote/"
+adb push build/android/arm64-v8a/test_cr3_tracks "$remote/"
 adb push cameras/cameras.rbcd "$remote/cameras/"
-adb shell "cd $remote && chmod +x gen_uncomp16 test_abi && ./gen_uncomp16 && LD_LIBRARY_PATH=. ./test_abi"
+adb shell "cd $remote && chmod +x gen_uncomp16 test_abi test_cr3_tracks && ./gen_uncomp16 && LD_LIBRARY_PATH=. ./test_abi && LD_LIBRARY_PATH=. ./test_cr3_tracks"
 ```
 
 Expected exit code 0 and summary `c abi tests: ok`. No RAW photos are needed.

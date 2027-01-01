@@ -868,6 +868,29 @@ pub fn decode_borrowed_into(ctx:Context,bytes:[u8],mut out:[u16])->Metadata
     lamaraw.decode_into(bytes,mut out[0u64..need],opt)?
     meta
 }
+/// Query one CR3 full-resolution RAW track without a copied file handle.
+pub fn cr3_memory_image_shape(ctx:Context,bytes:[u8],index:u32)->[u32;5] fails {lamaraw.DecodeError}{
+    lamaraw.memory.check_limit(16u64*1024u64*1024u64,ctx.options.max_memory)?
+    let shape=lamaraw.formats.cr3.inspect_mosaic_image_shape(bytes,index)?
+    check_limits(ctx.options,shape[0u64],shape[1u64],shape[2u64],bytes.len())?
+    shape
+}
+
+pub fn decode_cr3_memory_image_into(ctx:Context,bytes:[u8],index:u32,mut out:[u16])
+    needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError}{
+    let shape=cr3_memory_image_shape(ctx,bytes,index)?
+    let output=lamaraw.memory.output_bytes(shape[0u64],shape[1u64],1u32)?
+    let n=output/2u64
+    if out.len()<n{fail .Invalid{msg:"CR3 indexed borrowed output buffer too small"}}
+    let limit=ctx.options.max_memory
+    let opt=if limit==0u64{lamaraw.memory.DecodeOptions.unlimited()}else{
+        let held=lamaraw.limits.add(bytes.len(),output)?
+        if held>=limit{fail .Limit{msg:"CR3 indexed input and output exhaust max_memory"}}
+        lamaraw.memory.DecodeOptions{max_memory:limit-held}
+    }
+    lamaraw.formats.cr3.decode_mosaic_image_into(bytes,index,mut out[0u64..n],opt)?
+}
+
 pub fn preview_list(file: File) -> Vec<lamaraw.preview.Preview> fails { lamaraw.DecodeError } {
     lamaraw.preview.list(file.bytes.view_of())?
 }
