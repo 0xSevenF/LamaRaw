@@ -26,4 +26,7 @@ sh scripts/test_cr2_c.sh
 "$CC" -std=c11 -Wall -Wextra -I include tests/c/test_arw_synth.c src/cabi/support/lamaraw_util.c \
   -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_arw_synth
 ./build/test_arw_synth
+"$CC" -std=c11 -Wall -Wextra -I include tests/c/test_raf_synth.c src/cabi/support/lamaraw_util.c \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_raf_synth
+./build/test_raf_synth
 echo "test_c.sh: ok"

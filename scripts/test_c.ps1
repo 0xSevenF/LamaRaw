@@ -78,4 +78,8 @@ if ($LASTEXITCODE -ne 0) { throw "CR2 threaded consumer failed" }
 if ($LASTEXITCODE -ne 0) { throw "Sony synthetic ABI consumer link failed" }
 & build/test_arw_synth.exe
 if ($LASTEXITCODE -ne 0) { throw "Sony synthetic ABI consumer failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_raf_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_raf_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "RAF synthetic ABI consumer link failed" }
+& build/test_raf_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "RAF synthetic ABI consumer failed" }
 Write-Host "test_c.ps1: ok"

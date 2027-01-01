@@ -47,3 +47,5 @@ cross-build verified 41 required exports, 16 KiB ELF alignment and
 DNG/CR2 consumer linking; SHA-256
 `06d65120e6603b04ee83889695c1e0e653611eddc6d88a7133d11a8d9127f63d`.
 Android device and iOS runtime remain unverified.
+
+Follow-up oracle commit f98f4de adds two independent C synthetic modes: nonlinear ARW2 curves with nonzero residual steps across all five shift ranges and varying min/max positions, plus DSC-R1 big-endian words. All five generated ABI modes passed both byte and typed buffers under unlimited and finite memory. The same commit bounds shared TIFF SubIFD and tag counts and overflow-safe value access; 88/88 Windows release unit tests passed. This is still synthetic Sony evidence only.

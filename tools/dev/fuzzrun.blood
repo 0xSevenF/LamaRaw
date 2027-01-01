@@ -237,6 +237,16 @@ pub fn cmd_run_fuzz(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sy
         for mode in [0u32,1u32,2u32]{seeds.push(synthetic_arw(mode))}
         std.sys.Stdio.write_out("fuzzing generated Sony ARW seeds\n")?
     }
+    if arg_flag(args, "--synthetic-raf") {
+        // Only generated C ABI fixtures; no physical photos.
+        seeds=Vec.new<Vec<u8>>()
+        for packed in 0u64..2u64{for xt in 0u64..2u64{
+            let p=join_path(repo_root(),"build/raf-synthetic-$packed-$xt.raf")
+            let fixture=std.sys.Fs.read_regular_bounded(p,65536u64)?
+            seeds.push(fixture.view_of().to_vec())
+        }}
+        std.sys.Stdio.write_out("fuzzing generated Fujifilm RAF seeds\n")?
+    }
     let findings: u64 = 0u64
     let cases: u64 = 0u64
     let t0 = std.perf.now_ns()

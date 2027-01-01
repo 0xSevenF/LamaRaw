@@ -182,6 +182,11 @@ priv fn parse_one_ifd(bytes: [u8], offset: u64, little: bool, bigtiff: bool) -> 
     (Ifd { offset: offset, entries: move entries }, next)
 }
 
+/// Bounded private classic-TIFF IFD (e.g. Fujifilm raw directory).
+pub fn parse_private_classic_ifd(bytes:[u8],offset:u64,little:bool) -> Ifd fails {lamaraw.DecodeError} {
+    let (ifd,_)=parse_one_ifd(bytes,offset,little,false)?
+    ifd
+}
 /// Queue only bounded, complete SubIFD tables; never allocate for an unchecked count.
 priv fn push_subifds(bytes: [u8], little: bool, bigtiff: bool, ifd: Ifd, mut queue: Vec<u64>) fails {lamaraw.DecodeError} {
     let .Some(sub_e) = ifd.find(330u16) else { return }

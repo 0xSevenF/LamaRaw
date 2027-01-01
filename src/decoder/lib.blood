@@ -213,6 +213,7 @@ pub fn decode_bytes(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lamaraw.al
 
 /// Same decode as `decode_bytes`, with tiles processed on one thread.
 pub fn decode_bytes_serial(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if lamaraw.formats.raf.is_raf(bytes) {return lamaraw.formats.raf.decode_mosaic(bytes,lamaraw.memory.DecodeOptions.unlimited(),false)?}
     if lamaraw.formats.crw.is_crw(bytes) { return lamaraw.formats.crw.decode_mosaic(bytes,lamaraw.memory.DecodeOptions.unlimited())? }
     if lamaraw.formats.cr3.is_cr3(bytes) { return lamaraw.formats.cr3.decode_mosaic(bytes, lamaraw.memory.DecodeOptions.unlimited(), false)? }
     if lamaraw.formats.cr2.is_cr2(bytes) { return lamaraw.formats.cr2.decode_mosaic(bytes, lamaraw.memory.DecodeOptions.unlimited(), false)? }
@@ -238,6 +239,7 @@ pub fn decode_bytes_serial(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lam
 /// exceed `opt.max_memory` (0 = unlimited). The input slice is already held
 /// by the caller and is not counted against the limit.
 pub fn decode_bytes_with(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if lamaraw.formats.raf.is_raf(bytes) {return lamaraw.formats.raf.decode_mosaic(bytes,opt,true)?}
     if lamaraw.formats.crw.is_crw(bytes) { return lamaraw.formats.crw.decode_mosaic(bytes,opt)? }
     if lamaraw.formats.cr3.is_cr3(bytes) { return lamaraw.formats.cr3.decode_mosaic(bytes,opt,true)? }
     if lamaraw.formats.cr2.is_cr2(bytes) { return lamaraw.formats.cr2.decode_mosaic(bytes, opt, true)? }
@@ -264,11 +266,12 @@ pub fn decode_bytes_with(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> RawI
 /// Not a replacement for RawImage: unsupported mapped layouts return Unsupported.
 pub fn decode_mapped_bytes(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> lamaraw.dng.MappedRaw needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
     if bytes.len() < 8u64 { fail .Corrupt { msg: "file too small" } }
+    if lamaraw.formats.raf.is_raf(bytes) {return lamaraw.formats.raf.decode_mapped(bytes,opt)?}
     if lamaraw.formats.cr3.is_cr3(bytes) { return lamaraw.formats.cr3.decode_mapped(bytes,opt)? }
-    if lamaraw.formats.cr2.is_cr2(bytes) { fail .Unsupported { msg: "mapped output currently supports DNG, CR3 and Sony ARW" } }
+    if lamaraw.formats.cr2.is_cr2(bytes) { fail .Unsupported { msg: "mapped output currently supports DNG, CR3, Sony ARW and Fujifilm RAF" } }
     let tf = lamaraw.tiff.parse(bytes)?
     if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.arw.is_sony(tf,bytes) {return lamaraw.formats.arw.decode_mapped(tf,bytes,opt)?}
-    if !lamaraw.dng.is_dng(tf, bytes) { fail .Unsupported { msg: "mapped output currently supports DNG, CR3 and Sony ARW" } }
+    if !lamaraw.dng.is_dng(tf, bytes) { fail .Unsupported { msg: "mapped output currently supports DNG, CR3, Sony ARW and Fujifilm RAF" } }
     lamaraw.dng.decode_mapped(tf, bytes, opt)?
 }
 
@@ -276,6 +279,7 @@ pub fn decode_mapped_bytes(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> la
 /// `width * height * cpp` samples. The returned metadata does not include a
 /// second copy of the pixels.
 pub fn decode_into(bytes: [u8], mut dst: [u16], opt: lamaraw.memory.DecodeOptions) -> RawMeta needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if lamaraw.formats.raf.is_raf(bytes) {return lamaraw.formats.raf.decode_mosaic_into(bytes,mut dst,opt)?}
     if lamaraw.formats.crw.is_crw(bytes) { return lamaraw.formats.crw.decode_mosaic_into(bytes,mut dst,opt)? }
     if lamaraw.formats.cr3.is_cr3(bytes) { return lamaraw.formats.cr3.decode_mosaic_into(bytes,mut dst,opt)? }
     if lamaraw.formats.cr2.is_cr2(bytes) { return lamaraw.formats.cr2.decode_mosaic_into(bytes, mut dst, opt)? }

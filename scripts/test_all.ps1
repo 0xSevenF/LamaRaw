@@ -87,4 +87,7 @@ if ($LASTEXITCODE -ne 0) { throw "CRW fuzz failed" }
 Write-Host "== synthetic Sony ARW fuzz =="
 & $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 5 --synthetic-arw
 if ($LASTEXITCODE -ne 0) { throw "Sony ARW fuzz failed" }
+Write-Host "== synthetic Fujifilm RAF fuzz =="
+& $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 6 --synthetic-raf
+if ($LASTEXITCODE -ne 0) { throw "Fujifilm RAF fuzz failed" }
 Write-Host "test_all.ps1: ok"

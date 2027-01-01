@@ -275,128 +275,6 @@ priv fn decode_arw2_par(
     err.load(std.sync.Ordering.Acquire)==0u64
 }
 
-/// Uncompressed 16-bit little-endian chunk kernel (fast path proves i < dst.len() for AVX2).
-@overflow(wrap)
-pub fn decode_uncompressed_le_chunk(src: [u8], start_px: u64, mut dst: [u16]) {
-    let n = dst.len()
-    let byte_start = start_px * 2
-    let need = n * 2
-    if byte_start + need <= src.len() {
-        let s: [u8] = src[byte_start..byte_start + need]
-        for i in 0..n {
-            dst[i] = std.bytes.load_u16_le(s, i * 2)
-        }
-        return ()
-    }
-    if byte_start >= src.len() {
-        return ()
-    }
-    let avail = (src.len() - byte_start) / 2
-    let count = if n < avail { n } else { avail }
-    let s: [u8] = src[byte_start..byte_start + count * 2]
-    for i in 0..count {
-        dst[i] = std.bytes.load_u16_le(s, i * 2)
-    }
-}
-
-/// Uncompressed 16-bit big-endian chunk kernel (e.g. Sony DSC-R1 SR2; AVX2 byte-swap).
-@overflow(wrap)
-pub fn decode_uncompressed_be_chunk(src: [u8], start_px: u64, mut dst: [u16]) {
-    let n = dst.len()
-    let byte_start = start_px * 2
-    let need = n * 2
-    if byte_start + need <= src.len() {
-        let s: [u8] = src[byte_start..byte_start + need]
-        for i in 0..n {
-            dst[i] = std.bytes.load_u16_be(s, i * 2)
-        }
-        return ()
-    }
-    if byte_start >= src.len() {
-        return ()
-    }
-    let avail = (src.len() - byte_start) / 2
-    let count = if n < avail { n } else { avail }
-    let s: [u8] = src[byte_start..byte_start + count * 2]
-    for i in 0..count {
-        dst[i] = std.bytes.load_u16_be(s, i * 2)
-    }
-}
-
-
-fn chunk_override(default_chunk: u64) -> u64 {
-    default_chunk
-}
-
-pub fn decode_uncompressed_par(
-    src: [u8],
-    little: bool,
-    mut out: [u16],
-) needs { std.tasks.Tasks } {
-    if out.len() == 0 {
-        return ()
-    }
-    let chunk_samples: u64 = chunk_override(131072)
-    if little {
-        std.tasks.par_for_chunks_mut(mut out, chunk_samples) { chunk_idx, mut chunk =>
-            decode_uncompressed_le_chunk(src, chunk_idx * chunk_samples, mut chunk)
-        }
-    } else {
-        std.tasks.par_for_chunks_mut(mut out, chunk_samples) { chunk_idx, mut chunk =>
-            decode_uncompressed_be_chunk(src, chunk_idx * chunk_samples, mut chunk)
-        }
-    }
-}
-
-/// Packed 12-bit LSB-first row kernel: 3 bytes -> 2 samples.
-@overflow(wrap)
-pub fn decode_packed12_rows(
-    src: [u8],
-    width: u64,
-    start_row: u64,
-    num_rows: u64,
-    mut dst: [u16],
-) {
-    let pairs = width / 2
-    let row_bytes = pairs * 3
-    let src_len = src.len()
-    for r in 0..num_rows {
-        let src_off = (start_row + r) * row_bytes
-        if src_off + row_bytes > src_len {
-            break
-        }
-        let s: [u8] = src[src_off..src_off + row_bytes]
-        let dst_off = r * width
-        for k in 0..pairs {
-            let b0 = s[3 * k].to_u16()
-            let b1 = s[3 * k + 1].to_u16()
-            let b2 = s[3 * k + 2].to_u16()
-            dst[dst_off + 2 * k] = b0 | ((b1 & 15) << 8)
-            dst[dst_off + 2 * k + 1] = (b1 >> 4) | (b2 << 4)
-        }
-    }
-}
-
-pub fn decode_packed12_par(
-    src: [u8],
-    width: u64,
-    mut out: [u16],
-) needs { std.tasks.Tasks } {
-    if width == 0 || out.len() == 0 {
-        return ()
-    }
-    let rows_per_chunk = 262144 / width
-    if rows_per_chunk < 16 {
-        rows_per_chunk = 16
-    }
-    let chunk_samples = rows_per_chunk * width
-    std.tasks.par_for_chunks_mut(mut out, chunk_samples) { chunk_idx, mut chunk =>
-        let start_row = chunk_idx * rows_per_chunk
-        let num_rows = chunk.len() / width
-        decode_packed12_rows(src, width, start_row, num_rows, mut chunk)
-    }
-}
-
 priv fn budget(p:Plan,caller:bool,limit:u64) fails {lamaraw.DecodeError} {
     let bytes=lamaraw.memory.output_bytes(p.info.width,p.info.height,1u32)?
     let scratch=2u64*1024u64*1024u64
@@ -415,13 +293,13 @@ priv fn decode_plan(d:[u8],p:Plan,mut out:[u16],parallel:bool) needs {std.tasks.
             if !ok{fail .Corrupt{msg:"invalid ARW2 block"}}
         },
         ArwVariant.Uncompressed=>{
-            if parallel{decode_uncompressed_par(src,p.little,mut out[0u64..n])}
-            else if p.little{decode_uncompressed_le_chunk(src,0u64,mut out[0u64..n])}
-            else{decode_uncompressed_be_chunk(src,0u64,mut out[0u64..n])}
+            if parallel{lamaraw.packing.decode_uncompressed_par(src,p.little,mut out[0u64..n])}
+            else if p.little{lamaraw.packing.decode_uncompressed_le_chunk(src,0u64,mut out[0u64..n])}
+            else{lamaraw.packing.decode_uncompressed_be_chunk(src,0u64,mut out[0u64..n])}
         },
         ArwVariant.Packed12=>{
-            if parallel{decode_packed12_par(src,w,mut out[0u64..n])}
-            else{decode_packed12_rows(src,w,0u64,h,mut out[0u64..n])}
+            if parallel{lamaraw.packing.decode_packed12_par(src,w,mut out[0u64..n])}
+            else{lamaraw.packing.decode_packed12_rows(src,w,0u64,h,mut out[0u64..n])}
         }
     }
 }
@@ -464,11 +342,11 @@ priv fn mapped_band_cb(src:[u8],mut out:[u16],ctx:u64,_ty:u64) {
                     decode_arw2_rows(src,state.width,0u64,state.rows,lut.view_of(),mut out)
                 },
                 ArwVariant.Uncompressed=>{
-                    if state.little{decode_uncompressed_le_chunk(src,0u64,mut out)}
-                    else{decode_uncompressed_be_chunk(src,0u64,mut out)}
+                    if state.little{lamaraw.packing.decode_uncompressed_le_chunk(src,0u64,mut out)}
+                    else{lamaraw.packing.decode_uncompressed_be_chunk(src,0u64,mut out)}
                     true
                 },
-                ArwVariant.Packed12=>{decode_packed12_rows(src,state.width,0u64,state.rows,mut out);true},
+                ArwVariant.Packed12=>{lamaraw.packing.decode_packed12_rows(src,state.width,0u64,state.rows,mut out);true},
             }
             state.error=!ok
             let _=std.hot.try_box_put(ctx,move state)

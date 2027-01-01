@@ -137,6 +137,11 @@ jobs:
             ./build/test_abi
             ./build/lamaraw_decode_example tests/synthetic/out/uncomp16.dng
             sh scripts/test_cr2_c.sh
+            for fmt in arw raf; do
+              "$cc" -std=c11 -Wall -Wextra -I include "tests/c/test_${fmt}_synth.c" src/cabi/support/lamaraw_util.c \
+                -L build -llamaraw -Wl,-rpath,"$PWD/build" -o "build/test_${fmt}_synth"
+              "build/test_${fmt}_synth"
+            done
           fi
           sh scripts/check_abi.sh "$shared"
           ./lamaraw bench tests/synthetic/out/uncomp16.dng
@@ -144,6 +149,7 @@ jobs:
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 3 --synthetic-cr3
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 4 --synthetic-crw
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 5 --synthetic-arw
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 6 --synthetic-raf
 
       # ------------------------------------------------------------- Windows
       - name: Build (release)
@@ -248,6 +254,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "synthetic CRW fuzz failed" }
           & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 5 --synthetic-arw
           if ($LASTEXITCODE -ne 0) { throw "synthetic Sony ARW fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 6 --synthetic-raf
+          if ($LASTEXITCODE -ne 0) { throw "synthetic Fujifilm RAF fuzz failed" }
 
       # ------------------------------------------------------------- Common
       - name: Privacy gate

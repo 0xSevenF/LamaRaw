@@ -12,7 +12,7 @@ LamaRaw aims to decode faster than RawSpeed, LibRaw, rawler, RAWmakase, libjpeg-
 
 Decoding means:
 
-1. Parsing the container: DNG, generic TIFF and limited Canon CR2, CR3 and native CRW paths today, with RAF, ARW, NEF, RW2, PEF, IIQ and the rest of the LibRaw/RawSpeed set as they land.
+1. Parsing the container: DNG, generic TIFF and limited Canon CR2, CR3 and native CRW paths, plus experimental Sony ARW/SR2 and Fujifilm RAF subsets, with NEF, RW2, PEF, IIQ and the rest of the LibRaw/RawSpeed set as they land.
 2. Reading the metadata needed to interpret the sensor data: dimensions, bits per sample, black and white levels, CFA pattern, crop/active area, orientation, white balance and color matrices.
 3. Decompressing the sensor data into a plain array of raw pixel values.
 
@@ -36,9 +36,9 @@ LamaRaw is distributed as a shared library only: `liblamaraw.so`, `liblamaraw.dy
 
 ## Status
 
-The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw images and limited Canon CR2, CR3 and native CRW mosaic subsets. Other format decoders are being merged from separate development branches.
+The current version is **0.2.0**. The implementation decodes DNG, generic TIFF CFA/LinearRaw images and limited Canon CR2, CR3 and native CRW mosaic subsets. Sony ARW/SR2 and Fujifilm RAF prototypes have synthetic pixel tests; physical-camera verification is pending. Other format decoders remain in development.
 
-| Format / feature | Status on `main` | Notes |
+| Format / feature | Decoder status | Notes |
 | --- | --- | --- |
 | DNG uncompressed + lossless JPEG (LJ92), tiled and stripped, both byte orders | **tested subset; optimization ongoing** | `src/decoder/dng.blood` |
 | Generic TIFF CFA / LinearRaw (uncompressed and LJ92) | **supported** | Uses metadata stored in the file |
@@ -48,7 +48,7 @@ The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw
 | Sony ARW / SR2 | **experimental, synthetic-tested** | ARW2, packed12 and contiguous uncompressed prototype; physical truth and metadata parity pending; [docs/ARW.md](docs/ARW.md) |
 | Nikon NEF / NRW | in development | Implemented on a development branch, not yet merged |
 | Canon CR3 RAW/CRAW | **limited, tested subset** | 22 exact public full-mosaic inputs; scoped parallel CRX decoder, mapped output and partial native CTMD metadata; [docs/CR3.md](docs/CR3.md) |
-| Fujifilm RAF | in development | Implemented on a development branch; `main` can only identify RAF files |
+| Fujifilm RAF | **experimental, synthetic-tested** | Embedded TIFF contiguous word/packed12 prototype, Bayer/X-Trans; no physical truth, compressed or legacy support yet; [docs/RAF.md](docs/RAF.md) |
 | Pentax PEF | in development | Implemented on a development branch, not yet merged |
 | Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 61 public full-mosaic samples; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
 | Panasonic RW2 / Leica RWL | in development | Format 4 verified on a GX85 sample; other layouts implemented but untested |

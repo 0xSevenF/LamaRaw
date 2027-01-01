@@ -28,10 +28,12 @@ Each verified physical-camera row is evidence for one exact sample and mode, not
 
 The Canon CR2 mosaic subset is exercised through the same support-matrix
 command with `-Formats cr2`. Keep full mosaic modes distinct from sRAW/mRAW,
-unsupported restart intervals and legacy CRW. [CR2.md](CR2.md) records twenty-one
+unsupported restart intervals and legacy CRW. [CR2.md](CR2.md) records sixty-one
 public reference-verified files, and distinguishes native metadata values
 from LibRaw's derived calibration and crop. Do not infer broader compatibility.
 
 The current camera evidence ledger includes six public DNG pixel-exact comparisons with live LibRaw and RawSpeed and separate CLI/typed C ABI performance measurements. See [combined DNG benchmark results](../bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) and the earlier typed-output ABI measurements. All six tested public DNGs are faster than RawSpeed on the specified standalone mapped or Vec path. These optimizations do not expand camera or compression coverage. No complete DNG metadata or mode-parity claim follows.
 
-The Canon CR3 RAW/CRAW subset is now covered by [CR3.md](CR3.md): two public exact physical samples with three live independent references, scoped parallel decoding, mapped output and typed C ABI. Do not infer native CR3 support across all 97 physical corpus modes.
+The Canon CR3 RAW/CRAW subset is now covered by [CR3.md](CR3.md): twenty-two public exact physical samples, scoped parallel decoding, mapped output and typed C ABI. Do not infer native CR3 support across all 97 physical corpus modes.
+
+Native Canon CRW has seven exact physical CIFF samples; see [CRW.md](CRW.md). Sony ARW/SR2 and Fujifilm RAF have synthetic pixel/ABI evidence only; [ARW.md](ARW.md) and [RAF.md](RAF.md) list the exact subsets and limits. Neither prototype adds a physically verified camera to the ledger.
