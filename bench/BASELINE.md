@@ -1174,3 +1174,55 @@ properties, 297 edge mutations. Android API 28 arm64 cross-build, 41 exports,
 16 KiB alignment and DNG/CR2 linkage; SHA-256
 684dc2c53b7bbb6b7a3925de88f19917637b4a19073f560c5a5dba7c05f8dc42.
 No Android device execution claimed.
+
+## Caller borrowed encoded input and typed output (2027-01-01)
+
+Exact source 6bfed613944db7d2d3805205ccf3ff4bb08daeb7. The additive
+ABI-1 shape and full packed u16 functions allow the host to pass
+immutable, disjoint encoded input and naturally aligned output for a
+single call, without an owned file-handle copy of the encoded bytes.
+Format scratch can still be allocated. Existing owned-file APIs remain
+unchanged.
+
+On Windows x64, Blood 0.0.28 native release opt 3/thin LTO, the same
+DLL, same SHA-pinned public files, and bench/cabi_borrowed_win.c
+compare the existing opened path handle against a read-only OS
+mapping borrowed by the new API. File open/mapping and shape query
+are outside timing for both; each timed decode includes fresh
+demand-zero output allocation. The borrowed decode validates metadata
+during the call. Seven rotating pairs of seven warm runs, all 98
+process rows exact on geometry and every u16 LE FNV-1a. Use
+bench/run_bounded_ljpeg.ps1 -BorrowedInput -Corpus CR2 or DenseDNG
+with the same current CLI and same borrowed runner in both executable
+arguments. Whole-process peak working set and private commit are MiB.
+
+| Public camera | Owned / borrowed ms | Paired borrowed / owned | WS owned / borrowed MiB | Private owned / borrowed MiB |
+| --- | ---: | ---: | ---: | ---: |
+| EOS 5DS CR2 | 73.24 / 72.71 | 1.0103 | 172.13 / 167.00 | 211.48 / 153.43 |
+| EOS-1D X Mark II CR2 | 28.79 / 28.95 | 1.0062 | 77.06 / 74.10 | 115.55 / 92.14 |
+| Leica M10-R DNG | 56.20 / 63.49 | 1.0244 | 144.14 / 139.85 | 183.28 / 131.00 |
+| Pentax 645Z DNG | 94.83 / 94.87 | 0.9998 | 180.82 / 174.21 | 221.36 / 151.80 |
+| Pentax K-5 II s DNG | 24.55 / 24.19 | 0.9862 | 62.62 / 61.45 | 101.20 / 83.54 |
+| Apple iPhone 6s Plus DNG | 6.09 / 5.92 | 0.9962 | 40.21 / 40.03 | 58.58 / 49.39 |
+| DJI FC6310 DNG | 4.23 / 4.92 | 1.1651 | 83.34 / 83.08 | 102.37 / 64.04 |
+
+The 5DS private commit drops 58.05 MiB, 645Z drops 69.56 MiB and FC6310
+drops 38.33 MiB. Paired decode timing is close to the existing owned
+path on six of seven; the fast uncompressed DJI case incurs a 16.51%
+paired time tradeoff for its lower commit. The API is opt-in and is
+not claimed to improve every decode's speed or reduce physical working
+set by the same amount as private commit. It does not replace the
+owned-file metadata, preview and strided/ROI APIs or establish application
+integration. No change in physical camera coverage.
+
+[28 exact CR2 process rows](evidence/cr2-borrowed-input-windows-2027-01-01.csv);
+[70 exact DNG process rows](evidence/dng-borrowed-input-windows-2027-01-01.csv).
+
+Exact-source final regression 6bfed613944db7d2d3805205ccf3ff4bb08daeb7:
+101/101 Windows release Blood tests, 38 required ABI exports, all C/C++
+consumers including borrowed CR2/DNG and strict restart shape/negative
+checks, 2,647 full-suite mutations without findings, 62 edge tests,
+12 serial/parallel properties and 299 edge mutations. Android API 28 arm64
+cross-build, 43 ABI exports, 16 KiB ELF alignment and DNG/CR2 consumer
+linkage; SHA-256 e5a41bef0b3fad773635d827e6bf6c4c2bbe95588c559d85478b626fe6595359.
+No Android device execution claimed.

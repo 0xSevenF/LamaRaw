@@ -182,7 +182,7 @@ Twenty-one public CR2 mosaic files were reference-verified through the CLI and C
 
 The additive borrowed-input C ABI also accepts a caller-owned encoded RAW
 span and emits packed native u16 without retaining an input file handle or
-making a full API-boundary copy. [Shape, lifetime and memory contract](docs/API.md#borrowed-encoded-input-to-packed-native-u16-abi-1).
+making a full API-boundary copy. [Shape, lifetime and memory contract](docs/API.md#borrowed-encoded-input-to-packed-native-u16-abi-1). On the seven exact public Windows comparisons, the borrowed path lowers 5DS private commit from 211.48 to 153.43 MiB and 645Z from 221.36 to 151.80 MiB. It is optional; DJI decoding trades lower private commit for slightly longer decode. [Paired proof](bench/BASELINE.md#caller-borrowed-encoded-input-and-typed-output-2027-01-01).
 ### Bounded CR2 and dense lossless DNG benchmark (2027-01-01)
 
 Same public SHA-verified files and exact pixel hashes against live LibRaw
