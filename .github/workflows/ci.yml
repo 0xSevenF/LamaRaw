@@ -150,6 +150,10 @@ jobs:
             ./build/test_rw2_extended
             "$cc" -std=c11 -O2 -Wall -Wextra -DRW2_NATIVE_ONLY tests/c/test_rw2_extended.c src/decoder/native/rw2_extended.c -o build/test_rw2_extended_native
             ./build/test_rw2_extended_native
+            "$cc" -std=c11 -Wall -Wextra -I include tests/c/test_pef_synth.c src/cabi/support/lamaraw_util.c -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/test_pef_synth
+            ./build/test_pef_synth
+            "$cc" -std=c11 -O2 -Wall -Wextra -DPEF_NATIVE_ONLY tests/c/test_pef_synth.c src/decoder/native/pef_huffman.c -o build/test_pef_native
+            ./build/test_pef_native
           fi
           sh scripts/check_abi.sh "$shared"
           ./lamaraw bench tests/synthetic/out/uncomp16.dng
@@ -160,6 +164,7 @@ jobs:
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 6 --synthetic-raf
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 7 --synthetic-nef
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 8 --synthetic-rw2
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 9 --synthetic-pef
 
       # ------------------------------------------------------------- Windows
       - name: Build (release)
@@ -270,6 +275,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "synthetic Nikon NEF fuzz failed" }
           & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 8 --synthetic-rw2
           if ($LASTEXITCODE -ne 0) { throw "synthetic Panasonic RW2 fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 9 --synthetic-pef
+          if ($LASTEXITCODE -ne 0) { throw "synthetic Pentax PEF fuzz failed" }
 
       # ------------------------------------------------------------- Common
       - name: Privacy gate

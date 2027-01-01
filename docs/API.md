@@ -240,3 +240,10 @@ ceiling without interpreting linearity limits, explicit RGB as-shot gains with o
 and the recorded aspect crop are exposed if validated. The RAW buffer
 preserves zero and above-white predictor values; it is not an interpolated
 or clipped image. See [RW2.md](RW2.md) for the disputed GX85 reference evidence.
+
+### Pentax compressed PEF (experimental subset)
+
+Strict single-strip legacy/modern Huffman, actual-bit-count serial output
+and explicit 2x2 CFA/uniform native black only when available. Nominal
+white is a coded precision ceiling. No guessed camera CFA, WB or crop
+parity. See [PEF.md](PEF.md) for synthetic-reference evidence and limits.

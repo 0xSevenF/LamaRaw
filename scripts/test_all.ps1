@@ -96,4 +96,7 @@ if ($LASTEXITCODE -ne 0) { throw "Nikon NEF fuzz failed" }
 Write-Host "== synthetic Panasonic RW2 fuzz =="
 & $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 8 --synthetic-rw2
 if ($LASTEXITCODE -ne 0) { throw "Panasonic RW2 fuzz failed" }
+Write-Host "== synthetic Pentax PEF fuzz =="
+& $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 9 --synthetic-pef
+if ($LASTEXITCODE -ne 0) { throw "Pentax PEF fuzz failed" }
 Write-Host "test_all.ps1: ok"

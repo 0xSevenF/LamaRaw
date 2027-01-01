@@ -370,7 +370,7 @@ pub fn c_decode(file_handle: u64, x: u32, y: u32, width: u32, height: u32, mut o
                             let _putf = std.hot.try_box_put(file_handle, move f)
                             return 1i32
                         }
-                        if (f.file.meta.format == lamaraw.Format.Cr2 || f.file.meta.format == lamaraw.Format.Cr3 || f.file.meta.format == lamaraw.Format.Crw || f.file.meta.format == lamaraw.Format.Arw || f.file.meta.format == lamaraw.Format.Raf || f.file.meta.format == lamaraw.Format.Nef || f.file.meta.format == lamaraw.Format.Rw2) && c.ctx.options.max_memory > 0u64 {
+                        if (f.file.meta.format == lamaraw.Format.Cr2 || f.file.meta.format == lamaraw.Format.Cr3 || f.file.meta.format == lamaraw.Format.Crw || f.file.meta.format == lamaraw.Format.Arw || f.file.meta.format == lamaraw.Format.Raf || f.file.meta.format == lamaraw.Format.Nef || f.file.meta.format == lamaraw.Format.Rw2 || f.file.meta.format == lamaraw.Format.Pef) && c.ctx.options.max_memory > 0u64 {
                             let lim = c.ctx.options.max_memory
                             let held = f.file.bytes.len()
                             if held >= lim || need > (lim - held) / 2u64 {
@@ -439,7 +439,7 @@ pub fn c_decode_strided(file_handle: u64, x: u32, y: u32, width: u32, height: u3
                             let _putf = std.hot.try_box_put(file_handle, move f)
                             return 1i32
                         }
-                        if (f.file.meta.format == lamaraw.Format.Cr2 || f.file.meta.format == lamaraw.Format.Cr3 || f.file.meta.format == lamaraw.Format.Crw || f.file.meta.format == lamaraw.Format.Arw || f.file.meta.format == lamaraw.Format.Raf || f.file.meta.format == lamaraw.Format.Nef || f.file.meta.format == lamaraw.Format.Rw2) && c.ctx.options.max_memory > 0u64 {
+                        if (f.file.meta.format == lamaraw.Format.Cr2 || f.file.meta.format == lamaraw.Format.Cr3 || f.file.meta.format == lamaraw.Format.Crw || f.file.meta.format == lamaraw.Format.Arw || f.file.meta.format == lamaraw.Format.Raf || f.file.meta.format == lamaraw.Format.Nef || f.file.meta.format == lamaraw.Format.Rw2 || f.file.meta.format == lamaraw.Format.Pef) && c.ctx.options.max_memory > 0u64 {
                             let lim = c.ctx.options.max_memory
                             let held = f.file.bytes.len()
                             if held >= lim || need > (lim - held) / 2u64 {

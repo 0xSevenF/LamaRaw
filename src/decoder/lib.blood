@@ -231,6 +231,9 @@ pub fn decode_bytes_serial(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lam
         if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.nef.is_nikon(tf,bytes){
             return lamaraw.formats.nef.decode_mosaic(tf,bytes,lamaraw.memory.DecodeOptions.unlimited(),false)?
         }
+        if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.pef.is_pef(tf,bytes){
+            return lamaraw.formats.pef.decode_mosaic(tf,bytes,lamaraw.memory.DecodeOptions.unlimited())?
+        }
         if lamaraw.dng.is_dng(tf, bytes) || lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
             return lamaraw.dng.decode_serial(tf, bytes)?
         }
@@ -262,6 +265,9 @@ pub fn decode_bytes_with(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> RawI
         if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.nef.is_nikon(tf,bytes){
             return lamaraw.formats.nef.decode_mosaic(tf,bytes,opt,true)?
         }
+        if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.pef.is_pef(tf,bytes){
+            return lamaraw.formats.pef.decode_mosaic(tf,bytes,opt)?
+        }
         if lamaraw.dng.is_dng(tf, bytes) || lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
             return lamaraw.dng.decode_with(tf, bytes, opt)?
         }
@@ -277,11 +283,12 @@ pub fn decode_mapped_bytes(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> la
     if lamaraw.formats.rw2.is_rw2(bytes) {return lamaraw.formats.rw2.decode_mapped(bytes,opt)?}
     if lamaraw.formats.raf.is_raf(bytes) {return lamaraw.formats.raf.decode_mapped(bytes,opt)?}
     if lamaraw.formats.cr3.is_cr3(bytes) { return lamaraw.formats.cr3.decode_mapped(bytes,opt)? }
-    if lamaraw.formats.cr2.is_cr2(bytes) { fail .Unsupported { msg: "mapped output currently supports DNG, CR3, Sony ARW, Fujifilm RAF, Nikon NEF and Panasonic RW2" } }
+    if lamaraw.formats.cr2.is_cr2(bytes) { fail .Unsupported { msg: "mapped output currently supports DNG, CR3, Sony ARW, Fujifilm RAF, Nikon NEF, Panasonic RW2 and Pentax PEF" } }
     let tf = lamaraw.tiff.parse(bytes)?
     if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.arw.is_sony(tf,bytes) {return lamaraw.formats.arw.decode_mapped(tf,bytes,opt)?}
     if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.nef.is_nikon(tf,bytes){return lamaraw.formats.nef.decode_mapped(tf,bytes,opt)?}
-    if !lamaraw.dng.is_dng(tf, bytes) { fail .Unsupported { msg: "mapped output currently supports DNG, CR3, Sony ARW, Fujifilm RAF, Nikon NEF and Panasonic RW2" } }
+    if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.pef.is_pef(tf,bytes){return lamaraw.formats.pef.decode_mapped(tf,bytes,opt)?}
+    if !lamaraw.dng.is_dng(tf, bytes) { fail .Unsupported { msg: "mapped output currently supports DNG, CR3, Sony ARW, Fujifilm RAF, Nikon NEF, Panasonic RW2 and Pentax PEF" } }
     lamaraw.dng.decode_mapped(tf, bytes, opt)?
 }
 
@@ -306,6 +313,9 @@ pub fn decode_into(bytes: [u8], mut dst: [u16], opt: lamaraw.memory.DecodeOption
         }
         if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.nef.is_nikon(tf,bytes){
             return lamaraw.formats.nef.decode_mosaic_into(tf,bytes,mut dst,opt)?
+        }
+        if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.pef.is_pef(tf,bytes){
+            return lamaraw.formats.pef.decode_mosaic_into(tf,bytes,mut dst,opt)?
         }
         if lamaraw.dng.is_dng(tf, bytes) || lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
             return lamaraw.dng.decode_into(tf, bytes, mut dst, opt)?

@@ -49,7 +49,7 @@ The current version is **0.2.0**. The implementation decodes DNG, generic TIFF C
 | Nikon NEF / NRW | **experimental, synthetic-tested** | Strict CFA word/packed12/14 strips plus 12/14-bit identity lossless and bounded regular-grid lossy Huffman prototypes; other special RAW modes pending; [docs/NEF.md](docs/NEF.md) |
 | Canon CR3 RAW/CRAW | **limited, tested subset** | 22 exact public full-mosaic inputs; scoped parallel CRX decoder, mapped output and partial native CTMD metadata; [docs/CR3.md](docs/CR3.md) |
 | Fujifilm RAF | **limited, tested subset** | One native X-T50 lossless X-Trans exact against four references; embedded TIFF and other compressed layouts synthetic-tested only; legacy support pending; [docs/RAF.md](docs/RAF.md) |
-| Pentax PEF | in development | Implemented on a development branch, not yet merged |
+| Pentax PEF | **experimental, synthetic-reference-tested** | 12/14-bit compression 65535, strict legacy/modern canonical Huffman, eight synthetic variants exact against RawSpeed; no physical proof; [docs/PEF.md](docs/PEF.md) |
 | Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 64 public full-mosaic samples; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
 | Panasonic RW2 / Leica RWL | **limited, reference-disputed subset** | Native V4 GX85 exact vs LibRaw, RAWmakase and RawSpeed with interpolation disabled; default references disagree; five V5-V7 synthetic-reference layouts only, no physical Leica proof; [docs/RW2.md](docs/RW2.md) |
 | JPEG (JFIF/EXIF) | in development | `main` can only identify JPEG files |

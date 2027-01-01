@@ -106,4 +106,12 @@ if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 synthetic ABI consumer failed"
 if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 native test link failed" }
 & build/test_rw2_extended_native.exe
 if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 native test failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_pef_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_pef_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Pentax synthetic ABI consumer link failed" }
+& build/test_pef_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Pentax synthetic ABI consumer failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra -DPEF_NATIVE_ONLY tests/c/test_pef_synth.c src/decoder/native/pef_huffman.c -o build/test_pef_native.exe
+if ($LASTEXITCODE -ne 0) { throw "Pentax native test link failed" }
+& build/test_pef_native.exe
+if ($LASTEXITCODE -ne 0) { throw "Pentax native test failed" }
 Write-Host "test_c.ps1: ok"

@@ -47,3 +47,7 @@ file or other Panasonic layout is proven.
 Panasonic V5 (12/14-bit), V6 (12/14-bit) and V7 (14-bit) have five
 independent synthetic ABI and direct RawSpeed reference comparisons;
 they do not add physical camera coverage. See [RW2.md](RW2.md).
+
+Pentax PEF compression 65535 has legacy and modern canonical Huffman
+synthetic ABI and live RawSpeed direct-decoder evidence (eight layouts),
+not physical camera verification. See [PEF.md](PEF.md).
