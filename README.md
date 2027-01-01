@@ -178,7 +178,7 @@ Peak memory for the same machine is also in `bench/BASELINE.md` (section "Peak m
 
 ### CR2 mosaic integration
 
-Twenty-one public CR2 mosaic files were reference-verified through the CLI and C ABI, with separate native metadata checks. Two of these were timed against RawSpeed; the larger set is correctness evidence, not a new performance claim. The [separate, reproducible CR2 integration benchmark](bench/BASELINE.md#cr2-mosaic-integration-public-reference-subset-2026-12-31) records timing, peak memory and comparison limits; see [CR2.md](docs/CR2.md) for metadata gaps and supported scope.
+Twenty-one public CR2 mosaic files were reference-verified through the CLI and C ABI, with separate native metadata checks. The [final combined regression](docs/SUPPORT_MATRIX.md#final-combined-windows-regression-2027-01-01) rechecks these 21 CR2 files, two CR3, six native/four derived DNG, native X-T50 RAF and GX85 RW2 under its recorded preserve-zero policy. Two of these were timed against RawSpeed; the larger set is correctness evidence, not a new performance claim. The [separate, reproducible CR2 integration benchmark](bench/BASELINE.md#cr2-mosaic-integration-public-reference-subset-2026-12-31) records timing, peak memory and comparison limits; see [CR2.md](docs/CR2.md) for metadata gaps and supported scope.
 
 The additive borrowed-input C ABI also accepts a caller-owned encoded RAW
 span and emits packed native u16 without retaining an input file handle or

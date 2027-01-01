@@ -55,3 +55,35 @@ not physical camera verification. See [PEF.md](PEF.md).
 Olympus ORF / OM System has a strictly scoped 12-bit adaptive single-strip
 prototype, six synthetic ABI and direct RawSpeed entropy comparisons only.
 See [ORF.md](ORF.md); no physical model is promoted.
+
+## Final combined Windows regression (2027-01-01)
+
+Exact implementation source 6bfed613944db7d2d3805205ccf3ff4bb08daeb7.
+The final source was rechecked on the locally available, SHA-verified
+public corpus: 21 CR2 and two CR3 full mosaic files with live LibRaw,
+RAWmakase and available RawSpeed/rawler reference checks and exact
+byte/typed ABI, plus separately exact borrowed-input typed ABI output.
+[CR2 consensus rows](../bench/evidence/final-cr2-regression-windows-2027-01-01.csv);
+[CR3 consensus rows](../bench/evidence/final-cr3-regression-windows-2027-01-01.csv).
+
+Ten DNG inputs (six native and four derived) matched Vec, byte, typed and
+borrowed output, all seven mapped-eligible inputs, and live LibRaw and
+RawSpeed. Native X-T50 RAF matched five candidate paths and four live
+references; its recorded crop, native black grid, X-Trans CFA and white
+balance were rechecked. Native GX85 RW2 matched five candidate paths,
+LibRaw, RAWmakase and RawSpeed preserve-zero, and native metadata recheck;
+the existing default-reference disagreement is not resolved or promoted.
+[107 separate exact path/reference rows](../bench/evidence/final-public-paths-windows-2027-01-01.csv)
+include the 23 additional Canon borrowed-input checks. This regression
+does not add physical evidence rows: the ledger remains 100 agreed native
+samples plus the explicitly disputed GX85 policy-specific proof. Derived
+DNGs do not increase native camera coverage. No raw file or pixel dump is
+included. Single-run regression timings are not a speed claim.
+
+Windows release 101/101, 38 required C ABI symbols and all C/C++ consumers,
+2,647 full-suite mutations without findings, 62 edge cases, 12 properties,
+299 edge mutations. Android arm64 API 28 cross-build and DNG/CR2 consumer
+linkage with 43 required ABI exports and 16 KiB ELF alignment. SHA-256
+e5a41bef0b3fad773635d827e6bf6c4c2bbe95588c559d85478b626fe6595359.
+Android device runtime, iOS, every camera/shooting mode and complete
+metadata parity are not established by this evidence.
