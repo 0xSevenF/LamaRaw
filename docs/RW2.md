@@ -127,3 +127,15 @@ Compile the reference with the existing pinned external RawSpeed static
 library and its include paths; run it on the generated `build/rw2-v*.rw2`
 files. Physical coverage remains unverified for all five layouts; these are
 synthetic-reference equivalence only.
+
+Regression on exact source 1826ea97ee678bf089f21c7235ad2489a68e991a:
+97/97 Blood release tests; 36 required ABI exports; all C/C++ tests and
+both V4 and V5-V7 native cases; 2,379 full-suite mutation cases without
+findings; 62 edge cases, 12 serial/parallel properties, 300 edge mutations.
+The SHA-pinned physical GX85 V4 pixel hash remained exact on CLI mapped,
+byte and typed paths; the native metadata oracle passed. All five short
+extended synthetic CLI mapped hashes also agreed with the reference.
+Android API 28 arm64 cross-build passed 41 ABI exports, 16 KiB ELF alignment
+and DNG/CR2 consumer linkage; shared object SHA-256
+`a376562e15cd4ffb66276c3f13750fa6a596785ad06daf667bf5ef62e1bd8708`.
+Device execution remains unverified.
