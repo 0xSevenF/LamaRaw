@@ -254,3 +254,24 @@ Explicit 12-bit single-strip adaptive mosaic with known ORF magic and
 header, 2x2 CFA if present, coded precision ceiling as white and no guessed
 native black, white balance or crop. See [ORF.md](ORF.md) for synthetic
 reference evidence. Physical metadata and camera parity remain unverified.
+
+### Borrowed encoded input to packed native u16 (ABI 1)
+
+When a host already holds or memory-maps immutable RAW bytes, the additive
+lamaraw_memory_info_v1 shape query writes four native-endian uint32_t words
+(width, height, components, bits). It does not guarantee entropy decode
+will succeed. Then lamaraw_decode_memory_u16_v1 accepts the same valid
+encoded byte span and a naturally aligned, disjoint caller-owned packed
+uint16_t output span (length in samples). The host keeps both spans alive
+and input immutable until the call returns. No file handle, full input
+copy at the API boundary, retained pointer or output staging frame is
+needed; format-specific decoding may still allocate scratch. Extra
+output samples and shape words are not touched. Invalid lengths or
+limits are rejected before pixel writes; discard the output on any
+entropy/decode error.
+
+The finite max_memory budget counts encoded input, packed output and
+decoder scratch. Existing owned-file, byte, crop/stride, complete
+metadata and preview APIs remain unchanged. Do not call one context
+concurrently. Use the owned-file API for detailed metadata and region or
+preview operations; the borrowed path is one-shot full-frame only.

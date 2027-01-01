@@ -298,6 +298,34 @@ int main(int argc, char **argv) {
         }
     }
 
+    /* Borrowed input shape and full packed decode, without opening a file. */
+    {
+        uint32_t shape[6]={0xa5a5a5a5u,0xa5a5a5a5u,0xa5a5a5a5u,0xa5a5a5a5u,0xa5a5a5a5u,0xa5a5a5a5u};
+        uint16_t typed[40];
+        for(size_t i=0;i<40;++i)typed[i]=0xa5a5u;
+        expect(lamaraw_memory_info_v1(ctx,bytes,len,shape,3)==LAMARAW_ERR_INVALID_ARG &&
+               lamaraw_check_trap()==0 && shape[0]==0xa5a5a5a5u,"borrowed shape short untouched");
+        expect(lamaraw_memory_info_v1(ctx,bytes,3,shape,6)!=LAMARAW_OK &&
+               lamaraw_check_trap()==0 && shape[0]==0xa5a5a5a5u,"borrowed truncated header");
+        expect(lamaraw_memory_info_v1(0,bytes,len,shape,6)==LAMARAW_ERR_INVALID_ARG &&
+               shape[0]==0xa5a5a5a5u,"borrowed invalid context");
+        expect(lamaraw_memory_info_v1(ctx,bytes,len,shape,6)==LAMARAW_OK &&
+               lamaraw_check_trap()==0 && shape[0]==8 && shape[1]==4 && shape[2]==1 &&
+               shape[3]==16 && shape[4]==0xa5a5a5a5u && shape[5]==0xa5a5a5a5u,"borrowed exact shape");
+        expect(lamaraw_decode_memory_u16_v1(ctx,bytes,len,typed,31)==LAMARAW_ERR_INVALID_ARG &&
+               lamaraw_check_trap()==0 && typed[0]==0xa5a5u,"borrowed short output untouched");
+        expect(lamaraw_decode_memory_u16_v1(ctx,bytes,len,typed,40)==LAMARAW_OK &&
+               lamaraw_check_trap()==0,"borrowed exact u16");
+        for(size_t i=0;i<32;++i)expect(typed[i]==(uint16_t)(i*17u+3u),"borrowed independent pixel");
+        for(size_t i=32;i<40;++i)expect(typed[i]==0xa5a5u,"borrowed trailing samples untouched");
+        lamaraw_context limited=lamaraw_context_create(1,(uint64_t)len+64u+1024u,0,0,0,LAMARAW_FLAG_SAFE_MODE);
+        for(size_t i=0;i<40;++i)typed[i]=0xa5a5u;
+        expect(limited!=0 && lamaraw_memory_info_v1(limited,bytes,len,shape,6)==LAMARAW_OK,
+               "borrowed shape within finite buffer budget");
+        expect(limited!=0 && lamaraw_decode_memory_u16_v1(limited,bytes,len,typed,40)==LAMARAW_ERR_LIMIT &&
+               lamaraw_check_trap()==0 && typed[0]==0xa5a5u,"borrowed scratch budget enforced");
+        if(limited)lamaraw_context_destroy(limited);
+    }
     expect(lamaraw_preview_count(file) == 0, "synthetic DNG has no preview");
 
     lamaraw_file_destroy(file_io);

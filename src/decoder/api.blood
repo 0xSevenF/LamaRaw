@@ -848,6 +848,26 @@ pub fn decode_into_strided(ctx: Context, file: File, area: Region, stride: u32, 
     copy_region_strided(img.data.view_of(), img.width, img.cpp, r, pitch, mut out)
     file.meta.clone()
 }
+/// One-shot packed full-frame decode from borrowed immutable input. The
+/// source and destination are both caller-owned and disjoint for this call.
+/// No File or input copy survives. A finite budget includes both buffers
+/// and separately bounds the decoder's own scratch.
+pub fn decode_borrowed_into(ctx:Context,bytes:[u8],mut out:[u16])->Metadata
+    needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError}{
+    let meta=metadata_bytes(ctx,bytes)?
+    if meta.cpp==0u32{fail .Corrupt{msg:"zero sample components"}}
+    let output=lamaraw.memory.output_bytes(meta.width,meta.height,meta.cpp)?
+    let need=output/2u64
+    if out.len()<need{fail .Invalid{msg:"borrowed decode output buffer too small"}}
+    let limit=ctx.options.max_memory
+    let opt=if limit==0u64{lamaraw.memory.DecodeOptions.unlimited()}else{
+        let held=lamaraw.limits.add(bytes.len(),output)?
+        if held>=limit{fail .Limit{msg:"borrowed input and output exhaust max_memory"}}
+        lamaraw.memory.DecodeOptions{max_memory:limit-held}
+    }
+    lamaraw.decode_into(bytes,mut out[0u64..need],opt)?
+    meta
+}
 pub fn preview_list(file: File) -> Vec<lamaraw.preview.Preview> fails { lamaraw.DecodeError } {
     lamaraw.preview.list(file.bytes.view_of())?
 }

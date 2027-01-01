@@ -44,6 +44,12 @@ static int exact(const uint8_t*d,size_t len,const uint8_t*truth,size_t pixels,un
     memset(out,0,pixels*2);
     if(lamaraw_decode_u16_v1(f,0,0,0,0,0,out,pixels+2)!=0||lamaraw_check_trap()||
        memcmp(out,truth,pixels*2)||out[pixels]!=0xcafe||out[pixels+1]!=0xbeef)goto done;
+    uint32_t shape[4]={0};
+    memset(out,0,pixels*2);
+    if(lamaraw_memory_info_v1(ctx,d,len,shape,4)!=0||lamaraw_check_trap()||
+       shape[0]!=w||shape[1]!=h||shape[2]!=1||shape[3]!=14||
+       lamaraw_decode_memory_u16_v1(ctx,d,len,out,pixels+2)!=0||lamaraw_check_trap()||
+       memcmp(out,truth,pixels*2)||out[pixels]!=0xcafe||out[pixels+1]!=0xbeef)goto done;
     ok=1;
 done:
     free(out);if(f)lamaraw_file_destroy(f);if(ctx)lamaraw_context_destroy(ctx);return ok;
@@ -55,6 +61,7 @@ static int rejected(const uint8_t*d,size_t len,size_t pixels){
     out[pixels]=0xcafe;
     lamaraw_file f=lamaraw_open_memory(ctx,d,len);
     int ok=(!f||lamaraw_decode_u16_v1(f,0,0,0,0,0,out,pixels)!=0)&&!lamaraw_check_trap()&&out[pixels]==0xcafe;
+    ok=ok&&lamaraw_decode_memory_u16_v1(ctx,d,len,out,pixels)!=0&&!lamaraw_check_trap()&&out[pixels]==0xcafe;
     if(f)lamaraw_file_destroy(f);free(out);lamaraw_context_destroy(ctx);return ok;
 }
 static size_t dng(uint8_t*d,const uint8_t*jpg,size_t jlen,unsigned w,unsigned h,unsigned bits){

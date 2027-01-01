@@ -13,10 +13,12 @@ param(
     [ValidateRange(1,21)][int]$Runs=7,
     [string]$RawSpeed,[string]$CamerasXml,[string]$LibRaw,
     [switch]$VecOnly,
-    [ValidateSet("CR2","DenseDNG")][string]$Corpus="CR2"
+    [ValidateSet("CR2","DenseDNG")][string]$Corpus="CR2",
+    [switch]$BorrowedInput
 )
 $ErrorActionPreference='Stop'
 if($Pairs%2 -eq 0){throw 'Pairs must be odd'}
+if($BorrowedInput -and ($VecOnly -or $RawSpeed -or $LibRaw)){throw 'Borrowed-input timing compares only current ABI u16 and borrowed modes'}
 $root=(Resolve-Path -LiteralPath $SampleRoot).Path
 $prior=(Resolve-Path -LiteralPath $Prior).Path
 $candidate=(Resolve-Path -LiteralPath $Candidate).Path
@@ -66,6 +68,7 @@ foreach($r in $cases){
  if(!$VecOnly){$names+=@('old-typed','new-typed')}
  if($RawSpeed){$names+='rawspeed'}
  if($LibRaw){$names+='libraw'}
+ if($BorrowedInput){$names=@('old-typed','new-typed')}
  for($i=0;$i -lt $Pairs;$i++){
   for($j=0;$j -lt $names.Count;$j++){
     $kind=$names[($i+$j)%$names.Count]
@@ -73,7 +76,7 @@ foreach($r in $cases){
       'old-vec'{Measure-One $prior @('bench','--runs',$Runs,$f) $r $kind $i}
       'new-vec'{Measure-One $candidate @('bench','--runs',$Runs,$f) $r $kind $i}
       'old-typed'{Measure-One $priorCabi @('u16',$f,$r.hash,$Runs) $r $kind $i}
-      'new-typed'{Measure-One $candidateCabi @('u16',$f,$r.hash,$Runs) $r $kind $i}
+      'new-typed'{$mode=if($BorrowedInput){'borrowed'}else{'u16'};Measure-One $candidateCabi @($mode,$f,$r.hash,$Runs) $r $kind $i}
       'rawspeed'{Measure-One $RawSpeed @('--cameras',$CamerasXml,'--runs',$Runs,$f) $r $kind $i}
       'libraw'{Measure-One $LibRaw @('--runs',$Runs,$f) $r $kind $i}
     }
@@ -82,7 +85,7 @@ foreach($r in $cases){
   }
  }
  $all|Export-Csv $Output
- $paths=@('vec');if(!$VecOnly){$paths+=@('typed')}
+ $paths=@('vec');if(!$VecOnly){$paths+=@('typed')};if($BorrowedInput){$paths=@('typed')}
  foreach($path in $paths){
   $m=@($all|Where-Object {$_.model -eq $r.model -and $_.decoder -eq "new-$path"}|Sort-Object pair)
   $o=@($all|Where-Object {$_.model -eq $r.model -and $_.decoder -eq "old-$path"}|Sort-Object pair)

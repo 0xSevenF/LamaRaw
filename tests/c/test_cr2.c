@@ -305,6 +305,15 @@ int main(int argc, char **argv) {
     expect(lamaraw_decode_u16_v1(f,0,0,0,0,0,(uint16_t *)out,len/2)==LAMARAW_OK &&
                lamaraw_check_trap()==0 && hash_bytes(out,len)==hash, "typed full CR2 pixel truth");
 
+    {
+        uint32_t shape[6]={0,0,0,0,0xcafe,0xbeef};
+        expect(lamaraw_memory_info_v1(ctx,bytes,n,shape,6)==LAMARAW_OK &&
+               lamaraw_check_trap()==0 && shape[0]==w && shape[1]==h && shape[2]==1 &&
+               shape[3]==lamaraw_file_bits(f) && shape[4]==0xcafe && shape[5]==0xbeef,
+               "borrowed CR2 shape");
+        expect(lamaraw_decode_memory_u16_v1(ctx,bytes,n,(uint16_t*)out,len/2)==LAMARAW_OK &&
+               lamaraw_check_trap()==0 && hash_bytes(out,len)==hash,"borrowed CR2 exact pixel truth");
+    }
     uint8_t wb[20], cfa[4];
     uint32_t rows = 0, cols = 0, x = 0, y = 0, cw = 0, ch = 0;
     memset(wb, 0xa5, sizeof wb);

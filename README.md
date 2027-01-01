@@ -180,6 +180,9 @@ Peak memory for the same machine is also in `bench/BASELINE.md` (section "Peak m
 
 Twenty-one public CR2 mosaic files were reference-verified through the CLI and C ABI, with separate native metadata checks. Two of these were timed against RawSpeed; the larger set is correctness evidence, not a new performance claim. The [separate, reproducible CR2 integration benchmark](bench/BASELINE.md#cr2-mosaic-integration-public-reference-subset-2026-12-31) records timing, peak memory and comparison limits; see [CR2.md](docs/CR2.md) for metadata gaps and supported scope.
 
+The additive borrowed-input C ABI also accepts a caller-owned encoded RAW
+span and emits packed native u16 without retaining an input file handle or
+making a full API-boundary copy. [Shape, lifetime and memory contract](docs/API.md#borrowed-encoded-input-to-packed-native-u16-abi-1).
 ### Bounded CR2 and dense lossless DNG benchmark (2027-01-01)
 
 Same public SHA-verified files and exact pixel hashes against live LibRaw
