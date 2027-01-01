@@ -70,6 +70,20 @@ foreach ($mode in @("equal", "unequal", "unsliced")) {
     & build/test_cr2.exe "build/cr2-$mode.cr2" "build/cr2-$mode.cr2.expected"
     if ($LASTEXITCODE -ne 0) { throw "CR2 C ABI checks failed: $mode" }
 }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_restart_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_restart_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Restart fixture test build failed" }
+& build/gen_cr2.exe build/cr2-rst-equal.cr2 64 20 2 2 17 14 1
+if ($LASTEXITCODE -ne 0) { throw "Restart equal fixture failed" }
+& build/gen_cr2.exe build/cr2-rst-unequal.cr2 64 20 2 3 18 14 2
+if ($LASTEXITCODE -ne 0) { throw "Restart unequal fixture failed" }
+& build/gen_cr2.exe build/cr2-rst-unsliced.cr2 60 20 4 1 19 14 1
+if ($LASTEXITCODE -ne 0) { throw "Restart unsliced fixture failed" }
+foreach ($mode in @("equal", "unequal", "unsliced")) {
+    & build/test_restart_synth.exe "build/cr2-rst-$mode.cr2" "build/cr2-rst-$mode.cr2.expected"
+    if ($LASTEXITCODE -ne 0) { throw "Restart CR2/DNG fixture failed: $mode" }
+    & build/test_cr2.exe "build/cr2-rst-$mode.cr2" "build/cr2-rst-$mode.cr2.expected"
+    if ($LASTEXITCODE -ne 0) { throw "Restart CR2 C ABI checks failed: $mode" }
+}
 & $cxx.Source /nologo /std:c++17 /EHsc /W4 /Iinclude tests/c/test_cr2_threads.cpp /Fobuild/test_cr2_threads.obj /Febuild/test_cr2_threads.exe build/lamaraw_util.obj build/lamaraw.lib
 if ($LASTEXITCODE -ne 0) { throw "CR2 threaded C++ consumer link failed" }
 & build/test_cr2_threads.exe build/cr2-equal.cr2 build/cr2-unequal.cr2

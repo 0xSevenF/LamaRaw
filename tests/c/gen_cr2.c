@@ -3,7 +3,8 @@
  * Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
  * Deterministic synthetic Canon mosaic data and independent expected samples.
  */
-// usage: gensyn out.cr2 W H nc ns seed [prec]
+// usage: gensyn out.cr2 W H nc ns seed [prec [restart_rows]]
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,14 +40,17 @@ static void put(BW *b, uint32_t v, int n) {
     }
 }
 int main(int argc, char **argv) {
-    if (argc < 7 || argc > 8) {
-        fprintf(stderr, "usage: gen_cr2 output width height components slices seed [precision]\n");
+    if (argc < 7 || argc > 9) {
+        fprintf(stderr, "usage: gen_cr2 output width height components slices seed [precision [restart_rows]]\n");
         return 2;
     }
     const char *out = argv[1];
     int W = atoi(argv[2]), H = atoi(argv[3]), nc = atoi(argv[4]), ns = atoi(argv[5]);
     rs = atoi(argv[6]) * 2654435761u + 12345;
     int prec = argc > 7 ? atoi(argv[7]) : 14;
+    int restart_rows = argc > 8 ? atoi(argv[8]) : 0;
+    if (restart_rows < 0 || restart_rows > H || (nc > 0 && (uint64_t)restart_rows * (unsigned)(W/nc) > 65535u))
+        return 2;
     if (W < 8 || W > 12000 || H < 1 || H > 12000 || (nc != 2 && nc != 4) || W % nc || ns < 1 ||
         ns > 32 || W / ns < 2 || prec < 12 || prec > 14)
         return 2;
@@ -99,13 +103,25 @@ int main(int argc, char **argv) {
     int jw = W / nc;
     BW bw = {malloc(1 << 20), 0, 1 << 20, 0, 0};
     int init = 1 << (prec - 1);
-    for (int y = 0; y < H; y++)
+    unsigned rst = 0;
+    for (int y = 0; y < H; y++) {
+        int fresh = restart_rows && y % restart_rows == 0;
+        if (fresh && y) {
+            if (bw.n) put(&bw, (1 << (8 - bw.n)) - 1, 8 - bw.n);
+            if (bw.len + 2 > bw.cap) {
+                bw.cap *= 2;
+                bw.out = realloc(bw.out, bw.cap);
+            }
+            bw.out[bw.len++] = 0xff;
+            bw.out[bw.len++] = (uint8_t)(0xd0u + (rst++ & 7u));
+            bw.acc = 0;
+        }
         for (int x = 0; x < jw; x++)
             for (int c = 0; c < nc; c++) {
                 size_t idx = ((size_t)y * jw + x) * nc + c;
                 int v = img[stream[idx]];
                 int p;
-                if (x == 0 && y == 0)
+                if (x == 0 && (y == 0 || fresh))
                     p = init;
                 else if (x == 0)
                     p = img[stream[(((size_t)(y - 1) * jw)) * nc + c]];
@@ -118,12 +134,14 @@ int main(int argc, char **argv) {
                     s++;
                     a >>= 1;
                 }
-                put(&bw, codes[s], clen[s]);
+                int code_index = restart_rows && c != 0 ? 15 - s : s;
+                put(&bw, codes[code_index], clen[code_index]);
                 if (s && s != 16) {
                     int vv = d >= 0 ? d : d + (1 << s) - 1;
                     put(&bw, vv, s);
                 }
             }
+    }
     if (bw.n)
         put(&bw, (1 << (8 - bw.n)) - 1, 8 - bw.n);
     // assemble JPEG
@@ -152,19 +170,19 @@ int main(int argc, char **argv) {
         for (int l = 1; l <= 16; l++)
             dht[dl++] = counts[l];
         for (int i = 0; i < 16; i++)
-            dht[dl++] = i;
+            dht[dl++] = restart_rows ? 15 - i : i;
     }
     uint8_t sos[32];
     int ol = 0;
     sos[ol++] = nc;
     for (int c = 0; c < nc; c++) {
         sos[ol++] = c + 1;
-        sos[ol++] = c == 0 ? 0 : 0x11;
+        sos[ol++] = c == 0 ? 0 : (restart_rows ? 0x10 : 0x11);
     }
     sos[ol++] = 1;
     sos[ol++] = 0;
     sos[ol++] = 0;
-    size_t jlen = 2 + 2 + 2 + sl + 2 + 2 + dl + 2 + 2 + ol + bw.len + 2;
+    size_t jlen = 2 + 2 + 2 + sl + 2 + 2 + dl + 2 + 2 + ol + bw.len + 2 + (restart_rows ? 6 : 0);
     uint8_t *jpg = malloc(jlen);
     size_t jp = 0;
 #define M(a, b)                                                                                    \
@@ -186,6 +204,11 @@ int main(int argc, char **argv) {
     L(dl);
     memcpy(jpg + jp, dht, dl);
     jp += dl;
+    if (restart_rows) {
+        M(255, 221);
+        L(2);
+        M((restart_rows * jw) >> 8, (restart_rows * jw) & 255);
+    }
     M(255, 218);
     L(ol);
     memcpy(jpg + jp, sos, ol);

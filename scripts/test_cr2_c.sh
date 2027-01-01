@@ -15,6 +15,17 @@ CC=${CC:-clang}
 for mode in equal unequal unsliced; do
   ./build/test_cr2 "build/cr2-$mode.cr2" "build/cr2-$mode.cr2.expected"
 done
+# Independent restart fixtures exercise sequence wrap, two distinct Huffman
+# tables, equal/unequal/unsliced CR2 layouts and equivalent DNG stream order.
+"$CC" -std=c11 -Wall -Wextra -I include tests/c/test_restart_synth.c src/cabi/support/lamaraw_util.c \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_restart_synth
+./build/gen_cr2 build/cr2-rst-equal.cr2 64 20 2 2 17 14 1
+./build/gen_cr2 build/cr2-rst-unequal.cr2 64 20 2 3 18 14 2
+./build/gen_cr2 build/cr2-rst-unsliced.cr2 60 20 4 1 19 14 1
+for mode in equal unequal unsliced; do
+  ./build/test_restart_synth "build/cr2-rst-$mode.cr2" "build/cr2-rst-$mode.cr2.expected"
+  ./build/test_cr2 "build/cr2-rst-$mode.cr2" "build/cr2-rst-$mode.cr2.expected"
+done
 CXX=${CXX:-clang++}
 "$CC" -std=c11 -Wall -Wextra -I include -c src/cabi/support/lamaraw_util.c -o build/lamaraw_util.o
 "$CXX" -std=c++17 -pthread -Wall -Wextra -I include tests/c/test_cr2_threads.cpp build/lamaraw_util.o \

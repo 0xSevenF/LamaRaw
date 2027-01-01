@@ -4,7 +4,8 @@ The decoder in `src/decoder/formats/cr2.blood` ports LamaRaw's earlier
 LGPL-2.1-or-later CR2 implementation, retaining the LibRaw, RawSpeed and
 RAWmakase notices. It recognizes little-endian CR2, lossless JPEG SOF3 with
 predictor 1 and mosaic sampling (2 or 4 interleaved components), with no
-restart interval or point transform. It does not claim sRAW/mRAW, CRW, all
+point transform. Row-aligned restart intervals are synthetically verified
+as a separate subset below. It does not claim sRAW/mRAW, CRW, all
 Canon bodies, or complete LibRaw metadata parity.
 
 ## Architecture
@@ -274,3 +275,47 @@ After the public corpus resumed, three additional CC0 SHA-pinned files were test
 | EOS-1D Mark II N | 3596x2360 | bfbfbebad32cefdf |
 | PowerShot G12 | 3744x2784 | d5e2266bd0665db0 |
 | PowerShot S95 | 3744x2784 | 85a73f8907207856 |
+
+## Row-aligned SOF3 restart intervals (synthetic evidence only)
+
+The strict predictor-1, unit-sampling, zero-point-transform subset accepts
+nonzero restart intervals that are whole JPEG rows. The SOS must be one
+interleaved scan in frame-component order with explicitly defined,
+non-oversubscribed DC Huffman tables. Each boundary must contain at most
+seven one-padding bits and exactly the next RST0..RST7 marker; only FF fill
+bytes at the boundary are allowed. The final scan must end in EOI. No
+zero-padded entropy or marker searching is allowed by this path. Mid-row,
+non-unit and other predictor/point-transform restart variants remain
+unsupported, including reduced Canon RAW.
+
+Both CR2 and DNG share the strict entropy path, writing directly into the
+destination rectangle with just two four-component predictor arrays
+(no row or tile scratch). CR2 retains its established slice placement:
+unequal widths still need a stream-order staging frame. Full-frame
+single-strip restarted DNG is also eligible for demand-zero mapped
+output without a duplicate pixel buffer.
+
+Three independently encoded CR2 fixtures cover 2/4 components, two
+distinct DC tables, 1/2-row intervals, RST wrap, stuffed FF, equal, unequal
+and unsliced geometry. Exact expected pixels match both C ABI output
+forms under finite and unlimited memory; the separate C CR2 consumer
+checks metadata, crop/stride and finite-memory decoding. The same JPEG
+streams in DNG are independently reassembled from the CR2 expected
+slice-order arrays and also match both ABI outputs, Vec and mapped CLI.
+Direct pinned RawSpeed f04002f5e698dd81e994959dfb88806e345901b3
+LJpegDecoder (bench/restart_synthetic_reference.cpp) matches every
+stream-order u16 sample:
+
+| Geometry | Components / rows | CR2 FNV-1a | DNG / RawSpeed FNV-1a |
+| --- | --- | --- | --- |
+| 64x20 equal | 2 / 1 | a4c4e7d93311e795 | b313d6e92793f67d |
+| 64x20 unequal | 2 / 2 | abd611b41be41f3c | 23ed9142af60ec6c |
+| 60x20 unsliced | 4 / 1 | efaf5347aa4f8633 | efaf5347aa4f8633 |
+
+Wrong/replaced/missing markers, bad one-padding bit, missing EOI,
+mid-row interval and short declared strip are rejected; legal FF marker
+fill is accepted. 1,800 deterministic mutated entropy inputs preserve
+canaries and return without traps. A Blood unit test covers one through
+four components at 16 bits, long and category-16 codes, signed magnitudes,
+cropped/strided curve output and real EOI truncation. No new physical
+camera evidence row, performance or full-format parity is claimed here.

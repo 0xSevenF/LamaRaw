@@ -51,7 +51,7 @@ The current version is **0.2.0**. The implementation decodes DNG, generic TIFF C
 | Fujifilm RAF | **limited, tested subset** | One native X-T50 lossless X-Trans exact against four references; embedded TIFF and other compressed layouts synthetic-tested only; legacy support pending; [docs/RAF.md](docs/RAF.md) |
 | Olympus ORF / OM System | **experimental, synthetic-reference-tested** | Strict 12-bit single-strip adaptive mosaic; six generated variants exact against pinned RawSpeed entropy decoder; no physical proof; [docs/ORF.md](docs/ORF.md) |
 | Pentax PEF | **experimental, synthetic-reference-tested** | 12/14-bit compression 65535, strict legacy/modern canonical Huffman, eight synthetic variants exact against RawSpeed; no physical proof; [docs/PEF.md](docs/PEF.md) |
-| Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 64 public full-mosaic samples; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
+| Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 64 public full-mosaic samples; row-aligned predictor-1 restarts synthetic-reference-tested; sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
 | Panasonic RW2 / Leica RWL | **limited, reference-disputed subset** | Native V4 GX85 exact vs LibRaw, RAWmakase and RawSpeed with interpolation disabled; default references disagree; five V5-V7 synthetic-reference layouts only, no physical Leica proof; [docs/RW2.md](docs/RW2.md) |
 | JPEG (JFIF/EXIF) | in development | `main` can only identify JPEG files |
 | Canon CRW native CIFF | **limited, tested subset** | 7 exact public native CRWs; 1 disputed; CHDK dumps unsupported; [docs/CRW.md](docs/CRW.md) |

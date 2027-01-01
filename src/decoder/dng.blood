@@ -241,10 +241,21 @@ pub fn decode_mapped(tf: lamaraw.tiff.TiffFile, bytes: [u8], opt: lamaraw.memory
     let across = (w + parsed.tile_w - 1u64) / parsed.tile_w
     let down = (h + parsed.tile_h - 1u64) / parsed.tile_h
     let split = parsed.compression == 1u32 && across == 1u64 && down == 1u64 && parsed.tile_w == w && parsed.offsets.len() == 1u64
-    if parsed.offsets.len() > 4096u64 || !parsed.curve.is_empty() || (parsed.compression == 7u32 && down == 1u64) {
+    // Restarted full-frame scans are independently reset at every row-group
+    // boundary. The checked direct path needs no full tile or row scratch.
+    let dense_restart=false
+    if parsed.compression==7u32 && across==1u64 && down==1u64 && parsed.offsets.len()==1u64 &&
+        parsed.tile_w==w && parsed.tile_h==h && parsed.curve.is_empty(){
+        let off=parsed.offsets[0u64].to_u64();let cnt=parsed.byte_counts[0u64].to_u64()
+        if !lamaraw.limits.range_ok(off,cnt,bytes.len()){fail .Corrupt{msg:"mapped DNG strip is truncated"}}
+        let td=lamaraw.ljpeg.TileDecoder.new();let tile=bytes[off..off+cnt]
+        let ok=try{td.parse_header(tile)?;true}catch{_=>false}
+        if ok && td.restart!=0u16{td.validate_restart(tile)?;dense_restart=true}
+    }
+    if parsed.offsets.len() > 4096u64 || !parsed.curve.is_empty() || (parsed.compression == 7u32 && down == 1u64 && !dense_restart) {
         fail .Unsupported { msg: "mapped DNG output currently requires independent bands and no linearization curve" }
     }
-    if parsed.compression == 7u32 && parsed.tile_w * cpp > 32768u64 {
+    if parsed.compression == 7u32 && !dense_restart && parsed.tile_w * cpp > 32768u64 {
         fail .Unsupported { msg: "mapped DNG compressed row exceeds scratch limit" }
     }
     let workers = std.tasks.Tasks.width()

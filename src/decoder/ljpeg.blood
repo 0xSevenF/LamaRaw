@@ -1247,8 +1247,125 @@ priv fn decode_pred7_c3_direct(
     }
 }
 
-/// General lossless JPEG decoder supporting all predictors 1..7, 1..4 components,
-/// restart intervals, and arbitrary LJ92 frame dimensions.
+/// Strict restarted subset: one SOF3 and interleaved scan, explicitly
+/// defined DC tables and component order, row-aligned interval, predictor 1.
+/// Rewalk only this uncommon layout so cached normal tile parsing is untouched.
+pub fn TileDecoder.validate_restart(td:TileDecoder,data:[u8]) fails {lamaraw.DecodeError}{
+    let w=td.width.to_u64()
+    if td.restart==0u16 || w==0u64 || td.restart.to_u64()%w!=0u64 ||
+        td.predictor!=1u8 || td.point_transform!=0u8 || !td.unit_sampling{
+        fail .Unsupported{msg:"restart scan requires row-aligned unit-sampling predictor-1 SOF3"}
+    }
+    let at=2u64;let frame=false;let dri=false;let seen=0u32
+    while at<data.len(){
+        while at+1u64<data.len() && data[at]==0xffu8 && data[at+1u64]==0xffu8{at+=1u64}
+        if !lamaraw.limits.range_ok(at,4u64,data.len()) || data[at]!=0xffu8{
+            fail .Corrupt{msg:"restart scan header truncated"}
+        }
+        let mark=data[at+1u64];let len=be16(data,at+2u64).to_u64()
+        if len<2u64 || !lamaraw.limits.range_ok(at+2u64,len,data.len()){fail .Corrupt{msg:"restart scan segment bounds"}}
+        let b=at+4u64;let end=at+2u64+len
+        if mark==0xc3u8{
+            if frame || len!=8u64+3u64*td.ncomp{fail .Corrupt{msg:"restart scan invalid SOF3"}}
+            for c in 0u64..td.ncomp{
+                if data[b+8u64+3u64*c]!=0u8{fail .Unsupported{msg:"restart scan quantization selector"}}
+                for j in 0u64..c{if td.comp_ids[c]==td.comp_ids[j]{fail .Corrupt{msg:"duplicate restart component"}}}
+            }
+            frame=true
+        }else if mark==0xc4u8{
+            let p=b
+            while p<end{
+                if end-p<17u64 || data[p]>3u8{fail .Corrupt{msg:"restart scan requires DC table"}}
+                let id=data[p].to_u64();let flag=1u32<<id.to_u32()
+                if (seen&flag)!=0u32{fail .Corrupt{msg:"duplicate restart Huffman table"}}
+                seen|=flag
+                let count=0u64
+                for l in 1u64..17u64{count+=data[p+l].to_u64()}
+                if count==0u64 || count>256u64 || end-p-17u64<count{fail .Corrupt{msg:"restart Huffman bounds"}}
+                for j in 0u64..count{if data[p+17u64+j]>16u8{fail .Corrupt{msg:"invalid restart Huffman symbol"}}}
+                let h=td.huffman[id]
+                for l in 1u64..17u64{
+                    if h.max_code[l]==(1i32<<l.to_i32())-1i32{fail .Corrupt{msg:"restart Huffman all-one code"}}
+                }
+                p+=17u64+count
+            }
+        }else if mark==0xddu8{
+            if dri || len!=4u64{fail .Corrupt{msg:"restart scan duplicate or invalid DRI"}}
+            dri=true
+        }else if mark==0xdau8{
+            if !frame || !dri || len!=6u64+2u64*td.ncomp || data[b].to_u64()!=td.ncomp || end!=td.scan_offset{
+                fail .Corrupt{msg:"restart scan invalid interleaved SOS"}
+            }
+            for c in 0u64..td.ncomp{
+                let sel=data[b+2u64+2u64*c]
+                if data[b+1u64+2u64*c]!=td.comp_ids[c] || (sel&15u8)!=0u8 || (seen&(1u32<<td.scan_tables[c].to_u32()))==0u32{
+                    fail .Corrupt{msg:"restart scan invalid component/table order"}
+                }
+            }
+            if data[end-2u64]!=0u8 || data[end-1u64]!=0u8{fail .Unsupported{msg:"restart scan invalid lossless SOS parameters"}}
+            return
+        }else if mark==0xc0u8 || mark==0xc1u8 || mark==0xd9u8{
+            fail .Unsupported{msg:"restart scan must use SOF3"}
+        }
+        at=end
+    }
+    fail .Corrupt{msg:"restart scan missing SOS"}
+}
+
+/// Strict restarted decode directly into the caller rectangle, retaining
+/// just the previous first MCU and current left MCU. Each interval resets
+/// its first MCU to the precision midpoint
+/// and its first row's remaining predictors to the previous same component.
+priv fn TileDecoder.decode_restarted_into(mut td:TileDecoder,data:[u8],mut dst:[u16],dst_base:u64,
+    dst_stride:u64,tile_w:u64,cpp:u64,copy_w:u64,copy_h:u64,curve:[u16]) fails {lamaraw.DecodeError}{
+    td.validate_restart(data)?
+    let w=td.width.to_u64();let hh=td.height.to_u64();let nc=td.ncomp
+    let row=w*nc;let ncopy=lamaraw.limits.mul(copy_w,cpp)?
+    if lamaraw.limits.mul(tile_w,cpp)?!=row || copy_w>tile_w || copy_h>hh || dst_stride<ncopy ||
+        nc==0u64 || nc>4u64 || td.precision<2u8 || td.precision>16u8{
+        fail .Unsupported{msg:"restart scan geometry mismatch"}
+    }
+    lamaraw.limits.check_samples(row*hh,data.len())?
+    if row*hh>lamaraw.limits.MAX_LJPEG_SAMPLES{fail .Limit{msg:"restart scan sample ceiling"}}
+    if copy_h>0u64{
+        let need=lamaraw.limits.add(dst_base,lamaraw.limits.add(lamaraw.limits.mul(copy_h-1u64,dst_stride)?,ncopy)?)?
+        if need>dst.len(){fail .Corrupt{msg:"restart scan output too short"}}
+    }
+    let start=1i32<<(td.precision.to_i32()-1i32)
+    let mask=((1u32<<td.precision.to_u32())-1u32).to_i32()
+    let interval=td.restart.to_u64()/w
+    let r=lamaraw.bits.JpegBitReader.new(td.scan_offset,data.len())
+    let seq=0u8
+    let prev_first:[i32;4]=[0i32;4]
+    let has_curve=!curve.is_empty()
+    for y in 0u64..hh{
+        let first=y%interval==0u64
+        if first && y!=0u64{
+            if !r.exact_marker(data,0xd0u8+seq){fail .Corrupt{msg:"restart scan missing or wrong RST marker/padding"}}
+            seq=(seq+1u8)&7u8
+        }
+        let left:[i32;4]=[0i32;4]
+        let write=y<copy_h
+        let off=if write{dst_base+y*dst_stride}else{0u64}
+        for x in 0u64..w{
+            let base=x*nc
+            for c in 0u64..nc{
+                let diff=td.huffman[td.scan_tables[c]].decode_diff_exact(mut r,data)?
+                let pred=if x>0u64{left[c]}else if first{start}else{prev_first[c]}
+                let v=(pred+diff)&mask
+                left[c]=v
+                if x==0u64{prev_first[c]=v}
+                if write && base+c<ncopy{
+                    dst[off+base+c]=if has_curve{curve[std.num.min(v.to_u64(),curve.len()-1u64)]}else{v.to_u16()}
+                }
+            }
+        }
+    }
+    if !r.exact_marker(data,0xd9u8){fail .Corrupt{msg:"restart scan missing EOI or invalid final padding"}}
+}
+/// General lossless JPEG decoder supporting all predictors 1..7 and 1..4
+/// components; restart intervals are restricted to the checked row-aligned
+/// predictor-1 SOF3 subset.
 /// Uses two row buffers (previous + current) instead of a full-tile temporary.
 @overflow(wrap)
 pub fn TileDecoder.decode_general(mut td: TileDecoder, data: [u8]) -> Vec<u16> fails { lamaraw.DecodeError } {
@@ -1288,6 +1405,7 @@ pub fn TileDecoder.decode_general_into(
     copy_h: u64,
     curve: [u16],
 ) fails { lamaraw.DecodeError } {
+    if td.restart!=0u16{td.decode_restarted_into(data,mut dst,dst_base,dst_stride,tile_w,cpp,copy_w,copy_h,curve)?;return}
     let w = td.width.to_u64()
     let hh = td.height.to_u64()
     let ncomp = td.ncomp
@@ -1307,7 +1425,6 @@ pub fn TileDecoder.decode_general_into(
     let initial = 1i32 << (td.precision.to_u32() - shift - 1u32).to_i32()
     let mask = ((1u32 << td.precision.to_u32()) - 1u32).to_i32()
     let pred = td.predictor
-    let restart = td.restart.to_u64()
     let copy_samples = copy_w * cpp
     let has_curve = curve.len() > 0u64
     let curve_last = if has_curve { curve.len() - 1u64 } else { 0u64 }
@@ -1322,28 +1439,12 @@ pub fn TileDecoder.decode_general_into(
     }
 
     let r = lamaraw.bits.JpegBitReader.new(td.scan_offset, data.len())
-    let mcus_left = restart
     let fresh = true
     let y: u64 = 0u64
     while y < hh {
         let above = y > 0u64
         let x: u64 = 0u64
         while x < w {
-            if restart > 0u64 {
-                if mcus_left == 0u64 {
-                    let before = r.pos
-                    r.consume_restart(data)
-                    if r.pos <= before {
-                        fail .Corrupt { msg: "LJ92 restart marker missing" }
-                    }
-                    mcus_left = restart
-                    fresh = true
-                    if x == 0u64 {
-                        above = false
-                    }
-                }
-                mcus_left = mcus_left - 1u64
-            }
             let base = x * ncomp
             let c: u64 = 0u64
             while c < ncomp {
@@ -1644,5 +1745,71 @@ test "native one-component direct caller slice is exact" {
             }
             assert td.native_c1_slice(jpeg.view_of()[0u64..jpeg.len()-5u64],mut crop.view_of_mut(),1u64,stride,cw,ch,w,h)==.Some(false)
         }
+    }
+}
+
+/// Generated independent restart intervals exercise code-only and long
+/// Huffman codes, category 16, signed magnitudes and byte stuffing at 16 bps.
+priv fn restart_high_scan(w:u64,h:u64,c:u64,rows:u64)->Vec<u8>{
+    let jw=w/c
+    let out:Vec<u8>=[255u8,216u8,255u8,195u8,0u8,(8u64+3u64*c).to_u8(),16u8,
+        (h>>8u64).to_u8(),h.to_u8(),(jw>>8u64).to_u8(),jw.to_u8(),c.to_u8()]
+    for i in 0u64..c{out.push((i+1u64).to_u8());out.push(17u8);out.push(0u8)}
+    for v in [255u8,196u8,0u8,24u8,0u8]{out.push(v)}
+    for i in 0u64..16u64{out.push(if i<4u64 || i==11u64{1u8}else{0u8})}
+    for v in [11u8,1u8,16u8,0u8,15u8,255u8,221u8,0u8,4u8,
+        ((jw*rows)>>8u64).to_u8(),(jw*rows).to_u8(),255u8,218u8,0u8,(6u64+2u64*c).to_u8(),c.to_u8()]{out.push(v)}
+    for i in 0u64..c{out.push((i+1u64).to_u8());out.push(0u8)}
+    for v in [1u8,0u8,0u8]{out.push(v)}
+    let groups=(h+rows-1u64)/rows
+    for g in 0u64..groups{
+        let writer=lamaraw.perf.synth.BitWriter.new(true)
+        for i in g*rows*w..std.num.min(h,(g+1u64)*rows)*w{
+            match i%9u64 {
+                0u64 => {writer.put(0u32,1u32);writer.put(2047u32,11u32)},
+                1u64 => {writer.put(0u32,1u32);writer.put(0u32,11u32)},
+                2u64 => {writer.put(0u32,1u32);writer.put(1024u32,11u32)},
+                3u64 => {writer.put(0u32,1u32);writer.put(1023u32,11u32)},
+                4u64 => {writer.put(2u32,2u32);writer.put(1u32,1u32)},
+                5u64 => {writer.put(2u32,2u32);writer.put(0u32,1u32)},
+                6u64 => {writer.put(6u32,3u32)},
+                7u64 => {writer.put(14u32,4u32)},
+                _ => {writer.put(3840u32,12u32);writer.put(32767u32,15u32)},
+            }
+        }
+        if writer.bits>0u32{let pad=8u32-writer.bits;writer.put((1u32<<pad)-1u32,pad)}
+        let data=writer.finish()
+        for i in 0u64..data.len()-16u64{out.push(data[i])}
+        out.push(255u8)
+        out.push(if g+1u64<groups{0xd0u8+(g%8u64).to_u8()}else{0xd9u8})
+    }
+    out
+}
+
+test "restart direct 16-bit one through four components and cropped curve output"{
+    let h=19u64;let rows=2u64;let jw=21u64
+    for c in 1u64..5u64{
+        let w=jw*c
+        let jpeg=restart_high_scan(w,h,c,rows)
+        let expected=Vec.filled<u16>(w*h,0u16)
+        for i in 0u64..w*h{
+            let pred=if i%w>=c{expected[i-c].to_i32()}else if (i/w)%rows==0u64{32768i32}else{expected[i-w].to_i32()}
+            expected[i]=((pred+high_magnitude_diff(i))&65535i32).to_u16()
+        }
+        let out=Vec.filled<u16>(w*h,0u16)
+        decode_tile_into(jpeg.view_of(),mut out.view_of_mut(),0u64,w,jw,h,c,jw,h,[])?
+        assert out==expected
+        let cw=jw-1u64;let ch=h-1u64;let stride=cw*c+3u64
+        let dst=Vec.filled<u16>(1u64+stride*ch+1u64,0xace1u16)
+        let curve:Vec<u16>=[17u16,23u16,31u16,47u16]
+        decode_tile_into(jpeg.view_of(),mut dst.view_of_mut(),1u64,stride,jw,h,c,cw,ch,curve.view_of())?
+        assert dst[0u64]==0xace1u16 && dst[1u64+stride*ch]==0xace1u16
+        for y in 0u64..ch{
+            for x in 0u64..cw*c{assert dst[1u64+y*stride+x]==curve[std.num.min(expected[y*w+x].to_u64(),3u64)]}
+            for x in cw*c..stride{assert dst[1u64+y*stride+x]==0xace1u16}
+        }
+        let bad=jpeg.view_of()[0u64..jpeg.len()-1u64]
+        let rejected=try{decode_tile_into(bad,mut out.view_of_mut(),0u64,w,jw,h,c,jw,h,[])?;false}catch{_=>true}
+        assert rejected
     }
 }
