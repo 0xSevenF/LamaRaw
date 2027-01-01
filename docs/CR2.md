@@ -264,3 +264,13 @@ for tested commit, platform and exact hash.
 - EOS REBEL T7i (6288x4056): `55b78ba5eea0c86b`
 - EOS Rebel SL1 (5280x3528): `bcea0c6b0df24b7d`
 - EOS Rebel SL2 (6288x4056): `d3db5f1cb383c319`
+
+### Three more public full-mosaic CR2 proofs (1 Jan 2027)
+
+After the public corpus resumed, three additional CC0 SHA-pinned files were tested on Linux x64 using exact public main 961071185c23bb6a1ce70f1f9671a1f6bcc57b0c (Blood 0.0.28 generic release), live LibRaw 0.22.3 and both actual C ABI byte and typed paths. Dimensions, cpp=1 and complete u16 FNV agree with the consensus manifest. Metadata and performance were not measured. The full-mosaic CR2 evidence count is 64.
+
+| Camera | Geometry | FNV |
+| --- | --- | --- |
+| EOS-1D Mark II N | 3596x2360 | bfbfbebad32cefdf |
+| PowerShot G12 | 3744x2784 | d5e2266bd0665db0 |
+| PowerShot S95 | 3744x2784 | 85a73f8907207856 |

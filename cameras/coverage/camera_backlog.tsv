@@ -135,7 +135,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS-1D	1	1	native	tif	1	0	0	0	0	unverified
 01	Canon	EOS-1D C	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS-1D Mark II	1	2	native; native-3596x2360	-	0	0	0	0	0	sample_needed
-01	Canon	EOS-1D Mark II N	1	2	native; native-3596x2360	cr2	1	0	0	0	0	unverified
+01	Canon	EOS-1D Mark II N	1	2	native; native-3596x2360	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS-1D Mark III	1	2	native; native-3984x2622	cr2	1	0	0	0	0	unverified
 01	Canon	EOS-1D Mark IV	1	4	native-2448x1632; native-3672x2448; native-5120x3318; native-iso1-409600	cr2	3	0	0	0	0	unverified
 01	Canon	EOS-1D X	1	2	native-5344x3584; native-iso1-409600	-	0	0	0	0	0	sample_needed
@@ -194,7 +194,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot G1 X Mark III	1	2	native; native-6288x4056	cr2	1	0	0	0	0	unverified
 01	Canon	PowerShot G10	1	1	native-4480x3348	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot G11	1	1	native-3744x2784	cr2	1	1	1	0	0	all_listed_samples_exact
-01	Canon	PowerShot G12	1	2	native; native-3744x2784	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G12	1	2	native; native-3744x2784	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	PowerShot G15	1	2	native; native-4160x3124	cr2	1	0	0	0	0	unverified
 01	Canon	PowerShot G16	1	2	native; native-4192x3062	cr2	1	0	0	0	0	unverified
 01	Canon	PowerShot G2	1	1	native-2376x1728	-	0	0	0	0	0	sample_needed
@@ -231,7 +231,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot S60	1	1	native-2672x1968	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot S70	1	1	native-3160x2344	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot S90	1	1	native-3744x2784	-	0	0	0	0	0	sample_needed
-01	Canon	PowerShot S95	1	2	native; native-3744x2784	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot S95	1	2	native; native-3744x2784	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	PowerShot SD1200 IS / Digital IXUS 95 IS / IXY Digital 110 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot SD300	1	1	headerless-5298000	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot SD300 / IXUS 40 / IXY Digital 50 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
