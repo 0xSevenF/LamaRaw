@@ -153,3 +153,16 @@ int32_t lamaraw_lj92_c1_rect(
     }
     return 1;
 }
+
+/* Caller-owned slice variant: the FFI call owns the mutable slice for the
+ * duration of the direct rectangle write, without a returned raw borrow. */
+int32_t lamaraw_lj92_c1_slice(
+    const uint8_t*src,size_t len,const int32_t*fast,size_t fastn,
+    const int32_t*max,size_t maxn,const int32_t*offset,size_t offn,
+    const uint8_t*syms,size_t count,uint16_t*dst,size_t dstn,
+    uint64_t base,uint64_t stride,uint64_t cw,uint64_t ch,
+    uint64_t w,uint64_t h,uint64_t precision){
+    const struct lamaraw_lj92_borrow image={dst,dstn};
+    return lamaraw_lj92_c1_rect(src,len,fast,fastn,max,maxn,offset,offn,syms,count,
+        &image,base,stride,cw,ch,w,h,precision);
+}

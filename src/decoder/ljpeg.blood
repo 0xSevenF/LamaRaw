@@ -570,6 +570,20 @@ pub fn TileDecoder.native_c1_rect(td:TileDecoder,data:[u8],image:lamaraw.alloc.C
     .Some(lamaraw.alloc.Mem.lj92_c1_rect(data[td.scan_offset..data.len()],ht.fast.view_of(),ht.max_code.view_of(),ht.val_offset.view_of(),
         ht.symbols.view_of(),image,base,stride,cw,ch,w,h,td.precision.to_u64())==1i32)
 }
+/// Native C1 caller-owned slice path. No returned raw pointer is retained.
+pub fn TileDecoder.native_c1_slice(td:TileDecoder,data:[u8],mut dst:[u16],base:u64,stride:u64,cw:u64,ch:u64,w:u64,h:u64)->Option<bool> needs {lamaraw.alloc.Mem}{
+    if td.ncomp!=1u64 || !td.unit_sampling || td.predictor!=1u8 || td.restart!=0u16 || td.point_transform!=0u8 ||
+        td.width.to_u64()!=w || td.height.to_u64()!=h || td.scan_offset>=data.len() || td.precision<2u8 || td.precision>16u8 ||
+        td.scan_tables.len()<1u64 || td.scan_tables[0u64]>=td.huffman.len(){return .None}
+    let n=try{lamaraw.limits.mul(w,h)?}catch{_=>return .Some(false)}
+    if n>120000000u64{return .Some(false)}
+    let allowed=try{lamaraw.limits.check_samples(n,data.len())?;true}catch{_=>false}
+    if !allowed{return .Some(false)}
+    let ht=td.huffman[td.scan_tables[0u64]]
+    if !ht.valid || ht.fast.len()!=2048u64 || ht.max_code.len()!=17u64 || ht.val_offset.len()!=17u64 || ht.symbols.is_empty(){return .Some(false)}
+    .Some(lamaraw.alloc.Mem.lj92_c1_slice(data[td.scan_offset..data.len()],ht.fast.view_of(),ht.max_code.view_of(),ht.val_offset.view_of(),
+        ht.symbols.view_of(),mut dst,base,stride,cw,ch,w,h,td.precision.to_u64())==1i32)
+}
 /// State for a full-width 2-component predictor-1 tile whose output rows
 /// are lent disjointly through the native rectangle trampoline.
 pub struct RectRowDecoder {
@@ -1378,9 +1392,9 @@ pub fn TileDecoder.decode_general_into(
     }
 }
 
-/// Decodes a single LJ92 tile directly into dst using a reusable TileDecoder.
+/// Decodes a parsed LJ92 tile directly into dst using a reusable TileDecoder.
 @overflow(wrap)
-pub fn TileDecoder.decode_tile_into(
+priv fn TileDecoder.decode_tile_parsed(
     mut td: TileDecoder,
     tile_data: [u8],
     mut dst: [u16],
@@ -1393,7 +1407,6 @@ pub fn TileDecoder.decode_tile_into(
     copy_h: u64,
     curve: [u16],
 ) fails { lamaraw.DecodeError } {
-    td.parse_header(tile_data)?
     let ncomp = td.ncomp
     let lw = td.width.to_u64()
     let lh = td.height.to_u64()
@@ -1449,6 +1462,27 @@ pub fn TileDecoder.decode_tile_into(
     td.decode_general_into(tile_data, mut dst, dst_base, dst_stride, tile_w, cpp, copy_w, copy_h, curve)?
 }
 
+/// Decodes a single LJ92 tile using the existing pure decoder. The parsed
+/// helper avoids a second header parse when the caller uses a native path.
+@overflow(wrap)
+pub fn TileDecoder.decode_tile_into(mut td:TileDecoder,tile_data:[u8],mut dst:[u16],
+    dst_base:u64,dst_stride:u64,tile_w:u64,tile_h:u64,cpp:u64,copy_w:u64,copy_h:u64,curve:[u16]) fails {lamaraw.DecodeError}{
+    td.parse_header(tile_data)?
+    td.decode_tile_parsed(tile_data,mut dst,dst_base,dst_stride,tile_w,tile_h,cpp,copy_w,copy_h,curve)?
+}
+/// Same tile operation with a scoped caller slice eligible for native C1.
+pub fn TileDecoder.decode_tile_into_native(mut td:TileDecoder,tile_data:[u8],mut dst:[u16],
+    dst_base:u64,dst_stride:u64,tile_w:u64,tile_h:u64,cpp:u64,copy_w:u64,copy_h:u64,curve:[u16])
+    needs {lamaraw.alloc.Mem} fails {lamaraw.DecodeError}{
+    td.parse_header(tile_data)?
+    if cpp==1u64 && curve.is_empty(){
+        if td.native_c1_slice(tile_data,mut dst,dst_base,dst_stride,copy_w,copy_h,tile_w,tile_h) is .Some(ok){
+            if !ok{fail .Corrupt{msg:"native C1 entropy or rectangle invalid"}}
+            return
+        }
+    }
+    td.decode_tile_parsed(tile_data,mut dst,dst_base,dst_stride,tile_w,tile_h,cpp,copy_w,copy_h,curve)?
+}
 /// Convenience one-shot wrapper for callers that decode a single LJ92 tile.
 pub fn decode_tile_into(
     tile_data: [u8],
@@ -1583,6 +1617,32 @@ test "native one-component predictor-1 exact cropped output and real tail valida
             }
             assert td.native_c1_rect(jpeg.view_of()[0u64..jpeg.len()-5u64],rect,1u64,stride,cw,ch,w,h)==.Some(false)
             cropped.close()
+        }
+    }
+}
+
+test "native one-component direct caller slice is exact" {
+    provide {lamaraw.alloc.Mem}{
+        let h=17u64
+        for w in [3u64,9u64,17u64,31u64,63u64,127u64,257u64]{
+            let jpeg=high_magnitude_scan(w,h,1u64)
+            let td=TileDecoder.new()
+            td.parse_header(jpeg.view_of())?
+            let full=Vec.filled<u16>(w*h,0u16)
+            assert td.native_c1_slice(jpeg.view_of(),mut full.view_of_mut(),0u64,w,w,h,w,h)==.Some(true)
+            for i in 0u64..w*h{
+                let pred=if i%w>0u64{full[i-1u64].to_i32()}else if i>=w{full[i-w].to_i32()}else{32768i32}
+                assert full[i]==((pred+high_magnitude_diff(i))&65535i32).to_u16()
+            }
+            let cw=w-1u64;let ch=h-1u64;let stride=cw+3u64
+            let crop=Vec.filled<u16>(stride*ch+2u64,0xACE1u16)
+            assert td.native_c1_slice(jpeg.view_of(),mut crop.view_of_mut(),1u64,stride,cw,ch,w,h)==.Some(true)
+            assert crop[0u64]==0xACE1u16 && crop[stride*ch+1u64]==0xACE1u16
+            for y in 0u64..ch{
+                for x in 0u64..cw{assert crop[1u64+y*stride+x]==full[y*w+x]}
+                for x in cw..stride{assert crop[1u64+y*stride+x]==0xACE1u16}
+            }
+            assert td.native_c1_slice(jpeg.view_of()[0u64..jpeg.len()-5u64],mut crop.view_of_mut(),1u64,stride,cw,ch,w,h)==.Some(false)
         }
     }
 }

@@ -741,7 +741,7 @@ priv fn decode_pixels_with(bytes: [u8], parsed: DngRaw, mut dst: [u16], serial: 
                     let slice = bytes[off..off + cnt]
                     let ok = try {
                         if compression == 7u32 {
-                            td.decode_tile_into(
+                            td.decode_tile_into_native(
                                 slice, mut band, dst_base, row_stride,
                                 tile_w, tile_h, cpp64, copy_w, copy_h, curve_v,
                             )?
