@@ -216,7 +216,7 @@ disputed full/reduced-RAW modes remain separate; no sRAW/mRAW parity claim.
 The local Windows download failed, so the public RawDB files were recovered
 in an isolated Linux x64 environment (no application sources or private
 photos). The exact public main `961071185c23bb6a1ce70f1f9671a1f6bcc57b0c`,
-Blood 0.0.28 generic release, was built and used to verify 29 additional
+Blood 0.0.28 generic release, was built and used to verify 38 additional
 SHA-pinned full-mosaic samples. Their dimensions, sample counts and FNV matched
 the agreed manifest, live LibRaw 0.22.3 raw_image, and a Linux C ABI consumer
 that independently hashes byte and typed output. The LibRaw reference was
@@ -253,3 +253,12 @@ for tested commit, platform and exact hash.
 - EOS Kiss X3 (4832x3204): `aabc409bee8988e3`
 - EOS Kiss X4 (5344x3516): `9addca866647e9d9`
 - EOS Kiss X80 (5344x3516): `7d128887a0bc8544`
+- EOS Kiss X9 (6288x4056): `3a83f9601d45854d`
+- EOS M (5280x3528): `845dbcda107b1161`
+- EOS M10 (5280x3528): `312a47092c94f887`
+- EOS M100 (6288x4056): `4bde865a2037f121`
+- EOS M2 (5280x3528): `2ed7e8c439d77f15`
+- EOS M3 (6096x4056): `958d834a3e39fc1c`
+- EOS M5 (6288x4056): `39af0b9f4570e9f5`
+- EOS M6 (6288x4056): `f4c836b3205769f3`
+- EOS REBEL T7i (6288x4056): `55b78ba5eea0c86b`

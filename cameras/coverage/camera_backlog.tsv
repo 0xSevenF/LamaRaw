@@ -83,20 +83,20 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS Kiss X3	0	0	-	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS Kiss X4	0	0	-	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS Kiss X80	0	0	-	cr2	1	1	0	0	0	all_listed_samples_exact
-01	Canon	EOS Kiss X9	0	0	-	cr2	1	0	0	0	0	unverified
-01	Canon	EOS M	1	2	native; native-5280x3528	cr2	1	0	0	0	0	unverified
-01	Canon	EOS M10	1	2	native; native-5280x3528	cr2	1	0	0	0	0	unverified
-01	Canon	EOS M100	1	2	native; native-6288x4056	cr2	1	0	0	0	0	unverified
-01	Canon	EOS M2	1	2	native; native-5280x3528	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Kiss X9	0	0	-	cr2	1	1	0	0	0	all_listed_samples_exact
+01	Canon	EOS M	1	2	native; native-5280x3528	cr2	1	1	0	0	0	all_listed_samples_exact
+01	Canon	EOS M10	1	2	native; native-5280x3528	cr2	1	1	0	0	0	all_listed_samples_exact
+01	Canon	EOS M100	1	2	native; native-6288x4056	cr2	1	1	0	0	0	all_listed_samples_exact
+01	Canon	EOS M2	1	2	native; native-5280x3528	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS M200	1	0	-	cr3	2	0	0	0	0	unverified
-01	Canon	EOS M3	1	3	native; native-6096x4056; native-iso100	cr2	1	0	0	0	0	unverified
-01	Canon	EOS M5	1	2	native; native-6288x4056	cr2	1	0	0	0	0	unverified
+01	Canon	EOS M3	1	3	native; native-6096x4056; native-iso100	cr2	1	1	0	0	0	all_listed_samples_exact
+01	Canon	EOS M5	1	2	native; native-6288x4056	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS M50	1	0	-	cr3	2	0	0	0	0	unverified
 01	Canon	EOS M50 / Kiss M	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS M50 Mark II	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS M50 Mark II / Kiss M2	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS M50m2	0	0	-	cr3	2	0	0	0	0	unverified
-01	Canon	EOS M6	1	2	native; native-6288x4056	cr2	1	0	0	0	0	unverified
+01	Canon	EOS M6	1	2	native; native-6288x4056	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS M6 Mark II	1	0	-	cr3	2	0	0	0	0	unverified
 01	Canon	EOS R	1	2	native-4352x2850; native-6888x4546	cr3	8	0	0	0	0	unverified
 01	Canon	EOS R1	1	0	-	-	0	0	0	0	0	sample_needed
@@ -130,7 +130,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS Rebel T6i	0	0	-	cr2	1	0	0	0	0	unverified
 01	Canon	EOS Rebel T6s	0	0	-	cr2	1	0	0	0	0	unverified
 01	Canon	EOS Rebel T7	0	0	-	cr2	1	0	0	0	0	unverified
-01	Canon	EOS REBEL T7i	0	0	-	cr2	2	0	0	0	0	unverified
+01	Canon	EOS REBEL T7i	0	0	-	cr2	2	1	0	0	0	some_samples_exact
 01	Canon	EOS RP	1	1	native-4032x2656	cr3	4	1	1	0	1	some_samples_exact
 01	Canon	EOS-1D	1	1	native	tif	1	0	0	0	0	unverified
 01	Canon	EOS-1D C	1	0	-	-	0	0	0	0	0	sample_needed
