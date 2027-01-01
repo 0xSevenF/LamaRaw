@@ -58,3 +58,13 @@ reference hashes match:
 
 This is synthetic-reference equivalence, not a claim of native Pentax,
 Ricoh or Samsung physical files. No physical evidence ledger row added.
+
+Regression on exact source c780c59261dcb681cd1e72afd5a0f62eb6380707:
+97/97 Blood release tests, 36 required ABI exports, all C/C++ tests,
+2,679 full-suite mutations without findings, 62 edge cases, 12
+serial/parallel properties and 302 edge mutations passed on Windows.
+All eight generated mapped CLI hashes also match. Android API 28
+arm64 cross-build passed 41 exports, 16 KiB ELF alignment and DNG/CR2
+consumer linkage; shared object SHA-256
+`841f7de5ad73d7cb3975717d3297f877dfb0573836761541b05d708ee726dc83`.
+No Android device execution is claimed.
