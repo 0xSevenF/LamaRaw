@@ -40,3 +40,5 @@ historical; they do not establish current LamaRaw parity. Compression 34713
 non-ascending strip offsets, and private MakerNote calibration remain pending.
 
 Windows release evidence: 94/94 Blood unit tests, 36 required ABI symbols, all actual C/C++ tests including the eight Nikon layout cases (both byte/typed and both budgets), 32 concurrent CR2 checks, Sony SR2 and six compressed RAF modes; 2,075 general/format-specific mutations without findings. This establishes synthetic pixel truth only.
+
+Exact decoder source commit 6dfd94ddd6baad7d8635baa1742de3b120ea13a5 also passed 62/62 malformed-input cases, 12 serial/parallel properties and 297 edge mutations without crash or hang. Android ARM64/API28 cross-build passed all 41 exports, 16 KiB ELF alignment and DNG/CR2 C consumer links; SHA-256 e39417a44e7f36189855e18db0ed859718314a35a79b5fb7fc7aadc2756ff085. No device execution or iOS claim.
