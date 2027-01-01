@@ -30,6 +30,7 @@ pub enum Format {
     Rw2
     Sr2
     Unknown
+    Crw
 }
 
 /// Errors returned by LamaRaw decoders.
@@ -124,6 +125,8 @@ pub fn format_from_name(name: str) -> Format {
         Format.Nef
     } else if lower.ends_with(".cr3") {
         Format.Cr3
+    } else if lower.ends_with(".crw") {
+        Format.Crw
     } else if lower.ends_with(".cr2") {
         Format.Cr2
     } else if lower.ends_with(".pef") {
@@ -146,6 +149,7 @@ pub fn format_name(f: Format) -> str {
         Format.Nef => "Nikon NEF",
         Format.Cr3 => "Canon CR3",
         Format.Cr2 => "Canon CR2",
+        Format.Crw => "Canon CRW",
         Format.Pef => "Pentax PEF",
         Format.Rw2 => "Panasonic RW2",
         Format.Sr2 => "Sony SR2",
@@ -209,6 +213,7 @@ pub fn decode_bytes(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lamaraw.al
 
 /// Same decode as `decode_bytes`, with tiles processed on one thread.
 pub fn decode_bytes_serial(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if lamaraw.formats.crw.is_crw(bytes) { return lamaraw.formats.crw.decode_mosaic(bytes,lamaraw.memory.DecodeOptions.unlimited())? }
     if lamaraw.formats.cr3.is_cr3(bytes) { return lamaraw.formats.cr3.decode_mosaic(bytes, lamaraw.memory.DecodeOptions.unlimited(), false)? }
     if lamaraw.formats.cr2.is_cr2(bytes) { return lamaraw.formats.cr2.decode_mosaic(bytes, lamaraw.memory.DecodeOptions.unlimited(), false)? }
     if bytes.len() < 8u64 {
@@ -230,6 +235,7 @@ pub fn decode_bytes_serial(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lam
 /// exceed `opt.max_memory` (0 = unlimited). The input slice is already held
 /// by the caller and is not counted against the limit.
 pub fn decode_bytes_with(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if lamaraw.formats.crw.is_crw(bytes) { return lamaraw.formats.crw.decode_mosaic(bytes,opt)? }
     if lamaraw.formats.cr3.is_cr3(bytes) { return lamaraw.formats.cr3.decode_mosaic(bytes,opt,true)? }
     if lamaraw.formats.cr2.is_cr2(bytes) { return lamaraw.formats.cr2.decode_mosaic(bytes, opt, true)? }
     if bytes.len() < 8u64 {
@@ -263,6 +269,7 @@ pub fn decode_mapped_bytes(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> la
 /// `width * height * cpp` samples. The returned metadata does not include a
 /// second copy of the pixels.
 pub fn decode_into(bytes: [u8], mut dst: [u16], opt: lamaraw.memory.DecodeOptions) -> RawMeta needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
+    if lamaraw.formats.crw.is_crw(bytes) { return lamaraw.formats.crw.decode_mosaic_into(bytes,mut dst,opt)? }
     if lamaraw.formats.cr3.is_cr3(bytes) { return lamaraw.formats.cr3.decode_mosaic_into(bytes,mut dst,opt)? }
     if lamaraw.formats.cr2.is_cr2(bytes) { return lamaraw.formats.cr2.decode_mosaic_into(bytes, mut dst, opt)? }
     if bytes.len() < 8u64 {
