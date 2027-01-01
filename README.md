@@ -28,7 +28,7 @@ The goal is broad camera coverage with correctness and measured performance firs
 | Format | Current scope |
 | --- | --- |
 | DNG / generic TIFF CFA or LinearRaw | Uncompressed and lossless JPEG (LJ92); tiled/stripped DNG, both byte orders. [Proof](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) |
-| Canon CR2 / CR3 / CRW | Reference-verified mosaic subsets; 29 exact CR3 physical files and indexed dual-pixel tracks on EOS R. Reduced RAW and burst rolls remain incomplete. [CR2](docs/CR2.md) · [CR3](docs/CR3.md) · [CRW](docs/CRW.md) |
+| Canon CR2 / CR3 / CRW / legacy TIFF RAW | Reference-verified mosaic subsets; 29 exact CR3 physical files and indexed dual-pixel tracks on EOS R. EOS-1D/1Ds TIFF RAW is synthetic-reference-tested only. Reduced RAW and burst rolls remain incomplete. [CR2](docs/CR2.md) · [CR3](docs/CR3.md) · [CRW](docs/CRW.md) |
 | Fujifilm RAF | Native X-T50 lossless X-Trans match; other layouts synthetic-tested, legacy support pending. [Details](docs/RAF.md) |
 | Sony ARW/SR2 · Nikon NEF/NRW | Experimental, synthetic-tested; physical truth/metadata parity pending. [Sony](docs/ARW.md) · [Nikon](docs/NEF.md) |
 | Panasonic RW2 / Leica RWL | Native GX85 matches selected references under a preserve-zero policy; other reference outputs disagree. V5–V7 synthetic-tested; no physical Leica proof. [Details](docs/RW2.md) |

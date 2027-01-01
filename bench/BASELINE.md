@@ -1297,3 +1297,24 @@ directory (SHA-256
 [Before/after raw measurements](evidence/canon-cr3-fused-experiment-rejected-2027-01-01.csv).
 The runner's optional `-BeforeCandidate` mode rotates both Vec and mapped
 builds for future experiments. No improvement claim is made for this code.
+
+## Legacy Canon TIFF normal-path control (2027-01-01)
+
+Paired Windows x64 native release `26f26de` (before) versus integrated
+`7fc8363` (after), five process groups alternating order with seven warm
+decode runs each. Same SHA-pinned inputs, dimensions and exact FNV on all
+30 measurements. [Raw observations](evidence/canon-legacy-unaffected-paired-2027-01-01.csv).
+
+| Unaffected existing mode | Before median ms | After median ms |
+| --- | ---: | ---: |
+| Leica Q2 DNG | 27.87 | 27.52 |
+| EOS RP CR3 CRAW | 52.86 | 52.83 |
+| EOS 5DS CR2 | 123.39 | 129.93 |
+
+The first 5DS result suggested a slowdown, so the control was repeated
+in eleven alternating groups. Before/after separate medians were
+119.59/121.71 ms; the median of within-pair after/before ratios was 0.996.
+[Repeat observations](evidence/canon-legacy-unaffected-5ds-repeat-2027-01-01.csv).
+The two runs do not establish a consistent normal-path regression or a
+speed improvement; measurement variability prevents a universal 1%
+guarantee. No speed claim is made for the new synthetic-only TIFF decoder.

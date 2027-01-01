@@ -423,3 +423,23 @@ regular-TIFF corpus test failed because libtiff development headers were
 missing (`tiffio.h`), preventing corpus generation. No full test-suite pass
 is claimed. Windows/macOS/Android CI and physical native metadata parity
 remain unverified. No speed or peak-memory comparison is claimed.
+
+### Combined Windows and Android regression evidence
+
+The integrated decoder commit `7fc8363dfd2e5b263f66fea4efb14135f18e6f7f`
+passed Windows x64 Blood 0.0.28 `scripts/test_all.ps1 -FuzzSeconds 5`:
+101/101 release unit tests, 40 required C ABI exports, all C/C++ consumers,
+both full-size legacy TIFF fixtures with 256 total deterministic mutations,
+and 1,199 short fuzz cases without findings. All 29 available SHA-pinned
+Canon physical files (21 CR2 and 8 CR3) matched dimensions and pixel hashes
+on the integrated CLI ([Windows proof](../bench/evidence/canon-legacy-tif-regression-windows-2027-01-01.csv)).
+The six CR3 native calibration proofs also reproduced byte-for-byte.
+
+The same integrated decoder cross-built Android API 28/AArch64 under NDK
+r28c with 45 required ABI/runtime exports, verified 16 KiB ELF load
+alignment, and linked the legacy TIFF generator/consumer as well as DNG,
+CR2 and indexed CR3 consumers. Library SHA-256
+`3ef40ee13038cc34faf066c6855df3e67c605ead45698dd02c0401e0a2a9cdb0`.
+Android device execution and integrated macOS CI remain unverified. The
+two physical legacy TIFF test rows remain not_run. A normal-format
+performance control is recorded in [BASELINE.md](../bench/BASELINE.md#legacy-canon-tiff-normal-path-control-2027-01-01).

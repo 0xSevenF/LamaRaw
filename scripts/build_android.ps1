@@ -75,7 +75,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Android CR2 C ABI consumer link failed" }
     & $Clang -std=c11 -Wall -Wextra -I include "tests/c/test_cr3_tracks.c" -L $Out -llamaraw -o "$Out/test_cr3_tracks"
     if ($LASTEXITCODE -ne 0) { throw "Android CR3 indexed C ABI consumer link failed" }
-    Write-Host "Android DNG, CR2 and indexed CR3 consumers linked; runtime tests still require a device (see docs/ANDROID.md)."
+    & $Clang -std=c11 -O2 "tests/c/gen_canon_tif.c" -o "$Out/gen_canon_tif"
+    if ($LASTEXITCODE -ne 0) { throw "Android Canon TIFF RAW fixture generator link failed" }
+    & $Clang -std=c11 -O2 -Wall -Wextra -I include "tests/c/test_canon_tif.c" "src/cabi/support/lamaraw_util.c" -L $Out -llamaraw -o "$Out/test_canon_tif"
+    if ($LASTEXITCODE -ne 0) { throw "Android Canon TIFF RAW C ABI consumer link failed" }
+    Write-Host "Android DNG, CR2, indexed CR3 and legacy Canon TIFF RAW consumers linked; runtime tests still require a device (see docs/ANDROID.md)."
     Get-FileHash -Algorithm SHA256 $Lib | Format-List
 } finally {
     Pop-Location
