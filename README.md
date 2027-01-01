@@ -47,7 +47,7 @@ The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw
 | Floating-point DNG | planned | Returns unsupported |
 | Sony ARW / SR2 | in development | Implemented on a development branch, not yet merged |
 | Nikon NEF / NRW | in development | Implemented on a development branch, not yet merged |
-| Canon CR3 RAW/CRAW | **limited, tested subset** | Two public full-mosaic inputs; scoped parallel CRX decoder with mapped output; [docs/CR3.md](docs/CR3.md) |
+| Canon CR3 RAW/CRAW | **limited, tested subset** | 19 exact public full-mosaic inputs; scoped parallel CRX decoder, mapped output and partial native CTMD metadata; [docs/CR3.md](docs/CR3.md) |
 | Fujifilm RAF | in development | Implemented on a development branch; `main` can only identify RAF files |
 | Pentax PEF | in development | Implemented on a development branch, not yet merged |
 | Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 59 public full-mosaic samples; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |

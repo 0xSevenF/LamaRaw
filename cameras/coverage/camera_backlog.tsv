@@ -18,7 +18,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS 200D / Rebel SL2 / Kiss X9	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS 20D	1	1	native-3596x2360	cr2	1	1	1	0	0	all_listed_samples_exact
 01	Canon	EOS 20Da	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	EOS 250D	1	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS 250D	1	0	-	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	EOS 250D / 200D II / Rebel SL3 / Kiss X10	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS 3000D	1	1	native-5344x3516	-	0	0	0	0	0	sample_needed
 01	Canon	EOS 3000D / 4000D / Rebel T100	1	0	-	-	0	0	0	0	0	sample_needed
@@ -68,7 +68,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS 80D	1	4	native-3000x2000; native-4536x3024; native-4536x3024; native-6288x4056	cr2	3	1	0	0	0	some_samples_exact
 01	Canon	EOS 850D	1	0	-	cr3	2	0	0	0	0	unverified
 01	Canon	EOS 850D / Rebel T8i / Kiss X10i	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	EOS 90D	1	0	-	cr3	2	0	0	0	0	unverified
+01	Canon	EOS 90D	1	0	-	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	EOS C50	0	0	-	cr3	2	0	0	0	0	unverified
 01	Canon	EOS C500	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS D2000	1	0	-	-	0	0	0	0	0	sample_needed
@@ -105,13 +105,13 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS R3	1	1	native-6192x4152	cr3	4	0	0	0	0	unverified
 01	Canon	EOS R5	1	3	native; native-5248x3510; native-8352x5586	cr3	8	0	0	0	0	unverified
 01	Canon	EOS R5 C	1	0	-	cr3	4	0	0	0	0	unverified
-01	Canon	EOS R5 Mark II	1	3	native; native-5376x3574; native-8480x5650	cr3	4	0	0	0	0	unverified
+01	Canon	EOS R5 Mark II	1	3	native; native-5376x3574; native-8480x5650	cr3	4	4	4	0	0	all_listed_samples_exact
 01	Canon	EOS R50	1	2	native; native-6192x4060	cr3	2	0	0	0	0	unverified
 01	Canon	EOS R50 V	1	2	native; native-6192x4060	cr3	2	0	0	0	0	unverified
 01	Canon	EOS R6	1	3	native; native-3584x2386; native-5568x3708	cr3	4	0	0	0	0	unverified
 01	Canon	EOS R6 Mark II	1	2	native-3936x2612; native-6188x4120	cr3	8	1	1	0	1	some_samples_exact
-01	Canon	EOS R6 Mark III	1	2	native-4512x2994; native-7144x4760	cr3	4	0	0	0	0	unverified
-01	Canon	EOS R7	1	2	native; native-7128x4732	cr3	4	0	0	0	0	unverified
+01	Canon	EOS R6 Mark III	1	2	native-4512x2994; native-7144x4760	cr3	4	4	4	0	0	all_listed_samples_exact
+01	Canon	EOS R7	1	2	native; native-7128x4732	cr3	4	2	2	0	0	some_samples_exact
 01	Canon	EOS R8	1	2	native; native-6188x4120	cr3	5	0	0	0	0	unverified
 01	Canon	EOS R8 Mark II	1	1	native	-	0	0	0	0	0	sample_needed
 01	Canon	EOS Ra	1	0	-	cr3	2	0	0	0	0	unverified
@@ -140,7 +140,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS-1D Mark IV	1	4	native-2448x1632; native-3672x2448; native-5120x3318; native-iso1-409600	cr2	3	0	0	0	0	unverified
 01	Canon	EOS-1D X	1	2	native-5344x3584; native-iso1-409600	-	0	0	0	0	0	sample_needed
 01	Canon	EOS-1D X Mark II	1	3	native-2736x1824; native-4104x2736; native-5568x3708	cr2	3	1	1	0	1	some_samples_exact
-01	Canon	EOS-1D X Mark III	1	2	native; native-5568x3708	cr3	2	0	0	0	0	unverified
+01	Canon	EOS-1D X Mark III	1	2	native; native-5568x3708	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	EOS-1Ds	1	1	native	tif	1	0	0	0	0	unverified
 01	Canon	EOS-1Ds Mark II	1	2	native; native-5108x3349	-	0	0	0	0	0	sample_needed
 01	Canon	EOS-1Ds Mark III	1	2	native; native-5712x3774	-	0	0	0	0	0	sample_needed
@@ -263,7 +263,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot SX510 HS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot SX530 HS	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot SX60 HS	1	2	native; native-4768x3516	cr2	1	0	0	0	0	unverified
-01	Canon	PowerShot SX70 HS	1	1	native-5344x3950	cr3	2	0	0	0	0	unverified
+01	Canon	PowerShot SX70 HS	1	1	native-5344x3950	cr3	2	1	1	0	0	some_samples_exact
 01	Canon	PowerShot SX710 HS	1	2	headerless-31663200; headerless-31663200	crw	1	0	0	0	0	unverified
 01	Canon	PowerShot SX710 HS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot V1	1	1	native-5928x3944	cr3	4	0	0	0	0	unverified
