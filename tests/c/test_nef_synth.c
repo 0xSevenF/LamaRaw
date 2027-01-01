@@ -73,10 +73,87 @@ done:
     if(ctx)lamaraw_context_destroy(ctx);
     return result;
 }
+
+/* Canonical lossless codes for differences in [-2,2], independent of the
+ * production LUT builder. The predictors are tracked in a separate array. */
+static void write_bits(uint8_t *d,size_t *p,unsigned v,unsigned n){
+    for(unsigned j=0;j<n;j++,(*p)++)if((v>>(n-1-j))&1u)d[*p/8]|=(uint8_t)(1u<<(7-*p%8));
+}
+enum {LI0=1400,LEXIF=1600,LMN=1648,LMT=LMN+10,LSIZE=1800};
+static size_t loss_fixture(uint8_t *d,uint16_t *expect,unsigned b,int le){
+    uint8_t base[MAX];make(base,b,1,le);
+    memset(d,0,LSIZE);memcpy(d,base,256);
+    size_t p=256*8;int vert[4]={100,200,300,400};
+    for(unsigned y=0;y<H;y++){
+        int prev[2]={0,0};
+        for(unsigned x=0;x<W;x++){
+            int e=(int)((y*W+x)%5)-2;
+            unsigned a=(unsigned)(e<0?-e:e),n=a==0?0:a==1?1:2;
+            unsigned code=b==12?(n==0?30u:n==1?28u:12u):(n==0?62u:n==1?126u:61u);
+            unsigned clen=b==12?(n==2?4u:5u):(n==1?7u:6u);
+            write_bits(d,&p,code,clen);
+            if(n){unsigned v=e<0?(unsigned)((1<<n)-1+e):(unsigned)e;write_bits(d,&p,v,n);}
+            unsigned q=x%2,i=(y%2)*2+q;
+            int v=(x<2?vert[i]:prev[q])+e;
+            if(x<2)vert[i]=v;prev[q]=v;expect[y*W+x]=(uint16_t)v;
+        }
+    }
+    size_t size=(p+7)/8-256;
+    put(d,4,LI0,4,le);put(d,LI0,14,2,le);
+    memcpy(d+LI0+2,base+10,156);
+    entry(d,LI0+2+4*12,259,4,1,34713,le);
+    entry(d,LI0+2+8*12,273,4,1,256,le);
+    entry(d,LI0+2+10*12,278,4,1,H,le);
+    entry(d,LI0+2+11*12,279,4,1,(uint32_t)size,le);
+    entry(d,LI0+2+13*12,34665,4,1,LEXIF,le);
+    put(d,LEXIF,1,2,le);entry(d,LEXIF+2,37500,7,54,LMN,le);
+    static const uint8_t hdr[]={78,105,107,111,110,0,2,16,0,0};
+    memcpy(d+LMN,hdr,10);
+    d[LMT]=d[LMT+1]=le?'I':'M';put(d,LMT+2,42,2,le);put(d,LMT+4,8,4,le);
+    put(d,LMT+8,1,2,le);entry(d,LMT+10,0x0096,7,12,32,le);
+    d[LMT+32]=0x46;
+    for(unsigned j=0;j<4;j++)put(d,LMT+34+2*j,(j+1)*100,2,le);
+    return size;
+}
+static int lossless(unsigned b,int le,uint64_t budget){
+    uint8_t d[LSIZE],bytes[2*N];uint16_t expected[N],out[N];
+    size_t entropy=loss_fixture(d,expected,b,le);
+    if(!budget){
+        char path[80];snprintf(path,sizeof path,"build/nef-lossless-%u-%d.nef",b,le);
+        FILE *fp=fopen(path,"wb");if(!fp)return 1;
+        size_t wr=fwrite(d,1,sizeof d,fp);int c=fclose(fp);if(wr!=sizeof d||c)return 1;
+    }
+    lamaraw_context ctx=lamaraw_context_create(0,budget,0,0,0,LAMARAW_FLAG_SAFE_MODE);
+    lamaraw_file f=ctx?lamaraw_open_memory(ctx,d,sizeof d):0;
+    int result=1;
+    if(!f||lamaraw_file_width(f)!=W||lamaraw_file_height(f)!=H||lamaraw_file_bits(f)!=b)goto done;
+    if(lamaraw_decode(f,0,0,0,0,bytes,sizeof bytes)!=LAMARAW_OK||
+       lamaraw_decode_u16_v1(f,0,0,0,0,0,out,N)!=LAMARAW_OK||lamaraw_check_trap())goto done;
+    for(unsigned i=0;i<N;i++)if(out[i]!=expected[i]||((uint32_t)bytes[2*i]|((uint32_t)bytes[2*i+1]<<8))!=expected[i])goto done;
+    lamaraw_file_destroy(f);f=0;
+    entry(d,LI0+2+11*12,279,4,1,(uint32_t)(entropy-2),le);
+    f=lamaraw_open_memory(ctx,d,sizeof d);
+    if(!f)goto done;
+    if(lamaraw_decode_u16_v1(f,0,0,0,0,0,out,N)==LAMARAW_OK||lamaraw_check_trap())goto done;
+    lamaraw_file_destroy(f);f=0;
+    put(d,LMT+14,UINT32_MAX,4,le);
+    f=lamaraw_open_memory(ctx,d,sizeof d);
+    if(f||lamaraw_check_trap())goto done;
+    result=0;
+done:
+    if(f)lamaraw_file_destroy(f);
+    if(ctx)lamaraw_context_destroy(ctx);
+    return result;
+}
+
 int main(void){
     for(int m=0;m<4;m++)for(int le=0;le<2;le++){
         if(one(m,le,0)||one(m,le,3u*1024u*1024u)){fprintf(stderr,"Nikon synthetic %d/%d failed\n",m,le);return 1;}
     }
+    for(unsigned b=12;b<=14;b+=2)for(int le=0;le<2;le++){
+        if(lossless(b,le,0)||lossless(b,le,3u*1024u*1024u)){fprintf(stderr,"Nikon lossless synthetic %u/%d failed\n",b,le);return 1;}
+    }
+    puts("Nikon ABI: four lossless Huffman modes signed exact, truncated entropy and MakerNote rejected");
     puts("Nikon ABI: eight packed and word layout fixtures, odd rows, disjoint strips and short final strip, both byte/typed paths and memory budgets exact");
     return 0;
 }

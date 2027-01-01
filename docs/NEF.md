@@ -35,8 +35,7 @@ pixels. Generated fixtures are also mutation seeds.
 
 No physical Nikon sample has been verified in this integration, and no
 camera backlog entry is promoted. Earlier format-branch bench figures are
-historical; they do not establish current LamaRaw parity. Compression 34713
-(Huffman), legacy NRW packed-word, Nikon lossy/high-efficiency modes,
+historical; they do not establish current LamaRaw parity. Legacy NRW packed-word, Nikon lossy/high-efficiency modes,
 non-ascending strip offsets, and private MakerNote calibration remain pending.
 
 Windows release evidence: 94/94 Blood unit tests, 36 required ABI symbols, all actual C/C++ tests including the eight Nikon layout cases (both byte/typed and both budgets), 32 concurrent CR2 checks, Sony SR2 and six compressed RAF modes; 2,075 general/format-specific mutations without findings. This establishes synthetic pixel truth only.
@@ -44,3 +43,31 @@ Windows release evidence: 94/94 Blood unit tests, 36 required ABI symbols, all a
 Exact decoder source commit 6dfd94ddd6baad7d8635baa1742de3b120ea13a5 also passed 62/62 malformed-input cases, 12 serial/parallel properties and 297 edge mutations without crash or hang. Android ARM64/API28 cross-build passed all 41 exports, 16 KiB ELF alignment and DNG/CR2 C consumer links; SHA-256 e39417a44e7f36189855e18db0ed859718314a35a79b5fb7fc7aadc2756ff085. No device execution or iOS claim.
 
 The same exact source reproduced all 23 locally available public Canon full mosaics (21 CR2, two CR3) with live reference decoders, CLI and C ABI byte/typed ([regression evidence](../bench/evidence/canon-format-regression-windows-2027-01-01.csv)). All six existing public DNG ledger hashes also matched CLI and both ABI paths. Regression checks only; no new camera coverage or timed speed comparison.
+
+## Identity-curve lossless Huffman (synthetic subset)
+
+Compression 34713 is accepted only for an explicit classic Nikon type-3
+MakerNote containing a bounded 0x0096 table with identity-lossless version
+0x46/0x00, 12/14-bit samples, and a single validated strip. The parser rejects
+unknown versions, curves and malformed offsets rather than guessing a mode.
+The lossless decoder uses canonical Nikon Huffman codebooks (the earlier
+RawBlood trees 2/5), a fused 12-bit lookup for common differences, and a
+bounded no-stuffing MSB reservoir. Every tail/code consumption checks the
+actual remaining bits. Four parity-row initial predictors and subsequent
+same-color two-column predictors write directly into one caller or mapped
+sample buffer. Out-of-domain predictors are rejected rather than silently
+clamped. The dependency chain is serial in this checkpoint; no compressed
+speed claim follows from the synthetic tests.
+
+The Blood tests generate known signed differences (-2 through +2), use
+explicit canonical encoder codewords rather than the decoder LUT, compare
+all four bit-depth/byte-order combinations against independent expected
+samples, test both output ownership paths and finite/unlimited budgets,
+and reject shortened entropy and oversized MakerNote value ranges. A
+separate C encoder exercises the same four combinations with independent
+fixture geometry and verifies both C ABI paths. These fixtures are included in
+the targeted Nikon mutation suite. Actual cameras, lossy curves, split rows,
+and high-efficiency formats remain unverified/unsupported.
+Additional independent decoder unit: explicit length-10 and maximum length-14 Huffman differences, +1023/-1023 and +16383/-16383, read exactly from four/six-byte streams. One-byte truncation in both cases returns an error instead of reading or inventing tail bits.
+
+Windows release suite: 95/95 Blood tests plus the subsequently added focused long-code test passed, all 36 required ABI symbols, C/C++ checks including four lossless Nikon variants and eight uncompressed variants (both output methods and budgets), 2,050 general/format mutation cases without findings. Privacy check passed; lossless physical-camera verification is still pending.
