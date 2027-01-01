@@ -34,3 +34,16 @@ the public RawDB object store was rate-limited after the Canon batches,
 and the independent public sample site was unavailable. The camera
 backlog stays unverified until SHA-pinned physical inputs agree with
 live reference decoders. No Sony speed or memory comparison is claimed.
+
+Exact committed code `efeac8e57b50010acf969d276b45f5b301fc58d8` passed
+87/87 release unit tests on Windows, 62/62 malformed-input edge cases,
+12 serial/parallel properties, all 36 required ABI exports, actual C
+and C++ checks (including Sony's three synthetic modes in both memory
+budgets), and 1,464 targeted/edge mutations (293 CR2, 293 CR3, 290 CRW,
+296 ARW, 292 edge) plus the general fuzz smoke run, with no findings.
+The exact same Git commit built on Linux x64 and passed both Sony
+release tests and the independent C ABI consumer. Android ARM64/API 28
+cross-build verified 41 required exports, 16 KiB ELF alignment and
+DNG/CR2 consumer linking; SHA-256
+`06d65120e6603b04ee83889695c1e0e653611eddc6d88a7133d11a8d9127f63d`.
+Android device and iOS runtime remain unverified.
