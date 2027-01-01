@@ -59,6 +59,8 @@ Selected **reference-verified** results, recorded on Windows on 2026-12-31 / 202
 
 All five match the relevant recorded reference hashes. Mapped output is opt-in, not an implicit speedup of ordinary Vec or C ABI decoding. Memory varies by path and camera; CR3 and CRW have their own separately recorded runs.
 
+**CR3:** Six additional physical RAW/CRAW benchmarks are now recorded; LamaRaw led four, while LibRaw was faster on R5 and R7 CRAW. [See the measured results and memory](bench/BASELINE.md#expanded-six-file-canon-cr3-reference-benchmark-2027-01-01).
+
 [Full benchmark history, hashes and memory](bench/BASELINE.md) · [Run your own paired benchmark](bench/README.md)
 
 More evidence: [DNG mapped ownership](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) · [CR2 bounded decode](bench/BASELINE.md#bounded-cr2-and-compact-dense-lj92-lookup-2027-01-01) · [CR3](bench/BASELINE.md#cr3-ctmd-reference-rerun-2027-01-01) · [CRW](bench/BASELINE.md#crw-native-ciff-linux-reference-subset-2027-01-01) · [Native RAF](bench/BASELINE.md#native-x-t50-raf-reference-benchmark-2027-01-01) · [RW2 preserve-zero](bench/BASELINE.md#native-dmc-gx85-v4-rw2-fixed-position-predictors-2027-01-01) · [Borrowed C ABI](bench/BASELINE.md#caller-borrowed-encoded-input-and-typed-output-2027-01-01) · [Earlier format experiments](bench/FORMATS.md).

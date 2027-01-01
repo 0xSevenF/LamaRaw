@@ -100,10 +100,10 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS M6 Mark II	1	0	-	cr3	2	0	0	0	0	unverified
 01	Canon	EOS R	1	2	native-4352x2850; native-6888x4546	cr3	8	1	1	0	0	some_samples_exact
 01	Canon	EOS R1	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	EOS R10	1	2	native; native-6192x4060	cr3	5	2	2	0	0	some_samples_exact
+01	Canon	EOS R10	1	2	native; native-6192x4060	cr3	5	2	2	0	2	some_samples_exact
 01	Canon	EOS R100	1	0	-	cr3	2	0	0	0	0	unverified
 01	Canon	EOS R3	1	1	native-6192x4152	cr3	4	0	0	0	0	unverified
-01	Canon	EOS R5	1	3	native; native-5248x3510; native-8352x5586	cr3	10	2	2	0	0	some_samples_exact
+01	Canon	EOS R5	1	3	native; native-5248x3510; native-8352x5586	cr3	10	2	2	0	2	some_samples_exact
 01	Canon	EOS R5 C	1	0	-	cr3	4	0	0	0	0	unverified
 01	Canon	EOS R5 Mark II	1	3	native; native-5376x3574; native-8480x5650	cr3	4	4	4	0	0	all_listed_samples_exact
 01	Canon	EOS R50	1	2	native; native-6192x4060	cr3	2	0	0	0	0	unverified
@@ -111,7 +111,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS R6	1	3	native; native-3584x2386; native-5568x3708	cr3	4	0	0	0	0	unverified
 01	Canon	EOS R6 Mark II	1	2	native-3936x2612; native-6188x4120	cr3	8	1	1	0	1	some_samples_exact
 01	Canon	EOS R6 Mark III	1	2	native-4512x2994; native-7144x4760	cr3	4	4	4	0	0	all_listed_samples_exact
-01	Canon	EOS R7	1	2	native; native-7128x4732	cr3	6	4	4	0	0	some_samples_exact
+01	Canon	EOS R7	1	2	native; native-7128x4732	cr3	6	4	4	0	2	some_samples_exact
 01	Canon	EOS R8	1	2	native; native-6188x4120	cr3	5	0	0	0	0	unverified
 01	Canon	EOS R8 Mark II	1	1	native	-	0	0	0	0	0	sample_needed
 01	Canon	EOS Ra	1	0	-	cr3	2	0	0	0	0	unverified

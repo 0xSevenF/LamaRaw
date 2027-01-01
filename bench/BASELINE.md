@@ -1226,3 +1226,74 @@ checks, 2,647 full-suite mutations without findings, 62 edge tests,
 cross-build, 43 ABI exports, 16 KiB ELF alignment and DNG/CR2 consumer
 linkage; SHA-256 e5a41bef0b3fad773635d827e6bf6c4c2bbe95588c559d85478b626fe6595359.
 No Android device execution claimed.
+
+## Expanded six-file Canon CR3 reference benchmark (2027-01-01)
+
+Merged decoder `26f26deb0d4024942c407d45d41b7f978a66d722`, Windows x64,
+Blood 0.0.28 native release opt 3 thin LTO. Five rotating process groups,
+each with seven warm-run medians; all 150 timing rows matched dimensions,
+sample count and the consensus FNV hash. The same pinned LibRaw 0.22.3
+(OpenMP), RAWmakase 0.1.0 and rawler 0.8.0 reference binaries were used.
+RawSpeed develop-f04002f does not decode these files and has no timing
+comparison. The run exhibited substantial time variability, particularly
+for the larger CRAW files; the medians are an observed run, not a claimed
+code speedup or an idle-machine best case. [Raw measurements](evidence/canon-cr3-six-windows-2027-01-01.csv).
+
+| Mode | Vec ms | Mapped ms | LibRaw ms | RAWmakase ms | rawler ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EOS R10 CRAW | 66.47 | 68.27 | 74.53 | 196.96 | 207.57 |
+| EOS R10 RAW | 62.49 | 52.46 | 65.58 | 178.90 | 203.94 |
+| EOS R5 CRAW | 299.93 | 258.55 | 186.65 | 647.29 | 647.26 |
+| EOS R5 RAW | 105.38 | 97.24 | 126.77 | 338.10 | 656.44 |
+| EOS R7 CRAW | 138.75 | 135.20 | 104.60 | 354.46 | 244.34 |
+| EOS R7 RAW | 73.10 | 67.92 | 78.68 | 227.77 | 228.30 |
+
+LamaRaw's mapped or Vec path was fastest on four of these six files. LibRaw
+was faster on two CRAW cases (R5 and R7); these are explicit optimization
+targets. Peak working set and private memory (MiB), medians of the same
+five process measurements:
+
+| Mode | Peak WS Vec / mapped / LibRaw / RAWmakase / rawler | Peak private Vec / mapped / LibRaw / RAWmakase / rawler |
+| --- | --- | --- |
+| EOS R10 CRAW | 80.03 / 80.11 / 84.47 / 229.60 / 270.92 | 57.05 / 60.78 / 81.52 / 227.27 / 276.72 |
+| EOS R10 RAW | 87.49 / 87.44 / 94.55 / 239.57 / 290.97 | 56.95 / 60.85 / 91.70 / 237.14 / 296.89 |
+| EOS R5 CRAW | 114.09 / 114.38 / 120.55 / 649.28 / 410.42 | 109.78 / 109.89 / 117.84 / 708.97 / 408.18 |
+| EOS R5 RAW | 128.75 / 128.74 / 134.73 / 401.35 / 449.12 | 97.80 / 101.57 / 131.80 / 523.02 / 446.89 |
+| EOS R7 CRAW | 86.25 / 86.45 / 91.17 / 474.40 / 307.28 | 83.32 / 83.77 / 88.39 / 541.92 / 313.81 |
+| EOS R7 RAW | 97.49 / 97.61 / 102.18 / 297.16 / 337.91 | 73.30 / 77.26 / 99.21 / 434.25 / 344.62 |
+
+`bench/run_cr3_public.ps1 -Sha256` selects consensus-backed CC0 CR3
+manifest entries by exact input hash; the original two-file default remains
+available. Supply the same release candidate/reference binaries, five
+pairs, and the external sample root. The script does not retain local
+input paths in its measurements.
+
+### Rejected CR3 output-row fusion experiment
+
+A separate experimental comparison fused signed clamp and Bayer scatter,
+removed the temporary u16 row in the wavelet path and swapped predictor
+row buffers rather than copying the prior lossless row. The original and
+experimental binaries were tested in rotating groups with seven warm runs
+for each mode and five pairs, against the same six SHA-pinned inputs. The
+experimental focused CR3 tests passed (5/5) and all 120 timed rows had exact
+sample hashes. Nevertheless, performance was mixed:
+
+| Mode | Vec before / experiment ms | Mapped before / experiment ms |
+| --- | --- | --- |
+| EOS R10 CRAW | 56.65 / 53.04 | 49.00 / 50.48 |
+| EOS R10 RAW | 57.32 / 52.25 | 52.61 / 48.88 |
+| EOS R5 CRAW | 178.52 / 195.44 | 173.08 / 174.34 |
+| EOS R5 RAW | 97.46 / 97.77 | 89.37 / 88.50 |
+| EOS R7 CRAW | 131.27 / 131.80 | 123.04 / 125.03 |
+| EOS R7 RAW | 72.60 / 71.90 | 60.26 / 66.32 |
+
+Peak working set and private memory remained comparable; the row-level
+scratch reduction did not materially reduce process memory. Because this
+experiment regressed multiple cases, it was **rejected and is not included
+in the decoder**. The baseline above is still the measured shipped source.
+The experimental patch was retained only in the local ignored build
+directory (SHA-256
+`b36877eb55a95db6c3bc3050730ba5120b3dc93b7dde9ed7e15bd91a0dc3b8d3`).
+[Before/after raw measurements](evidence/canon-cr3-fused-experiment-rejected-2027-01-01.csv).
+The runner's optional `-BeforeCandidate` mode rotates both Vec and mapped
+builds for future experiments. No improvement claim is made for this code.
