@@ -84,6 +84,15 @@ foreach ($mode in @("equal", "unequal", "unsliced")) {
     & build/test_cr2.exe "build/cr2-rst-$mode.cr2" "build/cr2-rst-$mode.cr2.expected"
     if ($LASTEXITCODE -ne 0) { throw "Restart CR2 C ABI checks failed: $mode" }
 }
+# Generated nonrestart scans large enough to cross entropy-window boundaries.
+& build/gen_cr2.exe build/cr2-bounded-same.cr2 1600 1200 2 2 23 14
+if ($LASTEXITCODE -ne 0) { throw "Bounded CR2 same-table fixture failed" }
+& build/gen_cr2.exe build/cr2-bounded-distinct.cr2 1600 1200 2 3 24 14 0 1
+if ($LASTEXITCODE -ne 0) { throw "Bounded CR2 distinct-table fixture failed" }
+foreach ($mode in @("same", "distinct")) {
+    & build/test_cr2.exe "build/cr2-bounded-$mode.cr2" "build/cr2-bounded-$mode.cr2.expected"
+    if ($LASTEXITCODE -ne 0) { throw "Bounded CR2 C ABI checks failed: $mode" }
+}
 & $cxx.Source /nologo /std:c++17 /EHsc /W4 /Iinclude tests/c/test_cr2_threads.cpp /Fobuild/test_cr2_threads.obj /Febuild/test_cr2_threads.exe build/lamaraw_util.obj build/lamaraw.lib
 if ($LASTEXITCODE -ne 0) { throw "CR2 threaded C++ consumer link failed" }
 & build/test_cr2_threads.exe build/cr2-equal.cr2 build/cr2-unequal.cr2

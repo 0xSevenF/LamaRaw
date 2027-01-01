@@ -924,9 +924,16 @@ priv fn entropy_and_predict(d: [u8], plan: MosaicPlan, mut dst: [u16], parallel:
     for t in tabs { if t != tabs[0u64] { same = false } }
     let use_tabs: Vec<Vec<u32>> = if same { [tabs[0u64].clone()] } else { move tabs }
     let s = d[plan.lay.strip..plan.lay.strip + plan.lay.strip_len]
-    let data = lamaraw.ljpeg_parallel.unstuff(s, h.scan)
-    let ok = if parallel && lamaraw.ljpeg_parallel.decode_diffs_parallel(data, use_tabs, plan.samples, mut dst) { true }
-        else { lamaraw.ljpeg_parallel.decode_diffs(data, use_tabs, plan.samples, mut dst) }
+    // Normal large nonrestart scans first try the bounded window resolver.
+    // If a speculative phase cannot be proven, overwrite every difference
+    // through the established full-input path, never reuse partial output.
+    let bounded=parallel && s.len()-h.scan>=512u64*1024u64 &&
+        lamaraw.ljpeg_parallel.decode_diffs_bounded(s,h.scan,use_tabs.view_of(),mut dst[0u64..plan.samples])
+    let ok=if bounded{true}else{
+        let data=lamaraw.ljpeg_parallel.unstuff(s,h.scan)
+        if parallel && lamaraw.ljpeg_parallel.decode_diffs_parallel(data,use_tabs,plan.samples,mut dst){true}
+        else{lamaraw.ljpeg_parallel.decode_diffs(data,use_tabs,plan.samples,mut dst)}
+    }
     if !ok { fail .Corrupt { msg: "truncated or invalid CR2 entropy data" } }
     let row = h.width * h.comps
     if parallel && h.height > 1u64 {

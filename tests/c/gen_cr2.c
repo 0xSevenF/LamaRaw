@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
  * Deterministic synthetic Canon mosaic data and independent expected samples.
  */
-// usage: gensyn out.cr2 W H nc ns seed [prec [restart_rows]]
+// usage: gensyn out.cr2 W H nc ns seed [prec [restart_rows [distinct_tables]]]
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdint.h>
 #include <stdio.h>
@@ -40,8 +40,8 @@ static void put(BW *b, uint32_t v, int n) {
     }
 }
 int main(int argc, char **argv) {
-    if (argc < 7 || argc > 9) {
-        fprintf(stderr, "usage: gen_cr2 output width height components slices seed [precision [restart_rows]]\n");
+    if (argc < 7 || argc > 10) {
+        fprintf(stderr, "usage: gen_cr2 output width height components slices seed [precision [restart_rows [distinct_tables]]]\n");
         return 2;
     }
     const char *out = argv[1];
@@ -49,6 +49,7 @@ int main(int argc, char **argv) {
     rs = atoi(argv[6]) * 2654435761u + 12345;
     int prec = argc > 7 ? atoi(argv[7]) : 14;
     int restart_rows = argc > 8 ? atoi(argv[8]) : 0;
+    int distinct_tables = restart_rows || (argc > 9 && atoi(argv[9]) != 0);
     if (restart_rows < 0 || restart_rows > H || (nc > 0 && (uint64_t)restart_rows * (unsigned)(W/nc) > 65535u))
         return 2;
     if (W < 8 || W > 12000 || H < 1 || H > 12000 || (nc != 2 && nc != 4) || W % nc || ns < 1 ||
@@ -134,7 +135,7 @@ int main(int argc, char **argv) {
                     s++;
                     a >>= 1;
                 }
-                int code_index = restart_rows && c != 0 ? 15 - s : s;
+                int code_index = distinct_tables && c != 0 ? 15 - s : s;
                 put(&bw, codes[code_index], clen[code_index]);
                 if (s && s != 16) {
                     int vv = d >= 0 ? d : d + (1 << s) - 1;
@@ -170,14 +171,14 @@ int main(int argc, char **argv) {
         for (int l = 1; l <= 16; l++)
             dht[dl++] = counts[l];
         for (int i = 0; i < 16; i++)
-            dht[dl++] = restart_rows ? 15 - i : i;
+            dht[dl++] = distinct_tables ? 15 - i : i;
     }
     uint8_t sos[32];
     int ol = 0;
     sos[ol++] = nc;
     for (int c = 0; c < nc; c++) {
         sos[ol++] = c + 1;
-        sos[ol++] = c == 0 ? 0 : (restart_rows ? 0x10 : 0x11);
+        sos[ol++] = c == 0 ? 0 : (distinct_tables ? 0x10 : 0x11);
     }
     sos[ol++] = 1;
     sos[ol++] = 0;
