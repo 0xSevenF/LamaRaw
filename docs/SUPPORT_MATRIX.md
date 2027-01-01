@@ -51,3 +51,7 @@ they do not add physical camera coverage. See [RW2.md](RW2.md).
 Pentax PEF compression 65535 has legacy and modern canonical Huffman
 synthetic ABI and live RawSpeed direct-decoder evidence (eight layouts),
 not physical camera verification. See [PEF.md](PEF.md).
+
+Olympus ORF / OM System has a strictly scoped 12-bit adaptive single-strip
+prototype, six synthetic ABI and direct RawSpeed entropy comparisons only.
+See [ORF.md](ORF.md); no physical model is promoted.

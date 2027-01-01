@@ -247,3 +247,10 @@ Strict single-strip legacy/modern Huffman, actual-bit-count serial output
 and explicit 2x2 CFA/uniform native black only when available. Nominal
 white is a coded precision ceiling. No guessed camera CFA, WB or crop
 parity. See [PEF.md](PEF.md) for synthetic-reference evidence and limits.
+
+### Olympus ORF (experimental subset)
+
+Explicit 12-bit single-strip adaptive mosaic with known ORF magic and
+header, 2x2 CFA if present, coded precision ceiling as white and no guessed
+native black, white balance or crop. See [ORF.md](ORF.md) for synthetic
+reference evidence. Physical metadata and camera parity remain unverified.

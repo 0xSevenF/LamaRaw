@@ -208,7 +208,11 @@ priv fn push_subifds(bytes: [u8], little: bool, bigtiff: bool, ifd: Ifd, mut que
 }
 
 /// Parses a classic TIFF or BigTIFF file, following IFD chains and SubIFDs (tag 330).
-pub fn parse(bytes: [u8]) -> TiffFile fails { lamaraw.DecodeError } {
+pub fn parse(bytes: [u8]) -> TiffFile fails { lamaraw.DecodeError } {parse_impl(bytes,false)?}
+
+pub fn parse_orf(bytes:[u8])->TiffFile fails {lamaraw.DecodeError}{parse_impl(bytes,true)?}
+
+priv fn parse_impl(bytes:[u8],orf:bool)->TiffFile fails {lamaraw.DecodeError}{
     if bytes.len() < 8u64 {
         fail .Corrupt { msg: "TIFF header truncated" }
     }
@@ -221,7 +225,7 @@ pub fn parse(bytes: [u8]) -> TiffFile fails { lamaraw.DecodeError } {
     }
     let magic = read_u16(bytes, 2u64, little)
     let bigtiff = magic == 43u16
-    if magic != 42u16 && magic != 43u16 {
+    if (orf && magic!=0x4f52u16 && magic!=0x5352u16) || (!orf && magic!=42u16 && magic!=43u16) {
         fail .Unsupported { msg: "unsupported TIFF magic" }
     }
     let first = if bigtiff {

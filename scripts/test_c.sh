@@ -42,6 +42,10 @@ sh scripts/test_cr2_c.sh
 ./build/test_rw2_extended
 "$CC" -std=c11 -O2 -Wall -Wextra -DRW2_NATIVE_ONLY tests/c/test_rw2_extended.c src/decoder/native/rw2_extended.c -o build/test_rw2_extended_native
 ./build/test_rw2_extended_native
+"$CC" -std=c11 -Wall -Wextra -I include tests/c/test_orf_synth.c src/cabi/support/lamaraw_util.c -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_orf_synth
+./build/test_orf_synth
+"$CC" -std=c11 -O2 -Wall -Wextra -DORF_NATIVE_ONLY tests/c/test_orf_synth.c src/decoder/native/orf_adaptive.c -o build/test_orf_native
+./build/test_orf_native
 "$CC" -std=c11 -Wall -Wextra -I include tests/c/test_pef_synth.c src/cabi/support/lamaraw_util.c -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_pef_synth
 ./build/test_pef_synth
 "$CC" -std=c11 -O2 -Wall -Wextra -DPEF_NATIVE_ONLY tests/c/test_pef_synth.c src/decoder/native/pef_huffman.c -o build/test_pef_native

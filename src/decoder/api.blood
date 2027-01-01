@@ -219,6 +219,10 @@ priv fn is_cr3(bytes: [u8]) -> bool {
 
 /// Identifies a container without decoding pixels.
 pub fn probe_bytes(bytes: [u8]) -> Probe {
+    if lamaraw.formats.orf.is_orf(bytes){
+        let p=try lamaraw.formats.orf.inspect_mosaic(bytes)
+        return Probe{format:lamaraw.Format.Orf,format_name:"Olympus ORF",identifiable:true,decodable:p is .Ok(_)}
+    }
     if lamaraw.formats.rw2.is_rw2(bytes){
         let p=try lamaraw.formats.rw2.inspect_mosaic(bytes)
         return Probe{format:lamaraw.Format.Rw2,format_name:"Panasonic RW2/RWL",identifiable:true,decodable:p is .Ok(_)}
@@ -499,6 +503,20 @@ priv fn metadata_rw2(ctx:Context,bytes:[u8])->Metadata fails {lamaraw.DecodeErro
         black:i.black,white:i.white,crop_left:i.crop[0u64],crop_top:i.crop[1u64],crop_width:i.crop[2u64],crop_height:i.crop[3u64],has_crop:i.crop[2u64]>0u32 && i.crop[3u64]>0u32,
         cfa_rows:2u32,cfa_cols:2u32,cfa:i.cfa,color_matrix:move matrix,camera_known:cam.is_some(),format:lamaraw.Format.Rw2}
 }
+priv fn metadata_orf(ctx:Context,bytes:[u8])->Metadata fails {lamaraw.DecodeError}{
+    lamaraw.memory.check_limit(2u64*1024u64*1024u64,ctx.options.max_memory)?
+    let i=lamaraw.formats.orf.inspect_mosaic(bytes)?
+    check_limits(ctx.options,i.width,i.height,1u32,bytes.len())?
+    let cam=lookup_camera(ctx,i.make,i.model)?
+    let matrix=Vec.new<i32>()
+    match cam {.Some(c)=>{for v in c.matrix{matrix.push(v)}},.None=>{}}
+    let rows=0u32;let cols=0u32;let colors=Vec.new<u8>()
+    if i.cfa is .Some(c){rows=c.rows;cols=c.cols;colors=c.colors.clone()}
+    Metadata{as_shot_neutral:Vec.new<Neutral>(),camera_wb:Vec.new<u32>(),optical_black:[0u32,0u32,0u32,0u32],
+        make:i.make,model:i.model,width:i.width,height:i.height,cpp:1u32,bits:i.bits,orientation:i.orientation,
+        black:Vec.new<u32>(),white:(1u32<<i.bits)-1u32,crop_left:0u32,crop_top:0u32,crop_width:0u32,crop_height:0u32,has_crop:false,
+        cfa_rows:rows,cfa_cols:cols,cfa:move colors,color_matrix:move matrix,camera_known:cam.is_some(),format:lamaraw.Format.Orf}
+}
 priv fn metadata_pef(ctx:Context,tf:lamaraw.tiff.TiffFile,bytes:[u8])->Metadata fails {lamaraw.DecodeError}{
     lamaraw.memory.check_limit(2u64*1024u64*1024u64,ctx.options.max_memory)?
     let i=lamaraw.formats.pef.inspect_mosaic(tf,bytes)?
@@ -515,6 +533,7 @@ priv fn metadata_pef(ctx:Context,tf:lamaraw.tiff.TiffFile,bytes:[u8])->Metadata 
 }
 /// Reads metadata without unpacking pixels. File tags win over the camera table.
 pub fn metadata_bytes(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.DecodeError } {
+    if lamaraw.formats.orf.is_orf(bytes) {return metadata_orf(ctx,bytes)?}
     if lamaraw.formats.rw2.is_rw2(bytes) {return metadata_rw2(ctx,bytes)?}
     if lamaraw.formats.raf.is_raf(bytes) {return metadata_raf(ctx,bytes)?}
     if lamaraw.formats.crw.is_crw(bytes) { return metadata_crw(ctx,bytes)? }
@@ -752,7 +771,7 @@ pub fn valid_region(meta: Metadata, area: Region) -> bool {
 /// any staging/output buffer reserved by this layer and decoder scratch.
 priv fn decode_options_for(ctx: Context, file: File, reserved: u64) -> lamaraw.memory.DecodeOptions fails { lamaraw.DecodeError } {
     let limit = ctx.options.max_memory
-    if limit == 0u64 || (file.meta.format != lamaraw.Format.Cr2 && file.meta.format != lamaraw.Format.Cr3 && file.meta.format != lamaraw.Format.Crw && file.meta.format != lamaraw.Format.Arw && file.meta.format != lamaraw.Format.Raf && file.meta.format != lamaraw.Format.Nef && file.meta.format != lamaraw.Format.Rw2 && file.meta.format != lamaraw.Format.Pef) {
+    if limit == 0u64 || (file.meta.format != lamaraw.Format.Cr2 && file.meta.format != lamaraw.Format.Cr3 && file.meta.format != lamaraw.Format.Crw && file.meta.format != lamaraw.Format.Arw && file.meta.format != lamaraw.Format.Raf && file.meta.format != lamaraw.Format.Nef && file.meta.format != lamaraw.Format.Rw2 && file.meta.format != lamaraw.Format.Pef && file.meta.format != lamaraw.Format.Orf) {
         return lamaraw.memory.DecodeOptions { max_memory: limit }
     }
     let held = lamaraw.limits.add(file.bytes.len(), reserved)?

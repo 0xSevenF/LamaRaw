@@ -106,6 +106,15 @@ if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 synthetic ABI consumer failed"
 if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 native test link failed" }
 & build/test_rw2_extended_native.exe
 if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 native test failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_orf_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_orf_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "ORF synthetic consumer link failed" }
+& build/test_orf_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "ORF synthetic consumer failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra -DORF_NATIVE_ONLY tests/c/test_orf_synth.c src/decoder/native/orf_adaptive.c -o build/test_orf_native.exe
+if ($LASTEXITCODE -ne 0) { throw "ORF native link failed" }
+& build/test_orf_native.exe
+if ($LASTEXITCODE -ne 0) { throw "ORF native tests failed" }
+
 & $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_pef_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_pef_synth.exe
 if ($LASTEXITCODE -ne 0) { throw "Pentax synthetic ABI consumer link failed" }
 & build/test_pef_synth.exe
