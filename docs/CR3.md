@@ -207,3 +207,48 @@ open. Linux C ABI test scripts passed all consumers and 40 required exports;
 the focused CR3 tests passed and 38,572 seeded single/dual-track mutations
 completed without findings. The full Linux suite could not generate its TIFF
 corpus because this environment lacks libtiff development headers.
+
+## Expanded physical CTMD proof (2027-01-01)
+
+The six additional SHA-pinned EOS R10, R5 and R7 files now have independent
+native color checks on the merged Windows x64 source
+`26f26deb0d4024942c407d45d41b7f978a66d722`. The reference program
+[cr3_color.cpp](../bench/baselines/libraw/cr3_color.cpp) uses LibRaw 0.22.3's
+public API to inspect per-channel Canon black, camera white balance and
+specular white, then unpacks and hashes the complete mosaic. Both byte and
+typed C ABI outputs match the pinned consensus hash and geometry; the
+native color consumer matches all three field groups, including the
+asymmetric per-channel values on R10 RAW and R7.
+
+| Camera / mode | Native RGGB black | Native RGGB WB | Native specular white |
+| --- | --- | --- | ---: |
+| EOS R10 CRAW | 2048,2048,2048,2048 | 1830,1024,1024,1711 | 14338 |
+| EOS R10 RAW | 2043,2046,2047,2042 | 1237,1024,1024,2411 | 14338 |
+| EOS R5 CRAW | 510,510,510,510 | 1771,1024,1024,2175 | 14008 |
+| EOS R5 RAW | 510,510,510,510 | 1659,1024,1024,2315 | 14008 |
+| EOS R7 CRAW | 512,511,511,512 | 1739,1024,1024,1694 | 13036 |
+| EOS R7 RAW | 512,511,511,512 | 1745,1024,1024,1699 | 13036 |
+
+The image evidence counts remain 100/267 Canon and 29/103 CR3; these
+six rows move from metadata not_run to partial, not verified. Native
+maker-note fields differ in meaning from LibRaw's generic scalar
+processed black/white values. This checks only native calibration, not
+crop, CFA, all EXIF fields or overall metadata parity. An intentional
+one-unit change in the expected R10 CRAW white balance was rejected by the
+C consumer. [Machine-readable proof](../bench/evidence/canon-cr3-metadata-windows-2027-01-01.csv).
+
+Reproduce on Windows with the pinned LibRaw 0.22.3, a release DLL and the
+public samples fetched outside Git. Build the reference against LibRaw,
+then build the two C ABI consumers and run the bounded proof harness:
+
+```powershell
+
+g++ -std=c++17 -O2 bench/baselines/libraw/cr3_color.cpp -lraw -o build/libraw-cr3-color-proof.exe
+clang -std=c11 -O2 -I include tests/c/test_cr3_color.c build/lamaraw.lib -o build/test_cr3_color.exe
+clang -std=c11 -O2 -I include bench/cabi_output_win.c src/cabi/support/lamaraw_util.c build/lamaraw.lib -o build/cabi-cr3-color-output.exe
+$sha = (Import-Csv corpus/manifest.tsv -Delimiter ([char]9) |
+  Where-Object { $_.source_url -like '*WeTransfer/format_parser*' }).sha256
+./bench/run_cr3_metadata.ps1 -SamplesRoot $env:LAMARAW_SAMPLES `
+  -Reference build/libraw-cr3-color-proof.exe -ColorConsumer build/test_cr3_color.exe `
+  -CabiConsumer build/cabi-cr3-color-output.exe -Sha256 $sha
+```

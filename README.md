@@ -9,7 +9,7 @@ LamaRaw is an open-source, decode-only RAW library written in [Blood](https://bl
 
 Built for photographic applications that need predictable memory use, parallel decoding and a native C ABI.
 
-[![CI](https://github.com/0xSevenF/LamaRaw/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/0xSevenF/LamaRaw/actions/workflows/ci.yml) · [LGPL-2.1-or-later](LICENSE) · **0.2.0** · Blood **0.0.28**
+[![CI](https://github.com/0xSevenF/LamaRaw/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/0xSevenF/LamaRaw/actions/workflows/ci.yml) [![License: LGPL-2.1-or-later](https://img.shields.io/badge/license-LGPL--2.1--or--later-007ec6?style=flat)](LICENSE) [![Version: 0.2.0](https://img.shields.io/badge/version-0.2.0-555?style=flat)](CHANGELOG.md) [![Blood: 0.0.28](https://img.shields.io/badge/Blood-0.0.28-a91a36?style=flat)](https://blood-lang.org/)
 
 [Quick start](#quick-start) · [Camera support](#camera-and-format-support) · [Performance](#performance) · [C API](#c-api) · [Contribute](#contribute)
 
