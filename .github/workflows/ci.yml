@@ -137,10 +137,44 @@ jobs:
             ./build/test_abi
             ./build/lamaraw_decode_example tests/synthetic/out/uncomp16.dng
             sh scripts/test_cr2_c.sh
+            for pair in equal:b313d6e92793f67d unequal:23ed9142af60ec6c unsliced:efaf5347aa4f8633; do
+              mode=${pair%%:*}; want=${pair#*:}
+              ./lamaraw bench-mapped --runs 1 "build/cr2-rst-$mode.cr2.dng" | awk -F '\t' -v want="$want" 'NR==2 { ok=($4=="ok" && $13==want) } END { exit !(NR==2 && ok) }'
+            done
+            for fmt in arw raf nef rw2; do
+              "$cc" -std=c11 -Wall -Wextra -I include "tests/c/test_${fmt}_synth.c" src/cabi/support/lamaraw_util.c \
+                -L build -llamaraw -Wl,-rpath,"$PWD/build" -o "build/test_${fmt}_synth"
+              "build/test_${fmt}_synth"
+            done
+            "$cc" -std=c11 -O2 -Wall -Wextra tests/c/test_raf_stripe_native.c src/decoder/native/raf_stripe.c -o build/test_raf_stripe_native
+            ./build/test_raf_stripe_native
+            "$cc" -std=c11 -O2 -Wall -Wextra -DRW2_NATIVE_ONLY tests/c/test_rw2_synth.c src/decoder/native/rw2_delta.c -o build/test_rw2_native
+            ./build/test_rw2_native
+            "$cc" -std=c11 -Wall -Wextra -I include tests/c/test_rw2_extended.c src/cabi/support/lamaraw_util.c -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/test_rw2_extended
+            ./build/test_rw2_extended
+            "$cc" -std=c11 -O2 -Wall -Wextra -DRW2_NATIVE_ONLY tests/c/test_rw2_extended.c src/decoder/native/rw2_extended.c -o build/test_rw2_extended_native
+            ./build/test_rw2_extended_native
+            "$cc" -std=c11 -Wall -Wextra -I include tests/c/test_orf_synth.c src/cabi/support/lamaraw_util.c -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/test_orf_synth
+            ./build/test_orf_synth
+            "$cc" -std=c11 -O2 -Wall -Wextra -DORF_NATIVE_ONLY tests/c/test_orf_synth.c src/decoder/native/orf_adaptive.c -o build/test_orf_native
+            ./build/test_orf_native
+            "$cc" -std=c11 -Wall -Wextra -I include tests/c/test_pef_synth.c src/cabi/support/lamaraw_util.c -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/test_pef_synth
+            ./build/test_pef_synth
+            "$cc" -std=c11 -O2 -Wall -Wextra -DPEF_NATIVE_ONLY tests/c/test_pef_synth.c src/decoder/native/pef_huffman.c -o build/test_pef_native
+            ./build/test_pef_native
+            "$cc" -std=c11 -O2 -Wall -Wextra tests/c/test_lj92_rect_native.c src/decoder/native/lj92_rect.c -o build/test_lj92_rect_native
+            ./build/test_lj92_rect_native
           fi
           sh scripts/check_abi.sh "$shared"
           ./lamaraw bench tests/synthetic/out/uncomp16.dng
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 2 --synthetic-cr2
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 3 --synthetic-cr3
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 4 --synthetic-crw
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 5 --synthetic-arw
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 6 --synthetic-raf
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 7 --synthetic-nef
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 8 --synthetic-rw2
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 9 --synthetic-pef
 
       # ------------------------------------------------------------- Windows
       - name: Build (release)
@@ -235,10 +269,29 @@ jobs:
           $cli = if (Test-Path .\lamaraw.exe) { ".\lamaraw.exe" } else { ".\lamaraw" }
           & $cli bench tests/synthetic/out/uncomp16.dng
           if ($LASTEXITCODE -ne 0) { throw "CLI decode of synthetic DNG failed" }
+          $restart = @{ equal = "b313d6e92793f67d"; unequal = "23ed9142af60ec6c"; unsliced = "efaf5347aa4f8633" }
+          foreach ($mode in $restart.Keys) {
+            $row = & $cli bench-mapped --runs 1 "build/cr2-rst-$mode.cr2.dng" | ConvertFrom-Csv -Delimiter ([char]9)
+            if ($LASTEXITCODE -ne 0 -or $row.status -ne "ok" -or $row.raw_hash -ne $restart[$mode]) { throw "Restart mapped DNG mismatch: $mode" }
+          }
           $dev = if (Test-Path .\lamaraw-dev.exe) { ".\lamaraw-dev.exe" } else { ".\lamaraw-dev" }
           $fuzz = if (Test-Path .\lamaraw-fuzz.exe) { ".\lamaraw-fuzz.exe" } else { ".\lamaraw-fuzz" }
           & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 2 --synthetic-cr2
           if ($LASTEXITCODE -ne 0) { throw "synthetic CR2 fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 3 --synthetic-cr3
+          if ($LASTEXITCODE -ne 0) { throw "synthetic CR3 fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 4 --synthetic-crw
+          if ($LASTEXITCODE -ne 0) { throw "synthetic CRW fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 5 --synthetic-arw
+          if ($LASTEXITCODE -ne 0) { throw "synthetic Sony ARW fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 6 --synthetic-raf
+          if ($LASTEXITCODE -ne 0) { throw "synthetic Fujifilm RAF fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 7 --synthetic-nef
+          if ($LASTEXITCODE -ne 0) { throw "synthetic Nikon NEF fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 8 --synthetic-rw2
+          if ($LASTEXITCODE -ne 0) { throw "synthetic Panasonic RW2 fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 9 --synthetic-pef
+          if ($LASTEXITCODE -ne 0) { throw "synthetic Pentax PEF fuzz failed" }
 
       # ------------------------------------------------------------- Common
       - name: Privacy gate

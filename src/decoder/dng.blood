@@ -92,6 +92,11 @@ pub linear struct MappedRaw {
     priv data: lamaraw.alloc.Samples
 }
 
+/// Internal constructor for completed mapped raw decodes. Ownership transfers
+/// only after the decoder has initialized the full validated output.
+pub fn mapped_raw(move meta:lamaraw.RawMeta, move data:lamaraw.alloc.Samples) -> MappedRaw {
+    MappedRaw {meta:move meta,data:move data}
+}
 pub fn MappedRaw.meta_of(img: MappedRaw) -> lamaraw.RawMeta { img.meta.clone() }
 pub fn MappedRaw.hash(img: MappedRaw) -> u64 needs { lamaraw.alloc.Mem } { img.data.hash() }
 pub fn MappedRaw.len(img: MappedRaw) -> u64 { img.data.len() }
@@ -178,6 +183,13 @@ priv fn mapped_tile_groups(bytes: [u8], parsed: DngRaw, buf: lamaraw.alloc.Buf, 
                 let tile = bytes[off..off+cnt]
                 // Parse each tile, but reuse the worker's Huffman cache.
                 let header_ok = try { td.parse_header(tile)?; true } catch { _ => false }
+                if header_ok && cpp==1u64 {
+                    let image=lamaraw.alloc.CrxBorrow{data:buf.data,len:buf.len}
+                    if td.native_c1_rect(tile,image,y0*w+x0,w,cw,ch,tw,th) is .Some(ok){
+                        if !ok{error.store(1u64,std.sync.Ordering.Release)}
+                        continue
+                    }
+                }
                 if header_ok && cw == tw && ch == th {
                     let state = td.rect_rows(tile, tw_samples, th)
                     if state is .Some(decoder) {
@@ -229,10 +241,21 @@ pub fn decode_mapped(tf: lamaraw.tiff.TiffFile, bytes: [u8], opt: lamaraw.memory
     let across = (w + parsed.tile_w - 1u64) / parsed.tile_w
     let down = (h + parsed.tile_h - 1u64) / parsed.tile_h
     let split = parsed.compression == 1u32 && across == 1u64 && down == 1u64 && parsed.tile_w == w && parsed.offsets.len() == 1u64
-    if parsed.offsets.len() > 4096u64 || !parsed.curve.is_empty() || (parsed.compression == 7u32 && down == 1u64) {
+    // Restarted full-frame scans are independently reset at every row-group
+    // boundary. The checked direct path needs no full tile or row scratch.
+    let dense_restart=false
+    if parsed.compression==7u32 && across==1u64 && down==1u64 && parsed.offsets.len()==1u64 &&
+        parsed.tile_w==w && parsed.tile_h==h && parsed.curve.is_empty(){
+        let off=parsed.offsets[0u64].to_u64();let cnt=parsed.byte_counts[0u64].to_u64()
+        if !lamaraw.limits.range_ok(off,cnt,bytes.len()){fail .Corrupt{msg:"mapped DNG strip is truncated"}}
+        let td=lamaraw.ljpeg.TileDecoder.new();let tile=bytes[off..off+cnt]
+        let ok=try{td.parse_header(tile)?;true}catch{_=>false}
+        if ok && td.restart!=0u16{td.validate_restart(tile)?;dense_restart=true}
+    }
+    if parsed.offsets.len() > 4096u64 || !parsed.curve.is_empty() || (parsed.compression == 7u32 && down == 1u64 && !dense_restart) {
         fail .Unsupported { msg: "mapped DNG output currently requires independent bands and no linearization curve" }
     }
-    if parsed.compression == 7u32 && parsed.tile_w * cpp > 32768u64 {
+    if parsed.compression == 7u32 && !dense_restart && parsed.tile_w * cpp > 32768u64 {
         fail .Unsupported { msg: "mapped DNG compressed row exceeds scratch limit" }
     }
     let workers = std.tasks.Tasks.width()
@@ -729,7 +752,7 @@ priv fn decode_pixels_with(bytes: [u8], parsed: DngRaw, mut dst: [u16], serial: 
                     let slice = bytes[off..off + cnt]
                     let ok = try {
                         if compression == 7u32 {
-                            td.decode_tile_into(
+                            td.decode_tile_into_native(
                                 slice, mut band, dst_base, row_stride,
                                 tile_w, tile_h, cpp64, copy_w, copy_h, curve_v,
                             )?

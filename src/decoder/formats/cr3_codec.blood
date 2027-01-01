@@ -1,0 +1,1854 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Ported in part from RAWmakase (MIT, Copyright (c) RAWmakase contributors)
+// and LibRaw (LGPL-2.1/CDDL, Copyright (c) LibRaw LLC).
+
+namespace lamaraw.formats.cr3
+
+/// Error returned when decoding a Canon CR3 / CRX stream fails.
+pub struct Cr3Error {
+    pub message: str
+}
+
+/// Canon CRX image header parsed from the CMP1 box payload.
+@derive(Copy, Eq)
+pub struct CrxHeader {
+    pub version: u16
+    pub width: u32
+    pub height: u32
+    pub tile_width: u32
+    pub tile_height: u32
+    pub bits: u8
+    pub planes: u8
+    pub cfa: u8
+    pub encoding: u8
+    pub levels: u8
+    pub header_size: u32
+}
+
+const MAX_TILES: u64 = 1024u64
+const MAX_HEADER: u32 = 1048576u32
+const MAX_SAMPLES: u64 = 500000000u64
+
+/// Parses a CMP1 box payload into a CrxHeader.
+pub fn parse_crx_header(p: [u8]) -> CrxHeader fails { Cr3Error } {
+    if p.len() < 32u64 {
+        fail Cr3Error { message: "CR3 CMP1 header too short" }
+    }
+    let version = std.bytes.load_u16_be(p, 4u64)
+    let width = std.bytes.load_u32_be(p, 8u64)
+    let height = std.bytes.load_u32_be(p, 12u64)
+    let tile_width = std.bytes.load_u32_be(p, 16u64)
+    let tile_height = std.bytes.load_u32_be(p, 20u64)
+    let bits = p[24u64]
+    let b25 = p[25u64]
+    let b26 = p[26u64]
+    let header_size = std.bytes.load_u32_be(p, 28u64)
+    CrxHeader {
+        version: version,
+        width: width,
+        height: height,
+        tile_width: tile_width,
+        tile_height: tile_height,
+        bits: bits,
+        planes: b25 >> 4u8,
+        cfa: b25 & 15u8,
+        encoding: b26 >> 4u8,
+        levels: b26 & 15u8,
+        header_size: header_size,
+    }
+}
+
+/// Validates that the CRX header describes a supported image.
+pub fn check_crx_header(h: CrxHeader) fails { Cr3Error } {
+    if (h.version != 256u16 && h.version != 512u16)
+        || h.planes != 4u8
+        || h.encoding != 0u8
+        || (h.levels != 0u8 && h.levels != 3u8)
+        || h.cfa > 3u8
+        || h.bits < 8u8
+        || h.bits > 16u8
+    {
+        fail Cr3Error { message: "unsupported CRX header parameters" }
+    }
+    if h.width > lamaraw.limits.MAX_DIM || h.height > lamaraw.limits.MAX_DIM || h.tile_width > lamaraw.limits.MAX_DIM || h.tile_height > lamaraw.limits.MAX_DIM || h.width == 0u32 || h.height == 0u32
+        || h.tile_width == 0u32 || h.tile_height == 0u32
+        || (h.tile_width & 1u32) == 1u32 || (h.tile_height & 1u32) == 1u32
+        || (h.width & 1u32) == 1u32 || (h.height & 1u32) == 1u32
+    {
+        fail Cr3Error { message: "corrupt CRX image or tile dimensions" }
+    }
+    let samples = h.width.to_u64() * h.height.to_u64()
+    if samples == 0u64 || samples > MAX_SAMPLES {
+        fail Cr3Error { message: "CRX image dimensions too large" }
+    }
+    if h.header_size > MAX_HEADER {
+        fail Cr3Error { message: "CRX tile headers too large" }
+    }
+    let across = (h.width.to_u64() + h.tile_width.to_u64() - 1u64) / h.tile_width.to_u64()
+    let down = (h.height.to_u64() + h.tile_height.to_u64() - 1u64) / h.tile_height.to_u64()
+    if across * down > MAX_TILES {
+        fail Cr3Error { message: "too many CRX tiles" }
+    }
+}
+
+@derive(Copy, Eq)
+priv struct QuantSpec {
+    is_adaptive: bool
+    fixed_q: u32
+    base: u32
+    gain: u32
+}
+
+@derive(Copy)
+priv struct BandDesc {
+    start: u64
+    end: u64
+    quant: QuantSpec
+}
+
+priv struct TileDesc {
+    left: u64
+    top: u64
+    width: u64
+    height: u64
+    has_map: bool
+    map_start: u64
+    map_end: u64
+    bands: Vec<BandDesc>
+    bands_per_plane: u64
+}
+
+priv fn parse_layout(h: CrxHeader, sample: [u8]) -> Vec<TileDesc> fails { Cr3Error } {
+    let hdr_len = h.header_size.to_u64()
+    if hdr_len > sample.len() {
+        fail Cr3Error { message: "CRX tile headers extend past sample data" }
+    }
+    let v2 = h.version == 512u16
+    let width = h.width.to_u64()
+    let height = h.height.to_u64()
+    let tw = h.tile_width.to_u64()
+    let th = h.tile_height.to_u64()
+    let across = (width + tw - 1u64) / tw
+    let down = (height + th - 1u64) / th
+    let tile_count = across * down
+    let bands_per_plane = 1u64 + 3u64 * h.levels.to_u64()
+    let want_tile: u16 = if v2 { 65297u16 } else { 65281u16 }
+    let want_plane: u16 = if v2 { 65298u16 } else { 65282u16 }
+    let want_band: u16 = if v2 { 65299u16 } else { 65283u16 }
+
+    let at: u64 = 0u64
+    let data: u64 = hdr_len
+    let tiles: Vec<TileDesc> = Vec.with_capacity<TileDesc>(tile_count)
+
+    let t: u64 = 0u64
+    while t < tile_count {
+        if at + 4u64 > hdr_len {
+            fail Cr3Error { message: "CRX tile marker truncated" }
+        }
+        let tm = std.bytes.load_u16_be(sample, at)
+        let tlen = std.bytes.load_u16_be(sample, at + 2u64).to_u64()
+        if tm != want_tile {
+            fail Cr3Error { message: "unexpected CRX tile marker" }
+        }
+        let tbody = at + 4u64
+        at = tbody + tlen
+        if at > hdr_len || tlen < 8u64 || (v2 && tlen < 16u64) {
+            fail Cr3Error { message: "corrupt CRX tile header" }
+        }
+        let tsize = std.bytes.load_u32_be(sample, tbody).to_u64()
+        if data > sample.len() || tsize > sample.len() - data {
+            fail Cr3Error { message: "CRX tile extends past sample data" }
+        }
+        let tile_end = data + tsize
+
+        let has_map = false
+        let map_start: u64 = 0u64
+        let map_end: u64 = 0u64
+        if v2 {
+            let mlen = std.bytes.load_u32_be(sample, tbody + 8u64).to_u64()
+            let mpad = std.bytes.load_u16_be(sample, tbody + 12u64).to_u64()
+            if data > tile_end || mlen > tile_end - data || mpad > tile_end - data - mlen {
+                fail Cr3Error { message: "CRX quantization map extends past tile" }
+            }
+            has_map = true
+            map_start = data
+            map_end = data + mlen
+            data = data + mlen + mpad
+        }
+
+        let bands: Vec<BandDesc> = Vec.with_capacity<BandDesc>(4u64 * bands_per_plane)
+        let p: u64 = 0u64
+        while p < 4u64 {
+            if at + 4u64 > hdr_len {
+                fail Cr3Error { message: "CRX plane marker truncated" }
+            }
+            let pm = std.bytes.load_u16_be(sample, at)
+            let plen = std.bytes.load_u16_be(sample, at + 2u64).to_u64()
+            if pm != want_plane {
+                fail Cr3Error { message: "unexpected CRX plane marker" }
+            }
+            let pbody = at + 4u64
+            at = pbody + plen
+            if at > hdr_len || plen < 4u64 {
+                fail Cr3Error { message: "corrupt CRX plane header" }
+            }
+            let psize = std.bytes.load_u32_be(sample, pbody).to_u64()
+            if data > tile_end || psize > tile_end - data {
+                fail Cr3Error { message: "CRX plane extends past tile" }
+            }
+            let plane_end = data + psize
+
+            let b: u64 = 0u64
+            while b < bands_per_plane {
+                if at + 4u64 > hdr_len {
+                    fail Cr3Error { message: "CRX subband marker truncated" }
+                }
+                let bm = std.bytes.load_u16_be(sample, at)
+                let blen = std.bytes.load_u16_be(sample, at + 2u64).to_u64()
+                if bm != want_band {
+                    fail Cr3Error { message: "unexpected CRX subband marker" }
+                }
+                let bbody = at + 4u64
+                at = bbody + blen
+                if at > hdr_len || blen < 8u64 {
+                    fail Cr3Error { message: "corrupt CRX subband header" }
+                }
+                let bsize = std.bytes.load_u32_be(sample, bbody).to_u64()
+                let flags = std.bytes.load_u32_be(sample, bbody + 4u64)
+                if data > plane_end || bsize > plane_end - data {
+                    fail Cr3Error { message: "CRX subband extends past plane" }
+                }
+                let bend = data + bsize
+                let quant = if v2 {
+                    if blen < 16u64 {
+                        fail Cr3Error { message: "corrupt CRX v2 subband header" }
+                    }
+                    QuantSpec {
+                        is_adaptive: true,
+                        fixed_q: 0u32,
+                        base: std.bytes.load_u32_be(sample, bbody + 8u64),
+                        gain: flags & 134217727u32,
+                    }
+                } else {
+                    QuantSpec {
+                        is_adaptive: false,
+                        fixed_q: (flags >> 19u32) & 255u32,
+                        base: 0u32,
+                        gain: 0u32,
+                    }
+                }
+                bands.push(BandDesc { start: data, end: bend, quant: quant })
+                data = bend
+                b = b + 1u64
+            }
+            data = plane_end
+            p = p + 1u64
+        }
+        data = tile_end
+        let left = (t % across) * tw
+        let top = (t / across) * th
+        let w = if tw < width - left { tw } else { width - left }
+        let ht = if th < height - top { th } else { height - top }
+        tiles.push(TileDesc {
+            left: left,
+            top: top,
+            width: w,
+            height: ht,
+            has_map: has_map,
+            map_start: map_start,
+            map_end: map_end,
+            bands: bands,
+            bands_per_plane: bands_per_plane,
+        })
+        t = t + 1u64
+    }
+    tiles
+}
+
+// TEMP: replace with shared core MSB bit reader once shared core lands.
+// Fast 64-bit direct-load MSB bit reader (Fabian Giesen Variant 4).
+priv struct BitCursor {
+    bit_pos: u64
+    safe_bit_end: u64
+    end_bit: u64
+}
+
+priv fn cursor_new(src_len: u64) -> BitCursor {
+    let safe_bytes = if src_len >= 8u64 { src_len - 8u64 } else { 0u64 }
+    BitCursor {
+        bit_pos: 0u64,
+        safe_bit_end: safe_bytes << 3u64,
+        end_bit: src_len << 3u64,
+    }
+}
+
+@cold
+@overflow(wrap)
+priv fn cursor_peek64_slow(cur: BitCursor, src: [u8]) -> u64 {
+    let byte_pos = cur.bit_pos >> 3u64
+    let bit_off = cur.bit_pos & 7u64
+    let len = src.len()
+    let w: u64 = 0u64
+    let i: u64 = 0u64
+    while i < 8u64 {
+        let b: u64 = if byte_pos + i < len { src[byte_pos + i].to_u64() } else { 0u64 }
+        w = (w << 8u64) | b
+        i = i + 1u64
+    }
+    if bit_off == 0u64 {
+        w
+    } else {
+        let b8: u64 = if byte_pos + 8u64 < len { src[byte_pos + 8u64].to_u64() } else { 0u64 }
+        (w << bit_off) | (b8 >> (8u64 - bit_off))
+    }
+}
+
+@inline
+@overflow(wrap)
+priv fn cursor_peek56(cur: BitCursor, src: [u8]) -> u64 {
+    if src.len() >= 8u64 && cur.bit_pos <= cur.safe_bit_end {
+        std.bytes.load_u64_be(src, cur.bit_pos >> 3u64) << (cur.bit_pos & 7u64)
+    } else {
+        cursor_peek64_slow(cur, src)
+    }
+}
+
+@inline
+@overflow(wrap)
+priv fn cursor_get_bit(mut cur: BitCursor, src: [u8]) -> u32 {
+    let bp = cur.bit_pos
+    cur.bit_pos = bp + 1u64
+    let byte_idx = bp >> 3u64
+    if byte_idx < src.len() {
+        ((src[byte_idx] >> (7u8 - (bp & 7u64).to_u8())) & 1u8).to_u32()
+    } else {
+        0u32
+    }
+}
+
+@inline
+@overflow(wrap)
+priv fn cursor_get_bits(mut cur: BitCursor, src: [u8], n: u32) -> u32 {
+    if n == 0u32 {
+        return 0u32
+    }
+    let w = cursor_peek56(cur, src)
+    cur.bit_pos = cur.bit_pos + n.to_u64()
+    (w >> (64u32 - n).to_u64()).to_u32()
+}
+
+@inline
+priv fn cursor_overrun(cur: BitCursor) -> bool {
+    cur.bit_pos > cur.end_bit
+}
+
+@cold
+@overflow(wrap)
+priv fn decode_rice_slow(mut cur: BitCursor, src: [u8], k: u32) -> u32 fails { Cr3Error } {
+    let z: u32 = 0u32
+    while true {
+        if cursor_overrun(cur) {
+            fail Cr3Error { message: "CRX Rice code past end of data" }
+        }
+        if cursor_get_bit(mut cur, src) == 1u32 {
+            break
+        }
+        z = z + 1u32
+        if z > 41u32 {
+            fail Cr3Error { message: "CRX Rice code too long" }
+        }
+    }
+    if z == 41u32 {
+        return cursor_get_bits(mut cur, src, 21u32)
+    }
+    if k == 0u32 {
+        return z
+    }
+    (z << k) | cursor_get_bits(mut cur, src, k)
+}
+
+@inline
+@overflow(wrap)
+priv fn decode_rice(mut cur: BitCursor, src: [u8], k: u32) -> u32 fails { Cr3Error } {
+    if src.len() >= 8u64 && cur.bit_pos <= cur.safe_bit_end {
+        let w = std.bytes.load_u64_be(src, cur.bit_pos >> 3u64) << (cur.bit_pos & 7u64)
+        let z = w.leading_zeros()
+        let need = z + 1u64 + k.to_u64()
+        if z < 41u64 && need <= 56u64 {
+            cur.bit_pos = cur.bit_pos + need
+            if k == 0u32 {
+                return z.to_u32()
+            }
+            let low = ((w << (z + 1u64)) >> (64u64 - k.to_u64())).to_u32()
+            return (z.to_u32() << k) | low
+        }
+    }
+    decode_rice_slow(mut cur, src, k)?
+}
+
+@inline
+@overflow(wrap)
+priv fn signed_residual(s: u32) -> i32 {
+    let half = (s >> 1u32).cast_signed()
+    let neg = -((s & 1u32).cast_signed())
+    half ^ neg
+}
+
+@inline
+@overflow(wrap)
+priv fn adapt_k(k: u32, s: u32) -> u32 {
+    if s >= (3u32 << k) {
+        if s >= (3u32 << (k + 1u32)) {
+            if k + 2u32 > 20u32 { 20u32 } else { k + 2u32 }
+        } else {
+            if k + 1u32 > 20u32 { 20u32 } else { k + 1u32 }
+        }
+    } else if k > 0u32 && s < (1u32 << (k - 1u32)) {
+        k - 1u32
+    } else {
+        k
+    }
+}
+
+@inline
+@overflow(wrap)
+priv fn median_pred(left: i32, above: i32, corner: i32) -> i32 {
+    let hi = if left > above { left } else { above }
+    let lo = if left < above { left } else { above }
+    if corner >= hi {
+        lo
+    } else if corner <= lo {
+        hi
+    } else {
+        left + above - corner
+    }
+}
+
+@inline
+priv fn run_j(idx: u64) -> u32 {
+    if idx < 4u64 { 0u32 }
+    else if idx < 8u64 { 1u32 }
+    else if idx < 12u64 { 2u32 }
+    else if idx < 16u64 { 3u32 }
+    else if idx < 18u64 { 4u32 }
+    else if idx < 20u64 { 5u32 }
+    else if idx < 22u64 { 6u32 }
+    else if idx < 24u64 { 7u32 }
+    else if idx < 32u64 { (idx - 16u64).to_u32() }
+    else { 15u32 }
+}
+
+@overflow(wrap)
+priv fn decode_run(mut cur: BitCursor, src: [u8], idx_in: u64, left: u64) -> (u64, u64) fails { Cr3Error } {
+    let idx = idx_in
+    let n: u64 = 1u64
+    while n < left {
+        let j = run_j(idx)
+        if cursor_get_bit(mut cur, src) == 0u32 {
+            n = n + cursor_get_bits(mut cur, src, j).to_u64()
+            if idx > 0u64 {
+                idx = idx - 1u64
+            }
+            if n > left {
+                fail Cr3Error { message: "CRX run length past end of row" }
+            }
+            return (n, idx)
+        }
+        n = n + (1u64 << j.to_u64())
+        if n <= left && idx < 31u64 {
+            idx = idx + 1u64
+        }
+    }
+    let clamped = if n < left { n } else { left }
+    (clamped, idx)
+}
+
+@inline
+@overflow(wrap)
+priv fn i32_abs_diff(a: i32, b: i32) -> u64 {
+    let d = a.to_i64() - b.to_i64()
+    if d < 0i64 { (-d).cast_unsigned() } else { d.cast_unsigned() }
+}
+
+@overflow(wrap)
+priv fn decode_lossless_row(
+    src: [u8],
+    mut cur: BitCursor,
+    prev: [i32],
+    mut dst: [i32],
+    y: u64,
+    k_in: u32,
+    run_idx_in: u64,
+) -> (u32, u64) fails { Cr3Error } {
+    let w = dst.len()
+    let bp = cur.bit_pos
+    let safe_end = cur.safe_bit_end
+    let k = k_in
+    let run_idx = run_idx_in
+    let left = prev[0u64]
+    let x: u64 = 0u64
+    while x < w {
+        let from_above = false
+        let above = prev[x]
+        let right = if x + 1u64 < w { prev[x + 1u64] } else { above }
+        if x + 1u64 < w && left == above && left == right {
+            let rbit: u32 = if src.len() >= 8u64 && bp <= safe_end {
+                let b = ((src[bp >> 3u64] >> (7u8 - (bp & 7u64).to_u8())) & 1u8).to_u32()
+                bp = bp + 1u64
+                b
+            } else {
+                cur.bit_pos = bp
+                let b = cursor_get_bit(mut cur, src)
+                bp = cur.bit_pos
+                b
+            }
+            if rbit == 1u32 {
+                cur.bit_pos = bp
+                let (n, new_idx) = decode_run(mut cur, src, run_idx, w - x)?
+                bp = cur.bit_pos
+                run_idx = new_idx
+                let ri: u64 = 0u64
+                while ri < n {
+                    dst[x + ri] = left
+                    ri = ri + 1u64
+                }
+                x = x + n
+                if x == w {
+                    break
+                }
+                from_above = true
+                above = prev[x]
+                right = if x + 1u64 < w { prev[x + 1u64] } else { above }
+            }
+        }
+        let s: u32 = if src.len() >= 8u64 && bp <= safe_end {
+            let w64 = std.bytes.load_u64_be(src, bp >> 3u64) << (bp & 7u64)
+            let z = w64.leading_zeros()
+            let need = z + 1u64 + k.to_u64()
+            if z < 41u64 && need <= 56u64 {
+                bp = bp + need
+                if k == 0u32 {
+                    z.to_u32()
+                } else {
+                    (z.to_u32() << k) | ((w64 << (z + 1u64)) >> (64u64 - k.to_u64())).to_u32()
+                }
+            } else {
+                cur.bit_pos = bp
+                let sv = decode_rice_slow(mut cur, src, k)?
+                bp = cur.bit_pos
+                sv
+            }
+        } else {
+            cur.bit_pos = bp
+            let sv = decode_rice_slow(mut cur, src, k)?
+            bp = cur.bit_pos
+            sv
+        }
+        let corner = if x == 0u64 { above } else { prev[x - 1u64] }
+        let pred = if from_above { above } else { median_pred(left, above, corner) }
+        let v = pred + signed_residual(s)
+        dst[x] = v
+        left = v
+        let est: u32 = if y > 0u64 && x + 1u64 < w {
+            let e = (s.to_u64() + 2u64 * i32_abs_diff(right, above)) >> 1u64
+            if e > 4294967295u64 { 4294967295u32 } else { e.to_u32() }
+        } else {
+            s
+        }
+        k = adapt_k(k, est)
+        x = x + 1u64
+    }
+    cur.bit_pos = bp
+    (k, run_idx)
+}
+
+/// Decodes a losslessly coded w x h plane (or C-RAW LL subband) into a flat w * h Vec<i32>.
+@overflow(wrap)
+
+priv fn decode_lossless(data: [u8], start: u64, end: u64, w: u64, h: u64) -> Vec<i32> fails { Cr3Error } {
+    let out = Vec.filled<i32>(h * w, 0i32)
+    decode_lossless_into(data, start, end, w, h, mut out)?
+    out
+}
+
+priv fn decode_lossless_into(data: [u8], start: u64, end: u64, w: u64, h: u64, mut out: [i32]) fails { Cr3Error } {
+    if w == 0u64 || h == 0u64 {
+        fail Cr3Error { message: "CRX empty lossless plane" }
+    }
+    if out.len() < h * w {
+        fail Cr3Error { message: "CRX lossless scratch too small" }
+    }
+    let src = data[start..end]
+    let prev = Vec.filled<i32>(w, 0i32)
+    let cur = cursor_new(src.len())
+    let k: u32 = 0u32
+    let run_idx: u64 = 0u64
+
+    let y: u64 = 0u64
+    while y < h {
+        let (nk, nidx) = decode_lossless_row(src, mut cur, prev[0u64..w], mut out[y * w .. (y + 1u64) * w], y, k, run_idx)?
+        k = nk
+        run_idx = nidx
+        if cursor_overrun(cur) {
+            fail Cr3Error { message: "CRX lossless plane overrun" }
+        }
+        // Copy decoded row to L1-resident prev for next row's predictor.
+        let i: u64 = 0u64
+        while i < w {
+            prev[i] = out[y * w + i]
+            i = i + 1u64
+        }
+        y = y + 1u64
+    }
+}
+
+@overflow(wrap)
+priv fn decode_high_pass_row(
+    src: [u8],
+    mut cur: BitCursor,
+    prev_nz: [u8],
+    mut cur_nz: [u8],
+    ks_prev: [u32],
+    mut ks_cur: [u32],
+    mut dst: [i32],
+    y: u64,
+    k_in: u32,
+    run_idx_in: u64,
+    scale_step: i32,
+) -> (u32, u64) fails { Cr3Error } {
+    let w = dst.len()
+    let bp = cur.bit_pos
+    let safe_end = cur.safe_bit_end
+    let k = k_in
+    let run_idx = run_idx_in
+    let left_nz: u8 = 0u8
+    let x: u64 = 0u64
+    while x < w {
+        let nonzero: u32 = 0u32
+        if x + 1u64 < w && left_nz == 0u8 && prev_nz[x] == 0u8 && prev_nz[x + 1u64] == 0u8 {
+            let rbit: u32 = if src.len() >= 8u64 && bp <= safe_end {
+                let b = ((src[bp >> 3u64] >> (7u8 - (bp & 7u64).to_u8())) & 1u8).to_u32()
+                bp = bp + 1u64
+                b
+            } else {
+                cur.bit_pos = bp
+                let b = cursor_get_bit(mut cur, src)
+                bp = cur.bit_pos
+                b
+            }
+            if rbit == 1u32 {
+                cur.bit_pos = bp
+                let (n, new_idx) = decode_run(mut cur, src, run_idx, w - x)?
+                bp = cur.bit_pos
+                run_idx = new_idx
+                let ri: u64 = 0u64
+                while ri < n {
+                    dst[x + ri] = 0i32
+                    cur_nz[x + ri] = 0u8
+                    ks_cur[x + ri] = 0u32
+                    ri = ri + 1u64
+                }
+                x = x + n
+                if x == w {
+                    break
+                }
+            }
+            nonzero = 1u32
+        }
+        let s: u32 = if src.len() >= 8u64 && bp <= safe_end {
+            let w64 = std.bytes.load_u64_be(src, bp >> 3u64) << (bp & 7u64)
+            let z = w64.leading_zeros()
+            let need = z + 1u64 + k.to_u64()
+            if z < 41u64 && need <= 56u64 {
+                bp = bp + need
+                if k == 0u32 {
+                    z.to_u32()
+                } else {
+                    (z.to_u32() << k) | ((w64 << (z + 1u64)) >> (64u64 - k.to_u64())).to_u32()
+                }
+            } else {
+                cur.bit_pos = bp
+                let sv = decode_rice_slow(mut cur, src, k)?
+                bp = cur.bit_pos
+                sv
+            }
+        } else {
+            cur.bit_pos = bp
+            let sv = decode_rice_slow(mut cur, src, k)?
+            bp = cur.bit_pos
+            sv
+        }
+        let mapped = s.saturating_add(nonzero)
+        let v = signed_residual(mapped)
+        if v != 0i32 {
+            dst[x] = if scale_step == 1i32 { v } else { v.saturating_mul(scale_step) }
+            cur_nz[x] = 1u8
+            left_nz = 1u8
+        } else {
+            dst[x] = 0i32
+            cur_nz[x] = 0u8
+            left_nz = 0u8
+        }
+        k = adapt_k(k, s)
+        if y > 0u64 && x + 1u64 < w && ks_prev[x + 1u64] > k + 1u32 {
+            k = k + 1u32
+        }
+        ks_cur[x] = k
+        x = x + 1u64
+    }
+    cur.bit_pos = bp
+    (k, run_idx)
+}
+
+
+/// Decodes a lossless plane row by row and scatters each row into the Bayer mosaic.
+/// prev/cur row buffers are caller-owned scratch reused across rows.
+@overflow(wrap)
+priv fn decode_lossless_scatter(
+    target: lamaraw.alloc.CrxPlane,
+    data: [u8],
+    start: u64,
+    end: u64,
+    w: u64,
+    h: u64,
+    dst0: u64,
+    row_stride: u64,
+    mid: i32,
+    max_val: i32,
+) -> bool needs { lamaraw.alloc.Mem } {
+    if w == 0u64 || h == 0u64 {
+        return false
+    }
+    let src = data[start..end]
+    let prev = Vec.filled<i32>(w, 0i32)
+    let row = Vec.filled<i32>(w, 0i32)
+    let row16 = Vec.filled<u16>(w, 0u16)
+    let cur = cursor_new(src.len())
+    let k: u32 = 0u32
+    let run_idx: u64 = 0u64
+    let y: u64 = 0u64
+    while y < h {
+        let decoded = try { decode_lossless_row(src, mut cur, prev[0u64..w], mut row.slice_mut(0u64, w), y, k, run_idx)? }
+        match decoded {
+            .Err(_) => { return false }
+            .Ok((nk, nidx)) => {
+                k = nk
+                run_idx = nidx
+            }
+        }
+        if cursor_overrun(cur) {
+            return false
+        }
+        let i: u64 = 0u64
+        while i < w {
+            let v = row[i]
+            prev[i] = v
+            row16[i] = clamp_sample(v, mid, max_val)
+            i = i + 1u64
+        }
+        if lamaraw.alloc.Mem.crx_scatter_row(target,y,row16[0u64..w])==0i32 {return false}
+        y = y + 1u64
+    }
+    true
+}
+
+/// Decodes a C-RAW high-pass subband of w x h coefficients into a flat w * h Vec<i32>,
+/// fusing fixed-step dequantization (scale_step) directly into the decode write!
+@overflow(wrap)
+
+priv fn decode_high_pass(data: [u8], start: u64, end: u64, w: u64, h: u64, scale_step: i32) -> Vec<i32> fails { Cr3Error } {
+    let out = Vec.filled<i32>(h * w, 0i32)
+    decode_high_pass_into(data, start, end, w, h, scale_step, mut out)?
+    out
+}
+
+priv fn decode_high_pass_into(data: [u8], start: u64, end: u64, w: u64, h: u64, scale_step: i32, mut out: [i32]) fails { Cr3Error } {
+    if w == 0u64 || h == 0u64 {
+        fail Cr3Error { message: "CRX empty high-pass subband" }
+    }
+    if out.len() < h * w {
+        fail Cr3Error { message: "CRX high-pass scratch too small" }
+    }
+    let src = data[start..end]
+    let prev_nz = Vec.filled<u8>(w, 0u8)
+    let cur_nz = Vec.filled<u8>(w, 0u8)
+    let ks_prev = Vec.filled<u32>(w, 0u32)
+    let ks_cur = Vec.filled<u32>(w, 0u32)
+    let cur = cursor_new(src.len())
+    let k: u32 = 0u32
+    let run_idx: u64 = 0u64
+
+    let y: u64 = 0u64
+    while y < h {
+        let (nk, nidx) = decode_high_pass_row(
+            src, mut cur,
+            prev_nz[0u64..w], mut cur_nz.slice_mut(0u64, w),
+            ks_prev[0u64..w], mut ks_cur.slice_mut(0u64, w),
+            mut out[y * w .. (y + 1u64) * w], y, k, run_idx, scale_step,
+        )?
+        k = nk
+        run_idx = nidx
+        if cursor_overrun(cur) {
+            fail Cr3Error { message: "CRX high-pass subband overrun" }
+        }
+        let tmp_nz = prev_nz
+        prev_nz = cur_nz
+        cur_nz = tmp_nz
+        let tmp_k = ks_prev
+        ks_prev = ks_cur
+        ks_cur = tmp_k
+        y = y + 1u64
+    }
+}
+
+priv struct QuantMap {
+    width: u64
+    height: u64
+    values: Vec<i32>
+}
+
+@overflow(wrap)
+priv fn decode_quant_map(data: [u8], start: u64, end: u64, w: u64, h: u64) -> QuantMap fails { Cr3Error } {
+    if w == 0u64 || h == 0u64 || w * h > MAX_SAMPLES / 16u64 {
+        fail Cr3Error { message: "corrupt CRX quantization map size" }
+    }
+    let src = data[start..end]
+    let values = Vec.filled<i32>(w * h, 0i32)
+    let cur = cursor_new(src.len())
+    let k: u32 = 0u32
+
+    let y: u64 = 0u64
+    while y < h {
+        let cur_off = y * w
+        let left: i32 = if y == 0u64 { 0i32 } else { values[(y - 1u64) * w] }
+        let x: u64 = 0u64
+        while x < w {
+            let above: i32 = if y == 0u64 { 0i32 } else { values[(y - 1u64) * w + x] }
+            let corner: i32 = if y == 0u64 { 0i32 } else if x == 0u64 { above } else { values[(y - 1u64) * w + x - 1u64] }
+            let right: i32 = if y == 0u64 { 0i32 } else if x + 1u64 < w { values[(y - 1u64) * w + x + 1u64] } else { above }
+            let s: u32 = if x == 0u64 && y == 0u64 {
+                cursor_get_bits(mut cur, src, 32u32)
+            } else {
+                let w64 = cursor_peek56(cur, src)
+                let w32 = (w64 >> 32u64).to_u32()
+                let lz = w32.leading_zeros()
+                let zeros = if lz > 24u32 { 24u32 } else { lz }
+                if zeros >= 23u32 {
+                    if (w32 >> 8u32) != 1u32 {
+                        fail Cr3Error { message: "corrupt CRX quantization map code" }
+                    }
+                    cur.bit_pos = cur.bit_pos + 24u64
+                    cursor_get_bits(mut cur, src, 8u32)
+                } else {
+                    cur.bit_pos = cur.bit_pos + (zeros + 1u32).to_u64()
+                    (zeros << k) | cursor_get_bits(mut cur, src, k)
+                }
+            }
+            let v = median_pred(left, above, corner) + signed_residual(s)
+            values[cur_off + x] = v
+            left = v
+            let est: u32 = if y > 0u64 && x + 1u64 < w {
+                let e = (s.to_u64() + 2u64 * i32_abs_diff(right, above)) >> 1u64
+                if e > 4294967295u64 { 4294967295u32 } else { e.to_u32() }
+            } else {
+                s
+            }
+            k = adapt_k(k, est)
+            x = x + 1u64
+        }
+        if cursor_overrun(cur) {
+            fail Cr3Error { message: "CRX quantization map overrun" }
+        }
+        y = y + 1u64
+    }
+    QuantMap { width: w, height: h, values: values }
+}
+
+@inline
+priv fn q_step(q: u32) -> i32 {
+    let shift = q / 6u32
+    if shift > 24u32 {
+        return std.i32.MAX
+    }
+    let rem = q % 6u32
+    let sc: i32 = if rem == 0u32 { 40i32 }
+        else if rem == 1u32 { 45i32 }
+        else if rem == 2u32 { 51i32 }
+        else if rem == 3u32 { 57i32 }
+        else if rem == 4u32 { 64i32 }
+        else { 72i32 }
+    (sc << shift.cast_signed()) >> 6i32
+}
+
+priv fn fixed_scale_for_quant(quant: QuantSpec) -> i32 {
+    if !quant.is_adaptive {
+        let st = q_step(quant.fixed_q)
+        if st < 1i32 { 1i32 } else { st }
+    } else if quant.gain == 0u32 {
+        if quant.base > 2147483647u32 { std.i32.MAX } else if quant.base < 1u32 { 1i32 } else { quant.base.cast_signed() }
+    } else {
+        1i32
+    }
+}
+
+priv fn scale_band_slice(mut dst: [i32], step: i32) {
+    if step == 1i32 {
+        return
+    }
+    let n = dst.len()
+    let i: u64 = 0u64
+    while i < n {
+        dst[i] = dst[i].saturating_mul(step)
+        i = i + 1u64
+    }
+}
+
+priv fn dequantize_band(
+    mut buf: Vec<i32>,
+    band_idx: u64,
+    bw: u64,
+    bh: u64,
+    quant: QuantSpec,
+    has_map: bool,
+    qmap: QuantMap,
+) fails { Cr3Error } {
+    let total = bw * bh
+    if !quant.is_adaptive {
+        let eff = fixed_scale_for_quant(quant)
+        if eff != 1i32 {
+            let dst = buf.slice_mut(0u64, total)
+            scale_band_slice(mut dst, eff)
+        }
+        return
+    }
+    if quant.gain == 0u32 {
+        let eff = fixed_scale_for_quant(quant)
+        if eff != 1i32 {
+            let dst = buf.slice_mut(0u64, total)
+            scale_band_slice(mut dst, eff)
+        }
+        return
+    }
+    if !has_map {
+        fail Cr3Error { message: "CRX v2 quantization map missing" }
+    }
+    if bw == 0u64 {
+        return
+    }
+    let j: u64 = 0u64
+    while j < bh {
+        let row_off = j * bw
+        let x: u64 = 0u64
+        while x < bw {
+            let qp: i64 = if band_idx < 7u64 {
+                let r0 = j * 2u64
+                let r1 = if r0 + 1u64 < qmap.height { r0 + 1u64 } else { qmap.height - 1u64 }
+                let mx = x >> 1u64
+                if r0 >= qmap.height || mx >= qmap.width {
+                    fail Cr3Error { message: "CRX quantization map too small" }
+                }
+                let a = qmap.values[r0 * qmap.width + mx].to_i64()
+                let b = qmap.values[r1 * qmap.width + mx].to_i64()
+                (a + b) / 2i64
+            } else {
+                let mx = x >> 2u64
+                if j >= qmap.height || mx >= qmap.width {
+                    fail Cr3Error { message: "CRX quantization map too small" }
+                }
+                qmap.values[j * qmap.width + mx].to_i64()
+            }
+            if qp < 124i64 {
+                fail Cr3Error { message: "corrupt CRX quantization parameter" }
+            }
+            let q = (qp - 124i64).to_u32()
+            let s64 = quant.base.to_i64() + (quant.gain.to_i64() * q_step(q).to_i64()) / 8i64
+            let sc: i32 = if s64 < 1i64 { 1i32 } else if s64 > 2147483647i64 { std.i32.MAX } else { s64.to_i32() }
+            buf[row_off + x] = buf[row_off + x].saturating_mul(sc)
+            x = x + 1u64
+        }
+        j = j + 1u64
+    }
+}
+
+@derive(Copy)
+priv struct SplitLevel {
+    ow: u64
+    oh: u64
+    low: u64
+    high: u64
+    top: u64
+    bottom: u64
+}
+
+priv fn split_dim(n: u64, before: bool, after: bool, coarsest: bool) -> (u64, u64, u64) fails { Cr3Error } {
+    if !before && !after {
+        let low = (n + 1u64) >> 1u64
+        return (low, n >> 1u64, low)
+    }
+    if before && !after {
+        let low = (n + 1u64) >> 1u64
+        return (low, (n >> 1u64) + 1u64, low)
+    }
+    if !before && after {
+        let half = ((n | 1u64) + 1u64) >> 1u64
+        let low = if coarsest { half } else { half | 1u64 }
+        return (low, half, low)
+    }
+    fail Cr3Error { message: "unsupported C-RAW tile between two horizontal neighbours" }
+}
+
+/// Horizontal inverse 5/3 lifting of one pre-sliced row.
+@overflow(wrap)
+priv fn lift_row_horiz(
+    lo: [i32],
+    hi: [i32],
+    mut dst: [i32],
+    before: bool,
+    after: bool,
+) {
+    let n = dst.len()
+    let hi_len = hi.len()
+    let lo_len = lo.len()
+    if hi_len == 0u64 {
+        if n > 0u64 && lo_len > 0u64 {
+            dst[0u64] = lo[0u64]
+        }
+        return
+    }
+    let b: u64 = if before { 1u64 } else { 0u64 }
+    let hi_last = hi_len - 1u64
+    let lo_last = lo_len - 1u64
+    let evens = (n + 1u64) >> 1u64
+
+    if evens > 0u64 {
+        let li0 = if b == 0u64 { 0u64 } else if b - 1u64 > hi_last { hi_last } else { b - 1u64 }
+        let ri0 = if b > hi_last { hi_last } else { b }
+        dst[0u64] = lo[0u64] - ((hi[li0] + hi[ri0] + 2i32) >> 2i32)
+    }
+    let safe_evens = if evens > 1u64 {
+        let max_hi = if hi_len > b { hi_len - b } else { 0u64 }
+        let lim = if evens < lo_len { evens } else { lo_len }
+        if lim < max_hi { lim } else { max_hi }
+    } else {
+        1u64
+    }
+    let i: u64 = 1u64
+    while i < safe_evens {
+        let ib = i + b
+        dst[2u64 * i] = lo[i] - ((hi[ib - 1u64] + hi[ib] + 2i32) >> 2i32)
+        i = i + 1u64
+    }
+    while i < evens {
+        let ib = i + b
+        let li = if ib - 1u64 > hi_last { hi_last } else { ib - 1u64 }
+        let ri = if ib > hi_last { hi_last } else { ib }
+        let lidx = if i > lo_last { lo_last } else { i }
+        dst[2u64 * i] = lo[lidx] - ((hi[li] + hi[ri] + 2i32) >> 2i32)
+        i = i + 1u64
+    }
+
+    let odds = n >> 1u64
+    let safe_odds = if odds > 0u64 {
+        let lim1 = (n - 1u64) >> 1u64
+        let lim2 = if hi_len > b { hi_len - b } else { 0u64 }
+        let lim = if lim1 < lim2 { lim1 } else { lim2 }
+        if lim < odds { lim } else { odds }
+    } else {
+        0u64
+    }
+    i = 0u64
+    while i < safe_odds {
+        let l = dst[2u64 * i]
+        let r = dst[2u64 * i + 2u64]
+        dst[2u64 * i + 1u64] = hi[i + b] + ((l + r) >> 1i32)
+        i = i + 1u64
+    }
+    while i < odds {
+        let l = dst[2u64 * i]
+        let r: i32 = if 2u64 * i + 2u64 < n {
+            dst[2u64 * i + 2u64]
+        } else if after {
+            let ip1 = i + 1u64
+            let ib = ip1 + b
+            let li = if ib == 0u64 { 0u64 } else if ib - 1u64 > hi_last { hi_last } else { ib - 1u64 }
+            let ri = if ib > hi_last { hi_last } else { ib }
+            let lidx = if ip1 > lo_last { lo_last } else { ip1 }
+            lo[lidx] - ((hi[li] + hi[ri] + 2i32) >> 2i32)
+        } else {
+            l
+        }
+        let hi_i = if i + b > hi_last { hi_last } else { i + b }
+        dst[2u64 * i + 1u64] = hi[hi_i] + ((l + r) >> 1i32)
+        i = i + 1u64
+    }
+}
+
+@overflow(wrap)
+priv fn lift_vert_even_and_store(lo: [i32], hl: [i32], hr: [i32], mut ev: [i32], mut dst: [i32]) {
+    let w = dst.len()
+    let x: u64 = 0u64
+    while x < w {
+        let v = lo[x] - ((hl[x] + hr[x] + 2i32) >> 2i32)
+        ev[x] = v
+        dst[x] = v
+        x = x + 1u64
+    }
+}
+
+@overflow(wrap)
+priv fn lift_vert_odd_row(hi: [i32], ev_l: [i32], ev_r: [i32], mut dst: [i32]) {
+    let w = dst.len()
+    let x: u64 = 0u64
+    while x < w {
+        dst[x] = hi[x] + ((ev_l[x] + ev_r[x]) >> 1i32)
+        x = x + 1u64
+    }
+}
+
+/// One level of inverse 5/3 wavelet synthesis: pre-sliced horizontal rows,
+/// then fused top-to-bottom vertical lifting (both even and odd rows 100%
+/// pre-sliced & auto-vectorized; output written sequentially and never re-read).
+@overflow(wrap)
+priv fn synthesize_level(
+    ll: [i32], lw: u64,
+    hl: [i32], hw: u64,
+    lh: [i32],
+    hh: [i32],
+    top: u64, bottom: u64,
+    w: u64, h: u64,
+    before: bool, after: bool,
+    mut tmp: [i32],
+    mut out: [i32],
+) fails { Cr3Error } {
+    if tmp.len() < w * h || out.len() < w * h {
+        fail Cr3Error { message: "CRX synthesis scratch too small" }
+    }
+    let y: u64 = 0u64
+    while y < top {
+        let lo_s = ll[y * lw .. (y + 1u64) * lw]
+        let hi_s = hl[y * hw .. (y + 1u64) * hw]
+        lift_row_horiz(lo_s, hi_s, mut tmp[y * w .. (y + 1u64) * w], before, after)
+        y = y + 1u64
+    }
+    y = 0u64
+    while y < bottom {
+        let lo_s = lh[y * lw .. (y + 1u64) * lw]
+        let hi_s = hh[y * hw .. (y + 1u64) * hw]
+        lift_row_horiz(lo_s, hi_s, mut tmp[(top + y) * w .. (top + y + 1u64) * w], before, after)
+        y = y + 1u64
+    }
+
+    if bottom == 0u64 {
+        let x: u64 = 0u64
+        while x < w {
+            out[x] = tmp[x]
+            x = x + 1u64
+        }
+        return
+    }
+
+    // Fused L1-resident vertical lifting: compute even row 0, then for each
+    // odd row oy compute even row oy+1 (if < top) and odd row oy immediately.
+    let hi_last = bottom - 1u64
+    let ev_prev = Vec.filled<i32>(w, 0i32)
+    let ev_next = Vec.filled<i32>(w, 0i32)
+
+    // Even row 0
+    {
+        let lo_s = tmp[0u64..w]
+        let hl_s = tmp[top * w .. (top + 1u64) * w]
+        lift_vert_even_and_store(lo_s, hl_s, hl_s, mut ev_prev.slice_mut(0u64, w), mut out[0u64 .. w])
+    }
+
+    let oy: u64 = 0u64
+    while oy < bottom {
+        let hi_s = tmp[(top + oy) * w .. (top + oy + 1u64) * w]
+        if oy + 1u64 < top {
+            let ey = oy + 1u64
+            let l_row = if ey - 1u64 > hi_last { hi_last } else { ey - 1u64 }
+            let r_row = if ey > hi_last { hi_last } else { ey }
+            let lo_s = tmp[ey * w .. (ey + 1u64) * w]
+            let hl_s = tmp[(top + l_row) * w .. (top + l_row + 1u64) * w]
+            let hr_s = tmp[(top + r_row) * w .. (top + r_row + 1u64) * w]
+            {
+                lift_vert_even_and_store(lo_s, hl_s, hr_s, mut ev_next.slice_mut(0u64, w), mut out[(2u64 * ey) * w .. (2u64 * ey + 1u64) * w])
+            }
+            {
+                lift_vert_odd_row(hi_s, ev_prev[0u64..w], ev_next[0u64..w], mut out[(2u64 * oy + 1u64) * w .. (2u64 * oy + 2u64) * w])
+            }
+            let sw = ev_prev
+            ev_prev = ev_next
+            ev_next = sw
+        } else {
+            lift_vert_odd_row(hi_s, ev_prev[0u64..w], ev_prev[0u64..w], mut out[(2u64 * oy + 1u64) * w .. (2u64 * oy + 2u64) * w])
+        }
+        oy = oy + 1u64
+    }
+}
+
+
+priv fn dequant_row(
+    mut row: [i32],
+    band_idx: u64,
+    bw: u64,
+    j: u64,
+    quant: QuantSpec,
+    has_map: bool,
+    qmap: QuantMap,
+    high_pass: bool,
+) fails { Cr3Error } {
+    if high_pass {
+        if !(quant.is_adaptive && quant.gain != 0u32) {
+            return
+        }
+    } else if !quant.is_adaptive || quant.gain == 0u32 {
+        let eff = fixed_scale_for_quant(quant)
+        if eff != 1i32 {
+            scale_band_slice(mut row, eff)
+        }
+        return
+    }
+    if !has_map {
+        fail Cr3Error { message: "CRX v2 quantization map missing" }
+    }
+    if bw == 0u64 {
+        return
+    }
+    let x: u64 = 0u64
+    while x < bw {
+        let qp: i64 = if band_idx < 7u64 {
+            let r0 = j * 2u64
+            let r1 = if r0 + 1u64 < qmap.height { r0 + 1u64 } else { qmap.height - 1u64 }
+            let mx = x >> 1u64
+            if r0 >= qmap.height || mx >= qmap.width {
+                fail Cr3Error { message: "CRX quantization map too small" }
+            }
+            let a = qmap.values[r0 * qmap.width + mx].to_i64()
+            let b = qmap.values[r1 * qmap.width + mx].to_i64()
+            (a + b) / 2i64
+        } else {
+            let mx = x >> 2u64
+            if j >= qmap.height || mx >= qmap.width {
+                fail Cr3Error { message: "CRX quantization map too small" }
+            }
+            qmap.values[j * qmap.width + mx].to_i64()
+        }
+        if qp < 124i64 {
+            fail Cr3Error { message: "corrupt CRX quantization parameter" }
+        }
+        let q = (qp - 124i64).to_u32()
+        let s64 = quant.base.to_i64() + (quant.gain.to_i64() * q_step(q).to_i64()) / 8i64
+        let sc: i32 = if s64 < 1i64 { 1i32 } else if s64 > 2147483647i64 { std.i32.MAX } else { s64.to_i32() }
+        row[x] = row[x].saturating_mul(sc)
+        x = x + 1u64
+    }
+}
+
+priv fn hp_state(sample: [u8], band: BandDesc, w: u64, h: u64, band_idx: u64) -> HpState fails { Cr3Error } {
+    if w == 0u64 || h == 0u64 {
+        fail Cr3Error { message: "CRX empty high-pass subband" }
+    }
+    if band.end < band.start || band.end > sample.len() {
+        fail Cr3Error { message: "CRX high-pass subband range" }
+    }
+    let src = sample[band.start..band.end]
+    HpState {
+        cur: cursor_new(src.len()),
+        k: 0u32,
+        run_idx: 0u64,
+        next_y: 0u64,
+        w: w,
+        h: h,
+        start: band.start,
+        end: band.end,
+        scale: fixed_scale_for_quant(band.quant),
+        band_idx: band_idx,
+        quant: band.quant,
+        prev_nz: Vec.filled<u8>(w, 0u8),
+        cur_nz: Vec.filled<u8>(w, 0u8),
+        ks_prev: Vec.filled<u32>(w, 0u32),
+        ks_cur: Vec.filled<u32>(w, 0u32),
+        flip: false,
+    }
+}
+
+priv struct HpState {
+    cur: BitCursor
+    k: u32
+    run_idx: u64
+    next_y: u64
+    w: u64
+    h: u64
+    start: u64
+    end: u64
+    scale: i32
+    band_idx: u64
+    quant: QuantSpec
+    prev_nz: Vec<u8>
+    cur_nz: Vec<u8>
+    ks_prev: Vec<u32>
+    ks_cur: Vec<u32>
+    flip: bool
+}
+
+priv fn hp_next_row(
+    mut st: HpState,
+    sample: [u8],
+    mut dst: [i32],
+    has_map: bool,
+    qmap: QuantMap,
+) -> () fails { Cr3Error } {
+    if st.next_y >= st.h {
+        fail Cr3Error { message: "CRX high-pass row past end" }
+    }
+    let src = sample[st.start..st.end]
+    let y = st.next_y
+    let w = st.w
+    let (nk, nidx) = if !st.flip {
+        decode_high_pass_row(
+            src, mut st.cur,
+            st.prev_nz[0u64..w], mut st.cur_nz.slice_mut(0u64, w),
+            st.ks_prev[0u64..w], mut st.ks_cur.slice_mut(0u64, w),
+            mut dst[0u64..w], y, st.k, st.run_idx, st.scale,
+        )?
+    } else {
+        decode_high_pass_row(
+            src, mut st.cur,
+            st.cur_nz[0u64..w], mut st.prev_nz.slice_mut(0u64, w),
+            st.ks_cur[0u64..w], mut st.ks_prev.slice_mut(0u64, w),
+            mut dst[0u64..w], y, st.k, st.run_idx, st.scale,
+        )?
+    }
+    st.k = nk
+    st.run_idx = nidx
+    if cursor_overrun(st.cur) {
+        fail Cr3Error { message: "CRX high-pass subband overrun" }
+    }
+    st.flip = !st.flip
+    dequant_row(mut dst[0u64..w], st.band_idx, w, y, st.quant, has_map, qmap, true)?
+    st.next_y = y + 1u64
+}
+
+priv fn emit_synth_row(target: lamaraw.alloc.CrxPlane, row:[i32], y:u64, w:u64, mid:i32, max_val:i32, mut row16:[u16]) needs { lamaraw.alloc.Mem } fails { Cr3Error } {
+    if w > row.len() || w > row16.len() { fail Cr3Error { message:"CRX scatter input bounds" } }
+    for x in 0u64..w {row16[x]=clamp_sample(row[x],mid,max_val)}
+    if lamaraw.alloc.Mem.crx_scatter_row(target,y,row16[0u64..w])==0i32 {fail Cr3Error{message:"CRX scatter output bounds"}}
+}
+priv struct LevelGen {
+    sp: SplitLevel
+    before: bool
+    after: bool
+    has_map: bool
+    hl: HpState
+    lh: HpState
+    hh: HpState
+    hl_row: Vec<i32>
+    lh_row: Vec<i32>
+    hh_row: Vec<i32>
+    top_h: Vec<i32>
+    even_row: Vec<i32>
+    ring: Vec<i32>
+    ev_prev: Vec<i32>
+    ev_next: Vec<i32>
+    ll_row: Vec<i32>
+    pend: Vec<i32>
+    pend_id: Vec<u64>
+    next_top: u64
+    next_bot: u64
+    oy: u64
+    phase: u64
+    src_next: u64
+    ev_flip: bool
+}
+
+priv fn level_gen(
+    sample: [u8],
+    sp: SplitLevel,
+    b_hl: BandDesc,
+    b_lh: BandDesc,
+    b_hh: BandDesc,
+    bi: u64,
+    before: bool,
+    after: bool,
+    has_map: bool,
+) -> LevelGen fails { Cr3Error } {
+    let w = sp.ow
+    let hl_n = if sp.high == 0u64 { 1u64 } else { sp.high }
+    let lo_n = if sp.low == 0u64 { 1u64 } else { sp.low }
+    let pend_ids = Vec.filled<u64>(4u64, 18446744073709551615u64)
+    LevelGen {
+        sp: sp,
+        before: before,
+        after: after,
+        has_map: has_map,
+        hl: hp_state(sample, b_hl, sp.high, sp.top, bi)?,
+        lh: hp_state(sample, b_lh, sp.low, if sp.bottom == 0u64 { 1u64 } else { sp.bottom }, bi + 1u64)?,
+        hh: hp_state(sample, b_hh, sp.high, if sp.bottom == 0u64 { 1u64 } else { sp.bottom }, bi + 2u64)?,
+        hl_row: Vec.filled<i32>(hl_n, 0i32),
+        lh_row: Vec.filled<i32>(lo_n, 0i32),
+        hh_row: Vec.filled<i32>(hl_n, 0i32),
+        top_h: Vec.filled<i32>(w, 0i32),
+        even_row: Vec.filled<i32>(w, 0i32),
+        ring: Vec.filled<i32>(4u64 * w, 0i32),
+        ev_prev: Vec.filled<i32>(w, 0i32),
+        ev_next: Vec.filled<i32>(w, 0i32),
+        ll_row: Vec.filled<i32>(lo_n, 0i32),
+        pend: Vec.filled<i32>(4u64 * w, 0i32),
+        pend_id: pend_ids,
+        next_top: 0u64,
+        next_bot: 0u64,
+        oy: 0u64,
+        phase: 0u64,
+        src_next: 0u64,
+        ev_flip: false,
+    }
+}
+
+priv fn pend_put(mut g: LevelGen, y: u64, row: [i32]) {
+    let w = g.sp.ow
+    let slot = (y & 3u64) * w
+    let x: u64 = 0u64
+    while x < w {
+        g.pend[slot + x] = row[x]
+        x = x + 1u64
+    }
+    g.pend_id[y & 3u64] = y
+}
+
+priv fn pend_has(g: LevelGen, y: u64) -> bool {
+    g.pend_id[y & 3u64] == y
+}
+
+priv fn copy_row(src: [i32], mut dst: [i32], w: u64) {
+    let x: u64 = 0u64
+    while x < w {
+        dst[x] = src[x]
+        x = x + 1u64
+    }
+}
+
+priv fn gen_take_ll_buf(mut g: LevelGen, ll: [i32], y: u64) {
+    let lw = g.sp.low
+    copy_row(ll[y * lw .. (y + 1u64) * lw], mut g.ll_row.slice_mut(0u64, lw), lw)
+}
+
+priv fn gen_bottom_row(mut g: LevelGen, sample: [u8], qmap: QuantMap) -> () fails { Cr3Error } {
+    let w = g.sp.ow
+    hp_next_row(mut g.lh, sample, mut g.lh_row.slice_mut(0u64, g.sp.low), g.has_map, qmap)?
+    hp_next_row(mut g.hh, sample, mut g.hh_row.slice_mut(0u64, g.sp.high), g.has_map, qmap)?
+    let slot = (g.next_bot & 3u64) * w
+    lift_row_horiz(g.lh_row[0u64..g.sp.low], g.hh_row[0u64..g.sp.high], mut g.ring.slice_mut(slot, slot + w), g.before, g.after)
+    g.next_bot = g.next_bot + 1u64
+}
+
+priv fn gen_top_row(mut g: LevelGen, sample: [u8], qmap: QuantMap) -> () fails { Cr3Error } {
+    let w = g.sp.ow
+    hp_next_row(mut g.hl, sample, mut g.hl_row.slice_mut(0u64, g.sp.high), g.has_map, qmap)?
+    lift_row_horiz(g.ll_row[0u64..g.sp.low], g.hl_row[0u64..g.sp.high], mut g.top_h.slice_mut(0u64, w), g.before, g.after)
+    g.next_top = g.next_top + 1u64
+}
+
+priv fn gen_step_buf(mut g: LevelGen, sample: [u8], ll: [i32], qmap: QuantMap) -> () fails { Cr3Error } {
+    let w = g.sp.ow
+    let top = g.sp.top
+    let bottom = g.sp.bottom
+    if g.phase == 2u64 {
+        return
+    }
+    if bottom == 0u64 {
+        gen_take_ll_buf(mut g, ll, 0u64)
+        if g.sp.high != 0u64 {
+            hp_next_row(mut g.hl, sample, mut g.hl_row.slice_mut(0u64, g.sp.high), g.has_map, qmap)?
+        }
+        lift_row_horiz(g.ll_row[0u64..g.sp.low], g.hl_row[0u64..g.sp.high], mut g.top_h.slice_mut(0u64, w), g.before, g.after)
+        pend_put(mut g, 0u64, g.top_h[0u64..w])
+        g.phase = 2u64
+        return
+    }
+    if g.phase == 0u64 {
+        gen_take_ll_buf(mut g, ll, 0u64)
+        gen_top_row(mut g, sample, qmap)?
+        gen_bottom_row(mut g, sample, qmap)?
+        lift_vert_even_and_store(g.top_h[0u64..w], g.ring[0u64..w], g.ring[0u64..w], mut g.ev_prev.slice_mut(0u64, w), mut g.even_row.slice_mut(0u64, w))
+        pend_put(mut g, 0u64, g.even_row[0u64..w])
+        g.phase = 1u64
+        return
+    }
+    let oy = g.oy
+    if oy >= bottom {
+        g.phase = 2u64
+        return
+    }
+    while g.next_bot <= oy {
+        gen_bottom_row(mut g, sample, qmap)?
+    }
+    let hi_slot = (oy & 3u64) * w
+    let hi_last = bottom - 1u64
+    if oy + 1u64 < top {
+        let ey = oy + 1u64
+        while g.next_top <= ey {
+            gen_take_ll_buf(mut g, ll, g.next_top)
+            gen_top_row(mut g, sample, qmap)?
+        }
+        let l_row = if ey - 1u64 > hi_last { hi_last } else { ey - 1u64 }
+        let r_row = if ey > hi_last { hi_last } else { ey }
+        while g.next_bot <= r_row {
+            gen_bottom_row(mut g, sample, qmap)?
+        }
+        let l_slot = (l_row & 3u64) * w
+        let r_slot = (r_row & 3u64) * w
+        if !g.ev_flip {
+            lift_vert_even_and_store(g.top_h[0u64..w], g.ring[l_slot..l_slot + w], g.ring[r_slot..r_slot + w], mut g.ev_next.slice_mut(0u64, w), mut g.even_row.slice_mut(0u64, w))
+        } else {
+            lift_vert_even_and_store(g.top_h[0u64..w], g.ring[l_slot..l_slot + w], g.ring[r_slot..r_slot + w], mut g.ev_prev.slice_mut(0u64, w), mut g.even_row.slice_mut(0u64, w))
+        }
+        pend_put(mut g, 2u64 * ey, g.even_row[0u64..w])
+        if !g.ev_flip {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_prev[0u64..w], g.ev_next[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        } else {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_next[0u64..w], g.ev_prev[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        }
+        pend_put(mut g, 2u64 * oy + 1u64, g.even_row[0u64..w])
+        g.ev_flip = !g.ev_flip
+    } else {
+        if !g.ev_flip {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_prev[0u64..w], g.ev_prev[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        } else {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_next[0u64..w], g.ev_next[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        }
+        pend_put(mut g, 2u64 * oy + 1u64, g.even_row[0u64..w])
+    }
+    g.oy = oy + 1u64
+    if g.oy >= bottom {
+        g.phase = 2u64
+    }
+}
+
+priv fn gen_step_mid(mut g: LevelGen, sample: [u8], mut prev: LevelGen, ll: [i32], qmap: QuantMap) -> () fails { Cr3Error } {
+    let w = g.sp.ow
+    let top = g.sp.top
+    let bottom = g.sp.bottom
+    if g.phase == 2u64 {
+        return
+    }
+    if bottom == 0u64 {
+        gen_get_buf(mut prev, sample, ll, qmap, 0u64, mut g.ll_row.slice_mut(0u64, g.sp.low))?
+        if g.sp.high != 0u64 {
+            hp_next_row(mut g.hl, sample, mut g.hl_row.slice_mut(0u64, g.sp.high), g.has_map, qmap)?
+        }
+        lift_row_horiz(g.ll_row[0u64..g.sp.low], g.hl_row[0u64..g.sp.high], mut g.top_h.slice_mut(0u64, w), g.before, g.after)
+        pend_put(mut g, 0u64, g.top_h[0u64..w])
+        g.phase = 2u64
+        return
+    }
+    if g.phase == 0u64 {
+        gen_get_buf(mut prev, sample, ll, qmap, 0u64, mut g.ll_row.slice_mut(0u64, g.sp.low))?
+        gen_top_row(mut g, sample, qmap)?
+        gen_bottom_row(mut g, sample, qmap)?
+        lift_vert_even_and_store(g.top_h[0u64..w], g.ring[0u64..w], g.ring[0u64..w], mut g.ev_prev.slice_mut(0u64, w), mut g.even_row.slice_mut(0u64, w))
+        pend_put(mut g, 0u64, g.even_row[0u64..w])
+        g.phase = 1u64
+        return
+    }
+    let oy = g.oy
+    if oy >= bottom {
+        g.phase = 2u64
+        return
+    }
+    while g.next_bot <= oy {
+        gen_bottom_row(mut g, sample, qmap)?
+    }
+    let hi_slot = (oy & 3u64) * w
+    let hi_last = bottom - 1u64
+    if oy + 1u64 < top {
+        let ey = oy + 1u64
+        while g.next_top <= ey {
+            gen_get_buf(mut prev, sample, ll, qmap, g.next_top, mut g.ll_row.slice_mut(0u64, g.sp.low))?
+            gen_top_row(mut g, sample, qmap)?
+        }
+        let l_row = if ey - 1u64 > hi_last { hi_last } else { ey - 1u64 }
+        let r_row = if ey > hi_last { hi_last } else { ey }
+        while g.next_bot <= r_row {
+            gen_bottom_row(mut g, sample, qmap)?
+        }
+        let l_slot = (l_row & 3u64) * w
+        let r_slot = (r_row & 3u64) * w
+        if !g.ev_flip {
+            lift_vert_even_and_store(g.top_h[0u64..w], g.ring[l_slot..l_slot + w], g.ring[r_slot..r_slot + w], mut g.ev_next.slice_mut(0u64, w), mut g.even_row.slice_mut(0u64, w))
+        } else {
+            lift_vert_even_and_store(g.top_h[0u64..w], g.ring[l_slot..l_slot + w], g.ring[r_slot..r_slot + w], mut g.ev_prev.slice_mut(0u64, w), mut g.even_row.slice_mut(0u64, w))
+        }
+        pend_put(mut g, 2u64 * ey, g.even_row[0u64..w])
+        if !g.ev_flip {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_prev[0u64..w], g.ev_next[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        } else {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_next[0u64..w], g.ev_prev[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        }
+        pend_put(mut g, 2u64 * oy + 1u64, g.even_row[0u64..w])
+        g.ev_flip = !g.ev_flip
+    } else {
+        if !g.ev_flip {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_prev[0u64..w], g.ev_prev[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        } else {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_next[0u64..w], g.ev_next[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        }
+        pend_put(mut g, 2u64 * oy + 1u64, g.even_row[0u64..w])
+    }
+    g.oy = oy + 1u64
+    if g.oy >= bottom {
+        g.phase = 2u64
+    }
+
+}
+
+priv fn gen_get_buf(mut g: LevelGen, sample: [u8], ll: [i32], qmap: QuantMap, y: u64, mut dst: [i32]) -> () fails { Cr3Error } {
+    let guard: u64 = 0u64
+    while !pend_has(g, y) {
+        if g.phase == 2u64 {
+            fail Cr3Error { message: "CRX wavelet row missing" }
+        }
+        gen_step_buf(mut g, sample, ll, qmap)?
+        guard = guard + 1u64
+        if guard > g.sp.oh + 4u64 {
+            fail Cr3Error { message: "CRX wavelet row stalled" }
+        }
+    }
+    let w = g.sp.ow
+    let slot = (y & 3u64) * w
+    copy_row(g.pend[slot..slot + w], mut dst[0u64..w], w)
+}
+
+priv fn gen_get_mid(mut g: LevelGen, sample: [u8], mut prev: LevelGen, ll: [i32], qmap: QuantMap, y: u64, mut dst: [i32]) -> () fails { Cr3Error } {
+    let guard: u64 = 0u64
+    while !pend_has(g, y) {
+        if g.phase == 2u64 {
+            fail Cr3Error { message: "CRX wavelet row missing" }
+        }
+        gen_step_mid(mut g, sample, mut prev, ll, qmap)?
+        guard = guard + 1u64
+        if guard > g.sp.oh + 4u64 {
+            fail Cr3Error { message: "CRX wavelet row stalled" }
+        }
+    }
+    let w = g.sp.ow
+    let slot = (y & 3u64) * w
+    copy_row(g.pend[slot..slot + w], mut dst[0u64..w], w)
+
+}
+
+priv fn gen_step_final(target: lamaraw.alloc.CrxPlane, mut g: LevelGen, sample: [u8], mut prev: LevelGen, mut low: LevelGen, ll: [i32], qmap: QuantMap, dst0: u64, row_stride: u64, midc: i32, max_val: i32, mut row16: [u16], mut scratch: [i32]) -> () needs { lamaraw.alloc.Mem } fails { Cr3Error } {
+    let w = g.sp.ow
+    let top = g.sp.top
+    let bottom = g.sp.bottom
+    if g.phase == 2u64 {
+        return
+    }
+    if bottom == 0u64 {
+        gen_get_mid(mut prev, sample, mut low, ll, qmap, 0u64, mut g.ll_row.slice_mut(0u64, g.sp.low))?
+        if g.sp.high != 0u64 {
+            hp_next_row(mut g.hl, sample, mut g.hl_row.slice_mut(0u64, g.sp.high), g.has_map, qmap)?
+        }
+        lift_row_horiz(g.ll_row[0u64..g.sp.low], g.hl_row[0u64..g.sp.high], mut g.top_h.slice_mut(0u64, w), g.before, g.after)
+        emit_synth_row(target, g.top_h[0u64..w], 0u64, w, midc, max_val, mut row16)?
+        g.phase = 2u64
+        return
+    }
+    if g.phase == 0u64 {
+        gen_get_mid(mut prev, sample, mut low, ll, qmap, 0u64, mut g.ll_row.slice_mut(0u64, g.sp.low))?
+        gen_top_row(mut g, sample, qmap)?
+        gen_bottom_row(mut g, sample, qmap)?
+        lift_vert_even_and_store(g.top_h[0u64..w], g.ring[0u64..w], g.ring[0u64..w], mut g.ev_prev.slice_mut(0u64, w), mut g.even_row.slice_mut(0u64, w))
+        emit_synth_row(target, g.even_row[0u64..w], 0u64, w, midc, max_val, mut row16)?
+        g.phase = 1u64
+        return
+    }
+    let oy = g.oy
+    if oy >= bottom {
+        g.phase = 2u64
+        return
+    }
+    while g.next_bot <= oy {
+        gen_bottom_row(mut g, sample, qmap)?
+    }
+    let hi_slot = (oy & 3u64) * w
+    let hi_last = bottom - 1u64
+    if oy + 1u64 < top {
+        let ey = oy + 1u64
+        while g.next_top <= ey {
+            gen_get_mid(mut prev, sample, mut low, ll, qmap, g.next_top, mut g.ll_row.slice_mut(0u64, g.sp.low))?
+            gen_top_row(mut g, sample, qmap)?
+        }
+        let l_row = if ey - 1u64 > hi_last { hi_last } else { ey - 1u64 }
+        let r_row = if ey > hi_last { hi_last } else { ey }
+        while g.next_bot <= r_row {
+            gen_bottom_row(mut g, sample, qmap)?
+        }
+        let l_slot = (l_row & 3u64) * w
+        let r_slot = (r_row & 3u64) * w
+        if !g.ev_flip {
+            lift_vert_even_and_store(g.top_h[0u64..w], g.ring[l_slot..l_slot + w], g.ring[r_slot..r_slot + w], mut g.ev_next.slice_mut(0u64, w), mut g.even_row.slice_mut(0u64, w))
+        } else {
+            lift_vert_even_and_store(g.top_h[0u64..w], g.ring[l_slot..l_slot + w], g.ring[r_slot..r_slot + w], mut g.ev_prev.slice_mut(0u64, w), mut g.even_row.slice_mut(0u64, w))
+        }
+        emit_synth_row(target, g.even_row[0u64..w], 2u64 * ey, w, midc, max_val, mut row16)?
+        if !g.ev_flip {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_prev[0u64..w], g.ev_next[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        } else {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_next[0u64..w], g.ev_prev[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        }
+        emit_synth_row(target, g.even_row[0u64..w], 2u64 * oy + 1u64, w, midc, max_val, mut row16)?
+        g.ev_flip = !g.ev_flip
+    } else {
+        if !g.ev_flip {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_prev[0u64..w], g.ev_prev[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        } else {
+            lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_next[0u64..w], g.ev_next[0u64..w], mut g.even_row.slice_mut(0u64, w))
+        }
+        emit_synth_row(target, g.even_row[0u64..w], 2u64 * oy + 1u64, w, midc, max_val, mut row16)?
+    }
+    g.oy = oy + 1u64
+    if g.oy >= bottom {
+        g.phase = 2u64
+    }
+
+}
+
+priv fn decode_wavelet_plane_pipe(
+    target: lamaraw.alloc.CrxPlane,
+    sample: [u8],
+    bands: [BandDesc],
+    band_base: u64,
+    pw: u64,
+    ph: u64,
+    before: bool,
+    after: bool,
+    has_map: bool,
+    qmap: QuantMap,
+    dst0: u64,
+    row_stride: u64,
+    mid: i32,
+    max_val: i32,
+) -> () needs { lamaraw.alloc.Mem } fails { Cr3Error } {
+    let lvls: Vec<SplitLevel> = Vec.with_capacity<SplitLevel>(3u64)
+    let n = pw
+    let m = ph
+    let lvl: u64 = 0u64
+    while lvl < 3u64 {
+        let (low, high, next_n) = split_dim(n, before, after, lvl == 2u64)?
+        let top = (m + 1u64) >> 1u64
+        let bottom = m >> 1u64
+        lvls.push(SplitLevel { ow: n, oh: m, low: low, high: high, top: top, bottom: bottom })
+        n = next_n
+        m = top
+        lvl = lvl + 1u64
+    }
+    if n == 0u64 || m == 0u64 {
+        fail Cr3Error { message: "CRX wavelet plane too small" }
+    }
+    let b0 = bands[band_base]
+    let ll_buf = Vec.filled<i32>(n * m, 0i32)
+    decode_lossless_into(sample, b0.start, b0.end, n, m, mut ll_buf)?
+    let j: u64 = 0u64
+    while j < m {
+        dequant_row(mut ll_buf.slice_mut(j * n, (j + 1u64) * n), 0u64, n, j, b0.quant, has_map, qmap, false)?
+        j = j + 1u64
+    }
+
+    let lowg = level_gen(sample, lvls[2u64], bands[band_base + 1u64], bands[band_base + 2u64], bands[band_base + 3u64], 1u64, before, after, has_map)?
+    let midg = level_gen(sample, lvls[1u64], bands[band_base + 4u64], bands[band_base + 5u64], bands[band_base + 6u64], 4u64, before, after, has_map)?
+    let fing = level_gen(sample, lvls[0u64], bands[band_base + 7u64], bands[band_base + 8u64], bands[band_base + 9u64], 7u64, before, after, has_map)?
+    let row16 = Vec.filled<u16>(pw, 0u16)
+    let scratch = Vec.filled<i32>(1u64, 0i32)
+    let guard: u64 = 0u64
+    while fing.phase != 2u64 {
+        gen_step_final(target, mut fing, sample, mut midg, mut lowg, ll_buf[0u64..n * m], qmap, dst0, row_stride, mid, max_val, mut row16.slice_mut(0u64, pw), mut scratch.slice_mut(0u64, 1u64))?
+        guard = guard + 1u64
+        if guard > ph + 8u64 {
+            fail Cr3Error { message: "CRX wavelet pipeline stalled" }
+        }
+    }
+}
+
+@inline
+@overflow(wrap)
+priv fn clamp_sample(v: i32, mid: i32, max_val: i32) -> u16 {
+    let s = v.saturating_add(mid)
+    if s < 0i32 { 0u16 } else if s > max_val { max_val.to_u16() } else { s.to_u16() }
+}
+
+
+/// One independent tile/plane unit owns every second sample of every second
+/// row within its rectangular tile, so a checked scatter never overlaps
+/// another unit. Keep the borrow alive until the task join.
+priv fn decode_crx_unit(h: CrxHeader, sample: [u8], tiles: [TileDesc], qmaps: [QuantMap], image: lamaraw.alloc.CrxBorrow, unit: u64) -> bool needs { lamaraw.alloc.Mem } {
+    let t_idx=unit>>2u64
+    let p_idx=unit&3u64
+    let td=tiles[t_idx]
+    let pw=td.width>>1u64
+    let ph=td.height>>1u64
+    let width=h.width.to_u64()
+    let row_base=td.top+if p_idx>=2u64 {1u64}else{0u64}
+    let col_base=td.left+(p_idx&1u64)
+    let dst0=row_base*width+col_base
+    let target=lamaraw.alloc.CrxPlane {image:image,base:dst0,stride:width*2u64,width:pw,height:ph}
+    let mid=1i32<<(h.bits.to_i32()-1i32)
+    let max_val=(1i32<<h.bits.to_i32())-1i32
+    let band_base=p_idx*td.bands_per_plane
+    if h.levels==0u8 {
+        let b0=td.bands[band_base]
+        return decode_lossless_scatter(target,sample,b0.start,b0.end,pw,ph,dst0,width*2u64,mid,max_val)
+    }
+    let before=td.left>0u64
+    let after=td.left+td.width<width
+    let qm=qmaps[t_idx]
+    try {
+        decode_wavelet_plane_pipe(target,sample,td.bands,band_base,pw,ph,before,after,td.has_map,qm,dst0,width*2u64,mid,max_val)?
+        true
+    } catch { _ => false }
+}
+
+priv fn decode_crx_into(h: CrxHeader, sample:[u8], mut out:[u16], parallel:bool) needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { Cr3Error } {
+    check_crx_header(h)?
+    let count=h.width.to_u64()*h.height.to_u64()
+    if out.len()<count {fail Cr3Error{message:"output buffer too small for CRX image"}}
+    let image=lamaraw.alloc.Mem.crx_borrow(mut out[0u64..count])
+    decode_crx_target(h,sample,image,parallel)?
+}
+
+priv fn decode_crx_target(h: CrxHeader, sample:[u8], image:lamaraw.alloc.CrxBorrow, parallel:bool) needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { Cr3Error } {
+    check_crx_header(h)?
+    if h.levels>0u8 && h.tile_height<h.height {fail Cr3Error {message:"unsupported vertically stacked C-RAW tiles"}}
+    let width=h.width.to_u64()
+    let height=h.height.to_u64()
+    if image.len.to_u64()<width*height {fail Cr3Error{message:"output buffer too small for CRX image"}}
+    let tiles=parse_layout(h,sample)?
+    let qmaps=Vec.with_capacity<QuantMap>(tiles.len())
+    for td in tiles.view_of() {
+        if td.width==0u64 || td.height==0u64 || (td.width&1u64)!=0u64 || (td.height&1u64)!=0u64
+            || td.left>width || td.width>width-td.left || td.top>height || td.height>height-td.top
+            || (td.left&1u64)!=0u64 || (td.top&1u64)!=0u64 {
+            fail Cr3Error{message:"invalid CRX tile rectangle"}
+        }
+        if td.has_map {
+            let mw=(td.width+15u64)>>4u64
+            let mh=(td.height+3u64)>>2u64
+            qmaps.push(decode_quant_map(sample,td.map_start,td.map_end,mw,mh)?)
+        } else {
+            qmaps.push(QuantMap{width:0u64,height:0u64,values:Vec.new<i32>()})
+        }
+    }
+    let units=tiles.len()*4u64
+    if parallel && std.tasks.Tasks.width()>1u64 {
+        let ids=Vec.new<u64>()
+        for id in 0u64..units {ids.push(id)}
+        let done=std.tasks.par_map_dynamic(ids,1u64,|id:u64| {
+            decode_crx_unit(h,sample,tiles.view_of(),qmaps.view_of(),image,id)
+        })
+        for ok in done {if !ok {fail Cr3Error{message:"CRX plane decode failed"}}}
+    } else {
+        for id in 0u64..units {
+            if !decode_crx_unit(h,sample,tiles.view_of(),qmaps.view_of(),image,id) {fail Cr3Error{message:"CRX plane decode failed"}}
+        }
+    }
+}

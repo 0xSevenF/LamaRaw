@@ -370,11 +370,11 @@ pub fn c_decode(file_handle: u64, x: u32, y: u32, width: u32, height: u32, mut o
                             let _putf = std.hot.try_box_put(file_handle, move f)
                             return 1i32
                         }
-                        if f.file.meta.format == lamaraw.Format.Cr2 && c.ctx.options.max_memory > 0u64 {
+                        if (f.file.meta.format == lamaraw.Format.Cr2 || f.file.meta.format == lamaraw.Format.Cr3 || f.file.meta.format == lamaraw.Format.Crw || f.file.meta.format == lamaraw.Format.Arw || f.file.meta.format == lamaraw.Format.Raf || f.file.meta.format == lamaraw.Format.Nef || f.file.meta.format == lamaraw.Format.Rw2 || f.file.meta.format == lamaraw.Format.Pef || f.file.meta.format == lamaraw.Format.Orf) && c.ctx.options.max_memory > 0u64 {
                             let lim = c.ctx.options.max_memory
                             let held = f.file.bytes.len()
                             if held >= lim || need > (lim - held) / 2u64 {
-                                let code = fail_ctx(mut c, .Limit { msg: "CR2 C ABI staging buffer exceeds max_memory" })
+                                let code = fail_ctx(mut c, .Limit { msg: "RAW C ABI staging buffer exceeds max_memory" })
                                 let _putc = std.hot.try_box_put(f.ctx_handle, move c)
                                 let _putf = std.hot.try_box_put(file_handle, move f)
                                 return code
@@ -439,11 +439,11 @@ pub fn c_decode_strided(file_handle: u64, x: u32, y: u32, width: u32, height: u3
                             let _putf = std.hot.try_box_put(file_handle, move f)
                             return 1i32
                         }
-                        if f.file.meta.format == lamaraw.Format.Cr2 && c.ctx.options.max_memory > 0u64 {
+                        if (f.file.meta.format == lamaraw.Format.Cr2 || f.file.meta.format == lamaraw.Format.Cr3 || f.file.meta.format == lamaraw.Format.Crw || f.file.meta.format == lamaraw.Format.Arw || f.file.meta.format == lamaraw.Format.Raf || f.file.meta.format == lamaraw.Format.Nef || f.file.meta.format == lamaraw.Format.Rw2 || f.file.meta.format == lamaraw.Format.Pef || f.file.meta.format == lamaraw.Format.Orf) && c.ctx.options.max_memory > 0u64 {
                             let lim = c.ctx.options.max_memory
                             let held = f.file.bytes.len()
                             if held >= lim || need > (lim - held) / 2u64 {
-                                let code = fail_ctx(mut c, .Limit { msg: "CR2 C ABI staging buffer exceeds max_memory" })
+                                let code = fail_ctx(mut c, .Limit { msg: "RAW C ABI staging buffer exceeds max_memory" })
                                 let _putc = std.hot.try_box_put(f.ctx_handle, move c)
                                 let _putf = std.hot.try_box_put(file_handle, move f)
                                 return code
@@ -511,6 +511,43 @@ pub fn c_decode_u16_v1(file_handle: u64, x: u32, y: u32, width: u32, height: u32
     }
 }
 
+/// Additive shape query without retaining or copying the encoded input.
+@export("lamaraw_memory_info_v1")
+pub fn c_memory_info_v1(ctx_handle:u64,bytes:[u8],mut shape:[u32])->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=if shape.len()<4u64{fail_ctx(mut c,.Invalid{msg:"memory shape needs four u32 words"})}else{
+                let result=try lamaraw.api.metadata_bytes(c.ctx,bytes)
+                match result{
+                    .Ok(m)=>{shape[0u64]=m.width;shape[1u64]=m.height;shape[2u64]=m.cpp;shape[3u64]=m.bits;0i32},
+                    .Err(e)=>fail_ctx(mut c,e),
+                }
+            }
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+
+/// Borrow immutable encoded bytes and a disjoint naturally aligned output
+/// for this call only. Like the existing typed ABI, values are native u16.
+@export("lamaraw_decode_memory_u16_v1")
+pub fn c_decode_memory_u16_v1(ctx_handle:u64,bytes:[u8],mut out:[u16])->i32{
+    provide {std.tasks.PoolTasks,lamaraw.alloc.Mem}{
+        let taken=std.hot.try_box_take<CContext>(ctx_handle)
+        match taken{
+            .None=>1i32,
+            .Some(c)=>{
+                let result=try lamaraw.api.decode_borrowed_into(c.ctx,bytes,mut out)
+                let code=match result{.Ok(_)=>0i32,.Err(e)=>fail_ctx(mut c,e)}
+                let _put=std.hot.try_box_put(ctx_handle,move c)
+                code
+            },
+        }
+    }
+}
 @export("lamaraw_preview_count")
 pub fn c_preview_count(file_handle: u64) -> u32 {
     let taken = std.hot.try_box_take<CFile>(file_handle)

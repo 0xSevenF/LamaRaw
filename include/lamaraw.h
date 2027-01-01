@@ -119,7 +119,8 @@ int32_t lamaraw_file_cfa(
  */
 int32_t lamaraw_file_as_shot_neutral_v1(lamaraw_file file, uint8_t *out, size_t out_len);
 /* Native camera as-shot white-balance coefficients, unsigned u32 LE, in
- * RGGB sensor-site order. Not normalized; distinct from DNG AsShotNeutral.
+ * RGGB sensor-site order. For Fuji X-Trans and Panasonic RW2 with a single recorded green gain,
+ * both green slots repeat that coefficient. Not normalized; distinct from DNG AsShotNeutral.
  * Returns 4 values when available, 0 if unknown, -1 on invalid handle/buffer.
  * Supply 16 bytes. Added to ABI 1 without changing existing signatures.
  */
@@ -175,6 +176,21 @@ int32_t lamaraw_decode_u16_v1(lamaraw_file file, uint32_t x, uint32_t y,
                              uint32_t width, uint32_t height, uint32_t stride,
                              uint16_t *out, size_t sample_count);
 
+/* Additive ABI-1, borrowed full-frame path. The caller supplies valid,
+ * immutable encoded input and naturally aligned, disjoint native-endian
+ * output storage for the whole call. No file handle, ownership transfer,
+ * file-handle input copy or retained pointer; decoders may allocate scratch.
+ * Query the packed shape (width, height,
+ * cpp, bits) into at least four uint32_t words before allocating samples.
+ * Shape alone does not guarantee a complete entropy decode. Extra words
+ * or samples are untouched. On a decode error discard the output. Finite
+ * max_memory counts both buffers and decoder scratch. To obtain detailed
+ * metadata or perform cropped/strided decode use the existing file API.
+ */
+int32_t lamaraw_memory_info_v1(lamaraw_context ctx, const uint8_t *bytes, size_t len,
+                               uint32_t *shape, size_t word_count);
+int32_t lamaraw_decode_memory_u16_v1(lamaraw_context ctx, const uint8_t *bytes, size_t len,
+                                     uint16_t *out, size_t sample_count);
 uint32_t lamaraw_preview_count(lamaraw_file file);
 int32_t lamaraw_preview_info(
     lamaraw_file file,

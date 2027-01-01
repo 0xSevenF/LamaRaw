@@ -1,6 +1,6 @@
 # Camera and RAW-mode backlog
 
-The development order is **Canon, then Nikon, Sony, Leica, Fujifilm, then remaining
+The development order is **Canon, then Sony, Fujifilm, Nikon, Leica, then remaining
 manufacturers**. Work advances one reviewable decoder/metadata milestone at a
 time. The objective is independent RAW decoding, not demosaicing or rendering.
 
@@ -25,7 +25,7 @@ time. The objective is independent RAW decoding, not demosaicing or rendering.
 | Status | Meaning |
 | --- | --- |
 | pixel: not_run | No ledger result, even if a decoder exists |
-| pixel: exact | Dimensions and decoded u16 LE FNV-1a matched agreed reference on the tested sample |
+| pixel: exact | Dimensions and decoded u16 LE FNV-1a matched all successful recorded references (at least two including LibRaw) on the tested sample |
 | pixel: mismatch / unsupported / error | Observed gap, not a pass |
 | metadata: partial | Some independent native metadata fields verified; no claim of complete parity |
 | metadata: verified | Agreed full metadata contract independently checked for this sample |
@@ -71,3 +71,10 @@ establish device runtime, metadata parity or support for every file.
 4. CRW/CIFF and legacy Canon TIFF RAW (EOS-1D/1Ds); track DNG and unusual modes
    separately. Do not retire Canon's backlog until every known gap is accounted
    for, including sample-needed and disputed cases.
+
+The consensus checker requires two or more successfully recorded references
+including LibRaw, and rejects any contradictory successful hash or disputed
+manifest flag. For the native CRW G1 row, RAWmakase cannot decode the sample;
+the other three reference hashes agree. A positive full-backlog check passed
+and isolated negative copies rejected a mismatched RawSpeed hash, a disputed
+flag and a one-reference-only row (2027-01-01).

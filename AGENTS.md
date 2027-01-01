@@ -16,7 +16,7 @@ blood test               # unit tests (auto-syncs disk)
 
 Decode-only camera RAW library, plus TIFF/BigTIFF and JPEG. Parse container, read metadata, decompress to a raw CFA / pixel buffer. **No demosaic. No rendering.** LGPL-2.1-or-later, copyright Hazhir Ahmadzadeh.
 
-`main` decodes DNG and generic TIFF CFA/LinearRaw (uncompressed + LJ92), plus a limited CR2 mosaic subset, and contains the regular TIFF/BigTIFF package, camera database, synthetic tests, C ABI and mutation fuzzer. The Android shared-library cross-build is present; device runtime has not been verified. Other RAW formats, full metadata parity and iOS remain unverified or incomplete. Confirm the current Git refs and test evidence before claiming a feature is on main.
+`main` decodes DNG and generic TIFF CFA/LinearRaw (uncompressed + LJ92), plus limited CR2 mosaic and CR3 RAW/CRAW subsets, and contains the regular TIFF/BigTIFF package, camera database, synthetic tests, C ABI and mutation fuzzer. The Android shared-library cross-build is present; device runtime has not been verified. Other RAW formats, full metadata parity and iOS remain unverified or incomplete. Confirm the current Git refs and test evidence before claiming a feature is on main.
 
 ## Repo map
 
@@ -75,7 +75,7 @@ Copy this into the PR description and tick every line.
 ## Camera backlog
 
 Use [docs/CAMERA_BACKLOG.md](docs/CAMERA_BACKLOG.md) and the committed camera
-and mode TSVs for the Canon, Nikon, Sony, Leica, Fujifilm, then other-brand
+and mode TSVs for the Canon, Sony, Fujifilm, Nikon, Leica, then other-brand
 development order. Add only reproducible sample-specific results to
 cameras/coverage/camera_evidence.tsv, regenerate scripts/camera_backlog.ps1, and run
 the -Check gate. Database hints and absent samples are not coverage.

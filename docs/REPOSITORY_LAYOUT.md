@@ -56,7 +56,7 @@ tests under `tests/`. Add large new formats under `src/decoder/formats/` or in
 a separate package beneath `src/`; register package paths in `workspace.blood`.
 Keep shared compression kernels independent of individual camera containers:
 the dense lossless JPEG entropy and predictor code is in
-src/decoder/ljpeg_parallel.blood, used by CR2 and DNG.
+src/decoder/ljpeg_parallel.blood, used by CR2 and DNG. Contiguous word and packed12 kernels are in src/decoder/packing.blood, shared by Sony and Fujifilm.
 Preserve supported consumer commands and output paths when moving source.
 Generated files should remain ignored and never contain private photos or
 paths in the public repository. Keep historical benchmark measurements unchanged.

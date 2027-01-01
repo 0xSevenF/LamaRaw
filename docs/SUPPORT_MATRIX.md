@@ -28,8 +28,62 @@ Each verified physical-camera row is evidence for one exact sample and mode, not
 
 The Canon CR2 mosaic subset is exercised through the same support-matrix
 command with `-Formats cr2`. Keep full mosaic modes distinct from sRAW/mRAW,
-unsupported restart intervals and legacy CRW. [CR2.md](CR2.md) records twenty-one
+row-aligned restart intervals (synthetic-reference-tested), unsupported mid-row restarts and legacy CRW. [CR2.md](CR2.md) records sixty-four
 public reference-verified files, and distinguishes native metadata values
 from LibRaw's derived calibration and crop. Do not infer broader compatibility.
 
 The current camera evidence ledger includes six public DNG pixel-exact comparisons with live LibRaw and RawSpeed and separate CLI/typed C ABI performance measurements. See [combined DNG benchmark results](../bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) and the earlier typed-output ABI measurements. All six tested public DNGs are faster than RawSpeed on the specified standalone mapped or Vec path. These optimizations do not expand camera or compression coverage. No complete DNG metadata or mode-parity claim follows.
+
+The Canon CR3 RAW/CRAW subset is now covered by [CR3.md](CR3.md): twenty-two public exact physical samples, scoped parallel decoding, mapped output and typed C ABI. Do not infer native CR3 support across all 97 physical corpus modes.
+
+Native Canon CRW has seven exact physical CIFF samples; see [CRW.md](CRW.md). Fujifilm RAF adds one exact native X-T50 lossless X-Trans physical sample, with partial native calibration and crop metadata evidence; see [RAF.md](RAF.md). Sony ARW/SR2 and Nikon NEF/NRW remain synthetic-tested only; [ARW.md](ARW.md) and [NEF.md](NEF.md) describe the covered subsets. Do not infer other physical RAF or Sony/Nikon camera support.
+
+One native Panasonic DMC-GX85 12-bit V4 RW2 is exact to LibRaw, RAWmakase and
+RawSpeed with bad-pixel interpolation explicitly disabled. Default RawSpeed
+and rawler hashes differ. See [RW2.md](RW2.md); the manifest disagreement remains
+and this sample does not increment the agreed coverage count. No Leica physical
+file or other Panasonic layout is proven.
+
+Panasonic V5 (12/14-bit), V6 (12/14-bit) and V7 (14-bit) have five
+independent synthetic ABI and direct RawSpeed reference comparisons;
+they do not add physical camera coverage. See [RW2.md](RW2.md).
+
+Pentax PEF compression 65535 has legacy and modern canonical Huffman
+synthetic ABI and live RawSpeed direct-decoder evidence (eight layouts),
+not physical camera verification. See [PEF.md](PEF.md).
+
+Olympus ORF / OM System has a strictly scoped 12-bit adaptive single-strip
+prototype, six synthetic ABI and direct RawSpeed entropy comparisons only.
+See [ORF.md](ORF.md); no physical model is promoted.
+
+## Final combined Windows regression (2027-01-01)
+
+Exact implementation source 6bfed613944db7d2d3805205ccf3ff4bb08daeb7.
+The final source was rechecked on the locally available, SHA-verified
+public corpus: 21 CR2 and two CR3 full mosaic files with live LibRaw,
+RAWmakase and available RawSpeed/rawler reference checks and exact
+byte/typed ABI, plus separately exact borrowed-input typed ABI output.
+[CR2 consensus rows](../bench/evidence/final-cr2-regression-windows-2027-01-01.csv);
+[CR3 consensus rows](../bench/evidence/final-cr3-regression-windows-2027-01-01.csv).
+
+Ten DNG inputs (six native and four derived) matched Vec, byte, typed and
+borrowed output, all seven mapped-eligible inputs, and live LibRaw and
+RawSpeed. Native X-T50 RAF matched five candidate paths and four live
+references; its recorded crop, native black grid, X-Trans CFA and white
+balance were rechecked. Native GX85 RW2 matched five candidate paths,
+LibRaw, RAWmakase and RawSpeed preserve-zero, and native metadata recheck;
+the existing default-reference disagreement is not resolved or promoted.
+[107 separate exact path/reference rows](../bench/evidence/final-public-paths-windows-2027-01-01.csv)
+include the 23 additional Canon borrowed-input checks. This regression
+does not add physical evidence rows: the ledger remains 100 agreed native
+samples plus the explicitly disputed GX85 policy-specific proof. Derived
+DNGs do not increase native camera coverage. No raw file or pixel dump is
+included. Single-run regression timings are not a speed claim.
+
+Windows release 101/101, 38 required C ABI symbols and all C/C++ consumers,
+2,647 full-suite mutations without findings, 62 edge cases, 12 properties,
+299 edge mutations. Android arm64 API 28 cross-build and DNG/CR2 consumer
+linkage with 43 required ABI exports and 16 KiB ELF alignment. SHA-256
+e5a41bef0b3fad773635d827e6bf6c4c2bbe95588c559d85478b626fe6595359.
+Android device runtime, iOS, every camera/shooting mode and complete
+metadata parity are not established by this evidence.

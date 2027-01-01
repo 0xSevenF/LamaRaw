@@ -814,8 +814,8 @@ priv fn prepare_mosaic(d: [u8]) -> MosaicPlan fails { lamaraw.DecodeError } {
     let lay = try { parse_cr2_layout(d)? } catch { e => fail mapped_error(e) }
     let s = d[lay.strip..lay.strip + lay.strip_len]
     let h = try { parse_jpeg_header(s)? } catch { e => fail mapped_error(e) }
-    if h.predictor != 1u64 || h.restart != 0u64 || h.precision < 2u64 || h.precision > 16u64 || h.point != 0u64 {
-        fail .Unsupported { msg: "unsupported CR2 lossless JPEG predictor, precision or restart interval" }
+    if h.predictor != 1u64 || h.precision < 2u64 || h.precision > 16u64 || h.point != 0u64 {
+        fail .Unsupported { msg: "unsupported CR2 lossless JPEG predictor or precision" }
     }
     // sRAW/mRAW require a different sensor/output contract; never expose their
     // YCbCr samples as a Bayer mosaic.
@@ -832,6 +832,11 @@ priv fn prepare_mosaic(d: [u8]) -> MosaicPlan fails { lamaraw.DecodeError } {
         if t >= h.tables.len() || h.tables[t].lut.len() != 65536u64 {
             fail .Corrupt { msg: "CR2 JPEG Huffman table missing" }
         }
+    }
+    if h.restart!=0u64{
+        let td=lamaraw.ljpeg.TileDecoder.new()
+        td.parse_header(s)?
+        td.validate_restart(s)?
     }
     let row = lamaraw.limits.mul(h.width, h.comps)?
     let count = lamaraw.limits.mul(row, h.height)?
@@ -906,15 +911,29 @@ priv fn check_budget(plan: MosaicPlan, caller_owned: bool, limit: u64) fails { l
 
 priv fn entropy_and_predict(d: [u8], plan: MosaicPlan, mut dst: [u16], parallel: bool) needs { std.tasks.Tasks } fails { lamaraw.DecodeError } {
     let h = plan.header
+    if h.restart!=0u64{
+        let s=d[plan.lay.strip..plan.lay.strip+plan.lay.strip_len]
+        let td=lamaraw.ljpeg.TileDecoder.new()
+        td.parse_header(s)?
+        td.decode_general_into(s,mut dst,0u64,h.width*h.comps,h.width,h.comps,h.width,h.height,[])?
+        return
+    }
     let tabs = Vec.new<Vec<u32>>()
     for t in h.scan_tables { tabs.push(h.tables[t].lut.clone()) }
     let same = true
     for t in tabs { if t != tabs[0u64] { same = false } }
     let use_tabs: Vec<Vec<u32>> = if same { [tabs[0u64].clone()] } else { move tabs }
     let s = d[plan.lay.strip..plan.lay.strip + plan.lay.strip_len]
-    let data = lamaraw.ljpeg_parallel.unstuff(s, h.scan)
-    let ok = if parallel && lamaraw.ljpeg_parallel.decode_diffs_parallel(data, use_tabs, plan.samples, mut dst) { true }
-        else { lamaraw.ljpeg_parallel.decode_diffs(data, use_tabs, plan.samples, mut dst) }
+    // Normal large nonrestart scans first try the bounded window resolver.
+    // If a speculative phase cannot be proven, overwrite every difference
+    // through the established full-input path, never reuse partial output.
+    let bounded=parallel && s.len()-h.scan>=512u64*1024u64 &&
+        lamaraw.ljpeg_parallel.decode_diffs_bounded(s,h.scan,use_tabs.view_of(),mut dst[0u64..plan.samples])
+    let ok=if bounded{true}else{
+        let data=lamaraw.ljpeg_parallel.unstuff(s,h.scan)
+        if parallel && lamaraw.ljpeg_parallel.decode_diffs_parallel(data,use_tabs,plan.samples,mut dst){true}
+        else{lamaraw.ljpeg_parallel.decode_diffs(data,use_tabs,plan.samples,mut dst)}
+    }
     if !ok { fail .Corrupt { msg: "truncated or invalid CR2 entropy data" } }
     let row = h.width * h.comps
     if parallel && h.height > 1u64 {

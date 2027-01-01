@@ -51,4 +51,18 @@ scripts/check_abi.sh build/liblamaraw.so
 
 echo "== synthetic CR2 fuzz =="
 "$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 2 --synthetic-cr2
+echo "== synthetic CR3 fuzz =="
+"$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 3 --synthetic-cr3
+echo "== synthetic CRW fuzz =="
+"$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 4 --synthetic-crw
+echo "== synthetic Sony ARW fuzz =="
+"$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 5 --synthetic-arw
+echo "== synthetic Fujifilm RAF fuzz =="
+"$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 6 --synthetic-raf
+echo "== synthetic Nikon NEF fuzz =="
+"$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 7 --synthetic-nef
+echo "== synthetic Panasonic RW2 fuzz =="
+"$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 8 --synthetic-rw2
+echo "== synthetic Pentax PEF fuzz =="
+"$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 9 --synthetic-pef
 echo "test_all.sh: ok"

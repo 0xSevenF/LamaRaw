@@ -353,24 +353,43 @@ priv struct Spec {
     stalled: bool
 }
 
-/// Reads \`n\` bits (n <= 32) MSB-first starting at bit \`bit\` of d (zero padded).
+/// A small 12-bit prefix+residual table for the speculative CR2 bit
+/// convention. Category 16 still consumes its 16 residual bits and always
+/// falls back; it must not use the distinct DNG no-residual convention.
 @overflow(wrap)
-@inline
-priv fn bits_at(d: [u8], bit: u64, n: u64) -> u64 {
-    if n == 0 {
-        return 0
+priv fn spec_fast_table(t:[u32])->Vec<u32>{
+    let fast=Vec.filled<u32>(4096u64,0u32)
+    for i in 0u64..4096u64{
+        let e=t[i<<4u64].to_u64()
+        let len=e>>8u64;let n=e&255u64;let total=len+n
+        if len==0u64 || total>12u64{continue}
+        let diff=0u64
+        if n>0u64{
+            let v=(i>>(12u64-total))&((1u64<<n)-1u64)
+            let m=(v>>(n-1u64))-1u64
+            diff=v+(m&(1u64-(1u64<<n)))
+        }
+        fast[i]=(diff.to_u16().to_u32()<<8u32)|total.to_u32()
     }
-    let byte = bit >> 3
-    let w = if byte + 8 <= d.len() { std.bytes.load_u64_be(d, byte) } else { safe_load64(d, byte) }
-    (w << (bit & 7)) >> (64 - n)
+    fast
 }
-
+priv fn spec_fast_tables(tabs:[Vec<u32>])->Vec<Vec<u32>>{
+    let out=Vec.new<Vec<u32>>()
+    for t in tabs{out.push(spec_fast_table(t.view_of()))}
+    out
+}
 /// Decodes one difference at bit \`bit\` with table \`t\`; returns (value, bits used, ok).
 @overflow(wrap)
 @inline
-priv fn sym_at(d: [u8], t: [u32], bit: u64) -> (u16, u64, bool) {
-    let e = t[bits_at(d, bit, 16)].to_u64()
-    let len = e >> 8
+priv fn sym_at(d: [u8], t: [u32], fast:[u32],bit: u64) -> (u16, u64, bool) {
+    // All supported prefix + magnitude pairs fit within one shifted
+    // 64-bit word (16 + 16 bits, even at an unaligned byte boundary).
+    let byte=bit>>3u64
+    let word=(if byte+8u64<=d.len(){std.bytes.load_u64_be(d,byte)}else{safe_load64(d,byte)})<<(bit&7u64)
+    let hit=fast[word>>52u64]
+    if hit!=0u32{return ((hit>>8u32).to_u16(),(hit&255u32).to_u64(),true)}
+    let e=t[word>>48u64].to_u64()
+    let len=e>>8u64
     if len == 0 {
         return (0, 1, false)
     }
@@ -378,7 +397,7 @@ priv fn sym_at(d: [u8], t: [u32], bit: u64) -> (u16, u64, bool) {
     if s == 0 {
         return (0, len, true)
     }
-    let v = bits_at(d, bit + len, s)
+    let v=(word<<len)>>(64u64-s)
     if s == 16 {
         return (32768, len + s, true)
     }
@@ -387,7 +406,7 @@ priv fn sym_at(d: [u8], t: [u32], bit: u64) -> (u16, u64, bool) {
     (diff.to_u16(), len + s, true)
 }
 
-priv fn speculate(d: [u8], tabs: [Vec<u32>], start: u64, stop: u64, phase: u64, main: [u64], has_main: bool) -> Spec {
+priv fn speculate(d: [u8], tabs: [Vec<u32>],fasts:[Vec<u32>], start: u64, stop: u64, phase: u64, main: [u64], has_main: bool) -> Spec {
     let cycle = tabs.len()
     let starts: Vec<u64> = Vec.with_capacity(SYNC)
     let checkpoints: Vec<u64> = []
@@ -434,7 +453,7 @@ priv fn speculate(d: [u8], tabs: [Vec<u32>], start: u64, stop: u64, phase: u64, 
         }
         let t: [u32] = tabs[table]
         let t = t[0..65536]
-        let r = sym_at(d, t, pos)
+        let r = sym_at(d,t,fasts[table].view_of(),pos)
         values.push(r.0)
         if !r.2 {
             if invalid.len() >= 4096u64 { stalled = true; break }
@@ -466,7 +485,7 @@ priv fn bsearch(v: [u64], x: u64) -> Option<u64> {
 }
 
 /// Where symbol \`j\` of \`spec\` starts.
-priv fn start_of(d: [u8], tabs: [Vec<u32>], spec: Spec, j: u64) -> u64 {
+priv fn start_of(d: [u8], tabs: [Vec<u32>],fasts:[Vec<u32>], spec: Spec, j: u64) -> u64 {
     let cycle = tabs.len()
     if j == spec.values.len() {
         return spec.end
@@ -481,7 +500,7 @@ priv fn start_of(d: [u8], tabs: [Vec<u32>], spec: Spec, j: u64) -> u64 {
     while i < j {
         let t: [u32] = tabs[table]
         let t = t[0..65536]
-        let r = sym_at(d, t, pos)
+        let r = sym_at(d,t,fasts[table].view_of(),pos)
         pos += r.1
         table = if table + 1 == cycle { 0 } else { table + 1 }
         i += 1
@@ -497,6 +516,7 @@ pub fn decode_diffs_parallel(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u1
     if threads < 2 || bytes < 512 * 1024 || bytes > count * 4u64 {
         return false
     }
+    let fasts=spec_fast_tables(tabs)
     let total = bytes * 8
     let chunk = (if bytes / (threads * 4) > 131072 { bytes / (threads * 4) } else { 131072 }) * 8
     let chunks = (total + chunk - 1) / chunk
@@ -518,13 +538,13 @@ pub fn decode_diffs_parallel(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u1
         let specs = std.tasks.par_map_dynamic(ids, 1, |k: u64| {
             let start = k * chunk
             let stop = if start + chunk < total { start + chunk } else { total }
-            let first = speculate(d, tabs, start, stop, 0, [], false)
+            let first = speculate(d,tabs,fasts.view_of(),start, stop, 0, [], false)
             let all: Vec<Spec> = []
             all.push(first)
             if k > 0 {
                 let ph: u64 = 1
                 while ph < cycle {
-                    all.push(speculate(d, tabs, start, stop, ph, all[0].starts, true))
+                    all.push(speculate(d,tabs,fasts.view_of(),start, stop, ph, all[0].starts, true))
                     ph += 1
                 }
             }
@@ -575,7 +595,7 @@ pub fn decode_diffs_parallel(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u1
                 if spec.merged && j + n == spec.merge_j {
                     pos = spec.starts[spec.merge_j]
                 } else {
-                    pos = start_of(d, tabs, spec, j + n)
+                    pos = start_of(d,tabs,fasts.view_of(),spec, j + n)
                 }
                 walked = 0
                 continue
@@ -585,7 +605,7 @@ pub fn decode_diffs_parallel(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u1
             }
             let t: [u32] = tabs[table]
             let t = t[0..65536]
-            let r = sym_at(d, t, pos)
+            let r = sym_at(d,t,fasts[table].view_of(),pos)
             if !r.2 {
                 return false
             }
@@ -603,16 +623,14 @@ pub fn decode_diffs_parallel(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u1
 /// A bounded window of unstuffed bytes. Sixteen zero bytes follow valid data
 /// solely for safe speculative loads; nonterminal windows reserve real lookahead.
 priv struct EntropyWindow {
-    bytes: Vec<u8>
     valid: u64
     next: u64
     ended: bool
 }
 
 @overflow(wrap)
-priv fn entropy_window(src: [u8], from: u64, carry: [u8], capacity: u64) -> EntropyWindow {
-    let out = Vec.filled<u8>(capacity + 16u64, 0u8)
-    out.copy_from_slice(0u64, carry, 0u64, carry.len())
+priv fn entropy_window(src:[u8],from:u64,carry:[u8],mut out:[u8],capacity:u64)->EntropyWindow{
+    std.slice.copy_from(mut out[0u64..carry.len()],carry)
     let o = carry.len()
     let i = from
     let ended = false
@@ -626,7 +644,7 @@ priv fn entropy_window(src: [u8], from: u64, carry: [u8], capacity: u64) -> Entr
         }
         let n = i - run
         if n > 0u64 {
-            out.copy_from_slice(o, src, run, n)
+            std.slice.copy_from(mut out[o..o+n],src[run..run+n])
             o += n
         }
         if o >= capacity || i >= src.len() { break }
@@ -645,32 +663,38 @@ priv fn entropy_window(src: [u8], from: u64, carry: [u8], capacity: u64) -> Entr
             i += 1u64
         }
     }
-    out.truncate(o + 16u64)
-    EntropyWindow { bytes: move out, valid: o, next: i, ended: ended || i == src.len() }
+    // Reused storage may contain stale bytes from the previous window.
+    // Only these 16 zero bytes are visible after the actual valid bytes.
+    for j in o..o+16u64{out[j]=0u8}
+    EntropyWindow { valid: o, next: i, ended: ended || i == src.len() }
 }
 
 /// Decode one interleaved predictor-1 scan in fixed-size waves. Preserve the
 /// exact bit offset and table phase between waves. No full-size input copy.
-priv fn decode_diffs_bounded(src: [u8], from: u64, tabs: [Vec<u32>], mut out: [u16]) -> bool needs { std.tasks.Tasks } {
-    let threads = std.tasks.Tasks.width()
+pub fn decode_diffs_bounded(src:[u8],from:u64,tabs:[Vec<u32>],mut out:[u16])->bool needs {std.tasks.Tasks}{
+    let chunk_bytes=131072u64
+    let threads=std.tasks.Tasks.width()
     if threads < 2u64 || from >= src.len() || tabs.is_empty() { return false }
-    // At most 16 x 128 KiB unstuffed bytes plus 16 real lookahead bytes.
-    let capacity = std.num.min(threads, 16u64) * 131072u64 + 16u64
+    // One window is allocated once, capped at 16 chunks plus lookahead.
+    let capacity=std.num.min(src.len()-from,std.num.min(threads,16u64)*chunk_bytes+16u64)
+    let storage=Vec.filled<u8>(capacity+16u64,0u8)
+    let fasts=spec_fast_tables(tabs)
     let next = from
     let carry = Vec.new<u8>()
     let bit = 0u64
     let done = 0u64
     let count = out.len()
     while done < count {
-        let win = entropy_window(src, next, carry.view_of(), capacity)
+        let win=entropy_window(src,next,carry.view_of(),mut storage.view_of_mut(),capacity)
+        let bytes=storage.view_of()[0u64..win.valid+16u64]
         let end_bytes = if win.ended { win.valid } else { win.valid - 16u64 }
         if end_bytes == 0u64 { return false }
-        let (n, pos, ok) = decode_diffs_window(win.bytes.view_of(), tabs, count - done, mut out[done..count], bit, done % tabs.len(), end_bytes * 8u64)
+        let (n, pos, ok) = decode_diffs_window(bytes,tabs,fasts.view_of(),count-done,mut out[done..count],bit,done%tabs.len(),end_bytes*8u64,chunk_bytes)
         if !ok || n == 0u64 { return false }
         done += n
         if done == count { return true }
         if win.ended || pos / 8u64 > win.valid || win.next <= next { return false }
-        carry = win.bytes.view_of()[pos / 8u64..win.valid].to_vec()
+        carry = bytes[pos / 8u64..win.valid].to_vec()
         if carry.len() > 16u64 { return false }
         bit = pos & 7u64
         next = win.next
@@ -678,9 +702,9 @@ priv fn decode_diffs_bounded(src: [u8], from: u64, tabs: [Vec<u32>], mut out: [u
     true
 }
 
-priv fn decode_diffs_window(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u16], from_bit: u64, phase0: u64, total: u64) -> (u64, u64, bool) needs { std.tasks.Tasks } {
+priv fn decode_diffs_window(d: [u8], tabs: [Vec<u32>],fasts:[Vec<u32>], count: u64, mut out: [u16], from_bit: u64, phase0: u64, total: u64,chunk_bytes:u64) -> (u64, u64, bool) needs { std.tasks.Tasks } {
     let threads = std.tasks.Tasks.width()
-    let chunk = 131072u64 * 8u64
+    let chunk=chunk_bytes*8u64
     let chunks = (total + chunk - 1) / chunk
     let cycle = tabs.len()
     // Keep at most one wave of speculative results live. Resolve a batch
@@ -700,13 +724,13 @@ priv fn decode_diffs_window(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u16
         let specs = std.tasks.par_map_dynamic(ids, 1, |k: u64| {
             let start = k * chunk
             let stop = if start + chunk < total { start + chunk } else { total }
-            let first = speculate(d, tabs, start, stop, 0, [], false)
+            let first = speculate(d,tabs,fasts,start, stop, 0, [], false)
             let all: Vec<Spec> = []
             all.push(first)
             if cycle > 1u64 {
                 let ph: u64 = 1
                 while ph < cycle {
-                    all.push(speculate(d, tabs, start, stop, ph, all[0].starts, true))
+                    all.push(speculate(d,tabs,fasts,start, stop, ph, all[0].starts, true))
                     ph += 1
                 }
             }
@@ -757,7 +781,7 @@ priv fn decode_diffs_window(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u16
                 if spec.merged && j + n == spec.merge_j {
                     pos = spec.starts[spec.merge_j]
                 } else {
-                    pos = start_of(d, tabs, spec, j + n)
+                    pos = start_of(d,tabs,fasts,spec, j + n)
                 }
                 walked = 0
                 continue
@@ -767,7 +791,7 @@ priv fn decode_diffs_window(d: [u8], tabs: [Vec<u32>], count: u64, mut out: [u16
             }
             let t: [u32] = tabs[table]
             let t = t[0..65536]
-            let r = sym_at(d, t, pos)
+            let r = sym_at(d,t,fasts[table].view_of(),pos)
             if !r.2 {
                 return (done, pos, false)
             }
@@ -939,5 +963,23 @@ test "mapped tiled two-component LJ92 rectangles and padded edges match serial p
         let cut = file.view_of()[0u64..file.len()-8u64]
         let invalid = try lamaraw.decode_mapped_bytes(cut,lamaraw.memory.DecodeOptions.unlimited())
         match move invalid { .Ok(b) => { b.close(); assert false }, .Err(_) => {} }
+    }
+}
+
+test "speculative compact prefix table equals full code and magnitude lookup"{
+    let src=lamaraw.perf.synth.default_ljpeg_table()
+    let h=build_huff(src.counts.view_of(),src.symbols.view_of())?
+    let fast=spec_fast_table(h.lut.view_of())
+    let none=Vec.filled<u32>(4096u64,0u32)
+    let d:[u8;8]=[0u8;8]
+    for i in 0u64..65536u64{
+        d[0u64]=(i>>8u64).to_u8();d[1u64]=i.to_u8()
+        d[2u64]=(i*17u64).to_u8();d[3u64]=(i*29u64).to_u8()
+        let a=sym_at(d,h.lut.view_of(),fast.view_of(),0u64)
+        let b=sym_at(d,h.lut.view_of(),none.view_of(),0u64)
+        assert a==b
+        let a=sym_at(d,h.lut.view_of(),fast.view_of(),5u64)
+        let b=sym_at(d,h.lut.view_of(),none.view_of(),5u64)
+        assert a==b
     }
 }

@@ -70,8 +70,84 @@ foreach ($mode in @("equal", "unequal", "unsliced")) {
     & build/test_cr2.exe "build/cr2-$mode.cr2" "build/cr2-$mode.cr2.expected"
     if ($LASTEXITCODE -ne 0) { throw "CR2 C ABI checks failed: $mode" }
 }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_restart_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_restart_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Restart fixture test build failed" }
+& build/gen_cr2.exe build/cr2-rst-equal.cr2 64 20 2 2 17 14 1
+if ($LASTEXITCODE -ne 0) { throw "Restart equal fixture failed" }
+& build/gen_cr2.exe build/cr2-rst-unequal.cr2 64 20 2 3 18 14 2
+if ($LASTEXITCODE -ne 0) { throw "Restart unequal fixture failed" }
+& build/gen_cr2.exe build/cr2-rst-unsliced.cr2 60 20 4 1 19 14 1
+if ($LASTEXITCODE -ne 0) { throw "Restart unsliced fixture failed" }
+foreach ($mode in @("equal", "unequal", "unsliced")) {
+    & build/test_restart_synth.exe "build/cr2-rst-$mode.cr2" "build/cr2-rst-$mode.cr2.expected"
+    if ($LASTEXITCODE -ne 0) { throw "Restart CR2/DNG fixture failed: $mode" }
+    & build/test_cr2.exe "build/cr2-rst-$mode.cr2" "build/cr2-rst-$mode.cr2.expected"
+    if ($LASTEXITCODE -ne 0) { throw "Restart CR2 C ABI checks failed: $mode" }
+}
+# Generated nonrestart scans large enough to cross entropy-window boundaries.
+& build/gen_cr2.exe build/cr2-bounded-same.cr2 1600 1200 2 2 23 14
+if ($LASTEXITCODE -ne 0) { throw "Bounded CR2 same-table fixture failed" }
+& build/gen_cr2.exe build/cr2-bounded-distinct.cr2 1600 1200 2 3 24 14 0 1
+if ($LASTEXITCODE -ne 0) { throw "Bounded CR2 distinct-table fixture failed" }
+foreach ($mode in @("same", "distinct")) {
+    & build/test_cr2.exe "build/cr2-bounded-$mode.cr2" "build/cr2-bounded-$mode.cr2.expected"
+    if ($LASTEXITCODE -ne 0) { throw "Bounded CR2 C ABI checks failed: $mode" }
+}
 & $cxx.Source /nologo /std:c++17 /EHsc /W4 /Iinclude tests/c/test_cr2_threads.cpp /Fobuild/test_cr2_threads.obj /Febuild/test_cr2_threads.exe build/lamaraw_util.obj build/lamaraw.lib
 if ($LASTEXITCODE -ne 0) { throw "CR2 threaded C++ consumer link failed" }
 & build/test_cr2_threads.exe build/cr2-equal.cr2 build/cr2-unequal.cr2
 if ($LASTEXITCODE -ne 0) { throw "CR2 threaded consumer failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_arw_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_arw_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Sony synthetic ABI consumer link failed" }
+& build/test_arw_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Sony synthetic ABI consumer failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_raf_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_raf_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "RAF synthetic ABI consumer link failed" }
+& build/test_raf_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "RAF synthetic ABI consumer failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra tests/c/test_raf_stripe_native.c src/decoder/native/raf_stripe.c -o build/test_raf_stripe_native.exe
+if ($LASTEXITCODE -ne 0) { throw "RAF native stripe test link failed" }
+& build/test_raf_stripe_native.exe
+if ($LASTEXITCODE -ne 0) { throw "RAF native stripe test failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_nef_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_nef_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Nikon synthetic ABI consumer link failed" }
+& build/test_nef_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Nikon synthetic ABI consumer failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_rw2_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_rw2_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic synthetic ABI consumer link failed" }
+& build/test_rw2_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic synthetic ABI consumer failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra -DRW2_NATIVE_ONLY tests/c/test_rw2_synth.c src/decoder/native/rw2_delta.c -o build/test_rw2_native.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic native test link failed" }
+& build/test_rw2_native.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic native test failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_rw2_extended.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_rw2_extended.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 synthetic ABI consumer link failed" }
+& build/test_rw2_extended.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 synthetic ABI consumer failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra -DRW2_NATIVE_ONLY tests/c/test_rw2_extended.c src/decoder/native/rw2_extended.c -o build/test_rw2_extended_native.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 native test link failed" }
+& build/test_rw2_extended_native.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 native test failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_orf_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_orf_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "ORF synthetic consumer link failed" }
+& build/test_orf_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "ORF synthetic consumer failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra -DORF_NATIVE_ONLY tests/c/test_orf_synth.c src/decoder/native/orf_adaptive.c -o build/test_orf_native.exe
+if ($LASTEXITCODE -ne 0) { throw "ORF native link failed" }
+& build/test_orf_native.exe
+if ($LASTEXITCODE -ne 0) { throw "ORF native tests failed" }
+
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_pef_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_pef_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Pentax synthetic ABI consumer link failed" }
+& build/test_pef_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Pentax synthetic ABI consumer failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra -DPEF_NATIVE_ONLY tests/c/test_pef_synth.c src/decoder/native/pef_huffman.c -o build/test_pef_native.exe
+if ($LASTEXITCODE -ne 0) { throw "Pentax native test link failed" }
+& build/test_pef_native.exe
+if ($LASTEXITCODE -ne 0) { throw "Pentax native test failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra tests/c/test_lj92_rect_native.c src/decoder/native/lj92_rect.c -o build/test_lj92_rect_native.exe
+if ($LASTEXITCODE -ne 0) { throw "LJ92 native rectangle test link failed" }
+& build/test_lj92_rect_native.exe
+if ($LASTEXITCODE -ne 0) { throw "LJ92 native rectangle test failed" }
 Write-Host "test_c.ps1: ok"

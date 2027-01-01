@@ -1,0 +1,154 @@
+# Canon CR3 / CRX decoder (reference-verified subset)
+
+The original LGPL-2.1-or-later LamaRaw CRX implementation is ported across
+from the earlier format branch, preserving the LibRaw and RAWmakase source
+notices. The ISO-BMFF parser locates the largest CRAW track and validates a
+single sample inside an `mdat` with a bounded box walk. Supported CRX headers
+use versions 0x0100 or 0x0200, four Bayer phases, encoding 0, even image/tile
+geometry, and level count 0 (lossless RAW) or 3 (wavelet CRAW). Vertically
+stacked wavelet tiles, multi-sample burst rolls, extra dual-pixel planes and
+other modes are not claimed. The 97 public CR3 manifest entries are not all
+verified.
+
+## Architecture and memory
+
+Each independent tile/plane worker writes the corresponding even/odd Bayer
+positions directly into a caller-owned u16 destination, joining all workers
+before the scoped borrow ends. The C scatter descriptor validates length,
+row, width and bounds; no process-global output pointer and no extra
+full-frame plane-interleave buffer. Small entropy slices use bounded reads,
+including fewer than eight bytes. The wavelet pipeline retains bounded row
+and low-frequency scratch. Finite caller budgets use a conservative
+pre-allocation check and serial plane decoding; this is not a claim of
+minimal budget. The additive mapped-output path directly owns demand-zero
+pages with the same checked scatter, and avoids the Windows Vec zero-fill.
+Ordinary Vec and both ABI output modes remain available.
+
+The CMT1 TIFF provides file-native make, model and orientation; CMT3
+SensorInfo supplies a validated inclusive crop in full-sensor coordinates.
+Known CTMD ColorData layouts now expose independently checked native black,
+white balance and specular white (see expanded evidence below); unknown
+layouts keep absent calibration and coded precision ceiling. A camera-table matrix is
+separately sourced, not a measured file calibration.
+
+## Public exactness evidence (2027-01-01)
+
+These two CC0 RawDB inputs were verified against the manifest size and SHA-256.
+Live LibRaw 0.22.3 OpenMP, RAWmakase 0.1.0 and rawler 0.8.0 matched full raw
+dimensions, cpp=1, and u16 LE FNV-1a. RawSpeed does not decode the CR3 inputs
+in the pinned reference build. Ordinary, mapped, finite-memory ordinary
+outputs, and both actual C ABI output variants matched. Native crop, make,
+model, CFA, and strided-region pixels/padding were checked separately using
+`tests/c/test_cr3.c`; these do not imply complete metadata parity.
+
+| Camera and mode | Geometry | Input SHA-256 | FNV-1a | Native crop (x,y,w,h) |
+| --- | --- | --- | --- | --- |
+| EOS RP CRAW | 6384x4224 | `bd3270610593d37ff8a399908bb9406a4e32f9151d55bf19ac1cf8f10d787b46` | `f48df06ca1d67382` | 132,56,6240,4160 |
+| EOS R6 Mark II RAW | 6188x4120 | `1a93f96556aabbc4a7260750ab0a191ec7926bb978fe8428bf3465121da730d6` | `025e97632ec1e75b` | 168,108,6000,4000 |
+
+File-native CMT1 labels are Canon EOS RP and Canon EOS R6m2. The other manifest CR3 files were not available during this two-file
+benchmark; later correctness coverage is below. Support is not inferred
+from the database. An actual two-context concurrent consumer
+decoded both independent input paths, 32/32 byte and typed calls exactly.
+
+The synthetic 4x4 flat CRX container verifies known pixels independently,
+serial/parallel and caller outputs, scoped scatter bounds and Bayer phases,
+truncated sample rejection, and finite memory limits. The desktop and local
+fuzz runners include the synthetic CR3 seed. See the separate [benchmark
+proof](../bench/BASELINE.md#cr3-reference-subset-2027-01-01) for speed and
+memory. Android device and iOS runtime, all mode variants, and complete
+native metadata remain separate work.
+
+
+Exact committed-code proof: 83/83 release unit tests, 62/62 edge cases,
+12/12 properties, and 1,147 short mutation cases (278 general, 292 CR2,
+288 CR3, 289 edge) without findings. All 36 required Windows ABI exports and
+both C/C++ consumers passed. The exact public CR3 files were verified in
+ordinary and mapped output, both unlimited and finite budgets, plus the
+two distinct-context concurrent consumers and the native metadata test.
+Android API 28 ARM64 cross-build and 16 KiB alignment/41 exports passed;
+runtime remains unverified. The unchanged commit privacy gate passed.
+
+## Expanded CTMD calibration and public evidence (2027-01-01)
+
+A single, bounded CTMD metadata sample in mdat is now recognized only when
+its track has one sample, one chunk and no overlap with the RAW sample. Its
+little-endian item/tag walk is bounded and malformed/ambiguous metadata is
+ignored. MakerNote 0x927c can contain unrelated private offsets; only the
+bounded first TIFF-like IFD and its ColorData SHORT 0x4001 entry are read.
+Count+subversion gates select native RGGB WB and channel black plus specular
+white (including the documented alternate black field when primary black
+averages to zero). No new inference of unknown layouts. This path follows
+the pinned LibRaw 0.22.3 Canon layout reference with its license preserved.
+
+Seventeen additional public SHA-verified Canon CR3 RAW/CRAW files were
+decoded using Blood 0.0.28 generic Linux x64. Geometry, cpp=1, sample count
+and FNV match the agreed reference manifest, live LibRaw 0.22.3 and both
+actual C ABI output paths. Each passed the new C ABI ColorData consumer
+`tests/c/test_cr3_color.c` against the live native reference and bounded
+direct CTMD tag inspection. Tested source commit
+`f967f056e7cde0fec0fcacdd179528983b5d287f`; the exact three changed code files
+are byte-identical to the tested Linux build. The metadata checks are partial:
+sensor crop was independently verified on earlier cases and is not a claim
+of all maker-note fields.
+
+| Camera and compression | Geometry | FNV | ColorData subversion | Native RGGB black | Native RGGB WB | Specular white |
+| --- | --- | --- | ---: | --- | --- | ---: |
+| EOS 250D CRAW | 6288x4056 | `899eb78e9c9050f3` | 18 | 511,511,511,511 | 1531,1024,1024,2300 | 11606 |
+| EOS 250D RAW | 6288x4056 | `bfc3dd8e4012bbe6` | 18 | 511,511,511,511 | 1535,1024,1024,2300 | 11606 |
+| EOS 90D CRAW | 7128x4732 | `faac50ca858e5563` | 19 | 512,512,512,512 | 2081,1024,1024,1404 | 13036 |
+| EOS 90D RAW | 7128x4732 | `79523891317a8c57` | 19 | 512,512,512,512 | 2097,1024,1024,1376 | 13036 |
+| EOS R5 Mark II CRAW | 5376x3574 | `4721605b20339332` | 64 | 512,512,512,512 | 1792,1024,1024,1964 | 14888 |
+| EOS R5 Mark II CRAW | 8480x5650 | `af32b45357b534e5` | 64 | 512,512,512,512 | 1879,1024,1024,1805 | 14888 |
+| EOS R5 Mark II RAW | 5376x3574 | `31cf630afe868958` | 64 | 512,512,512,512 | 1780,1024,1024,1971 | 14888 |
+| EOS R5 Mark II RAW | 8480x5650 | `6fcbfce56867a8fe` | 64 | 512,512,512,512 | 1689,1024,1024,1849 | 14888 |
+| EOS R6 Mark III CRAW | 4512x2994 | `ffd4bbb552ed0b47` | 66 | absent | 2320,1024,1024,1454 | 16383 (ceiling) |
+| EOS R6 Mark III CRAW | 7144x4760 | `7ebe7e34c1837006` | 66 | absent | 2330,1024,1024,1454 | 16383 (ceiling) |
+| EOS R6 Mark III RAW | 4512x2994 | `ca8ecbbbacfd6c99` | 66 | absent | 2320,1024,1024,1454 | 16383 (ceiling) |
+| EOS R6 Mark III RAW | 7144x4760 | `47a4cb401233cc80` | 66 | absent | 2330,1024,1024,1454 | 16383 (ceiling) |
+| EOS R7 CRAW | 7128x4732 | `c44f6ee90a3d2db9` | 48 | 2047,2047,2047,2047 | 1725,1024,1024,1730 | 13660 |
+| EOS R7 RAW | 7128x4732 | `0acbd8c731c516fc` | 48 | 2047,2047,2047,2047 | 1716,1024,1024,1748 | 13660 |
+| EOS-1D X Mark III CRAW | 5568x3708 | `3472dbe7a6661a61` | 32 | 512,512,512,512 | 1633,1024,1024,1824 | 14008 |
+| EOS-1D X Mark III RAW | 5568x3708 | `2720ebe45be94b90` | 32 | 512,512,512,512 | 1636,1024,1024,1820 | 14008 |
+| PowerShot SX70 HS CRAW | 5344x3950 | `ede87b7b7b7c996a` | 18 | 512,512,512,512 | 1380,1024,1024,2081 | 12500 |
+
+Subversion 66 (R6 Mark III) is deliberately WB-only. LibRaw 0.22.3 applies
+older count-based offsets there and reports white near 170, implausible
+for these full 14-bit RAWs. Confirmed WB is used; native black and white
+remain absent pending independent layout evidence, and the exposed white
+is the coded ceiling. This is not a claim that the guessed old offset is
+correct. Unknown count+version pairs return absent calibration. The
+synthetic CTMD test passed known fields, alternate black, truncated
+records and unknown-version behavior. This expands pixel evidence to 19
+physical CR3 files (including the original two Windows benchmark cases);
+no new Windows speed or memory comparison is claimed here. SHA-256,
+commit, platform and exact hashes are in the machine-readable coverage ledger.
+
+The remaining three files in the 20-file public batch also passed pixels
+and the CTMD C ABI checks against exact code commit
+`e06df0e8d478aac5dfbff2b31b7a37d2349dafbe`. All earlier 17 inputs were
+rerun and still exact. PowerShot V1 subversion 65 has the same known WB
+offset as 66, but LibRaw 0.22.3 outputs implausible specular white values
+134/161 from the old offsets; LamaRaw deliberately exposes known WB only.
+
+| Camera and compression | Geometry | FNV | ColorData subversion | Native RGGB black | Native RGGB WB | Specular white |
+| --- | --- | --- | ---: | --- | --- | ---: |
+| PowerShot SX70 HS RAW | 5344x3950 | `5f17ed43b8211fbc` | 18 | 512,512,512,512 | 1378,1024,1024,2068 | 12500 |
+| PowerShot V1 RAW | 5928x3944 | `eb5d6ffeddc1ff8c` | 65 | absent | 1786,1024,1024,1670 | 16383 (ceiling) |
+| PowerShot V1 CRAW | 5928x3944 | `b4832cacc790ab76` | 65 | absent | 1725,1024,1024,1783 | 16383 (ceiling) |
+
+This brings total exact physical CR3 coverage to 22 files. The prior
+CTMD source commit was also verified on Windows: 85/85 unit tests, all
+36 required ABI exports, C/C++ consumers and 1,162 mutation cases
+(286 general, 294 CR2, 293 CR3, 289 CRW) without findings. The V1 gate's
+synthetic version test and all 20 Linux physical tests passed; final
+combined Windows/Android validation remains separate.
+
+The original two Windows physical CR3 inputs were also checked after
+CTMD calibration using the actual native C ABI color consumer and live
+LibRaw 0.22.3 maker-note fields. EOS RP CRAW: black 513/513/513/513,
+WB 1739/1024/1024/2166, specular white 14558. EOS R6 Mark II RAW: black
+512/512/512/512, WB 2198/1024/1024/1324, specular white 14008. Both passed
+with SHA-pinned inputs and 36 required Windows ABI exports. Current
+repeated speed and memory evidence is in
+[the CTMD benchmark rerun](../bench/BASELINE.md#cr3-ctmd-reference-rerun-2027-01-01).

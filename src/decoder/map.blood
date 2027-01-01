@@ -39,19 +39,21 @@ pub fn prefix_unsupported(bytes: [u8]) -> bool {
         }
     }
     if bytes.len() >= 8u64 {
-        // ISO BMFF / CR3: 'ftyp' at offset 4
+        // Unsupported ISO BMFF: 'ftyp' at offset 4
         if bytes[4u64] == 0x66u8 && bytes[5u64] == 0x74u8 && bytes[6u64] == 0x79u8 && bytes[7u64] == 0x70u8 {
-            return true
+            return !lamaraw.formats.cr3.is_cr3(bytes)
         }
     }
     false
 }
 
-test "RAF and CR3 prefixes are rejected without claiming DNG" {
+test "RAF and generic ISO BMFF are rejected; Canon CR3 is accepted" {
     let raf: Vec<u8> = [0x46u8, 0x55u8, 0x4Au8, 0x49u8, 0x46u8, 0x49u8, 0x4Cu8, 0x4Du8]
     assert prefix_unsupported(raf.view_of())
     let cr3: Vec<u8> = [0u8, 0u8, 0u8, 0x18u8, 0x66u8, 0x74u8, 0x79u8, 0x70u8]
     assert prefix_unsupported(cr3.view_of())
+    let canon: Vec<u8>=[0u8,0u8,0u8,24u8,102u8,116u8,121u8,112u8,99u8,114u8,120u8,32u8]
+    assert !prefix_unsupported(canon.view_of())
     let tiff: Vec<u8> = [0x49u8, 0x49u8, 0x2Au8, 0x00u8, 0x08u8, 0x00u8, 0x00u8, 0x00u8]
     assert !prefix_unsupported(tiff.view_of())
 }

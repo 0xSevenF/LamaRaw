@@ -78,4 +78,25 @@ if ($LASTEXITCODE -ne 0) { throw "C ABI consumer tests failed ($LASTEXITCODE)" }
 Write-Host "== synthetic CR2 fuzz =="
 & $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 2 --synthetic-cr2
 if ($LASTEXITCODE -ne 0) { throw "CR2 fuzz failed" }
+Write-Host "== synthetic CR3 fuzz =="
+& $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 3 --synthetic-cr3
+if ($LASTEXITCODE -ne 0) { throw "CR3 fuzz failed" }
+Write-Host "== synthetic CRW fuzz =="
+& $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 4 --synthetic-crw
+if ($LASTEXITCODE -ne 0) { throw "CRW fuzz failed" }
+Write-Host "== synthetic Sony ARW fuzz =="
+& $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 5 --synthetic-arw
+if ($LASTEXITCODE -ne 0) { throw "Sony ARW fuzz failed" }
+Write-Host "== synthetic Fujifilm RAF fuzz =="
+& $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 6 --synthetic-raf
+if ($LASTEXITCODE -ne 0) { throw "Fujifilm RAF fuzz failed" }
+Write-Host "== synthetic Nikon NEF fuzz =="
+& $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 7 --synthetic-nef
+if ($LASTEXITCODE -ne 0) { throw "Nikon NEF fuzz failed" }
+Write-Host "== synthetic Panasonic RW2 fuzz =="
+& $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 8 --synthetic-rw2
+if ($LASTEXITCODE -ne 0) { throw "Panasonic RW2 fuzz failed" }
+Write-Host "== synthetic Pentax PEF fuzz =="
+& $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 9 --synthetic-pef
+if ($LASTEXITCODE -ne 0) { throw "Pentax PEF fuzz failed" }
 Write-Host "test_all.ps1: ok"

@@ -95,9 +95,9 @@ pub fn entry_data_offset(e: TiffEntry) -> u64 {
 }
 
 pub fn entry_data_offset_ex(e: TiffEntry, bigtiff: bool) -> u64 {
-    let total = type_size(e.field_type) * e.count
+    let width = type_size(e.field_type)
     let inline_max = if bigtiff { 8u64 } else { 4u64 }
-    if total <= inline_max {
+    if e.count <= inline_max / width {
         e.inline_offset
     } else {
         e.value_offset
@@ -182,28 +182,37 @@ priv fn parse_one_ifd(bytes: [u8], offset: u64, little: bool, bigtiff: bool) -> 
     (Ifd { offset: offset, entries: move entries }, next)
 }
 
-priv fn push_subifds(bytes: [u8], little: bool, bigtiff: bool, ifd: Ifd, mut queue: Vec<u64>) {
+/// Bounded private classic-TIFF IFD (e.g. Fujifilm raw directory).
+pub fn parse_private_classic_ifd(bytes:[u8],offset:u64,little:bool) -> Ifd fails {lamaraw.DecodeError} {
+    let (ifd,_)=parse_one_ifd(bytes,offset,little,false)?
+    ifd
+}
+/// Queue only bounded, complete SubIFD tables; never allocate for an unchecked count.
+priv fn push_subifds(bytes: [u8], little: bool, bigtiff: bool, ifd: Ifd, mut queue: Vec<u64>) fails {lamaraw.DecodeError} {
     let .Some(sub_e) = ifd.find(330u16) else { return }
     let sub_off = entry_data_offset_ex(sub_e, bigtiff)
     let nsub = sub_e.count
     let width = type_size(sub_e.field_type)
-    if width != 4u64 && width != 8u64 { return }
-    let k: u64 = 0u64
-    while k < nsub && sub_off + (k + 1u64) * width <= bytes.len() {
-        let so = if width == 8u64 {
-            read_u64(bytes, sub_off + k * 8u64, little)
-        } else {
-            read_u32(bytes, sub_off + k * 4u64, little).to_u64()
-        }
-        if so > 0u64 {
+    if width != 4u64 && width != 8u64 { fail .Corrupt{msg:"invalid TIFF SubIFD type"} }
+    if nsub>lamaraw.limits.MAX_SUBIFDS || !lamaraw.limits.range_ok(sub_off,nsub*width,bytes.len()) {
+        fail .Corrupt{msg:"TIFF SubIFD table exceeds bounds"}
+    }
+    for k in 0u64..nsub {
+        let so = if width==8u64 {read_u64(bytes,sub_off+k*8u64,little)}
+            else{read_u32(bytes,sub_off+k*4u64,little).to_u64()}
+        if so>0u64 {
+            if queue.len()>=lamaraw.limits.MAX_IFDS {fail .Corrupt{msg:"TIFF IFD queue exceeds limit"}}
             queue.push(so)
         }
-        k = k + 1u64
     }
 }
 
 /// Parses a classic TIFF or BigTIFF file, following IFD chains and SubIFDs (tag 330).
-pub fn parse(bytes: [u8]) -> TiffFile fails { lamaraw.DecodeError } {
+pub fn parse(bytes: [u8]) -> TiffFile fails { lamaraw.DecodeError } {parse_impl(bytes,false)?}
+
+pub fn parse_orf(bytes:[u8])->TiffFile fails {lamaraw.DecodeError}{parse_impl(bytes,true)?}
+
+priv fn parse_impl(bytes:[u8],orf:bool)->TiffFile fails {lamaraw.DecodeError}{
     if bytes.len() < 8u64 {
         fail .Corrupt { msg: "TIFF header truncated" }
     }
@@ -216,7 +225,7 @@ pub fn parse(bytes: [u8]) -> TiffFile fails { lamaraw.DecodeError } {
     }
     let magic = read_u16(bytes, 2u64, little)
     let bigtiff = magic == 43u16
-    if magic != 42u16 && magic != 43u16 {
+    if (orf && magic!=0x4f52u16 && magic!=0x5352u16) || (!orf && magic!=42u16 && magic!=43u16) {
         fail .Unsupported { msg: "unsupported TIFF magic" }
     }
     let first = if bigtiff {
@@ -239,7 +248,8 @@ pub fn parse(bytes: [u8]) -> TiffFile fails { lamaraw.DecodeError } {
         queue.push(first)
     }
     let qi: u64 = 0u64
-    while qi < queue.len() && ifds.len() < 256u64 {
+    let total_entries=0u64
+    while qi < queue.len() {
         let off = queue[qi]
         qi = qi + 1u64
         if off == 0u64 || visited.contains(off) {
@@ -247,8 +257,11 @@ pub fn parse(bytes: [u8]) -> TiffFile fails { lamaraw.DecodeError } {
         }
         visited.push(off)
         let (ifd, next) = parse_one_ifd(bytes, off, little, bigtiff)?
-        push_subifds(bytes, little, bigtiff, ifd, mut queue)
+        total_entries+=ifd.entries.len()
+        if total_entries>32768u64{fail .Corrupt{msg:"TIFF total entry count exceeds limit"}}
+        push_subifds(bytes, little, bigtiff, ifd, mut queue)?
         if next > 0u64 {
+            if queue.len()>=lamaraw.limits.MAX_IFDS{fail .Corrupt{msg:"TIFF IFD queue exceeds limit"}}
             queue.push(next)
         }
         ifds.push(move ifd)
@@ -259,12 +272,12 @@ pub fn parse(bytes: [u8]) -> TiffFile fails { lamaraw.DecodeError } {
 priv fn read_int_at(bytes: [u8], off: u64, field_type: u16, little: bool) -> Option<u64> {
     let len = bytes.len()
     match field_type {
-        1u16 | 7u16 => if off + 1u64 <= len { .Some(bytes[off].to_u64()) } else { .None },
-        3u16 | 8u16 => if off + 2u64 <= len { .Some(read_u16(bytes, off, little).to_u64()) } else { .None },
-        4u16 | 9u16 | 13u16 => if off + 4u64 <= len { .Some(read_u32(bytes, off, little).to_u64()) } else { .None },
-        16u16 | 17u16 | 18u16 => if off + 8u64 <= len { .Some(read_u64(bytes, off, little)) } else { .None },
+        1u16 | 7u16 => if lamaraw.limits.range_ok(off,1u64,len) { .Some(bytes[off].to_u64()) } else { .None },
+        3u16 | 8u16 => if lamaraw.limits.range_ok(off,2u64,len) { .Some(read_u16(bytes, off, little).to_u64()) } else { .None },
+        4u16 | 9u16 | 13u16 => if lamaraw.limits.range_ok(off,4u64,len) { .Some(read_u32(bytes, off, little).to_u64()) } else { .None },
+        16u16 | 17u16 | 18u16 => if lamaraw.limits.range_ok(off,8u64,len) { .Some(read_u64(bytes, off, little)) } else { .None },
         5u16 => {
-            if off + 8u64 <= len {
+            if lamaraw.limits.range_ok(off,8u64,len) {
                 let num = read_u32(bytes, off, little)
                 let den = read_u32(bytes, off + 4u64, little)
                 if den == 0u32 {
@@ -300,6 +313,7 @@ pub fn get_u64_vec(t: TiffFile, bytes: [u8], ifd: Ifd, tag: u16) -> Vec<u64> {
     let off = entry_offset(t, e)
     let cnt = e.count
     let width = type_size(e.field_type)
+    if cnt>lamaraw.limits.MAX_TAG_VALUES || !lamaraw.limits.range_ok(off,cnt*width,bytes.len()){return out}
     let i: u64 = 0u64
     while i < cnt {
         let .Some(v) = read_int_at(bytes, off + i * width, e.field_type, t.little) else { break }
@@ -330,9 +344,9 @@ pub fn get_u16_vec(t: TiffFile, bytes: [u8], ifd: Ifd, tag: u16) -> Vec<u16> {
     if e.field_type != 3u16 { return out }
     let off = entry_offset(t, e)
     let cnt = e.count
-    let len = bytes.len()
+    if cnt>lamaraw.limits.MAX_TAG_VALUES || !lamaraw.limits.range_ok(off,cnt*2u64,bytes.len()){return out}
     let i: u64 = 0u64
-    while i < cnt && off + (i + 1u64) * 2u64 <= len {
+    while i < cnt {
         out.push(read_u16(bytes, off + i * 2u64, t.little))
         i = i + 1u64
     }
@@ -345,9 +359,10 @@ pub fn get_u8_vec(t: TiffFile, bytes: [u8], ifd: Ifd, tag: u16) -> Vec<u8> {
     let .Some(e) = ifd.find(tag) else { return out }
     let off = entry_offset(t, e)
     let cnt = e.count
-    let len = bytes.len()
+    if e.field_type!=1u16 && e.field_type!=7u16{return out}
+    if cnt>lamaraw.limits.MAX_TAG_VALUES || !lamaraw.limits.range_ok(off,cnt,bytes.len()){return out}
     let i: u64 = 0u64
-    while i < cnt && off + i + 1u64 <= len {
+    while i < cnt {
         out.push(bytes[off + i])
         i = i + 1u64
     }
@@ -360,24 +375,25 @@ pub fn get_i32_vec(t: TiffFile, bytes: [u8], ifd: Ifd, tag: u16) -> Vec<i32> {
     let .Some(e) = ifd.find(tag) else { return out }
     let off = entry_offset(t, e)
     let cnt = e.count
-    let len = bytes.len()
+    let width=type_size(e.field_type)
+    if cnt>lamaraw.limits.MAX_TAG_VALUES || !lamaraw.limits.range_ok(off,cnt*width,bytes.len()){return out}
     let i: u64 = 0u64
     match e.field_type {
         8u16 => {
-            while i < cnt && off + (i + 1u64) * 2u64 <= len {
+            while i < cnt {
                 let u = read_u16(bytes, off + i * 2u64, t.little)
                 out.push(u.to_i16().to_i32())
                 i = i + 1u64
             }
         },
         9u16 => {
-            while i < cnt && off + (i + 1u64) * 4u64 <= len {
+            while i < cnt {
                 out.push(read_u32(bytes, off + i * 4u64, t.little).to_i32())
                 i = i + 1u64
             }
         },
         10u16 => {
-            while i < cnt && off + (i + 1u64) * 8u64 <= len {
+            while i < cnt {
                 let num = read_u32(bytes, off + i * 8u64, t.little).to_i32()
                 let den = read_u32(bytes, off + i * 8u64 + 4u64, t.little).to_i32()
                 if den == 0i32 {
@@ -404,10 +420,10 @@ pub fn get_str(t: TiffFile, bytes: [u8], ifd: Ifd, tag: u16) -> str {
     let off = entry_offset(t, e)
     let cnt = e.count
     let max_n = if cnt > 256u64 { 256u64 } else { cnt }
-    let len = bytes.len()
+    if !lamaraw.limits.range_ok(off,max_n,bytes.len()){return ""}
     let b = std.bytes.Bytes.with_capacity(max_n)
     let i: u64 = 0u64
-    while i < max_n && off + i < len {
+    while i < max_n {
         let ch = bytes[off + i]
         if ch == 0u8 { break }
         b.push_byte(ch)
@@ -415,4 +431,40 @@ pub fn get_str(t: TiffFile, bytes: [u8], ifd: Ifd, tag: u16) -> str {
     }
     let s = try { b.to_str()? } catch { _ => "" }
     s.trim()
+}
+
+
+// Deliberately malformed BigTIFF tag values and a classic truncated SubIFD table.
+test "TIFF hostile counts and offsets cannot wrap or allocate an unbounded vector" {
+    let d=Vec.filled<u8>(32u64,0u8)
+    let entries:Vec<TiffEntry>=[
+        TiffEntry{tag:1u16,field_type:16u16,count:0x2000000000000000u64,value_offset:0xffffffffffffffffu64,inline_offset:0u64},
+        TiffEntry{tag:2u16,field_type:3u16,count:12u64,value_offset:0xffffffffffffffffu64,inline_offset:0u64},
+        TiffEntry{tag:3u16,field_type:1u16,count:9u64,value_offset:0xffffffffffffffffu64,inline_offset:0u64},
+        TiffEntry{tag:4u16,field_type:10u16,count:2u64,value_offset:0xffffffffffffffffu64,inline_offset:0u64},
+        TiffEntry{tag:5u16,field_type:2u16,count:9u64,value_offset:0xffffffffffffffffu64,inline_offset:0u64},
+        TiffEntry{tag:6u16,field_type:4u16,count:9u64,value_offset:28u64,inline_offset:0u64}]
+    let ifd=Ifd{offset:0u64,entries:entries}
+    let t=TiffFile{little:true,bigtiff:true,ifds:Vec.new<Ifd>()}
+    assert get_u64(t,d.view_of(),ifd,1u16) is .None
+    assert get_u64_vec(t,d.view_of(),ifd,1u16).is_empty()
+    assert get_u16_vec(t,d.view_of(),ifd,2u16).is_empty()
+    assert get_u8_vec(t,d.view_of(),ifd,3u16).is_empty()
+    assert get_i32_vec(t,d.view_of(),ifd,4u16).is_empty()
+    assert get_str(t,d.view_of(),ifd,5u16)==""
+    assert get_u32_vec(t,d.view_of(),ifd,6u16).is_empty()
+    let raw=Vec.filled<u8>(26u64,0u8)
+    raw[0u64]=73u8;raw[1u64]=73u8
+    std.bytes.store_u16_le_slice(mut raw,2u64,42u16)
+    std.bytes.store_u32_le_slice(mut raw,4u64,8u32)
+    std.bytes.store_u16_le_slice(mut raw,8u64,1u16)
+    std.bytes.store_u16_le_slice(mut raw,10u64,330u16)
+    std.bytes.store_u16_le_slice(mut raw,12u64,4u16)
+    std.bytes.store_u32_le_slice(mut raw,14u64,0xffffffffu32)
+    std.bytes.store_u32_le_slice(mut raw,18u64,26u32)
+    let bad=try parse(raw.view_of())
+    assert bad is .Err(_)
+    std.bytes.store_u32_le_slice(mut raw,14u64,2u32)
+    let short=try parse(raw.view_of())
+    assert short is .Err(_)
 }

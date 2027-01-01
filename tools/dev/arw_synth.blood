@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Independent synthetic Sony fixture; no camera photographs.
+namespace lamaraw_dev
+pub fn synthetic_arw(mode:u32) -> Vec<u8> {synthetic_arw_dims(mode,32u64,16u64)}
+priv fn synthetic_arw_dims(mode:u32,w:u64,h:u64) -> Vec<u8> {
+    let n=w*h
+    let size=if mode==0u32{n*2u64}else if mode==1u32{n*3u64/2u64}else{n}
+    let out=Vec.filled<u8>(200u64+size,0u8)
+    out[0u64]=73u8;out[1u64]=73u8
+    std.bytes.store_u16_le_slice(mut out,2u64,42u16)
+    std.bytes.store_u32_le_slice(mut out,4u64,8u32)
+    std.bytes.store_u16_le_slice(mut out,8u64,3u16)
+    let first_tags:[u16;3]=[271u16,272u16,330u16]
+    let first_types:[u16;3]=[2u16,2u16,4u16]
+    let first_counts:[u32;3]=[5u32,5u32,1u32]
+    let first_vals:[u32;3]=[50u32,56u32,64u32]
+    for i in 0u64..3u64{
+        let p=10u64+12u64*i
+        std.bytes.store_u16_le_slice(mut out,p,first_tags[i])
+        std.bytes.store_u16_le_slice(mut out,p+2u64,first_types[i])
+        std.bytes.store_u32_le_slice(mut out,p+4u64,first_counts[i])
+        std.bytes.store_u32_le_slice(mut out,p+8u64,first_vals[i])
+    }
+    let name:[u8;12]=[83u8,79u8,78u8,89u8,0u8,0u8,84u8,69u8,83u8,84u8,0u8,0u8]
+    for i in 0u64..12u64{out[50u64+i]=name[i]}
+    std.bytes.store_u16_le_slice(mut out,64u64,10u16)
+    let tags:[u16;10]=[254u16,256u16,257u16,258u16,259u16,262u16,273u16,279u16,33422u16,0x7010u16]
+    let typ:[u16;10]=[4u16,4u16,4u16,3u16,3u16,3u16,4u16,4u16,1u16,3u16]
+    let count:[u32;10]=[1u32,1u32,1u32,1u32,1u32,1u32,1u32,1u32,4u32,4u32]
+    let values:[u32;10]=[0u32,w.to_u32(),h.to_u32(),if mode==0u32{14u32}else{12u32},if mode==0u32{1u32}else{32767u32},32803u32,200u32,size.to_u32(),0x02010100u32,192u32]
+    for i in 0u64..10u64{
+        let p=66u64+12u64*i
+        std.bytes.store_u16_le_slice(mut out,p,tags[i])
+        std.bytes.store_u16_le_slice(mut out,p+2u64,typ[i])
+        std.bytes.store_u32_le_slice(mut out,p+4u64,count[i])
+        std.bytes.store_u32_le_slice(mut out,p+8u64,values[i])
+    }
+    for i in 0u64..4u64{std.bytes.store_u16_le_slice(mut out,192u64+2u64*i,16380u16)}
+    if mode==0u32 {
+        for i in 0u64..n {std.bytes.store_u16_le_slice(mut out,200u64+2u64*i,(i%4096u64).to_u16())}
+    }else if mode==1u32 {
+        for i in 0u64..n/2u64{
+            let a=((2u64*i)%4096u64).to_u16();let b=a+1u16
+            let p=200u64+i*3u64
+            out[p]=(a&255u16).to_u8()
+            out[p+1u64]=((a>>8u16)|((b&15u16)<<4u16)).to_u8()
+            out[p+2u64]=(b>>4u16).to_u8()
+        }
+    }else{
+        for k in 0u64..n/16u64{
+            let delta=((k*16u64/w)%32u64).to_u32()
+            std.bytes.store_u32_le_slice(mut out,200u64+k*16u64,(100u32+delta)|((50u32+delta)<<11u32)|(1u32<<26u32))
+        }
+    }
+    out
+}

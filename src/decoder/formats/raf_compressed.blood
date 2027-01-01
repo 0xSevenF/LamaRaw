@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Fuji compressed sensor directory and stripe layout adapted from RawBlood:
+// RAWmakase (MIT) and LibRaw (LGPL-2.1/CDDL).
+namespace lamaraw.formats.raf_compressed
+
+priv const STRIPE:u64=768u64
+priv struct Stripe {off:u64,len:u64,qoff:u64}
+pub struct CompressedPlan {
+    priv stripes:Vec<Stripe>
+    priv groups:u64
+    priv lossless:bool
+    pub xtrans:bool
+}
+priv fn next16(v:u64)->u64 {(v+15u64)/16u64*16u64}
+pub fn inspect(src:[u8],w:u64,h:u64,bits:u64,compression:u32)->CompressedPlan fails {lamaraw.DecodeError} {
+    if src.len()<16u64 || src[0u64]!=0x49u8 || src[1u64]!=0x53u8 || src[2u64]>1u8 {
+        fail .Corrupt{msg:"RAF compressed header invalid"}
+    }
+    let lossless=src[2u64]==1u8
+    if (lossless && compression!=2u32) || (!lossless && compression!=3u32){
+        fail .Corrupt{msg:"RAF compression tag disagrees with stream"}
+    }
+    if src[3u64]!=0u8 && src[3u64]!=16u8 {fail .Unsupported{msg:"RAF compressed CFA layout unsupported"}}
+    let xtrans=src[3u64]==16u8
+    if w==0u64 || h==0u64 || w>65535u64 || h>65535u64 || h%6u64!=0u64 ||
+        (bits!=12u64 && bits!=14u64 && bits!=16u64) {fail .Unsupported{msg:"RAF compressed geometry or precision"}}
+    let count=src[13u64].to_u64()
+    let groups=std.bytes.load_u16_be(src,14u64).to_u64()
+    if src[4u64].to_u64()!=bits || std.bytes.load_u16_be(src,5u64).to_u64()!=h ||
+       std.bytes.load_u16_be(src,9u64).to_u64()!=w || std.bytes.load_u16_be(src,11u64).to_u64()!=STRIPE ||
+       count==0u64 || count!=(w+STRIPE-1u64)/STRIPE ||
+       std.bytes.load_u16_be(src,7u64).to_u64()!=count*STRIPE || groups!=h/6u64 {
+        fail .Corrupt{msg:"RAF compressed header disagrees with raw IFD"}
+    }
+    let table=next16(16u64+4u64*count)
+    let qs=next16(groups)
+    let at=table+if lossless{0u64}else{qs*count}
+    if at>src.len(){fail .Corrupt{msg:"RAF compressed stripe table truncated"}}
+    let stripes=Vec.with_capacity<Stripe>(count)
+    for i in 0u64..count {
+        let len=std.bytes.load_u32_be(src,16u64+4u64*i).to_u64()
+        // One or more bits per coded pixel, including the padded final strip.
+        if len<groups*576u64 || !lamaraw.limits.range_ok(at,len,src.len()){
+            fail .Corrupt{msg:"RAF compressed stripe length invalid"}
+        }
+        stripes.push(Stripe{off:at,len:len,qoff:if lossless{0u64}else{table+i*qs}})
+        at+=len
+    }
+    if at!=src.len(){fail .Unsupported{msg:"RAF compressed raw length has unknown trailing data"}}
+    CompressedPlan{stripes:move stripes,groups:groups,lossless:lossless,xtrans:xtrans}
+}
+
+priv fn decode_one(src:[u8],p:CompressedPlan,image:lamaraw.alloc.CrxBorrow,w:u64,h:u64,bits:u64,i:u64)->bool needs {lamaraw.alloc.Mem} {
+    let s=p.stripes[i]
+    let q=if p.lossless{src[0u64..0u64]}else{src[s.qoff..s.qoff+p.groups]}
+    lamaraw.alloc.Mem.raf_decode_stripe(src[s.off..s.off+s.len],q,image,
+        if p.lossless{1u64}else{0u64},if p.xtrans{1u64}else{0u64},bits,w,h,i*STRIPE)==1i32
+}
+/// Each joined worker writes a disjoint 768-column stripe directly into the
+/// scoped caller or mapped buffer. No temporary image or global state.
+pub fn decode(src:[u8],p:CompressedPlan,image:lamaraw.alloc.CrxBorrow,w:u64,h:u64,bits:u64,parallel:bool)
+    needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError} {
+    if parallel && p.stripes.len()>1u64{
+        let err=std.sync.Atomic.new(0u64)
+        let ids=Vec.new<u64>()
+        for i in 0u64..p.stripes.len(){ids.push(i)}
+        std.tasks.par_for(ids.view_of()){i=>if !decode_one(src,p,image,w,h,bits,i){err.store(1u64,std.sync.Ordering.Release)}}
+        let failed=err.load(std.sync.Ordering.Acquire)!=0u64
+        let _=std.sync.Atomic.into_inner(move err)
+        if failed{fail .Corrupt{msg:"RAF compressed stripe decode failed"}}
+    }else{
+        for i in 0u64..p.stripes.len(){if !decode_one(src,p,image,w,h,bits,i){fail .Corrupt{msg:"RAF compressed stripe decode failed"}}}
+    }
+}

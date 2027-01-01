@@ -808,3 +808,421 @@ and RawSpeed geometry/hashes, and both C ABI output variants matched the
 truth hash. All eligible mapped and finite-memory DNG variants matched
 as well. Native CR2 metadata assertions were rechecked. Device Android and
 iOS runtime are not established by these Windows checks.
+
+## Overlapping-bit refill follow-up (2027-01-01)
+
+The one-component predictor-1 row now overlaps the partial next byte from
+an FF-free 64-bit load. The extra bits are beyond the valid bit count and
+are the same byte seen by the next fast refill. At every slow-reader or row
+boundary, explicitly clear those bits to restore the shared reader's zero
+padding invariant. No new allocation or API change.
+
+Compared against merged main `961071185c23bb6a1ce70f1f9671a1f6bcc57b0c`
+with the same four SHA-pinned derived DNGs and 11 alternating triples using
+the preceding method, all exact. Fresh measurements are separate from
+earlier runs; ratios are medians of paired process ratios.
+
+| Derived DNG | Prior ms | New ms | RawSpeed ms | New/prior paired | New/RawSpeed paired | WS prior/new/RS MiB | Private prior/new/RS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| EOS-1D X Mark II | 9.77 | 9.74 | 10.98 | 0.9939 | 0.8853 | 67.55 / 67.60 / 68.82 | 82.16 / 82.04 / 65.73 |
+| EOS 5DS | 22.10 | 22.18 | 25.93 | 1.0098 | 0.8554 | 159.98 / 160.01 / 161.36 | 144.16 / 144.06 / 158.38 |
+| DMC-GX85 | 8.56 | 8.49 | 9.18 | 0.9976 | 0.9331 | 56.10 / 56.02 / 58.06 | 73.82 / 73.55 / 54.89 |
+| X-T50 | 20.16 | 19.77 | 19.44 | 0.9867 | 1.0110 | 135.10 / 135.02 / 136.57 | 117.78 / 118.01 / 133.64 |
+
+X-T50 improved by 1.33% by paired median, with exact output and essentially
+unchanged peak memory. It remains 1.10% behind RawSpeed by the paired median.
+Do not infer a win across every DNG. More complex alternatives (fused
+magnitude shifts, right-aligned reservoir, unified and wider LUTs, weighted
+tile groups, and unstuffed direct bit-offset reads) did not achieve a robust
+improvement and were discarded. The 26-bit threshold and partial-prefix
+FF screen were not retained either.
+
+Windows release proof: 81/81 unit tests, including independent pixel
+recurrence and sentinel-checked cropped writes across seven row widths;
+62/62 edge cases; 12/12 property cases; 862 short fuzz cases with no findings
+(281 synthetic DNG, 290 synthetic CR2, 291 edge mutation); 36 ABI symbols
+and 32 concurrent synthetic C/C++ calls passed. The four derived DNGs
+matched both actual byte and typed C ABI output hashes.
+
+## CR3 reference subset (2027-01-01)
+
+Two SHA-pinned public CR3 mosaics listed in [CR3.md](../docs/CR3.md) matched
+three live independent decoders on Windows. RawSpeed did not support the
+files; no claim of a comparison to a CR3 decoder that cannot decode them.
+Blood 0.0.28, native CPU, release opt 3 thin LTO; five rotating process groups
+of five decoders, each with seven warm decode runs, input read excluded and
+output allocation included. Every timed output agreed in full geometry,
+sample count and hash. Peak working set and peak private commit are
+process medians, in MiB.
+
+| Mode | Vec ms | Mapped ms | LibRaw OpenMP ms | RAWmakase ms | rawler ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EOS RP CRAW | 48.58 | 43.75 | 68.16 | 214.89 | 126.16 |
+| EOS R6 Mark II RAW | 51.04 | 45.33 | 54.16 | 161.96 | 165.78 |
+
+Mapped/Vec paired ratios: 0.9006 (RP), 0.9017 (R6m2). Mapped/LibRaw paired
+ratios: 0.6427 and 0.8655 respectively. The ordinary Vec and mapped paths
+were faster than the three reference libraries on these two exact inputs
+in this run. Mapped output is about 1.56x and 1.16x faster than the fastest
+reference by paired medians.
+
+| Mode | Peak WS Vec / mapped / LibRaw / RAWmakase / rawler | Peak private Vec / mapped / LibRaw / RAWmakase / rawler |
+| --- | --- | --- |
+| EOS RP CRAW | 73.30 / 73.30 / 78.93 / 280.26 / 246.91 | 77.59 / 78.08 / 76.10 / 313.14 / 259.33 |
+| EOS R6 Mark II RAW | 76.25 / 76.34 / 83.68 / 250.00 / 270.99 | 57.52 / 61.42 / 80.69 / 371.10 / 277.07 |
+
+No claim of a universal memory win: RP mapped private commit is slightly
+higher than LibRaw, although working set is lower. All performance claims
+are limited to these exact physical samples. Reproduce with PowerShell 7
+`bench/run_cr3_public.ps1`, the two public inputs stored externally as
+`rp-craw.cr3` and `r6m2-raw.cr3`, and the executable paths listed in the
+script parameters. Use `bench/run_camera_truth.ps1` for independent full
+geometry/hash and C ABI checks against the corpus manifest.
+
+## CRW native CIFF Linux reference subset (2027-01-01)
+
+Separate from Windows results. Shared Linux x64 VM, Blood
+0.0.28 generic CPU, LLVM19 release opt 3 thin LTO; before scalar CIFF decoder
+`1e59a56dd8eda7c5725886335cf2469d6bba40ad`, after exact source commit
+`f37e81b5bf7710260db12c9f1a6d90b17ff0cf10`. Pinned non-OpenMP LibRaw 0.22.3
+reference helper compiled GCC -O3. Five process groups, alternating before/after, seven decode
+runs per median, input read excluded; allocation and parsing included.
+The LibRaw C API baseline warms once, then measures open_buffer + unpack,
+with pixel hash outside the timed region. All full output dimensions, sample
+counts and hashes agree on every run. RawSpeed, rawler and RAWmakase are not
+timed here; no universal fastest-decoder or memory claim.
+
+| Camera | Scalar ms | Grouped ms | LibRaw ms | Paired grouped/scalar | Paired LibRaw/grouped |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EOS 10D | 46.09 | 38.05 | 88.57 | 0.8405 | 2.30x |
+| EOS 300D | 43.50 | 36.06 | 85.51 | 0.8193 | 2.25x |
+| EOS D30 | 22.07 | 19.90 | 46.30 | 0.8833 | 2.45x |
+| EOS D60 | 48.42 | 40.17 | 94.66 | 0.8260 | 2.35x |
+| EOS Digital Rebel | 46.38 | 39.59 | 99.87 | 0.8523 | 2.47x |
+| PowerShot G1 | 21.21 | 22.04 | 46.88 | 1.0096 | 2.14x |
+| PowerShot G6 | 53.69 | 45.85 | 114.51 | 0.8702 | 2.39x |
+
+Six low-plane samples improve 11.7–18.1% by paired medians; the G1 high-bit-only
+control is essentially unchanged (+1.0%, shared-host variability). LibRaw
+paired speedups are 2.14–2.47x on these seven specific inputs. G6 has a slow
+outlier in one paired run: see verbatim [five process groups](evidence/crw-linux-2027-01-01.tsv).
+Peak memory was not measured in this shared VM, and these timings must not be
+compared against Windows data. Reproduce the Linux LibRaw reference with
+`bench/baselines/libraw/libraw_memory_linux.cpp` compiled against the pinned
+LibRaw 0.22.3 non-OpenMP static archive (e.g. `g++ -O3 -std=c++17 -I <LibRaw> <source> <libraw.a> -lpthread -lm -lz -o libraw-memory`).
+The candidate uses `lamaraw bench --runs 7 <file>`; repeat five rotating
+process groups and verify SHA/FNV against [CRW.md](../docs/CRW.md) before timing.
+
+## CR3 CTMD reference rerun (2027-01-01)
+
+Repeat of the two original public CR3 Windows inputs after native CTMD
+calibration, exact code commit `e06df0e8d478aac5dfbff2b31b7a37d2349dafbe`.
+Same native Blood 0.0.28, release opt 3 thin LTO, five rotating groups and
+seven warm-run decode medians, three live references, exact geometry and
+hash on every timed output. See [raw measurements](evidence/cr3-ctmd-windows-2027-01-01.csv).
+No claim of a statistically significant speedup from metadata parsing:
+medians are comparable to the previous run and maintain the performance lead.
+
+| Mode | Vec ms | Mapped ms | LibRaw OpenMP ms | RAWmakase ms | rawler ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EOS RP CRAW | 47.22 | 43.31 | 66.92 | 211.86 | 128.77 |
+| EOS R6 Mark II RAW | 49.66 | 44.63 | 52.95 | 162.33 | 164.74 |
+
+Mapped/Vec paired ratios 0.9172 and 0.9006; mapped/LibRaw ratios 0.6443 and
+0.8430 (1.55x and 1.19x, respectively).
+
+| Mode | Peak WS Vec / mapped / LibRaw / RAWmakase / rawler | Peak private Vec / mapped / LibRaw / RAWmakase / rawler |
+| --- | --- | --- |
+| EOS RP CRAW | 73.52 / 73.65 / 78.95 / 280.38 / 246.83 | 77.71 / 78.36 / 76.09 / 313.36 / 259.50 |
+| EOS R6 Mark II RAW | 76.34 / 76.25 / 83.68 / 238.88 / 271.06 | 57.64 / 61.28 / 80.76 / 371.79 / 277.19 |
+
+Limits stay unchanged: RawSpeed cannot decode these CR3 inputs; mapped RP
+private commit remains slightly higher than LibRaw, and no broader CR3
+memory or speed win is inferred beyond the two timed samples.
+
+## Native X-T50 RAF reference benchmark (2027-01-01)
+
+Code commit `0d142013c1996cc491b90f4cc67876b3f6decb22`; the same
+SHA-verified public native 14-bit lossless X-Trans RAF described in
+[RAF.md](../docs/RAF.md). Every one of 42 process results matches geometry
+7872x5196, one plane and FNV-1a `8d06ef475245ca81`.
+Windows x64, Blood 0.0.28, native CPU, release opt 3 thin LTO.
+Seven rotated process groups, seven warm decode runs per process, no
+simultaneous builds or tests. Includes allocation and decode; excludes
+file read. Median process decode times and peak process memory in MiB
+(not allocations scoped to decoder alone).
+
+| Decoder | Decode ms | Peak working set MiB | Peak private MiB |
+| --- | ---: | ---: | ---: |
+| LamaRaw Vec | 82.85 | 123.64 | 94.64 |
+| LamaRaw mapped | 73.56 | 123.64 | 98.52 |
+| LibRaw OpenMP | 180.41 | 130.27 | 127.58 |
+| RawSpeed | 126.40 | 131.60 | 128.39 |
+| RAWmakase | 236.57 | 286.15 | 282.91 |
+| rawler | 182.75 | 300.31 | 298.16 |
+
+Median paired ratios Vec/RawSpeed 0.6537 (1.53x), mapped/RawSpeed
+0.5890 (1.70x). Both paths have lower peak working set and private
+memory than the four reference processes in this measurement; mapped
+has higher private memory than Vec. No inference about other RAF modes,
+camera coverage or a universal speedup. This is the native RAF, not
+the separate derived X-T50 DNG benchmark.
+
+[Raw 42 process measurements](evidence/raf-xt50-windows-2027-01-01.csv).
+Reproduce with `pwsh -File bench/run_raf_public.ps1` and the documented
+required sample, candidate, four reference executables and camera XML
+parameters; use `-Pairs 7 -Runs 7`.
+
+## Native DMC-GX85 V4 RW2 fixed-position predictors (2027-01-01)
+
+Generic source `462fa8797f6961651bfbf541c2348fb2809c6c65` vs optimized
+`2ac62cf66b7b7df83130e9c6652d9243a410dd3a`. Same SHA-pinned physical
+DMC-GX85 12-bit V4 native RW2 in [RW2.md](../docs/RW2.md). Windows x64,
+Blood 0.0.28, native CPU, release opt 3 thin LTO; seven rotating process
+groups, seven warm decode runs per process, includes output allocation and
+decode, excludes file read. All 63 process results have matching geometry
+4816x3464, 16,682,624 samples and their recorded expected per-reference
+hashes. The default RawSpeed and rawler hashes remain disputed.
+
+| Decoder | Decode ms | Peak working set MiB | Peak private MiB | FNV |
+| --- | ---: | ---: | ---: | --- |
+| Generic Vec | 9.78 | 55.68 | 52.64 | 5997db9de817b63f |
+| Generic mapped | 6.26 | 55.68 | 56.55 | 5997db9de817b63f |
+| Optimized Vec | 6.52 | 55.64 | 52.63 | 5997db9de817b63f |
+| Optimized mapped | 3.25 | 55.66 | 56.56 | 5997db9de817b63f |
+| LibRaw OpenMP | 95.51 | 56.72 | 53.49 | 5997db9de817b63f |
+| RawSpeed preserve-zero | 6.24 | 59.20 | 55.85 | 5997db9de817b63f |
+| RAWmakase | 9.22 | 93.58 | 90.35 | 5997db9de817b63f |
+| RawSpeed default (disputed) | 6.63 | 61.03 | 56.91 | bc243f56c19a46d2 |
+| rawler default (disputed) | 16.49 | 132.68 | 129.78 | 1de9afcbda318594 |
+
+Median paired optimized/generic ratios Vec 0.6670 (1.50x), mapped 0.5217
+(1.92x). Mapped/LibRaw 0.0340 (29.41x), mapped/RAWmakase 0.3518 (2.84x),
+mapped/RawSpeed preserve-zero 0.5227 (1.91x). Vec/LibRaw 0.0683,
+Vec/RAWmakase 0.7093, Vec/RawSpeed preserve-zero 1.0449 (4.49% slower).
+Mapped working set is lower than the exact comparators, but private
+memory is higher than LibRaw and preserve-zero RawSpeed; memory counters
+are process peaks, not decoder-only allocations. No speed ratio against
+the differing default outputs is used as an exact-output performance claim.
+
+[Raw 63 process measurements](evidence/rw2-gx85-windows-2027-01-01.csv).
+Reproduce with `bench/run_rw2_public.ps1 -Pairs 7 -Runs 7` using the
+generic and optimized candidate executables and pinned reference binaries.
+Build preserve-zero RawSpeed with unchanged baseline code and pinned
+f04002f except the explicit `decoder->interpolateBadPixels = false;`
+flag after `failOnUnknown = false`, as described in [RW2.md](../docs/RW2.md).
+This is one physical sample and policy, not broader camera or format parity.
+
+## Native C1 mapped lossless DNG rectangles (2027-01-01)
+
+Prior source `c780c59261dcb681cd1e72afd5a0f62eb6380707`, optimized source
+`80887beea7929d305050c13ec3cb0fc050011a81`. The new native predictor-1
+one-component rectangle uses the parsed canonical 11-bit table with a
+composite signed magnitude base, low missing bits and total code length.
+The common path adds the remaining low bits without separate full/code-only
+branches. The FF-free refill overlaps a partial byte and clears it before
+a slow unstuffing refill. Unlike padded EOF decoding, the native path
+requires actual available bits and rejects an incomplete code or residual;
+eligible malformed tiles are not retried through a padded reader.
+It writes the whole or cropped output rectangle directly, no full tile
+scratch or blit. Other components/layouts are unchanged.
+
+Same four SHA-pinned derived public DNGs and live LibRaw and RawSpeed
+preflights. Windows x64, Blood 0.0.28, native CPU, release opt3 thin LTO,
+seven rotating process triples and seven warm runs per process, read excluded.
+All preflights and all timed hashes and dimensions exact.
+
+| Derived DNG | Prior mapped ms | Native C1 mapped ms | RawSpeed ms | New/prior paired | New/RS paired | WS old/new/RS MiB | Private old/new/RS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| EOS-1D X Mark II | 9.48 | 9.53 | 9.98 | 1.0000 | 0.9492 | 67.45 / 67.26 / 68.86 | 82.20 / 81.99 / 65.75 |
+| EOS 5DS | 20.78 | 20.76 | 24.07 | 0.9966 | 0.8636 | 160.12 / 160.10 / 161.39 | 144.14 / 144.20 / 158.39 |
+| DMC-GX85 | 8.24 | 8.21 | 8.18 | 0.9964 | 0.9975 | 56.08 / 56.15 / 58.04 | 73.51 / 73.52 / 54.92 |
+| X-T50 | 18.37 | 15.81 | 17.63 | 0.8606 | 0.8934 | 135.16 / 134.61 / 136.63 | 118.06 / 117.77 / 133.70 |
+
+X-T50 mapped is 13.94% lower decode time than prior on the paired median,
+10.66% lower than RawSpeed (1.12x). The other three are two-component
+controls, unchanged within measurement noise. GX85 is essentially tied
+with RawSpeed. Process peak working set and private memory are small
+changes; do not infer universal memory or speed superiority. Earlier
+non-inlined native and 11/12-bit full-fuse variants were not retained.
+
+[Raw per-process results](evidence/dng-native-c1-derived-windows-2027-01-01.csv).
+All six SHA-pinned native DNG Vec hashes also matched the existing ledger,
+and the three previously mapped-eligible inputs (FC6310, iPhone 6s Plus, Q2)
+remained exact; the same three dense/linearized inputs remain unsupported
+for mapped output. [Native regression evidence](evidence/dng-native-c1-regression-windows-2027-01-01.csv).
+No expansion in physical camera or compression coverage.
+
+Windows validation: 98/98 Blood release tests, 36 C ABI symbols and
+all C/C++ consumers, native 12/16-bit full/cropped/premature-tail tests
+and 1,500 mutations under optimized and ASan/UBSan, seven independent
+Blood mapped wrapper row widths; 2,682 full-suite mutations, 62 edge cases,
+12 serial/parallel properties, 297 edge mutations, all pass. Android
+API 28 arm64 cross-build checks 41 ABI exports, 16 KiB alignment and
+DNG/CR2 consumer linkage; SHA-256
+`da476e50076652ad6be7f246ed60760089004da5f6a463f65fe19888756c3500`.
+No Android device runtime verified. The native C1 optimization in this
+commit is mapped-only; Vec and typed C ABI are not implicitly accelerated.
+
+## Native C1 caller-owned slice DNG optimization (2027-01-01)
+
+Prior source 80887beea7929d305050c13ec3cb0fc050011a81 and candidate
+84837f2f7bf7d3cb84f4aa6c0c628816f3061a49. Eligible parallel one-component
+predictor-1 tiles now use the same strict native composite LUT through a
+direct mutable slice, without a returned pointer or a second header parse.
+Pure callback and finite serial paths remain unchanged. Measured separately:
+ordinary Vec CLI decode and C ABI caller-owned u16 (fresh demand-zero
+allocation included; file open/read excluded). Only compare within a path.
+
+| Derived DNG | Vec old/new ms | Vec paired ratio | Typed old/new ms | Typed paired ratio | Vec WS old/new MiB | Typed WS old/new MiB | Vec private old/new MiB | Typed private old/new MiB |
+| --- | --- | ---: | --- | ---: | --- | --- | --- | --- |
+| EOS-1D X Mark II | 13.77 / 13.67 | 0.9870 | 8.58 / 8.67 | 1.0096 | 66.26 / 66.19 | 67.59 / 67.59 | 76.74 / 76.99 | 101.87 / 101.80 |
+| EOS 5DS | 32.93 / 33.01 | 1.0006 | 20.66 / 20.25 | 0.9803 | 159.00 / 159.05 | 160.05 / 160.12 | 138.62 / 138.23 | 194.74 / 194.54 |
+| DMC-GX85 | 11.60 / 11.59 | 1.0026 | 7.80 / 7.76 | 0.9945 | 54.64 / 54.60 | 56.69 / 56.51 | 65.37 / 64.77 | 88.73 / 88.58 |
+| X-T50 | 29.49 / 28.14 | 0.9586 | 20.35 / 17.99 | 0.8833 | 134.11 / 134.34 | 135.43 / 135.53 | 113.71 / 114.07 | 169.92 / 169.93 |
+
+Seven rotated process groups of four paths, seven warm runs per process;
+all 112 rows exact expected geometry/hash. X-T50 typed 11.67% lower
+paired decode time, Vec 4.14% lower. Other three controls are within noise.
+Process peak memory essentially unchanged. [Raw paired results](evidence/dng-native-slice-paired-windows-2027-01-01.csv).
+Reproduce with bench/run_dng_native_slice.ps1, supplying each exact CLI
+and its separately linked C ABI runner next to the corresponding DLL.
+
+All ten SHA-pinned public DNGs (six native and four derived) exact on
+Vec, byte and typed ABI: [30-row regression](evidence/dng-native-slice-regression-windows-2027-01-01.csv).
+Windows 99/99 Blood release,36 ABI exports, all C/C++ consumers, seven
+direct-slice row-width fixtures, 2,650 full-suite mutations with no
+findings; 62 edge cases,12 serial/parallel properties,296 edge mutations.
+Android API 28 arm64 41 exports,16 KiB alignment,DNG/CR2 consumer linkage;
+SHA-256 `66746a7d3667e32e35ecc5338363193eb92d3f80e01bf8cb546fc21b144f2c0e`.
+No runtime verification. No broader format support claim.
+
+## Bounded CR2 and compact dense LJ92 lookup (2027-01-01)
+
+Prior exact source aca440064a41a57d8738437ad1010322533986b0 and candidate
+b0935ac30acfbae4a04c8945eb4289c47dd754fe, Windows x64, Blood 0.0.28,
+native CPU release opt 3/thin LTO, 8 cores/16 threads. The nonrestart CR2
+parallel route now keeps one reusable ~2 MiB unstuffed entropy window with
+16 lookahead bytes and bounded speculative scratch. The shared resolver
+uses one 64-bit load per arbitrary prefix and a compact 12-bit
+combined-code/difference lookup; uncommon codes use the canonical table
+and CR2 category-16 convention. A failed proof reruns the existing full
+input/serial fallback; finite-memory serial routing is unchanged.
+DNG dense windows reuse the same compact lookup. This does not change
+the previously measured C1/C2 tiled paths or add physical camera coverage.
+
+Reproduce the two datasets with bench/run_bounded_ljpeg.ps1, -Corpus CR2
+or -Corpus DenseDNG, public SHA-pinned paths supplied outside the repo,
+prior/candidate release binaries and respective ABI DLL runners,
+-RawSpeed, -CamerasXml, -LibRaw, -Pairs 7 -Runs 7. Seven rotating process
+groups of seven warm decodes; every one of the 84 CR2 and 210 DNG process
+rows matched the reference geometry and pixel hash. Vec timing excludes file
+read, includes parse, output allocation and decode. Typed ABI timing uses an
+open input handle and fresh demand-zero caller output, so compare only
+within each path. Peak working set (WS) and peak process private commit are
+whole-process MiB; they are not decoder-only allocation counts.
+
+### Native CR2
+
+| Public camera | Vec old/new ms | New/old paired | WS old/new MiB | Private old/new MiB | Typed old/new ms | Typed paired | Typed WS old/new MiB | Typed private old/new MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| EOS 5DS | 107.15/97.27 | 0.9091 | 240.88/167.04 | 246.16/148.78 | 81.12/72.28 | 0.8957 | 246.35/172.16 | 308.26/211.53 |
+| EOS-1D X Mark II | 42.69/39.46 | 0.9252 | 99.85/74.11 | 119.18/87.55 | 33.03/29.25 | 0.8849 | 102.27/77.05 | 147.26/115.67 |
+
+| Public camera | RawSpeed ms / new Vec speedup | LibRaw OpenMP ms / new Vec speedup | RS WS/private MiB | LR WS/private MiB |
+| --- | ---: | ---: | ---: | ---: |
+| EOS 5DS | 183.98 / 1.899x | 697.88 / 7.200x | 165.77/162.02 | 164.85/161.93 |
+| EOS-1D X Mark II | 77.71 / 1.965x | 281.09 / 7.149x | 70.20/66.27 | 69.13/65.95 |
+
+The 5DS paired Vec decode time falls 9.09%, peak WS 30.65% and private
+commit 39.56%; the 1D X II paired Vec time falls 7.48% and WS 25.78%.
+The typed route improves 10.43% and 11.51% respectively. New WS is close
+to, but not lower than, RawSpeed or LibRaw on these files; 5DS Vec private
+commit is lower than both while 1D X II is higher. [84 exact process rows](evidence/cr2-bounded-windows-2027-01-01.csv).
+
+### Dense single-strip DNG and controls
+
+| Public camera | Vec old/new ms | New/old paired | WS old/new MiB | Private old/new MiB | Typed old/new ms | Typed paired | Typed WS old/new MiB | Typed private old/new MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Leica M10-R | 87.17/77.58 | 0.8955 | 139.12/139.19 | 125.94/126.01 | 66.39/55.87 | 0.8397 | 144.12/144.18 | 183.16/182.93 |
+| Pentax 645Z | 137.08/121.71 | 0.8916 | 174.34/174.32 | 147.06/146.98 | 109.92/93.93 | 0.8536 | 180.78/180.80 | 221.00/221.20 |
+| Pentax K-5 II s | 35.57/32.37 | 0.9080 | 60.91/60.95 | 78.92/78.90 | 27.86/24.38 | 0.8769 | 62.62/62.61 | 101.18/101.24 |
+| Apple iPhone 6s Plus (tile control) | 8.42/8.14 | 1.0106 | 39.14/39.37 | 44.05/45.13 | 5.82/6.18 | 1.0132 | 40.15/40.18 | 59.45/59.15 |
+| DJI FC6310 (uncompressed control) | 10.21/10.21 | 1.0019 | 81.85/81.84 | 58.96/58.93 | 4.17/4.22 | 1.0159 | 83.34/83.36 | 102.37/102.37 |
+
+| Public camera | RawSpeed ms / new Vec speedup | LibRaw OpenMP ms / new Vec speedup | RS WS/private MiB | LR WS/private MiB |
+| --- | ---: | ---: | ---: | ---: |
+| Leica M10-R | 182.14 / 2.349x | 569.17 / 7.321x | 137.95/133.96 | 136.71/133.68 |
+| Pentax 645Z | 200.44 / 1.646x | 712.80 / 5.862x | 175.70/171.92 | 174.63/171.66 |
+| Pentax K-5 II s | 72.27 / 2.232x | 226.92 / 7.003x | 56.23/52.24 | 55.13/51.87 |
+| Apple iPhone 6s Plus | 4.71 / 0.591x | 163.76 / 20.098x | 42.23/39.19 | 39.11/35.80 |
+| DJI FC6310 | 5.88 / 0.577x | 24.26 / 2.376x | 83.67/79.76 | 82.46/79.25 |
+
+Three dense DNG Vec paths improve 9.20-10.84% and typed paths 12.31-16.03%
+by paired medians. Memory is essentially unchanged. The tiled/uncompressed
+controls are unchanged within small timing variation; their ordinary Vec
+route is still behind RawSpeed and is not declared a win. Mapped output
+has separate results elsewhere in this report. [210 exact process rows](evidence/dng-bounded-compact-windows-2027-01-01.csv).
+No cross-format or device-performance claim follows.
+
+Exact-source regression b0935ac30acfbae4a04c8945eb4289c47dd754fe:
+101/101 release Blood tests, 36 required ABI exports and all C/C++ consumers
+(including 1600x1200 same/distinct-table CR2 fixtures of 4,021,855 and
+3,820,847 bytes, exact 67c62b18eeae6ce4 and 63211f5b27b7206a), 2,620
+full-suite mutations without findings, 62 edge cases, 12 serial/parallel
+properties, 297 edge mutations. Android API 28 arm64 cross-build, 41 exports,
+16 KiB alignment and DNG/CR2 linkage; SHA-256
+684dc2c53b7bbb6b7a3925de88f19917637b4a19073f560c5a5dba7c05f8dc42.
+No Android device execution claimed.
+
+## Caller borrowed encoded input and typed output (2027-01-01)
+
+Exact source 6bfed613944db7d2d3805205ccf3ff4bb08daeb7. The additive
+ABI-1 shape and full packed u16 functions allow the host to pass
+immutable, disjoint encoded input and naturally aligned output for a
+single call, without an owned file-handle copy of the encoded bytes.
+Format scratch can still be allocated. Existing owned-file APIs remain
+unchanged.
+
+On Windows x64, Blood 0.0.28 native release opt 3/thin LTO, the same
+DLL, same SHA-pinned public files, and bench/cabi_borrowed_win.c
+compare the existing opened path handle against a read-only OS
+mapping borrowed by the new API. File open/mapping and shape query
+are outside timing for both; each timed decode includes fresh
+demand-zero output allocation. The borrowed decode validates metadata
+during the call. Seven rotating pairs of seven warm runs, all 98
+process rows exact on geometry and every u16 LE FNV-1a. Use
+bench/run_bounded_ljpeg.ps1 -BorrowedInput -Corpus CR2 or DenseDNG
+with the same current CLI and same borrowed runner in both executable
+arguments. Whole-process peak working set and private commit are MiB.
+
+| Public camera | Owned / borrowed ms | Paired borrowed / owned | WS owned / borrowed MiB | Private owned / borrowed MiB |
+| --- | ---: | ---: | ---: | ---: |
+| EOS 5DS CR2 | 73.24 / 72.71 | 1.0103 | 172.13 / 167.00 | 211.48 / 153.43 |
+| EOS-1D X Mark II CR2 | 28.79 / 28.95 | 1.0062 | 77.06 / 74.10 | 115.55 / 92.14 |
+| Leica M10-R DNG | 56.20 / 63.49 | 1.0244 | 144.14 / 139.85 | 183.28 / 131.00 |
+| Pentax 645Z DNG | 94.83 / 94.87 | 0.9998 | 180.82 / 174.21 | 221.36 / 151.80 |
+| Pentax K-5 II s DNG | 24.55 / 24.19 | 0.9862 | 62.62 / 61.45 | 101.20 / 83.54 |
+| Apple iPhone 6s Plus DNG | 6.09 / 5.92 | 0.9962 | 40.21 / 40.03 | 58.58 / 49.39 |
+| DJI FC6310 DNG | 4.23 / 4.92 | 1.1651 | 83.34 / 83.08 | 102.37 / 64.04 |
+
+The 5DS private commit drops 58.05 MiB, 645Z drops 69.56 MiB and FC6310
+drops 38.33 MiB. Paired decode timing is close to the existing owned
+path on six of seven; the fast uncompressed DJI case incurs a 16.51%
+paired time tradeoff for its lower commit. The API is opt-in and is
+not claimed to improve every decode's speed or reduce physical working
+set by the same amount as private commit. It does not replace the
+owned-file metadata, preview and strided/ROI APIs or establish application
+integration. No change in physical camera coverage.
+
+[28 exact CR2 process rows](evidence/cr2-borrowed-input-windows-2027-01-01.csv);
+[70 exact DNG process rows](evidence/dng-borrowed-input-windows-2027-01-01.csv).
+
+Exact-source final regression 6bfed613944db7d2d3805205ccf3ff4bb08daeb7:
+101/101 Windows release Blood tests, 38 required ABI exports, all C/C++
+consumers including borrowed CR2/DNG and strict restart shape/negative
+checks, 2,647 full-suite mutations without findings, 62 edge tests,
+12 serial/parallel properties and 299 edge mutations. Android API 28 arm64
+cross-build, 43 ABI exports, 16 KiB ELF alignment and DNG/CR2 consumer
+linkage; SHA-256 e5a41bef0b3fad773635d827e6bf6c4c2bbe95588c559d85478b626fe6595359.
+No Android device execution claimed.

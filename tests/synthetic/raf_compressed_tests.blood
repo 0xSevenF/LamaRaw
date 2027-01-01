@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Deterministic synthetic compressed RAF encoder fixtures from the earlier
+// RawBlood RAF truth suite, not physical photographs.
+namespace lamaraw_synthetic
+
+priv fn hex_digit(v:u8)->u8 {
+    if v>=48u8 && v<=57u8{v-48u8}else{v-87u8}
+}
+priv fn read_raf_hex(n:str)->Vec<u8> needs {std.sys.Fs,std.sys.Env} fails {std.sys.IoError,std.Malformed} {
+    let root=std.sys.Env.var("LAMARAW_ROOT")??"."
+    let s=std.sys.Fs.read_text("$root/tests/synthetic/raf/$n.hex")?.trim()
+    let d=Vec.with_capacity<u8>(s.len()/2u64)
+    for i in 0u64..s.len()/2u64{d.push((hex_digit(s.byte(2u64*i))<<4u8)|hex_digit(s.byte(2u64*i+1u64)))}
+    d
+}
+test "RAF compressed six generated hashes, parallel serial mapped typed and finite" {
+    provide {std.sys.Host,std.tasks.PoolTasks,lamaraw.alloc.Mem} {
+        let names=["xt_lossless_14","bayer_lossless_14","xt_lossy_14","bayer_lossy_12","xt_lossless_16","bayer_lossless_16"]
+        let hashes=[0x8f47926df274b63eu64,0xb1f04ebb4a9a7017u64,0x625d8700cb6b4934u64,0xce49f8517d6578b3u64,0xb2492fd7e0a6ce85u64,0x8edacaad10376cbcu64]
+        let widths=[1700u32,1600u32,1500u32,800u32,768u32,769u32]
+        let heights=[30u32,24u32,36u32,18u32,12u32,18u32]
+        for i in 0u64..6u64 {
+            let d=read_raf_hex(names[i])?
+            let raw=lamaraw.decode_bytes(d.view_of())?
+            assert raw.width==widths[i] && raw.height==heights[i] && raw.cpp==1u32
+            assert lamaraw.fnv1a_u16(raw.data.view_of())==hashes[i]
+            assert lamaraw.decode_bytes_serial(d.view_of())?.data==raw.data
+            let budget=lamaraw.memory.DecodeOptions{max_memory:3u64*1024u64*1024u64}
+            for opt in [budget,lamaraw.memory.DecodeOptions.unlimited()]{
+                let m=lamaraw.decode_mapped_bytes(d.view_of(),opt)?
+                assert m.hash()==hashes[i]
+                m.close()
+                let out=Vec.filled<u16>(raw.data.len()+2u64,0xCAFEu16)
+                let _=lamaraw.decode_into(d.view_of(),mut out.view_of_mut(),opt)?
+                assert out.view_of()[0u64..raw.data.len()]==raw.data.view_of()
+                assert out[raw.data.len()]==0xCAFEu16 && out[raw.data.len()+1u64]==0xCAFEu16
+            }
+            let trunc=try lamaraw.decode_bytes(d.view_of()[0u64..d.len()-1u64])
+            assert trunc is .Err(_)
+            let corrupt=d.clone()
+            let raw_off=std.bytes.load_u32_be(corrupt.view_of(),100u64).to_u64()
+            // First stripe size set to impossibly short, then out of bounds.
+            for v in [1u8,255u8]{
+                for j in 0u64..4u64{corrupt[raw_off+92u64+16u64+j]=v}
+                let bad=try lamaraw.decode_bytes(corrupt.view_of())
+                assert bad is .Err(_)
+            }
+        }
+    }
+}

@@ -223,3 +223,55 @@ It never allocates another frame, changes the pixels, or implicitly
 changes lamaraw_file_black. Canon G9 and G11 reference samples both
 measure four means of 128; this is derived optical-black evidence, not a
 claim of full LibRaw effective metadata or all camera-mode parity.
+
+### Fujifilm RAF native metadata (bounded subset)
+
+Uniform explicit black grid, native G/R/B as-shot gain tag and recorded inset
+crop are exposed where fully validated. The four-slot camera WB ABI repeats
+a single recorded green coefficient in both green slots for RAF; it does not
+invent a second independently measured green gain. The crop is the recorded
+file-native inset, which may differ from a reference library's adjusted active
+area. Nonuniform grid ordering or missing tags are not guessed. See
+[RAF.md](RAF.md) for the exact public X-T50 metadata and pixel proof.
+### Panasonic RW2 native metadata (bounded subset)
+
+Uniform recorded black tags (plus the offset for V4 only), coded white
+ceiling without interpreting linearity limits, explicit RGB as-shot gains with one repeated green,
+and the recorded aspect crop are exposed if validated. The RAW buffer
+preserves zero and above-white predictor values; it is not an interpolated
+or clipped image. See [RW2.md](RW2.md) for the disputed GX85 reference evidence.
+
+### Pentax compressed PEF (experimental subset)
+
+Strict single-strip legacy/modern Huffman, actual-bit-count serial output
+and explicit 2x2 CFA/uniform native black only when available. Nominal
+white is a coded precision ceiling. No guessed camera CFA, WB or crop
+parity. See [PEF.md](PEF.md) for synthetic-reference evidence and limits.
+
+### Olympus ORF (experimental subset)
+
+Explicit 12-bit single-strip adaptive mosaic with known ORF magic and
+header, 2x2 CFA if present, coded precision ceiling as white and no guessed
+native black, white balance or crop. See [ORF.md](ORF.md) for synthetic
+reference evidence. Physical metadata and camera parity remain unverified.
+
+### Borrowed encoded input to packed native u16 (ABI 1)
+
+When a host already holds or memory-maps immutable RAW bytes, the additive
+lamaraw_memory_info_v1 shape query writes four native-endian uint32_t words
+(width, height, components, bits). It does not guarantee entropy decode
+will succeed. Then lamaraw_decode_memory_u16_v1 accepts the same valid
+encoded byte span and a naturally aligned, disjoint caller-owned packed
+uint16_t output span (length in samples). The host keeps both spans alive
+and input immutable until the call returns. No file handle, full input
+copy at the API boundary, retained pointer or output staging frame is
+needed; format-specific decoding may still allocate scratch. Extra
+output samples and shape words are not touched. Invalid lengths or
+limits are rejected before pixel writes; discard the output on any
+entropy/decode error.
+
+The finite max_memory budget counts encoded input, packed output and
+decoder scratch. Existing owned-file, byte, crop/stride, complete
+metadata and preview APIs remain unchanged. Do not call one context
+concurrently. Use the owned-file API for detailed metadata and region or
+preview operations; the borrowed path is one-shot full-frame only.

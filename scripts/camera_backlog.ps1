@@ -12,7 +12,7 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 $models = @{}
 $proof = @{}
 $seen = @{}
-$priority = @{ Canon = 1; Nikon = 2; Sony = 3; Leica = 4; Fujifilm = 5 }
+$priority = @{ Canon = 1; Sony = 2; Fujifilm = 3; Nikon = 4; Leica = 5 }
 function Model-Key([string]$make, [string]$model) {
     return $make.Trim().ToUpperInvariant() + $tab + $model.Trim().ToUpperInvariant()
 }
@@ -113,9 +113,21 @@ foreach ($r in Import-Csv (Join-Path $root 'corpus/manifest.tsv') -Delimiter ([c
         $pixel = $e.pixel_status; $metadata = $e.metadata_status; $perf = $e.performance_status
         $commit = $e.test_commit; $actual = $e.actual_fnv; $platform = $e.platform; $evidence = $e.evidence
         if ($pixel -eq 'exact') {
-            if ($r.hash_agreement -ne 'agree' -or $r.libraw_hash -cnotmatch '^[0-9a-f]{16}$' -or
-                $r.libraw_hash -cne $r.rawmakase_hash -or $actual -cne $r.libraw_hash) {
-                throw "Exact evidence conflicts with reference manifest: $($r.sha256)"
+            # A decoder that cannot decode the format has no vote. Require
+            # live-LibRaw-backed consensus from at least two recorded
+            # successful independent reference decoders; every recorded
+            # success must match, and a disputed manifest can never pass.
+            $successful = 0
+            foreach ($baseline in @('libraw','rawmakase','rawspeed','rawler')) {
+                if ($r.($baseline + '_status') -ne 'ok') { continue }
+                $hash = $r.($baseline + '_hash')
+                if ($hash -cnotmatch '^[0-9a-f]{16}$' -or $hash -cne $actual) {
+                    throw "Exact evidence conflicts with reference manifest: $($r.sha256)"
+                }
+                $successful++
+            }
+            if ($r.hash_agreement -ne 'agree' -or $r.libraw_status -ne 'ok' -or $successful -lt 2) {
+                throw "Exact evidence lacks independent reference consensus: $($r.sha256)"
             }
             $m.exact++
         }

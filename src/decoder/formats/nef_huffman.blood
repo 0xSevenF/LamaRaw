@@ -1,0 +1,226 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Nikon Huffman tables and predictor layout from the earlier
+// RawBlood NEF decoder, informed by RAWmakase (MIT) and LibRaw (LGPL-2.1/CDDL).
+// Explicit identity lossless 0x46/00 and regular lossy 0x44/20 or 0x44/40 curves.
+namespace lamaraw.formats.nef_huffman
+pub struct HuffmanPlan {pub preds:[i32;4],pub bits:u32,pub domain:u32,pub tree:u64,pub split:u64,pub curve:Vec<u16>}
+priv fn disjoint(a:u64,n:u64,b:u64,m:u64)->bool{if a<=b{n<=b-a}else{m<=a-b}}
+priv fn scalar(t:lamaraw.tiff.TiffFile,d:[u8],i:lamaraw.tiff.Ifd,tag:u16)->Option<u32>{
+    let .Some(e)=i.find(tag) else{return .None}
+    if e.count!=1u64 || e.field_type!=4u16{return .None}
+    lamaraw.tiff.get_u32(t,d,i,tag)
+}
+pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,height:u64)->HuffmanPlan fails {lamaraw.DecodeError}{
+    if t.bigtiff || t.ifds.is_empty() || (bits!=12u32 && bits!=14u32){fail .Unsupported{msg:"Nikon lossless mode unavailable"}}
+    let exif=(scalar(t,d,t.ifds[0u64],34665u16)??fail .Corrupt{msg:"Nikon Exif IFD missing"}).to_u64()
+    let i=lamaraw.tiff.parse_private_classic_ifd(d,exif,t.little)?
+    let .Some(e)=i.find(37500u16) else{fail .Corrupt{msg:"Nikon MakerNote missing"}}
+    if (e.field_type!=7u16 && e.field_type!=1u16) || e.count<18u64 || e.count>1048576u64{
+        fail .Unsupported{msg:"Nikon MakerNote type or size unsupported"}
+    }
+    let mo=lamaraw.tiff.entry_offset(t,e)
+    if !lamaraw.limits.range_ok(mo,e.count,d.len()) || !disjoint(mo,e.count,off,len){
+        fail .Corrupt{msg:"Nikon MakerNote outside metadata range"}
+    }
+    let m=d[mo..mo+e.count]
+    if m[0u64..10u64]!=[78u8,105u8,107u8,111u8,110u8,0u8,2u8,16u8,0u8,0u8]{
+        fail .Unsupported{msg:"Nikon MakerNote version unsupported"}
+    }
+    let nested=m[10u64..m.len()]
+    let nt=lamaraw.tiff.parse(nested)?
+    if nt.bigtiff || nt.ifds.is_empty(){fail .Corrupt{msg:"Nikon MakerNote TIFF missing"}}
+    let .Some(ce)=nt.ifds[0u64].find(0x0096u16) else{fail .Unsupported{msg:"Nikon native linearization block absent"}}
+    if (ce.field_type!=7u16 && ce.field_type!=1u16) || ce.count<12u64 || ce.count>65536u64{
+        fail .Unsupported{msg:"Nikon linearization tag type or size unsupported"}
+    }
+    let at=lamaraw.tiff.entry_offset(nt,ce)
+    if !lamaraw.limits.range_ok(at,ce.count,nested.len()){
+        fail .Corrupt{msg:"Nikon linearization table outside MakerNote"}
+    }
+    let c=nested[at..at+ce.count]
+    let identity=c[0u64]==0x46u8 && c[1u64]==0u8
+    let interp=c[0u64]==0x44u8 && (c[1u64]==0x20u8 || c[1u64]==0x40u8)
+    if !identity && !interp{fail .Unsupported{msg:"Nikon unknown Huffman/curve version"}}
+    if c[1u64]==0x40u8 && bits!=14u32{fail .Unsupported{msg:"Nikon type-2 lossy precision unsupported"}}
+    let real_bits=if interp && c[1u64]==0x40u8{bits-2u32}else{bits}
+    let domain=1u32<<real_bits
+    let ceiling=(1u32<<bits)-1u32
+    let preds:[i32;4]=[0i32;4]
+    for j in 0u64..4u64{
+        let v=lamaraw.tiff.read_u16(c,2u64+j*2u64,nt.little).to_u32()
+        if v>=domain{fail .Corrupt{msg:"Nikon initial predictor outside coded precision"}}
+        preds[j]=v.to_i32()
+    }
+    let tree=(if identity{2u64}else{0u64})+if bits==14u32{3u64}else{0u64}
+    let split=0u64
+    let curve=Vec.new<u16>()
+    if interp{
+        if c.len()<564u64{fail .Corrupt{msg:"Nikon lossy curve or split row truncated"}}
+        let count=lamaraw.tiff.read_u16(c,10u64,nt.little).to_u64()
+        // Only exact regular grids; no extrapolation beyond supplied points.
+        if count<2u64 || count>domain.to_u64()+1u64 || domain.to_u64()%(count-1u64)!=0u64 ||
+           !lamaraw.limits.range_ok(12u64,count*2u64,c.len()) || 12u64+count*2u64>562u64{
+            fail .Unsupported{msg:"Nikon lossy curve grid unsupported"}
+        }
+        split=lamaraw.tiff.read_u16(c,562u64,nt.little).to_u64()
+        if split>height{fail .Corrupt{msg:"Nikon Huffman split row outside image"}}
+        let knots=Vec.with_capacity<u64>(count)
+        for j in 0u64..count{
+            let v=lamaraw.tiff.read_u16(c,12u64+2u64*j,nt.little).to_u64()
+            if v>ceiling.to_u64()+1u64 || (j>0u64 && v<knots[j-1u64]){
+                fail .Corrupt{msg:"Nikon lossy curve nonmonotonic or outside precision"}
+            }
+            knots.push(v)
+        }
+        let step=domain.to_u64()/(count-1u64)
+        for k in 0u64..domain.to_u64(){
+            let i=k/step;let offset=k%step
+            let v=(knots[i]*(step-offset)+knots[i+1u64]*offset)/step
+            if v>ceiling.to_u64(){fail .Corrupt{msg:"Nikon lossy curve output above precision"}}
+            curve.push(v.to_u16())
+        }
+    }
+    HuffmanPlan{preds:preds,bits:bits,domain:domain,tree:tree,split:split,curve:move curve}
+}
+priv struct Huff{fast:Vec<i32>,slow:Vec<u16>}
+// Six canonical Nikon tables, inherited from the earlier RawBlood NEF
+// implementation. Each row stores counts (lengths 1..16) or symbols.
+priv const COUNTS:[u8]=[
+    0u8,1u8,5u8,1u8,1u8,1u8,1u8,1u8,1u8,2u8,0u8,0u8,0u8,0u8,0u8,0u8,
+    0u8,1u8,5u8,1u8,1u8,1u8,1u8,1u8,1u8,2u8,0u8,0u8,0u8,0u8,0u8,0u8,
+    0u8,1u8,4u8,2u8,3u8,1u8,2u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,
+    0u8,1u8,4u8,3u8,1u8,1u8,1u8,1u8,1u8,2u8,0u8,0u8,0u8,0u8,0u8,0u8,
+    0u8,1u8,5u8,1u8,1u8,1u8,1u8,1u8,1u8,1u8,2u8,0u8,0u8,0u8,0u8,0u8,
+    0u8,1u8,4u8,2u8,2u8,3u8,1u8,2u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,
+]
+priv const SYMS:[u8]=[
+    5u8,4u8,3u8,6u8,2u8,7u8,1u8,0u8,8u8,9u8,11u8,10u8,12u8,0u8,0u8,0u8,
+    0x39u8,0x5au8,0x38u8,0x27u8,0x16u8,5u8,4u8,3u8,2u8,1u8,0u8,11u8,12u8,12u8,0u8,0u8,
+    5u8,4u8,6u8,3u8,7u8,2u8,8u8,1u8,9u8,0u8,10u8,11u8,12u8,0u8,0u8,0u8,
+    5u8,6u8,4u8,7u8,8u8,3u8,9u8,2u8,1u8,0u8,10u8,11u8,12u8,13u8,14u8,0u8,
+    8u8,0x5cu8,0x4bu8,0x3au8,0x29u8,7u8,6u8,5u8,4u8,3u8,2u8,1u8,0u8,13u8,14u8,0u8,
+    7u8,6u8,8u8,5u8,9u8,4u8,10u8,3u8,11u8,12u8,2u8,0u8,1u8,13u8,14u8,0u8,
+]
+@inline(always)
+@overflow(wrap)
+priv fn extend(raw:u64,n:u64,shift:u64)->i32{
+    if n==0u64{return 0i32}
+    let v=(((raw<<1u64)|1u64)<<shift)>>1u64
+    if v&(1u64<<(n-1u64))==0u64{
+        (v-((1u64<<n)-if shift==0u64{1u64}else{0u64})).to_i32()
+    }else{v.to_i32()}
+}
+@overflow(wrap)
+priv fn build(tree:u64)->Huff{
+    let fast=Vec.filled<i32>(4096u64,0i32);let slow=Vec.filled<u16>(2048u64,0u16)
+    let k=0u64;let code=0u64
+    for l in 1u64..12u64{
+        for _ in 0u64..COUNTS[tree*16u64+l-1u64].to_u64(){
+            let sym=SYMS[tree*16u64+k].to_u64();k+=1u64
+            let n=sym&15u64;let shift=sym>>4u64;let kept=n-shift
+            let start=code<<(11u64-l)
+            for j in 0u64..(1u64<<(11u64-l)){slow[start+j]=((l<<8u64)|sym).to_u16()}
+            if l+kept<=12u64{
+                let total=l+kept;let tail=12u64-total
+                for e in 0u64..(1u64<<kept){
+                    let delta=extend(e,n,shift)
+                    let value=(delta<<8i32)|total.to_i32()
+                    let base=(code<<(12u64-l))|(e<<tail)
+                    for j in 0u64..(1u64<<tail){fast[base+j]=value}
+                }
+            }
+            code+=1u64
+        }
+        code<<=1u64
+    }
+    Huff{fast:move fast,slow:move slow}
+}
+priv struct Reader{pos:u64,buf:u64,have:u32}
+@inline(always)
+@overflow(wrap)
+priv fn refill(mut r:Reader,d:[u8]){
+    if r.have<32u32 && d.len()>=8u64 && r.pos<=d.len()-8u64{
+        let w=std.bytes.load_u64_be(d,r.pos)
+        let n=(64u32-r.have)/8u32
+        let count=n*8u32
+        r.buf|=(w>>(64u32-count).to_u64())<<(64u32-r.have-count).to_u64()
+        r.have+=count;r.pos+=n.to_u64()
+    }else{
+        while r.have<=56u32 && r.pos<d.len(){
+            r.buf|=d[r.pos].to_u64()<<(56u32-r.have).to_u64()
+            r.have+=8u32;r.pos+=1u64
+        }
+    }
+}
+@inline(always)
+@overflow(wrap)
+priv fn diff(mut r:Reader,d:[u8],f:[i32],s:[u16])->i32 fails {lamaraw.DecodeError}{
+    if r.have<32u32{refill(mut r,d)}
+    let e=f[r.buf>>52u64]
+    if e!=0i32{
+        let used=(e&255i32).to_u32()
+        if used>r.have{fail .Corrupt{msg:"Nikon lossless entropy ended in fast code"}}
+        r.buf<<=used.to_u64();r.have-=used
+        return e>>8i32
+    }
+    let v=s[r.buf>>53u64].to_u32();let clen=v>>8u32;let n=v&15u32;let shift=(v&255u32)>>4u32
+    if clen==0u32 || n>14u32 || shift>n || clen+n-shift>r.have{
+        fail .Corrupt{msg:"Nikon Huffman entropy truncated or invalid code"}
+    }
+    r.buf<<=clen.to_u64();r.have-=clen
+    let kept=n-shift
+    let raw=0u64
+    if kept>0u32{
+        raw=r.buf>>(64u32-kept).to_u64()
+        r.buf<<=kept.to_u64();r.have-=kept
+    }
+    extend(raw,n.to_u64(),shift.to_u64())
+}
+/// Serial dependency chain; direct output, exact tail checks and bounded
+/// identity/interpolated curve. Speculative parallel entropy remains future work.
+pub fn decode(d:[u8],c:HuffmanPlan,w:u64,h:u64,mut out:[u16]) fails {lamaraw.DecodeError}{
+    let n=lamaraw.limits.mul(w,h)?
+    if w<2u64 || h==0u64 || out.len()<n || (c.bits!=12u32 && c.bits!=14u32) ||
+       c.domain==0u32 || c.domain>16384u32 || c.tree>5u64 || c.split>h ||
+       (c.split>0u64 && c.tree!=0u64 && c.tree!=3u64) ||
+       (!c.curve.is_empty() && c.curve.len()!=c.domain.to_u64()){
+        fail .Invalid{msg:"Nikon Huffman output geometry or curve invalid"}
+    }
+    let lut=build(c.tree)
+    let lut2=if c.split>0u64{build(c.tree+1u64)}else{Huff{fast:Vec.new<i32>(),slow:Vec.new<u16>()}}
+    let r=Reader{pos:0u64,buf:0u64,have:0u32}
+    let vertical=c.preds;let max=(c.domain-1u32).to_i32()
+    let identity=c.curve.is_empty();let curve=c.curve.view_of()
+    for y in 0u64..h{
+        let use2=c.split>0u64 && y>=c.split
+        let f=if use2{lut2.fast.view_of()}else{lut.fast.view_of()}
+        let s=if use2{lut2.slow.view_of()}else{lut.slow.view_of()}
+        let p=(y&1u64)*2u64
+        let prev:[i32;2]=[0i32;2]
+        for x in 0u64..w{
+            let q=x&1u64
+            let base=if x<2u64{vertical[p+q]}else{prev[q]}
+            let next=base+diff(mut r,d,f,s)?
+            if next<0i32 || next>max{fail .Corrupt{msg:"Nikon predictor outside coded precision"}}
+            if x<2u64{vertical[p+q]=next}
+            prev[q]=next
+            out[y*w+x]=if identity{next.to_u16()}else{curve[next.to_u64()]}
+        }
+    }
+}
+test "Nikon lossless long Huffman codes and exact short tail" {
+    let x=Vec.filled<u16>(2u64,0u16)
+    let c12=HuffmanPlan{preds:[1000i32,2000i32,0i32,0i32],bits:12u32,domain:4096u32,tree:2u64,split:0u64,curve:Vec.new<u16>()}
+    // Tree 2, length-10 difference: code 111110 plus ten payload bits.
+    decode([0xfbu8,0xffu8,0xf8u8,0x00u8],c12,2u64,1u64,mut x.view_of_mut())?
+    assert x==[2023u16,977u16]
+    let t=try decode([0xfbu8,0xffu8,0xf8u8],c12,2u64,1u64,mut x.view_of_mut())
+    assert t is .Err(_)
+    let c14=HuffmanPlan{preds:[0i32,16383i32,0i32,0i32],bits:14u32,domain:16384u32,tree:5u64,split:0u64,curve:Vec.new<u16>()}
+    // Tree 5, code 11111111, +16383 then -16383, 44 genuine bits.
+    decode([0xffu8,0xffu8,0xffu8,0xfcu8,0u8,0u8],c14,2u64,1u64,mut x.view_of_mut())?
+    assert x==[16383u16,0u16]
+    let t=try decode([0xffu8,0xffu8,0xffu8,0xfcu8,0u8],c14,2u64,1u64,mut x.view_of_mut())
+    assert t is .Err(_)
+}

@@ -23,7 +23,35 @@ pub linear struct Samples {
     priv buf: Buf
 }
 
+
+/// Non-owning, scoped CRX caller-output view; never freed as a mapping.
+@repr(C) @derive(Copy)
+pub struct CrxBorrow {
+    pub data: std.ffi.MutPtr<u16>
+    pub len: std.ffi.CSize
+}
+
+/// Each worker owns one tile's Bayer phase. Only the checked native scatter
+/// can write this descriptor, and all workers join before the borrow ends.
+@repr(C) @derive(Copy)
+pub struct CrxPlane {
+    pub image: CrxBorrow
+    pub base: u64
+    pub stride: u64
+    pub width: u64
+    pub height: u64
+}
+
 shareable extern service Mem {
+    fn rw2_decode_chunks(src: [u8], image: CrxBorrow, start:u64) -> i32 = "lamaraw_rw2_decode_chunks"
+    fn rw2_decode_extended(src:[u8],image:CrxBorrow,start:u64,mode:u64,bits:u64)->i32 = "lamaraw_rw2_decode_extended"
+    fn orf_decode(src:[u8],image:CrxBorrow,w:u64,h:u64)->i32 = "lamaraw_orf_decode"
+    fn pef_decode_huffman(src:[u8],table:[u16],image:CrxBorrow,w:u64,h:u64)->i32 = "lamaraw_pef_decode_huffman"
+    fn lj92_c1_rect(src:[u8],fast:[i32],max_code:[i32],offset:[i32],syms:[u8],image:CrxBorrow,base:u64,stride:u64,cw:u64,ch:u64,w:u64,h:u64,precision:u64)->i32 = "lamaraw_lj92_c1_rect"
+    fn lj92_c1_slice(src:[u8],fast:[i32],max_code:[i32],offset:[i32],syms:[u8],mut dst:[u16],base:u64,stride:u64,cw:u64,ch:u64,w:u64,h:u64,precision:u64)->i32 = "lamaraw_lj92_c1_slice"
+    fn raf_decode_stripe(src: [u8], quants: [u8], image: CrxBorrow, lossless: u64, xtrans: u64, bits: u64, width: u64, height: u64, x0: u64) -> i32 = "lamaraw_raf_decode_stripe"
+    fn crx_borrow(mut dst: [u16]) -> CrxBorrow = "lamaraw_crx_borrow_u16"
+    fn crx_scatter_row(plane: CrxPlane, row: u64, src: [u16]) -> i32 = "lamaraw_crx_scatter_row"
     fn lazy_u16(n: u64, huge: u32) -> Buf = "lamaraw_lazy_u16"
     fn lazy_free(b: Buf) = "lamaraw_lazy_free"
     fn with_u16(b: Buf, cb: fn([u16], u64) -> (), ctx: u64) = "lamaraw_with_u16"

@@ -15,6 +15,24 @@ CC=${CC:-clang}
 for mode in equal unequal unsliced; do
   ./build/test_cr2 "build/cr2-$mode.cr2" "build/cr2-$mode.cr2.expected"
 done
+# Independent restart fixtures exercise sequence wrap, two distinct Huffman
+# tables, equal/unequal/unsliced CR2 layouts and equivalent DNG stream order.
+"$CC" -std=c11 -Wall -Wextra -I include tests/c/test_restart_synth.c src/cabi/support/lamaraw_util.c \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_restart_synth
+./build/gen_cr2 build/cr2-rst-equal.cr2 64 20 2 2 17 14 1
+./build/gen_cr2 build/cr2-rst-unequal.cr2 64 20 2 3 18 14 2
+./build/gen_cr2 build/cr2-rst-unsliced.cr2 60 20 4 1 19 14 1
+for mode in equal unequal unsliced; do
+  ./build/test_restart_synth "build/cr2-rst-$mode.cr2" "build/cr2-rst-$mode.cr2.expected"
+  ./build/test_cr2 "build/cr2-rst-$mode.cr2" "build/cr2-rst-$mode.cr2.expected"
+done
+# Large generated nonrestart scans cross bounded entropy windows. A phase
+# that cannot be proven may fall back, but the entire result must be exact.
+./build/gen_cr2 build/cr2-bounded-same.cr2 1600 1200 2 2 23 14
+./build/gen_cr2 build/cr2-bounded-distinct.cr2 1600 1200 2 3 24 14 0 1
+for mode in same distinct; do
+  ./build/test_cr2 "build/cr2-bounded-$mode.cr2" "build/cr2-bounded-$mode.cr2.expected"
+done
 CXX=${CXX:-clang++}
 "$CC" -std=c11 -Wall -Wextra -I include -c src/cabi/support/lamaraw_util.c -o build/lamaraw_util.o
 "$CXX" -std=c++17 -pthread -Wall -Wextra -I include tests/c/test_cr2_threads.cpp build/lamaraw_util.o \

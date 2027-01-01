@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Independent synthetic CIFF fixture; no camera photographs.
+namespace lamaraw_dev
+/// Generated CIFF heap with a complete 8x8 constant predictor block.
+/// The first-table zero symbol is 11110; the second-table EOB is
+/// 111111011. The same high bits work with a separate low-bit plane.
+pub fn synthetic_crw(low:bool) -> Vec<u8> {
+    let pad=if low {16u64}else{0u64}
+    let out=Vec.filled<u8>(608u64+pad,0u8)
+    out[0u64]=73u8
+    out[1u64]=73u8
+    std.bytes.store_u32_le_slice(mut out,2u64,26u32)
+    let magic:[u8;8]=[72u8,69u8,65u8,80u8,67u8,67u8,68u8,82u8]
+    for i in 0u64..8u64 {out[6u64+i]=magic[i]}
+    if low {
+        for i in 26u64..42u64 {out[i]=0xe4u8}
+        out[540u64]=255u8
+        out[541u64]=1u8
+    }
+    let stream=540u64+pad
+    out[stream]=0xf7u8
+    out[stream+1u64]=0xecu8
+    out[stream+2u64]=255u8
+    out[stream+3u64]=0u8
+    let name:[u8;14]=[67u8,97u8,110u8,111u8,110u8,0u8,69u8,79u8,83u8,32u8,68u8,51u8,48u8,0u8]
+    for i in 0u64..14u64 {out[544u64+pad+i]=name[i]}
+    std.bytes.store_u16_le_slice(mut out,562u64+pad,8u16)
+    std.bytes.store_u16_le_slice(mut out,564u64+pad,8u16)
+    let table=572u64+pad
+    std.bytes.store_u16_le_slice(mut out,table,3u16)
+    for i in 0u64..3u64 {
+        let e=table+2u64+i*10u64
+        let tag=if i==0u64 {0x080au16}else if i==1u64 {0x1031u16}else{0x1835u16}
+        let len=if i==0u64 {14u32}else if i==1u64 {6u32}else{4u32}
+        let at=if i==0u64 {544u64}else if i==1u64 {560u64}else{568u64}
+        std.bytes.store_u16_le_slice(mut out,e,tag)
+        std.bytes.store_u32_le_slice(mut out,e+2u64,len)
+        std.bytes.store_u32_le_slice(mut out,e+6u64,(at+pad-26u64).to_u32())
+    }
+    std.bytes.store_u32_le_slice(mut out,604u64+pad,(table-26u64).to_u32())
+    out
+}

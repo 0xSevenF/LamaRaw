@@ -4,7 +4,8 @@ The decoder in `src/decoder/formats/cr2.blood` ports LamaRaw's earlier
 LGPL-2.1-or-later CR2 implementation, retaining the LibRaw, RawSpeed and
 RAWmakase notices. It recognizes little-endian CR2, lossless JPEG SOF3 with
 predictor 1 and mosaic sampling (2 or 4 interleaved components), with no
-restart interval or point transform. It does not claim sRAW/mRAW, CRW, all
+point transform. Row-aligned restart intervals are synthetically verified
+as a separate subset below. It does not claim sRAW/mRAW, CRW, all
 Canon bodies, or complete LibRaw metadata parity.
 
 ## Architecture
@@ -190,3 +191,146 @@ The public G9 input (SHA-256 ad27a4d751984cd709380e3be274a4a5243d36ca89c5fc71173
 LibRaw open reports no native channel-black or specular-white words for this G9. LibRaw unpack derives effective black 128 and white 4095. SensorInfo records the optical-black rectangle 38/24/4/3000 (left/top/width/height); an independent sum over LibRaw's exact raw mosaic yields means 127.9263/127.8317/127.9227/127.9290 at TL/TR/BL/BR. LamaRaw's opt-in packed-frame measurement returns 128/128/128/128; no second decode or full-frame allocation. The G11 has a right-side recorded optical-black rectangle 3732/28/4/2736; independent means 127.9415/128.1265/127.9251/128.1246 round to the same four 128s. Both are asserted through the actual C ABI; recorded black levels remain separate from measured means. The G9's recorded crop is 64/24/4000/3000, CFA RGGB, and coded white 4095; native black remains absent rather than fabricated.
 
 Synthetic tests assert G9 preset selection, incorrect model, unsupported WB mode, truncated table and wrong marker; six added ColorData layouts plus wrong subversions; recorded mask bounds, overlap rejection, absent/short buffers, exact integer means, untouched padding and raw pixel bytes. Public consumers optionally append expected mask and means (x/y/w/h and TL/TR/BL/BR) to the existing reference metadata argument list. This is partial metadata verification on every one of the 21 exact files, not full metadata or coverage of all Canon camera modes.
+
+
+## Full-corpus verification follow-up (2027-01-01)
+
+The reusable Windows PowerShell 7 harness
+`bench/run_camera_truth.ps1` verifies manifest SHA-256/byte length, full raw
+geometry, samples-per-pixel and FNV against the agreed manifest and live
+LibRaw, RAWmakase, RawSpeed and rawler wherever the manifest records support.
+It checks both byte and typed C ABI outputs when supplied those consumer
+binaries. It never promotes disputed or missing inputs to exact evidence.
+The local CSV is ignored; the ledger remains an explicit proof record.
+
+On the previously verified 21 CR2 physical samples, the new harness obtained
+21/21 exact candidate outputs and both ABI variants. Every expected live
+reference agreed (Rawler was not expected on some older files). The pinned
+Canon CR2 inventory contains 125 physical samples. The remaining 104 were
+not available locally on this run because the public RawDB object storage
+download connection was reset or timed out. No additional camera/mode is
+marked verified on the basis of that run. The agreed full-RAW backlog and
+disputed full/reduced-RAW modes remain separate; no sRAW/mRAW parity claim.
+
+### Additional full-RAW Linux proof (2027-01-01)
+
+The local Windows download failed, so the public RawDB files were recovered
+in an isolated Linux x64 environment (no application sources or private
+photos). The exact public main `961071185c23bb6a1ce70f1f9671a1f6bcc57b0c`,
+Blood 0.0.28 generic release, was built and used to verify 40 additional
+SHA-pinned full-mosaic samples. Their dimensions, sample counts and FNV matched
+the agreed manifest, live LibRaw 0.22.3 raw_image, and a Linux C ABI consumer
+that independently hashes byte and typed output. The LibRaw reference was
+built from official tag 0.22.3 with GCC, not a timing comparison; no new
+metadata or performance claim follows. See the per-sample evidence ledger
+for tested commit, platform and exact hash.
+
+- EOS 1000D (3948x2622): `7de9a9006ae5ccb6`
+- EOS 100D (5280x3528): `5b7499baa4e1b9de`
+- EOS 1100D (4352x2874): `fcd2debbd036fdd6`
+- EOS 1200D (5344x3516): `88727ef1e62d896c`
+- EOS 1300D (5344x3516): `8b983dae1fa108bd`
+- EOS 200D (6288x4056): `f4e0171aededbfce`
+- EOS 4000D (5344x3516): `4f629ac537ce9b8e`
+- EOS 400D (3948x2622): `3b423e9ae59f3558`
+- EOS 500D (4832x3204): `bb880e017f8b8f36`
+- EOS 550D (5344x3516): `7f6706f84d7756bd`
+- EOS 5D (4476x2954): `f0b62f3e39717785`
+- EOS 5DS R (8896x5920): `2681acc872496b6a`
+- EOS 60D (5344x3516): `6b471bd48f4e3aca`
+- EOS 650D (5280x3528): `7d260b544db74f2b`
+- EOS 6D Mark II (6384x4224): `c9f608ad6cf86969`
+- EOS 6D (5568x3708): `7222b50ed6f36098`
+- EOS 700D (5280x3528): `e00a02c4d603b9a1`
+- EOS 70D (5568x3708): `1dba52ca716c8594`
+- EOS 750D (6096x4056): `a8d287ba7428bfd6`
+- EOS 760D (6096x4056): `c9d1a2a0455577c8`
+- EOS 77D (6288x4056): `3bf3dffdd20266e8`
+- EOS 80D (6288x4056): `19eb06df8feca05f`
+- EOS Digital Rebel XSi (4312x2876): `96bd51269f17da26`
+- EOS Digital Rebel XT (3516x2328): `5f55c21f1b9469ad`
+- EOS Digital Rebel XTi (3948x2622): `bbbfeb5e9ce6d167`
+- EOS Kiss Digital N (3516x2328): `1cc014a64e5df2a6`
+- EOS Kiss X3 (4832x3204): `aabc409bee8988e3`
+- EOS Kiss X4 (5344x3516): `9addca866647e9d9`
+- EOS Kiss X80 (5344x3516): `7d128887a0bc8544`
+- EOS Kiss X9 (6288x4056): `3a83f9601d45854d`
+- EOS M (5280x3528): `845dbcda107b1161`
+- EOS M10 (5280x3528): `312a47092c94f887`
+- EOS M100 (6288x4056): `4bde865a2037f121`
+- EOS M2 (5280x3528): `2ed7e8c439d77f15`
+- EOS M3 (6096x4056): `958d834a3e39fc1c`
+- EOS M5 (6288x4056): `39af0b9f4570e9f5`
+- EOS M6 (6288x4056): `f4c836b3205769f3`
+- EOS REBEL T7i (6288x4056): `55b78ba5eea0c86b`
+- EOS Rebel SL1 (5280x3528): `bcea0c6b0df24b7d`
+- EOS Rebel SL2 (6288x4056): `d3db5f1cb383c319`
+
+### Three more public full-mosaic CR2 proofs (1 Jan 2027)
+
+After the public corpus resumed, three additional CC0 SHA-pinned files were tested on Linux x64 using exact public main 961071185c23bb6a1ce70f1f9671a1f6bcc57b0c (Blood 0.0.28 generic release), live LibRaw 0.22.3 and both actual C ABI byte and typed paths. Dimensions, cpp=1 and complete u16 FNV agree with the consensus manifest. Metadata and performance were not measured. The full-mosaic CR2 evidence count is 64.
+
+| Camera | Geometry | FNV |
+| --- | --- | --- |
+| EOS-1D Mark II N | 3596x2360 | bfbfbebad32cefdf |
+| PowerShot G12 | 3744x2784 | d5e2266bd0665db0 |
+| PowerShot S95 | 3744x2784 | 85a73f8907207856 |
+
+## Row-aligned SOF3 restart intervals (synthetic evidence only)
+
+The strict predictor-1, unit-sampling, zero-point-transform subset accepts
+nonzero restart intervals that are whole JPEG rows. The SOS must be one
+interleaved scan in frame-component order with explicitly defined,
+non-oversubscribed DC Huffman tables. Each boundary must contain at most
+seven one-padding bits and exactly the next RST0..RST7 marker; only FF fill
+bytes at the boundary are allowed. The final scan must end in EOI. No
+zero-padded entropy or marker searching is allowed by this path. Mid-row,
+non-unit and other predictor/point-transform restart variants remain
+unsupported, including reduced Canon RAW.
+
+Both CR2 and DNG share the strict entropy path, writing directly into the
+destination rectangle with just two four-component predictor arrays
+(no row or tile scratch). CR2 retains its established slice placement:
+unequal widths still need a stream-order staging frame. Full-frame
+single-strip restarted DNG is also eligible for demand-zero mapped
+output without a duplicate pixel buffer.
+
+Three independently encoded CR2 fixtures cover 2/4 components, two
+distinct DC tables, 1/2-row intervals, RST wrap, stuffed FF, equal, unequal
+and unsliced geometry. Exact expected pixels match both C ABI output
+forms under finite and unlimited memory; the separate C CR2 consumer
+checks metadata, crop/stride and finite-memory decoding. The same JPEG
+streams in DNG are independently reassembled from the CR2 expected
+slice-order arrays and also match both ABI outputs, Vec and mapped CLI.
+Direct pinned RawSpeed f04002f5e698dd81e994959dfb88806e345901b3
+LJpegDecoder (bench/restart_synthetic_reference.cpp) matches every
+stream-order u16 sample:
+
+| Geometry | Components / rows | CR2 FNV-1a | DNG / RawSpeed FNV-1a |
+| --- | --- | --- | --- |
+| 64x20 equal | 2 / 1 | a4c4e7d93311e795 | b313d6e92793f67d |
+| 64x20 unequal | 2 / 2 | abd611b41be41f3c | 23ed9142af60ec6c |
+| 60x20 unsliced | 4 / 1 | efaf5347aa4f8633 | efaf5347aa4f8633 |
+
+Wrong/replaced/missing markers, bad one-padding bit, missing EOI,
+mid-row interval and short declared strip are rejected; legal FF marker
+fill is accepted. 1,800 deterministic mutated entropy inputs preserve
+canaries and return without traps. A Blood unit test covers one through
+four components at 16 bits, long and category-16 codes, signed magnitudes,
+cropped/strided curve output and real EOI truncation. No new physical
+camera evidence row, performance or full-format parity is claimed here.
+
+Regression on exact source aca440064a41a57d8738437ad1010322533986b0:
+100/100 Windows release Blood tests, 36 ABI exports, all C/C++ consumers,
+2,669 full-suite fuzz cases without findings, 62 edge cases, 12
+serial/parallel properties and 298 edge mutations. Android API 28 arm64
+cross-build passed 41 exports, 16 KiB ELF alignment and DNG/CR2 consumer
+linkage; SHA-256 f3ce966533c8d4a3313713887c339fd3dc979de8c14e20b7a99527e13e0cb872.
+No Android device execution claimed.
+
+The current normal large nonrestart parallel path keeps one reusable ~2 MiB
+entropy window, preserving bit offset/table phase across windows and
+falling back to the established full-input route if speculative alignment
+cannot be proved. Finite serial budgets retain their prior path. See
+[paired CR2 and dense DNG evidence](../bench/BASELINE.md#bounded-cr2-and-compact-dense-lj92-lookup-2027-01-01)
+for both exact physical comparisons and process memory tradeoffs.

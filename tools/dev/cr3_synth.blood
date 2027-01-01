@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Synthetic CRX flat test vector from RAWmakase (MIT,
+// Copyright (c) RAWmakase contributors). Independent from decoder.
+namespace lamaraw_dev
+priv fn cr3_append_bytes(mut dst:Vec<u8>,src:[u8]) {
+    for v in src {dst.push(v)}
+}
+
+priv fn cr3_box_of(kind:u32,body:[u8]) -> Vec<u8> {
+    let out=Vec.new<u8>()
+    out.push_u32_be((body.len()+8u64).to_u32())
+    out.push_u32_be(kind)
+    cr3_append_bytes(mut out,body)
+    out
+}
+
+priv fn cr3_flat_marker(mut dst:Vec<u8>,marker:u16,size:u32,flags:u32) {
+    dst.push_u16_be(marker)
+    dst.push_u16_be(8u16)
+    dst.push_u32_be(size)
+    dst.push_u32_be(flags)
+}
+
+// Synthetic CRX flat test vector ported from RAWmakase (MIT,
+// Copyright (c) RAWmakase contributors). Four 2x2 planes of residual +1.
+priv fn cr3_flat_crx() -> (Vec<u8>,u32) {
+    let sample=Vec.new<u8>()
+    cr3_flat_marker(mut sample,65281u16,4u32,0u32)
+    for p in 0u32..4u32 {
+        cr3_flat_marker(mut sample,65282u16,1u32,p<<28u32)
+        cr3_flat_marker(mut sample,65283u16,1u32,0u32)
+    }
+    let hs=sample.len().to_u32()
+    for _ in 0u64..4u64 {sample.push(30u8)}
+    (move sample,hs)
+}
+
+priv fn cr3_synthetic_moov(sample_len:u32,hs:u32,offset:u32) -> Vec<u8> {
+    let cmp=Vec.new<u8>()
+    cmp.push_u32_be(0u32)
+    cmp.push_u16_be(256u16)
+    cmp.push_u16_be(0u16)
+    for _ in 0u64..4u64 {cmp.push_u32_be(4u32)}
+    for v in [14u8,64u8,0u8,0u8] {cmp.push(v)}
+    cmp.push_u32_be(hs)
+    let cmp_box=cr3_box_of(0x434d5031u32,cmp.view_of())
+    let craw=Vec.filled<u8>(82u64,0u8)
+    craw[25u64]=4u8
+    craw[27u64]=4u8
+    cr3_append_bytes(mut craw,cmp_box.view_of())
+    let entry=cr3_box_of(0x43524157u32,craw.view_of())
+    let stsd=Vec.new<u8>()
+    stsd.push_u32_be(0u32)
+    stsd.push_u32_be(1u32)
+    cr3_append_bytes(mut stsd,entry.view_of())
+    let stsz=Vec.new<u8>()
+    stsz.push_u32_be(0u32)
+    stsz.push_u32_be(sample_len)
+    stsz.push_u32_be(1u32)
+    let stco=Vec.new<u8>()
+    stco.push_u32_be(0u32)
+    stco.push_u32_be(1u32)
+    stco.push_u32_be(offset)
+    let stbl=Vec.new<u8>()
+    cr3_append_bytes(mut stbl,cr3_box_of(0x73747364u32,stsd.view_of()).view_of())
+    cr3_append_bytes(mut stbl,cr3_box_of(0x7374737au32,stsz.view_of()).view_of())
+    cr3_append_bytes(mut stbl,cr3_box_of(0x7374636fu32,stco.view_of()).view_of())
+    let tbl=cr3_box_of(0x7374626cu32,stbl.view_of())
+    let minf=cr3_box_of(0x6d696e66u32,tbl.view_of())
+    let mdia=cr3_box_of(0x6d646961u32,minf.view_of())
+    let trak=cr3_box_of(0x7472616bu32,mdia.view_of())
+    cr3_box_of(0x6d6f6f76u32,trak.view_of())
+}
+
+pub fn synthetic_cr3() -> Vec<u8> {
+    let (sample,hs)=cr3_flat_crx()
+    let ftyp=cr3_box_of(0x66747970u32,[99u8,114u8,120u8,32u8,0u8,0u8,0u8,0u8,99u8,114u8,120u8,32u8])
+    let moov=cr3_synthetic_moov(sample.len().to_u32(),hs,0u32)
+    let offset=(ftyp.len()+moov.len()+8u64).to_u32()
+    let moov2=cr3_synthetic_moov(sample.len().to_u32(),hs,offset)
+    let mdat=cr3_box_of(0x6d646174u32,sample.view_of())
+    let out=Vec.new<u8>()
+    cr3_append_bytes(mut out,ftyp.view_of())
+    cr3_append_bytes(mut out,moov2.view_of())
+    cr3_append_bytes(mut out,mdat.view_of())
+    out
+}

@@ -12,7 +12,7 @@ LamaRaw aims to decode faster than RawSpeed, LibRaw, rawler, RAWmakase, libjpeg-
 
 Decoding means:
 
-1. Parsing the container: DNG, generic TIFF and a limited Canon CR2 mosaic path today, with RAF, ARW, NEF, CR3, RW2, PEF, IIQ and the rest of the LibRaw/RawSpeed set as they land.
+1. Parsing the container: DNG, generic TIFF and limited Canon CR2, CR3 and native CRW paths, plus experimental Sony ARW/SR2, Fujifilm RAF and Nikon NEF/NRW subsets, plus limited Panasonic RW2 V4-V7 paths and experimental Pentax PEF and Olympus ORF subsets, with IIQ and the rest of the LibRaw/RawSpeed set as they land.
 2. Reading the metadata needed to interpret the sensor data: dimensions, bits per sample, black and white levels, CFA pattern, crop/active area, orientation, white balance and color matrices.
 3. Decompressing the sensor data into a plain array of raw pixel values.
 
@@ -36,28 +36,30 @@ LamaRaw is distributed as a shared library only: `liblamaraw.so`, `liblamaraw.dy
 
 ## Status
 
-The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw images and a limited Canon CR2 mosaic subset. Other format decoders are being merged from separate development branches.
+The current version is **0.2.0**. The implementation decodes DNG, generic TIFF CFA/LinearRaw images and limited Canon CR2, CR3 and native CRW mosaic subsets. Fujifilm RAF has one physically verified native X-T50 lossless sample and synthetic mode tests; Sony ARW/SR2 and Nikon NEF/NRW have synthetic pixel tests only. Other format decoders remain in development.
 
-| Format / feature | Status on `main` | Notes |
+| Format / feature | Decoder status | Notes |
 | --- | --- | --- |
 | DNG uncompressed + lossless JPEG (LJ92), tiled and stripped, both byte orders | **tested subset; optimization ongoing** | `src/decoder/dng.blood` |
 | Generic TIFF CFA / LinearRaw (uncompressed and LJ92) | **supported** | Uses metadata stored in the file |
 | Regular TIFF / BigTIFF images | **available** | Separate `lamaraw-tiff` package ([docs/tiff-bench.md](docs/tiff-bench.md)); not dispatched by `lamaraw.decode_bytes` |
 | DNG JPEG XL (compression 52546) | planned | Returns unsupported |
 | Floating-point DNG | planned | Returns unsupported |
-| Sony ARW / SR2 | in development | Implemented on a development branch, not yet merged |
-| Nikon NEF / NRW | in development | Implemented on a development branch, not yet merged |
-| Canon CR3 | in development | ISO-BMFF parser and CRX codec; `main` can only identify CR3 files |
-| Fujifilm RAF | in development | Implemented on a development branch; `main` can only identify RAF files |
-| Pentax PEF | in development | Implemented on a development branch, not yet merged |
-| Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 21 public full-mosaic samples across 21 recorded model labels; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
-| Panasonic RW2 / Leica RWL | in development | Format 4 verified on a GX85 sample; other layouts implemented but untested |
+| Sony ARW / SR2 | **experimental, synthetic-tested** | ARW2, packed12 and contiguous uncompressed prototype; physical truth and metadata parity pending; [docs/ARW.md](docs/ARW.md) |
+| Nikon NEF / NRW | **experimental, synthetic-tested** | Strict CFA word/packed12/14 strips plus 12/14-bit identity lossless and bounded regular-grid lossy Huffman prototypes; other special RAW modes pending; [docs/NEF.md](docs/NEF.md) |
+| Canon CR3 RAW/CRAW | **limited, tested subset** | 22 exact public full-mosaic inputs; scoped parallel CRX decoder, mapped output and partial native CTMD metadata; [docs/CR3.md](docs/CR3.md) |
+| Fujifilm RAF | **limited, tested subset** | One native X-T50 lossless X-Trans exact against four references; embedded TIFF and other compressed layouts synthetic-tested only; legacy support pending; [docs/RAF.md](docs/RAF.md) |
+| Olympus ORF / OM System | **experimental, synthetic-reference-tested** | Strict 12-bit single-strip adaptive mosaic; six generated variants exact against pinned RawSpeed entropy decoder; no physical proof; [docs/ORF.md](docs/ORF.md) |
+| Pentax PEF | **experimental, synthetic-reference-tested** | 12/14-bit compression 65535, strict legacy/modern canonical Huffman, eight synthetic variants exact against RawSpeed; no physical proof; [docs/PEF.md](docs/PEF.md) |
+| Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 64 public full-mosaic samples; row-aligned predictor-1 restarts synthetic-reference-tested; sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
+| Panasonic RW2 / Leica RWL | **limited, reference-disputed subset** | Native V4 GX85 exact vs LibRaw, RAWmakase and RawSpeed with interpolation disabled; default references disagree; five V5-V7 synthetic-reference layouts only, no physical Leica proof; [docs/RW2.md](docs/RW2.md) |
 | JPEG (JFIF/EXIF) | in development | `main` can only identify JPEG files |
-| Canon CRW, Phase One IIQ | planned | |
+| Canon CRW native CIFF | **limited, tested subset** | 7 exact public native CRWs; 1 disputed; CHDK dumps unsupported; [docs/CRW.md](docs/CRW.md) |
+| Phase One IIQ | planned | |
 | HEIC / HEIF | on hold | |
 | Compiled camera metadata database | **available** | 1,736 provenance-tagged database records; [docs/cameras.md](docs/cameras.md) |
 | Camera and RAW-mode backlog | **tracked** | 1,929 distinct make/model labels (including aliases), 1,375 SHA-pinned public RAW samples; [camera backlog](docs/CAMERA_BACKLOG.md) |
-| CR2 public truth evidence | **21 samples exact** | Live LibRaw and RawSpeed pixel/dimension matches with partial metadata assertions; [CR2 evidence](docs/CR2.md) |
+| CR2 public truth evidence | **64 samples exact** | Live LibRaw and agreed physical reference hashes; 21 Windows cases also checked against live RawSpeed and partial metadata; [CR2 evidence](docs/CR2.md) |
 | DNG public truth evidence | **6 samples exact** | Live LibRaw and RawSpeed pixel/dimension matches; regular CLI and typed C ABI performance measured separately; [DNG evidence](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) |
 | C ABI shared library | **available** | [include/lamaraw.h](include/lamaraw.h) |
 | DNG as-shot neutral metadata | Exact tag values exposed through an additive ABI-1 accessor | Synthetic memory/path/I/O cases; not full LibRaw white-balance parity |
@@ -89,16 +91,72 @@ The earlier [adaptive-band and typed C ABI measurements](bench/BASELINE.md#dng-a
 
 ### Expanded public derived DNG benchmark (2027-01-01)
 
-Four separately SHA-verified lossless mosaic DNGs converted from CC0 RawDB RAWs, all exact against LibRaw and RawSpeed. The standalone mapped path improved on each over merged main `83d1908`.
+Four separately SHA-verified lossless mosaic DNGs converted from CC0 RawDB RAWs, all exact against LibRaw and RawSpeed. Latest mapped paired benchmark:
 
-| Derived DNG | Prior main ms | LamaRaw ms | RawSpeed ms |
+| Derived DNG | Prior mapped ms | LamaRaw mapped ms | RawSpeed ms |
 | --- | ---: | ---: | ---: |
-| Canon EOS-1D X Mark II | 10.66 | **10.14** | 11.20 |
-| Canon EOS 5DS | 25.39 | **22.82** | 27.05 |
-| Panasonic DMC-GX85 | 8.88 | **8.42** | 9.02 |
-| Fujifilm X-T50 | 32.41 | 19.93 | **18.58** |
+| Canon EOS-1D X Mark II | 9.48 | **9.53** | 9.98 |
+| Canon EOS 5DS | 20.78 | **20.76** | 24.07 |
+| Panasonic DMC-GX85 | 8.24 | 8.21 | 8.18 |
+| Fujifilm X-T50 | 18.37 | **15.81** | 17.63 |
 
-Three lead RawSpeed; the X-T50 remains behind by 5.9% using the paired median ratio. See [derived DNG evidence and reproduction](bench/BASELINE.md#public-derived-lossless-dng-corpus-2027-01-01) for provenance, timings, peak memory and limitations. These are derived DNG inputs, not native RAF/RW2 support, and do not increase the native camera backlog evidence count.
+X-T50 now leads RawSpeed (1.12x by paired median, 13.94% lower decode time versus prior); the three other inputs are unchanged by this C1 optimization. GX85 is effectively tied. [Latest native rectangle benchmark and methods](bench/BASELINE.md#native-c1-mapped-lossless-dng-rectangles-2027-01-01). [Original derived DNG provenance](bench/BASELINE.md#public-derived-lossless-dng-corpus-2027-01-01). Derived DNG inputs do not increase native camera coverage; all four exact but no universal DNG claim. The subsequent [caller-owned slice benchmark](bench/BASELINE.md#native-c1-caller-owned-slice-dng-optimization-2027-01-01) reduces X-T50 typed C ABI median from 20.35 to 17.99 ms (11.67% paired reduction) with all ten public DNGs exact through Vec, byte and typed output.
+
+### Native CRW benchmark (Linux, 2027-01-01)
+
+Seven SHA-pinned native CRWs match the agreed manifest, live LibRaw and both
+C ABI pixel outputs. The grouped reconstruction is 11.7–18.1% faster than
+the scalar path on six low-plane inputs; the high-only G1 control is nearly
+unchanged. In this separate generic Linux x64 run, LamaRaw is 2.14–2.47x
+faster than non-OpenMP LibRaw by paired medians. This is not a comparison
+against RawSpeed or Windows benchmarks. See [exact input and metadata proof](docs/CRW.md)
+and [all per-run timings](bench/BASELINE.md#crw-native-ciff-linux-reference-subset-2027-01-01).
+
+### Current public CR3 benchmark (0.2.0, 2027-01-01)
+
+Two SHA-verified Canon RAW/CRAW samples match live LibRaw, RAWmakase and
+rawler. Mapped output decodes directly into a demand-zero owner; all
+three reference decoders are slower in this five-group run.
+
+| Public CR3 | LamaRaw Vec ms | LamaRaw mapped ms | Fastest reference ms |
+| --- | ---: | ---: | ---: |
+| EOS RP CRAW | 47.22 | **43.31** | 66.92 (LibRaw OpenMP) |
+| EOS R6 Mark II RAW | 49.66 | **44.63** | 52.95 (LibRaw OpenMP) |
+
+RawSpeed cannot decode these CR3 samples. See [current CR3 proof](bench/BASELINE.md#cr3-ctmd-reference-rerun-2027-01-01)
+for paired ratios, other reference results and peak memory. This is two
+verified physical inputs, not all 97 Canon CR3 corpus entries or complete
+metadata parity.
+
+### Native Fujifilm X-T50 RAF benchmark (2027-01-01)
+
+Native 14-bit lossless X-Trans RAF, exact against all four live references.
+Seven rotating process groups, seven warm decode runs per process.
+
+| LamaRaw mapped | LamaRaw Vec | RawSpeed | LibRaw OpenMP | RAWmakase | rawler |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| **73.56 ms** | 82.85 ms | 126.40 ms | 180.41 ms | 236.57 ms | 182.75 ms |
+
+Mapped is 1.70x faster than RawSpeed by paired median ratio on this file,
+with 123.64 MiB peak working set versus 131.60 MiB.
+[Methods, memory, raw measurements and limits](bench/BASELINE.md#native-x-t50-raf-reference-benchmark-2027-01-01).
+This is not the derived X-T50 DNG or proof of all RAF modes.
+
+### Native Panasonic DMC-GX85 RW2 benchmark (2027-01-01)
+
+Native V4 12-bit GX85. Candidate pixels exactly match LibRaw, RAWmakase and
+RawSpeed with bad-pixel interpolation disabled; default RawSpeed and rawler
+remain disputed. Seven paired rotating groups, seven warm runs per process.
+
+| LamaRaw mapped | LamaRaw Vec | RawSpeed preserve-zero | LibRaw OpenMP | RAWmakase |
+| ---: | ---: | ---: | ---: | ---: |
+| **3.25 ms** | 6.52 ms | 6.24 ms | 95.51 ms | 9.22 ms |
+
+Mapped is 1.91x faster than exact-output RawSpeed and 29.41x LibRaw by paired
+median ratio. The generic mapped candidate was 6.26 ms. Mapped peak working
+set 55.66 MiB vs exact RawSpeed 59.20 MiB, but private peak is slightly higher.
+[Full results and reference-dispute evidence](bench/BASELINE.md#native-dmc-gx85-v4-rw2-fixed-position-predictors-2027-01-01).
+Only the named sample and decode policy are verified.
 
 ### Historical DNG baseline (Milestone 1, 0.1.0)
 
@@ -120,11 +178,34 @@ Peak memory for the same machine is also in `bench/BASELINE.md` (section "Peak m
 
 ### CR2 mosaic integration
 
-Twenty-one public CR2 mosaic files were reference-verified through the CLI and C ABI, with separate native metadata checks. Two of these were timed against RawSpeed; the larger set is correctness evidence, not a new performance claim. The [separate, reproducible CR2 integration benchmark](bench/BASELINE.md#cr2-mosaic-integration-public-reference-subset-2026-12-31) records timing, peak memory and comparison limits; see [CR2.md](docs/CR2.md) for metadata gaps and supported scope.
+Twenty-one public CR2 mosaic files were reference-verified through the CLI and C ABI, with separate native metadata checks. The [final combined regression](docs/SUPPORT_MATRIX.md#final-combined-windows-regression-2027-01-01) rechecks these 21 CR2 files, two CR3, six native/four derived DNG, native X-T50 RAF and GX85 RW2 under its recorded preserve-zero policy. Two of these were timed against RawSpeed; the larger set is correctness evidence, not a new performance claim. The [separate, reproducible CR2 integration benchmark](bench/BASELINE.md#cr2-mosaic-integration-public-reference-subset-2026-12-31) records timing, peak memory and comparison limits; see [CR2.md](docs/CR2.md) for metadata gaps and supported scope.
+
+The additive borrowed-input C ABI also accepts a caller-owned encoded RAW
+span and emits packed native u16 without retaining an input file handle or
+making a full API-boundary copy. [Shape, lifetime and memory contract](docs/API.md#borrowed-encoded-input-to-packed-native-u16-abi-1). On the seven exact public Windows comparisons, the borrowed path lowers 5DS private commit from 211.48 to 153.43 MiB and 645Z from 221.36 to 151.80 MiB. It is optional; DJI decoding trades lower private commit for slightly longer decode. [Paired proof](bench/BASELINE.md#caller-borrowed-encoded-input-and-typed-output-2027-01-01).
+### Bounded CR2 and dense lossless DNG benchmark (2027-01-01)
+
+Same public SHA-verified files and exact pixel hashes against live LibRaw
+and RawSpeed. Ordinary Vec and caller-owned typed ABI are separate paths.
+
+| Public camera | Prior/new Vec ms | Prior/new typed ms | RawSpeed ms | Vec peak WS prior/new MiB |
+| --- | ---: | ---: | ---: | ---: |
+| Canon EOS 5DS CR2 | 107.15 / **97.27** | 81.12 / **72.28** | 183.98 | 240.88 / **167.04** |
+| Canon EOS-1D X Mark II CR2 | 42.69 / **39.46** | 33.03 / **29.25** | 77.71 | 99.85 / **74.11** |
+| Leica M10-R DNG | 87.17 / **77.58** | 66.39 / **55.87** | 182.14 | 139.12 / 139.19 |
+| Pentax 645Z DNG | 137.08 / **121.71** | 109.92 / **93.93** | 200.44 | 174.34 / 174.32 |
+| Pentax K-5 II s DNG | 35.57 / **32.37** | 27.86 / **24.38** | 72.27 | 60.91 / 60.95 |
+
+The two CR2 Vec paths are 1.90x and 1.97x faster than RawSpeed by paired
+median ratios, with 26-31% less peak working set than prior LamaRaw.
+Three dense DNG Vec paths are 1.65-2.35x faster than RawSpeed; the iPhone
+and DJI ordinary Vec controls remain behind. [Complete paired methods,
+typed comparisons, private memory and exact evidence](bench/BASELINE.md#bounded-cr2-and-compact-dense-lj92-lookup-2027-01-01).
+No universal format, speed, memory or metadata claim.
 
 ### Historical other-format benchmarks (development branches)
 
-Source and measurement details: [`bench/FORMATS.md`](bench/FORMATS.md). These decoders are being merged from review branches into `main` and are not yet available on `main`. Speedup is the other library's time divided by LamaRaw's time.
+Source and measurement details: [`bench/FORMATS.md`](bench/FORMATS.md). These are archived measurements from earlier development branches, not evidence of current decoder or physical-camera coverage. Speedup is the other library's time divided by LamaRaw's time.
 
 | Format | Camera / mode | LamaRaw (ms) | Fastest other library (ms) | Speedup | Output match |
 | --- | --- | ---: | --- | ---: | --- |

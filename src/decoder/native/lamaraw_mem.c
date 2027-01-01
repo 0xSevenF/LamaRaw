@@ -601,3 +601,37 @@ void lamaraw_blit_slice(
 ) {
     lamaraw_blit_tile(b, dst_base, dst_stride, copy_samples, copy_h, src, src_n, src_stride, nt);
 }
+
+/* Scoped, non-owning CRX output view. The decoder retains the caller's
+ * writable slice and joins all plane workers before the borrow ends.
+ * Overlap is excluded by the checked tile grid and distinct Bayer phases.
+ * This type intentionally cannot be passed to the allocation/free API. */
+struct lamaraw_crx_borrow {
+    uint16_t *data;
+    size_t len;
+};
+struct lamaraw_crx_plane {
+    struct lamaraw_crx_borrow image;
+    uint64_t base, stride, width, height;
+};
+
+struct lamaraw_crx_borrow lamaraw_crx_borrow_u16(uint16_t *p, size_t n) {
+    struct lamaraw_crx_borrow b = {p, n};
+    return b;
+}
+
+int32_t lamaraw_crx_scatter_row(const struct lamaraw_crx_plane *p,
+                                uint64_t row, const uint16_t *src, size_t n) {
+    if (!p || !p->image.data || !src || !p->width || !p->height ||
+        row >= p->height || p->width != n ||
+        p->stride < 2 || p->width > p->stride / 2 ||
+        p->base >= p->image.len ||
+        row > (p->image.len - 1 - p->base) / p->stride) {
+        return 0;
+    }
+    size_t start = (size_t)(p->base + row * p->stride);
+    if (p->width - 1 > (p->image.len - 1 - start) / 2) return 0;
+    for (size_t x = 0; x < n; ++x)
+        p->image.data[start + 2 * x] = src[x];
+    return 1;
+}
