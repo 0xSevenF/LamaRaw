@@ -13,6 +13,9 @@ pub struct RafInfo {
     pub cfa_rows:u32
     pub cfa_cols:u32
     pub cfa:Vec<u8>
+    pub black:Vec<u32>
+    pub wb:Vec<u32>
+    pub crop:[u32;4]
 }
 priv struct Plan {
     info:RafInfo
@@ -34,7 +37,7 @@ priv fn name(d:[u8]) -> str {
     (b.to_str()??"").trim()
 }
 /// Only native 36-color X-Trans records, or a valid explicitly recorded Bayer phase.
-priv fn read_cfa(d:[u8],at:u64,len:u64,phase:Option<u32>) -> (u32,u32,Vec<u8>) fails {lamaraw.DecodeError} {
+priv fn read_cfa(d:[u8],at:u64,len:u64,phase:Option<u32>,w:u32,h:u32) -> (u32,u32,Vec<u8>,[u32;4]) fails {lamaraw.DecodeError} {
     if len<4u64 || !lamaraw.limits.range_ok(at,len,d.len()){fail .Corrupt{msg:"RAF records outside file"}}
     let end=at+len
     let n=std.bytes.load_u32_be(d,at).to_u64()
@@ -42,12 +45,26 @@ priv fn read_cfa(d:[u8],at:u64,len:u64,phase:Option<u32>) -> (u32,u32,Vec<u8>) f
     let pos=at+4u64
     let cs=Vec.new<u8>()
     let legacy=false
+    let full:Option<(u32,u32)>=.None
+    let top_left:Option<(u32,u32)>=.None
+    let size_crop:Option<(u32,u32)>=.None
+    let crop_ok=true
     for _ in 0u64..n{
         if !lamaraw.limits.range_ok(pos,4u64,end){fail .Corrupt{msg:"RAF record header truncated"}}
         let tag=std.bytes.load_u16_be(d,pos)
         let size=std.bytes.load_u16_be(d,pos+2u64).to_u64()
         pos+=4u64
         if !lamaraw.limits.range_ok(pos,size,end){fail .Corrupt{msg:"RAF record payload truncated"}}
+        // The Fujifilm record directory stores y/x or height/width pairs.
+        if tag==0x100u16 || tag==0x110u16 || tag==0x111u16{
+            if size!=4u64{crop_ok=false}
+            else{
+                let pair=(std.bytes.load_u16_be(d,pos).to_u32(),std.bytes.load_u16_be(d,pos+2u64).to_u32())
+                if tag==0x100u16{if full.is_some(){crop_ok=false};full=.Some(pair)}
+                else if tag==0x110u16{if top_left.is_some(){crop_ok=false};top_left=.Some(pair)}
+                else{if size_crop.is_some(){crop_ok=false};size_crop=.Some(pair)}
+            }
+        }
         if tag==0x131u16{
             if size!=36u64 || !cs.is_empty(){fail .Corrupt{msg:"invalid RAF X-Trans record"}}
             for i in 0u64..36u64{
@@ -59,7 +76,17 @@ priv fn read_cfa(d:[u8],at:u64,len:u64,phase:Option<u32>) -> (u32,u32,Vec<u8>) f
         if tag==0x130u16 && size>0u64{let v=d[pos];legacy=v<=3u8 || (v>=0x80u8 && v<=0x83u8)}
         pos+=size
     }
-    if cs.len()==36u64{return (6u32,6u32,move cs)}
+    let crop:[u32;4]=[0u32,0u32,0u32,0u32]
+    if crop_ok && full==.Some((h,w)){
+        if top_left is .Some((y,x)){
+            if size_crop is .Some((ch,cw)){
+                if cw>0u32 && ch>0u32 && x<w && y<h && cw<=w-x && ch<=h-y{
+                    crop=[x,y,cw,ch]
+                }
+            }
+        }
+    }
+    if cs.len()==36u64{return (6u32,6u32,move cs,crop)}
     if legacy{fail .Unsupported{msg:"RAF SuperCCD/legacy layout not implemented"}}
     if phase is .Some(p){
         if p<4u32{
@@ -67,15 +94,36 @@ priv fn read_cfa(d:[u8],at:u64,len:u64,phase:Option<u32>) -> (u32,u32,Vec<u8>) f
             let dr=(p>>1u32).to_u64()
             let dc=(p&1u32).to_u64()
             for y in 0u64..2u64{for x in 0u64..2u64{cs.push(base[((y+dr)%2u64)*2u64+(x+dc)%2u64])}}
-            return (2u32,2u32,move cs)
+            return (2u32,2u32,move cs,crop)
         }
     }
-    (0u32,0u32,move cs)
+    (0u32,0u32,move cs,crop)
 }
 priv fn scalar(tf:lamaraw.tiff.TiffFile,d:[u8],ifd:lamaraw.tiff.Ifd,tag:u16) -> Option<u32> {
     let .Some(e)=ifd.find(tag) else{return .None}
     if e.count!=1u64 || (e.field_type!=3u16 && e.field_type!=4u16 && e.field_type!=13u16){return .None}
     lamaraw.tiff.get_u32(tf,d,ifd,tag)
+}
+// Native raw-directory tags cross-checked with LibRaw metadata/tiff.cpp
+// and the public X-T50. 0xf00a is the repeating black grid and 0xf00e
+// is As Shot in G,R,B order. No auto-WB fallback or guessed correction.
+priv fn levels(tf:lamaraw.tiff.TiffFile,d:[u8],ri:lamaraw.tiff.Ifd,cells:u64,bits:u32)->Vec<u32>{
+    let .Some(e)=ri.find(0xf00au16) else{return Vec.new<u32>()}
+    if (cells!=4u64 && cells!=36u64) || e.count!=cells || e.field_type!=4u16{return Vec.new<u32>()}
+    let b=lamaraw.tiff.get_u32_vec(tf,d,ri,0xf00au16)
+    if b.len()!=cells || b[0u64]>=(1u32<<bits){return Vec.new<u32>()}
+    // Nonuniform grid ordering is not evidenced yet; uniform only.
+    for v in b{if v!=b[0u64]{return Vec.new<u32>()}}
+    b.clone()
+}
+priv fn camera_wb(tf:lamaraw.tiff.TiffFile,d:[u8],ri:lamaraw.tiff.Ifd)->Vec<u32>{
+    let .Some(e)=ri.find(0xf00eu16) else{return Vec.new<u32>()}
+    if e.count!=3u64 || (e.field_type!=3u16 && e.field_type!=4u16){return Vec.new<u32>()}
+    let v=lamaraw.tiff.get_u32_vec(tf,d,ri,0xf00eu16)
+    if v.len()!=3u64{return Vec.new<u32>()}
+    for x in v{if x==0u32 || x>65535u32{return Vec.new<u32>()}}
+    // One recorded green coefficient applies to both green slots of the ABI.
+    [v[1u64],v[0u64],v[0u64],v[2u64]]
 }
 priv fn plan(d:[u8]) -> Plan fails {lamaraw.DecodeError} {
     if !is_raf(d) || d.len()<116u64{fail .Corrupt{msg:"invalid RAF header"}}
@@ -114,13 +162,13 @@ priv fn plan(d:[u8]) -> Plan fails {lamaraw.DecodeError} {
         else if len==n*2u64 && (stride==0u64 || stride==w.to_u64()*2u64){false}
         else if bits==12u32 && w%2u32==0u32 && len==n*3u64/2u64 && (stride==0u64 || stride==w.to_u64()*3u64/2u64){true}
         else{fail .Unsupported{msg:"RAF noncontiguous or unknown raw layout"}}
-    let (r,c,colors)=read_cfa(d,dir,dir_len,scalar(tf,t,ri,0xf009u16))?
+    let (r,c,colors,crop)=read_cfa(d,dir,dir_len,scalar(tf,t,ri,0xf009u16),w,h)?
     if compressed is .Some(cp) {
         if (cp.xtrans && r!=0u32 && r!=6u32) || (!cp.xtrans && r!=0u32 && r!=2u32){
             fail .Corrupt{msg:"RAF compressed CFA record conflicts with payload"}
         }
     }
-    Plan{info:RafInfo{model:name(d),width:w,height:h,bits:bits,cfa_rows:r,cfa_cols:c,cfa:move colors},
+    Plan{info:RafInfo{model:name(d),width:w,height:h,bits:bits,cfa_rows:r,cfa_cols:c,cfa:move colors,black:levels(tf,t,ri,r.to_u64()*c.to_u64(),bits),wb:camera_wb(tf,t,ri),crop:crop},
         offset:raw+off,length:len,packed:packed,compressed:compressed}
 }
 pub fn inspect_mosaic(d:[u8]) -> RafInfo fails {lamaraw.DecodeError} {let p=plan(d)?;p.info}
@@ -129,7 +177,7 @@ priv fn cfa(i:RafInfo) -> Option<lamaraw.Cfa> {
 }
 priv fn meta(i:RafInfo) -> lamaraw.RawMeta {
     lamaraw.RawMeta{make:"Fujifilm",model:i.model.clone(),width:i.width,height:i.height,cpp:1u32,bps:i.bits,
-        black:Vec.new<u32>(),white:(1u32<<i.bits)-1u32,cfa:cfa(i)}
+        black:i.black.clone(),white:(1u32<<i.bits)-1u32,cfa:cfa(i)}
 }
 priv fn budget(p:Plan,caller:bool,limit:u64) fails {lamaraw.DecodeError} {
     let bytes=lamaraw.memory.output_bytes(p.info.width,p.info.height,1u32)?

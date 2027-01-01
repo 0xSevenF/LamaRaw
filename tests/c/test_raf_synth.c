@@ -132,10 +132,68 @@ static int compressed_all(void){
     return 0;
 }
 
+
+static int native_metadata(int bad){
+    enum { RAW=192, SENSOR2=RAW+512, N2=SENSOR2+2*N };
+    uint8_t d[N2],wb[16];memset(d,0,sizeof d);
+    memcpy(d,"FUJIFILMCCD-RAW ",16);memcpy(d+28,"TEST",4);
+    be32(d,92,116);be32(d,96,68);be32(d,100,RAW);be32(d,104,512+2*N);
+    be32(d,116,4);
+    // Native records: full size, recorded inset top/left, recorded size, X-Trans.
+    d[120]=1;d[121]=0;d[123]=4;d[125]=H;d[127]=W;
+    d[128]=1;d[129]=0x10;d[131]=4;d[133]=2;d[135]=3;
+    d[136]=1;d[137]=0x11;d[139]=4;d[141]=12;d[143]=(uint8_t)(bad==1?255:24);
+    d[144]=1;d[145]=0x31;d[147]=36;
+    for(unsigned i=0;i<36;i++)d[148+i]=(uint8_t)((35-i)%3);
+    d[RAW]=d[RAW+1]='I';le16(d,RAW+2,42);le32(d,RAW+4,8);le16(d,RAW+8,1);
+    entry(d,RAW+10,0xf000,32);le16(d,RAW+32,10);
+    const unsigned p=RAW+34;
+    entry(d,p,0xf001,W);entry(d,p+12,0xf002,H);entry(d,p+24,0xf003,14);
+    entry(d,p+36,0xf005,0);entry(d,p+48,0xf006,0);entry(d,p+60,0xf007,512);
+    entry(d,p+72,0xf008,2*N);entry(d,p+84,0xf009,0);
+    entry(d,p+96,0xf00a,192);le32(d,p+100,bad==4?37:36);
+    entry(d,p+108,0xf00e,336);le32(d,p+112,3);
+    for(unsigned i=0;i<36;i++)le32(d,RAW+192+4*i,1020u+(bad==2&&i==1));
+    le32(d,RAW+336,302);le32(d,RAW+340,bad==3?0:594);le32(d,RAW+344,551);
+    for(unsigned i=0;i<N;i++)le16(d,SENSOR2+2*i,(uint16_t)pixel(i));
+    if(bad==0){
+        FILE *fp=fopen("build/raf-native-metadata.raf","wb");if(!fp)return 1;
+        size_t written=fwrite(d,1,sizeof d,fp);int closed=fclose(fp);
+        if(written!=sizeof d||closed)return 1;
+    }
+    lamaraw_context c=lamaraw_context_create(0,3u*1024u*1024u,0,0,0,LAMARAW_FLAG_SAFE_MODE);
+    lamaraw_file f=c?lamaraw_open_memory(c,d,sizeof d):0;int result=1;
+    uint32_t x=0,y=0,w=0,h=0;uint16_t typed[N];
+    if(!f||lamaraw_file_width(f)!=W||lamaraw_file_height(f)!=H)goto done;
+    int32_t crop=lamaraw_file_crop(f,&x,&y,&w,&h);
+    if(bad!=1){if(crop||x!=3||y!=2||w!=24||h!=12)goto done;}
+    else if(crop==0)goto done;
+    for(unsigned i=0;i<36;i++)if(lamaraw_file_black(f,i)!=(bad==2||bad==4?0u:1020u))goto done;
+    int32_t n=lamaraw_file_camera_wb_v1(f,wb,sizeof wb);
+    if(bad==3){if(n!=0)goto done;}
+    else{
+        const unsigned e[]={594,302,302,551};
+        if(n!=4)goto done;
+        for(unsigned i=0;i<4;i++){
+            uint32_t v=(uint32_t)wb[4*i]|((uint32_t)wb[4*i+1]<<8)|((uint32_t)wb[4*i+2]<<16)|((uint32_t)wb[4*i+3]<<24);
+            if(v!=e[i])goto done;
+        }
+    }
+    if(lamaraw_decode_u16_v1(f,0,0,0,0,0,typed,N)!=LAMARAW_OK||lamaraw_check_trap())goto done;
+    for(unsigned i=0;i<N;i++)if(typed[i]!=pixel(i))goto done;
+    result=0;
+done:
+    if(f)lamaraw_file_destroy(f);
+    if(c)lamaraw_context_destroy(c);
+    return result;
+}
+
 int main(void){
     for(int p=0;p<2;++p)for(int x=0;x<2;++x){
         if(one(p,x,0)||one(p,x,3u*1024u*1024u)){fprintf(stderr,"RAF ABI fixture %d/%d failed\n",p,x);return 1;}
     }
     puts("RAF ABI: four independent synthetic layouts, both output buffers and memory budgets exact");
+    for(int i=0;i<5;i++)if(native_metadata(i)){fprintf(stderr,"RAF native metadata fixture %d failed\n",i);return 1;}
+    puts("RAF ABI: native crop, uniform black grid and as-shot WB with malformed-tag abstention");
     return compressed_all();
 }

@@ -223,3 +223,13 @@ It never allocates another frame, changes the pixels, or implicitly
 changes lamaraw_file_black. Canon G9 and G11 reference samples both
 measure four means of 128; this is derived optical-black evidence, not a
 claim of full LibRaw effective metadata or all camera-mode parity.
+
+### Fujifilm RAF native metadata (bounded subset)
+
+Uniform explicit black grid, native G/R/B as-shot gain tag and recorded inset
+crop are exposed where fully validated. The four-slot camera WB ABI repeats
+a single recorded green coefficient in both green slots for RAF; it does not
+invent a second independently measured green gain. The crop is the recorded
+file-native inset, which may differ from a reference library's adjusted active
+area. Nonuniform grid ordering or missing tags are not guessed. See
+[RAF.md](RAF.md) for the exact public X-T50 metadata and pixel proof.

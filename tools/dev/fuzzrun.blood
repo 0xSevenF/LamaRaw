@@ -252,7 +252,9 @@ pub fn cmd_run_fuzz(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sy
             let fixture=std.sys.Fs.read_regular_bounded(p,65536u64)?
             seeds.push(fixture.view_of().to_vec())
         }
-        std.sys.Stdio.write_out("fuzzing generated Fujifilm RAF seeds (uncompressed and compressed)\n")?
+        let m=std.sys.Fs.read_regular_bounded(join_path(repo_root(),"build/raf-native-metadata.raf"),65536u64)?
+        seeds.push(m.view_of().to_vec())
+        std.sys.Stdio.write_out("fuzzing generated Fujifilm RAF seeds (uncompressed, compressed and metadata)\n")?
     }
     if arg_flag(args,"--synthetic-nef"){
         seeds=Vec.new<Vec<u8>>()

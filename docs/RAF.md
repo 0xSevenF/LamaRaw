@@ -1,4 +1,4 @@
-# Fujifilm RAF (experimental, synthetic evidence only)
+# Fujifilm RAF (limited physical and synthetic evidence)
 
 This prototype integrates bounded uncompressed and compressed RAF subsets
 with LamaRaw's common raw API. The earlier LGPL RawBlood format branch supplied
@@ -11,8 +11,7 @@ pointers, explicit geometry and byte counts before output allocation.
   declared precision) and tightly packed little-endian 12-bit pairs.
 - The IS compressed stream supports 768-column stripes, six-row groups, 12/14/16-bit lossless and lossy Bayer/X-Trans. Its exact stride, geometry, quantizer table, strip lengths and coded byte range are checked before any output allocation. The native kernel reuses fixed-size predictor lines and writes disjoint columns through a scoped borrowed buffer; workers join before release. No full-frame stripe staging.
 - Independent 2x2 Bayer phase and 6x6 X-Trans layout from explicit native
-  fields. Missing or unverified camera metadata is not invented; black,
-  WB, active crop and actual calibrated white remain unverified.
+  fields. Uniform native black, as-shot green/red/blue and recorded inset crop are accepted only from bounded explicit records. Other calibration, nonuniform black order, adjusted active crop and calibrated white remain unverified.
 - Serial, parallel, caller-owned byte/typed C ABI and mapped output share
   a checked plan. Native LE16 bands go straight into the demand-zero output
   owner. The packed-pair and word unpack kernels are shared with Sony in
@@ -29,11 +28,10 @@ A separate C generator independently writes four deterministic synthetic
 fixtures and verifies geometry, CFA and both C ABI output methods with
 unlimited/finite memory. Those fixtures are used by the mutation runner.
 
-No physical RAF sample has been verified in this integration. Earlier
+At the initial synthetic-only integration point no physical RAF sample had been verified. Earlier
 RawBlood format-branch performance measurements are historical and do not
 establish current LamaRaw parity. The public corpus could not be fetched
-during this integration. No camera backlog entry is promoted and no speed/memory
-advantage is claimed from synthetic runs alone.
+during this integration. No camera backlog entry or speed/memory advantage is claimed from synthetic runs alone. The later native physical X-T50 proof is below.
 
 Windows release validation: 90/90 unit tests, all 36 required ABI exports, C and C++ consumers including four generated RAF combinations and five Sony modes (both byte and typed, unlimited and finite budgets), and 1,742 general/format-specific mutation cases completed without findings. No speed claim and no physical support promotion follow from these synthetic tests.
 
@@ -56,3 +54,17 @@ The native port prevents short-tail 64-bit prefetches, checks wide Golomb code a
 Windows release validation after the integration: 91/91 unit tests, 36 required exported ABI symbols, all four uncompressed and six compressed RAF synthetic C fixtures (both byte/typed, both budgets), five Sony synthetic ABI modes, 32 concurrent CR2 ABI decodes, 2,681 full-suite mutations without findings. Native stripe test: 901 direct optimized and 901 ASan+UBSan cases. The public sample network gate blocked the remaining downloads, so no physical-camera status was promoted.
 
 At exact source commit a974687d208aaa4a55d636fa8e9717cb3327a49b, the extended edge suite also passed 62/62 malformed inputs, 12 serial/parallel properties, and 297 more edge mutations with no crash/hang. Android ARM64/API 28 cross-build passed 41 exports, 16 KiB ELF alignment and DNG/CR2 consumer linkage, SHA-256 8f508df3b4e723ff67543e961d9936610ae2d3a6da03e0ab83d3f6ce0baa06dd. No Android device or iOS runtime claim.
+
+## Native X-T50 RAF physical truth (1 Jan 2027)
+
+The CC0 RawDB file `raf/Fujifilm/X-T50/XT50_14bit_lossless.RAF`, SHA-256 `2353162430a3d4e47ed4adf3e220f2ccdb1ef364a10528bb492432090d448894`, 47,235,856 bytes, was already available as the public source of the derived DNG benchmark. Its native stored mosaic is 7872x5196, one plane, 40,902,912 u16 samples, FNV-1a `8d06ef475245ca81`. LamaRaw CLI, mapped output and both byte/typed C ABI outputs match all four live references: LibRaw, RawSpeed, RAWmakase and rawler. This verifies only one physical compressed 14-bit lossless X-Trans mode, not other cameras or lossy modes.
+
+Fujifilm native record IDs 0x0100, 0x0110, 0x0111 carry full geometry, inset top/left and inset size; the raw private IFD 0xf00a stores a repeat black grid, 0xf00e is as-shot G/R/B. These semantics agree with LibRaw's LGPL source `src/metadata/fuji.cpp` and `src/metadata/tiff.cpp` at 0.22.3. Input tags on this exact RAF record:
+
+- CFA: `GGRGGBGGBGGRBRGRBGGGBGGRGGRGGBRBGBRG`, identical to live LibRaw and rawler.
+- 36 uniform native black entries, all 1020. Live LibRaw repeat-grid values (`cblack[6..41]`), RawSpeed, and rawler agree. LibRaw's first four channel-black values are zero; those are not the repeat grid.
+- File-native as-shot WB G/R/B = 302/594/551; LibRaw `cam_mul` R/G/B = 594/302/551. The four-slot ABI expresses the single recorded green value in both green slots, 594/302/302/551; no independent second green coefficient is invented.
+- Native inset [left,top,width,height] = [12,21,7728,5152]. LibRaw's processed inset [12,24,7728,5149] and derived active area [0,6,7752,5178] differ. LamaRaw exposes the file records without alignment/crop guesses.
+- White 16383 is a coded precision ceiling, consistent with references, not a newly inferred calibration. No optical black rectangle or unverified metadata is invented.
+
+`bench/raf_metadata_check.c` tests the actual public file through the public ABI; `tests/c/test_raf_synth.c` verifies valid and malformed-tag abstention on independently constructed native records. The reported physical pixel truth and metadata are not synthetic benchmarks.
