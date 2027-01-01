@@ -245,7 +245,12 @@ pub fn cmd_run_fuzz(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sy
             let fixture=std.sys.Fs.read_regular_bounded(p,65536u64)?
             seeds.push(fixture.view_of().to_vec())
         }}
-        std.sys.Stdio.write_out("fuzzing generated Fujifilm RAF seeds\n")?
+        for n in ["xt_lossless_14","bayer_lossless_14","xt_lossy_14","bayer_lossy_12","xt_lossless_16","bayer_lossless_16"] {
+            let p=join_path(repo_root(),"build/raf-compressed-$n.raf")
+            let fixture=std.sys.Fs.read_regular_bounded(p,65536u64)?
+            seeds.push(fixture.view_of().to_vec())
+        }
+        std.sys.Stdio.write_out("fuzzing generated Fujifilm RAF seeds (uncompressed and compressed)\n")?
     }
     let findings: u64 = 0u64
     let cases: u64 = 0u64

@@ -82,4 +82,8 @@ if ($LASTEXITCODE -ne 0) { throw "Sony synthetic ABI consumer failed" }
 if ($LASTEXITCODE -ne 0) { throw "RAF synthetic ABI consumer link failed" }
 & build/test_raf_synth.exe
 if ($LASTEXITCODE -ne 0) { throw "RAF synthetic ABI consumer failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra tests/c/test_raf_stripe_native.c src/decoder/native/raf_stripe.c -o build/test_raf_stripe_native.exe
+if ($LASTEXITCODE -ne 0) { throw "RAF native stripe test link failed" }
+& build/test_raf_stripe_native.exe
+if ($LASTEXITCODE -ne 0) { throw "RAF native stripe test failed" }
 Write-Host "test_c.ps1: ok"

@@ -19,6 +19,7 @@ priv struct Plan {
     offset:u64
     length:u64
     packed:bool
+    compressed:Option<lamaraw.formats.raf_compressed.CompressedPlan>
 }
 
 pub fn is_raf(d:[u8]) -> bool {
@@ -85,7 +86,7 @@ priv fn plan(d:[u8]) -> Plan fails {lamaraw.DecodeError} {
     let compression=std.bytes.load_u32_be(d,108u64)
     if dir<116u64 || raw<116u64 || !lamaraw.limits.range_ok(raw,raw_len,d.len()) ||
         !lamaraw.limits.range_ok(dir,dir_len,raw) || raw_len<8u64{fail .Corrupt{msg:"RAF raw block/record range invalid"}}
-    if compression>1u32{fail .Unsupported{msg:"compressed RAF not implemented"}}
+    if compression>3u32{fail .Unsupported{msg:"RAF compression unsupported"}}
     let t=d[raw..raw+raw_len]
     let tf=lamaraw.tiff.parse(t)?
     if !tf.little || tf.bigtiff || tf.ifds.is_empty(){fail .Unsupported{msg:"RAF requires classic little-endian embedded TIFF"}}
@@ -106,12 +107,21 @@ priv fn plan(d:[u8]) -> Plan fails {lamaraw.DecodeError} {
         fail .Unsupported{msg:"RAF packed-word or invalid raw sensor range"}
     }
     let stride=(scalar(tf,t,ri,0xf005u16)??0u32).to_u64()*4u64
-    let packed=if len==n*2u64 && (stride==0u64 || stride==w.to_u64()*2u64){false}
+    let compressed:Option<lamaraw.formats.raf_compressed.CompressedPlan>=if compression>=2u32 {
+        .Some(lamaraw.formats.raf_compressed.inspect(t[off..off+len],w.to_u64(),h.to_u64(),bits.to_u64(),compression)?)
+    }else{.None}
+    let packed=if compression>=2u32{false}
+        else if len==n*2u64 && (stride==0u64 || stride==w.to_u64()*2u64){false}
         else if bits==12u32 && w%2u32==0u32 && len==n*3u64/2u64 && (stride==0u64 || stride==w.to_u64()*3u64/2u64){true}
         else{fail .Unsupported{msg:"RAF noncontiguous or unknown raw layout"}}
     let (r,c,colors)=read_cfa(d,dir,dir_len,scalar(tf,t,ri,0xf009u16))?
+    if compressed is .Some(cp) {
+        if (cp.xtrans && r!=0u32 && r!=6u32) || (!cp.xtrans && r!=0u32 && r!=2u32){
+            fail .Corrupt{msg:"RAF compressed CFA record conflicts with payload"}
+        }
+    }
     Plan{info:RafInfo{model:name(d),width:w,height:h,bits:bits,cfa_rows:r,cfa_cols:c,cfa:move colors},
-        offset:raw+off,length:len,packed:packed}
+        offset:raw+off,length:len,packed:packed,compressed:compressed}
 }
 pub fn inspect_mosaic(d:[u8]) -> RafInfo fails {lamaraw.DecodeError} {let p=plan(d)?;p.info}
 priv fn cfa(i:RafInfo) -> Option<lamaraw.Cfa> {
@@ -126,12 +136,15 @@ priv fn budget(p:Plan,caller:bool,limit:u64) fails {lamaraw.DecodeError} {
     let scratch=2u64*1024u64*1024u64
     lamaraw.memory.check_limit(if caller{scratch}else{bytes+scratch},limit)?
 }
-priv fn decode_plan(d:[u8],p:Plan,mut out:[u16],parallel:bool) needs {std.tasks.Tasks} fails {lamaraw.DecodeError} {
+priv fn decode_plan(d:[u8],p:Plan,mut out:[u16],parallel:bool) needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError} {
     let w=p.info.width.to_u64();let h=p.info.height.to_u64()
     let n=w*h
     if out.len()<n{fail .Invalid{msg:"RAF output buffer too short"}}
     let src=d[p.offset..p.offset+p.length]
-    if p.packed{
+    if p.compressed is .Some(cp){
+        let image=lamaraw.alloc.Mem.crx_borrow(mut out[0u64..n])
+        lamaraw.formats.raf_compressed.decode(src,cp,image,w,h,p.info.bits.to_u64(),parallel)?
+    }else if p.packed{
         if parallel{lamaraw.packing.decode_packed12_par(src,w,mut out[0u64..n])}
         else{lamaraw.packing.decode_packed12_rows(src,w,0u64,h,mut out[0u64..n])}
     }else{
@@ -139,7 +152,7 @@ priv fn decode_plan(d:[u8],p:Plan,mut out:[u16],parallel:bool) needs {std.tasks.
         else{lamaraw.packing.decode_uncompressed_le_chunk(src,0u64,mut out[0u64..n])}
     }
 }
-pub fn decode_mosaic(d:[u8],opt:lamaraw.memory.DecodeOptions,parallel:bool) -> lamaraw.RawImage needs {std.tasks.Tasks} fails {lamaraw.DecodeError} {
+pub fn decode_mosaic(d:[u8],opt:lamaraw.memory.DecodeOptions,parallel:bool) -> lamaraw.RawImage needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError} {
     lamaraw.memory.check_limit(2u64*1024u64*1024u64,opt.max_memory)?
     let p=plan(d)?;budget(p,false,opt.max_memory)?
     let m=meta(p.info)
@@ -147,7 +160,7 @@ pub fn decode_mosaic(d:[u8],opt:lamaraw.memory.DecodeOptions,parallel:bool) -> l
     decode_plan(d,p,mut out.view_of_mut(),parallel && opt.max_memory==0u64)?
     lamaraw.RawImage{make:m.make,model:m.model,width:m.width,height:m.height,cpp:m.cpp,bps:m.bps,black:m.black,white:m.white,cfa:m.cfa,data:move out}
 }
-pub fn decode_mosaic_into(d:[u8],mut dst:[u16],opt:lamaraw.memory.DecodeOptions) -> lamaraw.RawMeta needs {std.tasks.Tasks} fails {lamaraw.DecodeError} {
+pub fn decode_mosaic_into(d:[u8],mut dst:[u16],opt:lamaraw.memory.DecodeOptions) -> lamaraw.RawMeta needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError} {
     lamaraw.memory.check_limit(2u64*1024u64*1024u64,opt.max_memory)?
     let p=plan(d)?;budget(p,true,opt.max_memory)?
     decode_plan(d,p,mut dst,opt.max_memory==0u64)?
@@ -171,7 +184,14 @@ pub fn decode_mapped(d:[u8],opt:lamaraw.memory.DecodeOptions) -> lamaraw.dng.Map
     let p=plan(d)?;budget(p,false,opt.max_memory)?
     let w=p.info.width.to_u64();let h=p.info.height.to_u64()
     let data=lamaraw.alloc.samples_u16(w*h)?
-    let b=data.buf_of();let band=std.num.max(1u64,131072u64/w)
+    let b=data.buf_of()
+    if p.compressed is .Some(cp){
+        let image=lamaraw.alloc.CrxBorrow{data:b.data,len:b.len}
+        let result=try {lamaraw.formats.raf_compressed.decode(d[p.offset..p.offset+p.length],cp,image,w,h,p.info.bits.to_u64(),opt.max_memory==0u64)?;true} catch {_=>false}
+        if !result{data.close();fail .Corrupt{msg:"RAF mapped compressed decode failed"}}
+        return lamaraw.dng.mapped_raw(meta(p.info),move data)
+    }
+    let band=std.num.max(1u64,131072u64/w)
     let count=(h+band-1u64)/band
     let err=std.sync.Atomic.new(0u64)
     if opt.max_memory>0u64{

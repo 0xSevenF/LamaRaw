@@ -24,6 +24,7 @@ Package {
             "lamaraw_blit_checked",
             "lamaraw_crx_borrow_u16",
             "lamaraw_crx_scatter_row",
+            "lamaraw_raf_decode_stripe",
             "lamaraw_with_rect_rows",
             "lamaraw_hugepage_slice",
             "lamaraw_first_touch_slice",
@@ -31,7 +32,7 @@ Package {
             "lamaraw_want_prefault",
             "lamaraw_want_huge"
         ]
-        common: Link { c_sources: ["native/lamaraw_mem.c"] }
+        common: Link { c_sources: ["native/lamaraw_mem.c", "native/raf_stripe.c"] }
         windows: Link { libs: ["kernel32", "advapi32"] }
     }
 }

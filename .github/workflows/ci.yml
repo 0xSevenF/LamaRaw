@@ -142,6 +142,8 @@ jobs:
                 -L build -llamaraw -Wl,-rpath,"$PWD/build" -o "build/test_${fmt}_synth"
               "build/test_${fmt}_synth"
             done
+            "$cc" -std=c11 -O2 -Wall -Wextra tests/c/test_raf_stripe_native.c src/decoder/native/raf_stripe.c -o build/test_raf_stripe_native
+            ./build/test_raf_stripe_native
           fi
           sh scripts/check_abi.sh "$shared"
           ./lamaraw bench tests/synthetic/out/uncomp16.dng

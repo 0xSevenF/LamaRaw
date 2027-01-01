@@ -64,10 +64,78 @@ done:
     if(ctx)lamaraw_context_destroy(ctx);
     return result;
 }
+
+// Earlier RawBlood deterministic encoder fixtures. The textual fixtures are
+// synthetic predictor lattices, not photographs or camera dumps.
+static int nibble(int c){if(c>='0'&&c<='9')return c-'0';if(c>='a'&&c<='f')return c-'a'+10;return -1;}
+static uint64_t fnv_bytes(const uint8_t*b,size_t n){
+    uint64_t h=UINT64_C(14695981039346656037);
+    for(size_t i=0;i<n;++i)h=(h^b[i])*UINT64_C(1099511628211);
+    return h;
+}
+static uint64_t fnv_samples(const uint16_t*b,size_t n){
+    uint64_t h=UINT64_C(14695981039346656037);
+    for(size_t i=0;i<n;++i){h=(h^(b[i]&255u))*UINT64_C(1099511628211);h=(h^(b[i]>>8))*UINT64_C(1099511628211);}
+    return h;
+}
+static int compressed(const char *name,uint32_t w,uint32_t h,uint64_t expect,uint64_t budget){
+    char path[128];snprintf(path,sizeof(path),"tests/synthetic/raf/%s.hex",name);
+    FILE *fp=fopen(path,"rb");
+    if(!fp)return 1;
+    uint8_t *src=malloc(65536u), *bytes=NULL;uint16_t *typed=NULL;
+    size_t n=0;
+    int result=1, hi,lo;
+    lamaraw_context ctx=0;lamaraw_file file=0;
+    if(!src)goto done;
+    while((hi=fgetc(fp))!=EOF && hi!='\r' && hi!='\n'){
+        lo=fgetc(fp);if(n>=65536u||nibble(hi)<0||nibble(lo)<0)goto done;
+        src[n++]=(uint8_t)((nibble(hi)<<4)|nibble(lo));
+    }
+    if(!budget){
+        char outpath[128];snprintf(outpath,sizeof(outpath),"build/raf-compressed-%s.raf",name);
+        FILE *out=fopen(outpath,"wb");if(!out)goto done;
+        size_t wr=fwrite(src,1,n,out);int close=fclose(out);if(wr!=n||close)goto done;
+    }
+    ctx=lamaraw_context_create(0,budget,0,0,0,LAMARAW_FLAG_SAFE_MODE);
+    file=ctx?lamaraw_open_memory(ctx,src,n):0;
+    if(!file||lamaraw_file_width(file)!=w||lamaraw_file_height(file)!=h||lamaraw_file_cpp(file)!=1)goto done;
+    size_t samples=(size_t)w*h;
+    bytes=malloc(2*samples);typed=malloc(2*samples);
+    if(!bytes||!typed)goto done;
+    if(lamaraw_decode(file,0,0,0,0,bytes,2*samples)!=LAMARAW_OK||
+        lamaraw_decode_u16_v1(file,0,0,0,0,0,typed,samples)!=LAMARAW_OK||lamaraw_check_trap())goto done;
+    if(fnv_bytes(bytes,2*samples)!=expect||fnv_samples(typed,samples)!=expect)goto done;
+    if(lamaraw_decode_u16_v1(file,0,0,0,0,0,typed,samples-1)==LAMARAW_OK||lamaraw_check_trap())goto done;
+    result=0;
+done:
+    if(file)lamaraw_file_destroy(file);
+    if(ctx)lamaraw_context_destroy(ctx);
+    free(typed);free(bytes);free(src);fclose(fp);
+    return result;
+}
+static int compressed_all(void){
+    static const struct {const char *name;uint32_t w,h;uint64_t hash;} f[]={
+        {"xt_lossless_14",1700,30,UINT64_C(0x8f47926df274b63e)},
+        {"bayer_lossless_14",1600,24,UINT64_C(0xb1f04ebb4a9a7017)},
+        {"xt_lossy_14",1500,36,UINT64_C(0x625d8700cb6b4934)},
+        {"bayer_lossy_12",800,18,UINT64_C(0xce49f8517d6578b3)},
+        {"xt_lossless_16",768,12,UINT64_C(0xb2492fd7e0a6ce85)},
+        {"bayer_lossless_16",769,18,UINT64_C(0x8edacaad10376cbc)}
+    };
+    for(size_t i=0;i<sizeof f/sizeof f[0];i++){
+        if(compressed(f[i].name,f[i].w,f[i].h,f[i].hash,0)||
+            compressed(f[i].name,f[i].w,f[i].h,f[i].hash,3u*1024u*1024u)){
+            fprintf(stderr,"RAF compressed synthetic fixture %s failed\n",f[i].name);return 1;
+        }
+    }
+    puts("RAF ABI: six compressed Bayer/X-Trans lossless/lossy fixtures, both output paths and budgets exact");
+    return 0;
+}
+
 int main(void){
     for(int p=0;p<2;++p)for(int x=0;x<2;++x){
         if(one(p,x,0)||one(p,x,3u*1024u*1024u)){fprintf(stderr,"RAF ABI fixture %d/%d failed\n",p,x);return 1;}
     }
     puts("RAF ABI: four independent synthetic layouts, both output buffers and memory budgets exact");
-    return 0;
+    return compressed_all();
 }
