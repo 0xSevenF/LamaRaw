@@ -114,4 +114,8 @@ if ($LASTEXITCODE -ne 0) { throw "Pentax synthetic ABI consumer failed" }
 if ($LASTEXITCODE -ne 0) { throw "Pentax native test link failed" }
 & build/test_pef_native.exe
 if ($LASTEXITCODE -ne 0) { throw "Pentax native test failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra tests/c/test_lj92_rect_native.c src/decoder/native/lj92_rect.c -o build/test_lj92_rect_native.exe
+if ($LASTEXITCODE -ne 0) { throw "LJ92 native rectangle test link failed" }
+& build/test_lj92_rect_native.exe
+if ($LASTEXITCODE -ne 0) { throw "LJ92 native rectangle test failed" }
 Write-Host "test_c.ps1: ok"

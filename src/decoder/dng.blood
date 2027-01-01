@@ -183,6 +183,13 @@ priv fn mapped_tile_groups(bytes: [u8], parsed: DngRaw, buf: lamaraw.alloc.Buf, 
                 let tile = bytes[off..off+cnt]
                 // Parse each tile, but reuse the worker's Huffman cache.
                 let header_ok = try { td.parse_header(tile)?; true } catch { _ => false }
+                if header_ok && cpp==1u64 {
+                    let image=lamaraw.alloc.CrxBorrow{data:buf.data,len:buf.len}
+                    if td.native_c1_rect(tile,image,y0*w+x0,w,cw,ch,tw,th) is .Some(ok){
+                        if !ok{error.store(1u64,std.sync.Ordering.Release)}
+                        continue
+                    }
+                }
                 if header_ok && cw == tw && ch == th {
                     let state = td.rect_rows(tile, tw_samples, th)
                     if state is .Some(decoder) {

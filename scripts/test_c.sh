@@ -46,4 +46,6 @@ sh scripts/test_cr2_c.sh
 ./build/test_pef_synth
 "$CC" -std=c11 -O2 -Wall -Wextra -DPEF_NATIVE_ONLY tests/c/test_pef_synth.c src/decoder/native/pef_huffman.c -o build/test_pef_native
 ./build/test_pef_native
+"$CC" -std=c11 -O2 -Wall -Wextra tests/c/test_lj92_rect_native.c src/decoder/native/lj92_rect.c -o build/test_lj92_rect_native
+./build/test_lj92_rect_native
 echo "test_c.sh: ok"

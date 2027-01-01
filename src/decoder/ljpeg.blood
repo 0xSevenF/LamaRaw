@@ -554,6 +554,22 @@ priv fn write_pred1_c2_row(
     r.pos = pos
 }
 
+/// Native C1 predictor-1 rectangle. None is a layout outside this narrow
+/// path; Some(false) means the eligible stream failed a bounds/entropy check.
+/// The caller owns disjoint rectangles until all workers join.
+pub fn TileDecoder.native_c1_rect(td:TileDecoder,data:[u8],image:lamaraw.alloc.CrxBorrow,base:u64,stride:u64,cw:u64,ch:u64,w:u64,h:u64)->Option<bool> needs {lamaraw.alloc.Mem}{
+    if td.ncomp!=1u64 || !td.unit_sampling || td.predictor!=1u8 || td.restart!=0u16 || td.point_transform!=0u8 ||
+        td.width.to_u64()!=w || td.height.to_u64()!=h || td.scan_offset>=data.len() || td.precision<2u8 || td.precision>16u8 ||
+        td.scan_tables.len()<1u64 || td.scan_tables[0u64]>=td.huffman.len(){return .None}
+    let n=try{lamaraw.limits.mul(w,h)?}catch{_=>return .Some(false)}
+    if n>120000000u64{return .Some(false)}
+    let allowed=try{lamaraw.limits.check_samples(n,data.len())?;true}catch{_=>false}
+    if !allowed{return .Some(false)}
+    let ht=td.huffman[td.scan_tables[0u64]]
+    if !ht.valid || ht.fast.len()!=2048u64 || ht.max_code.len()!=17u64 || ht.val_offset.len()!=17u64 || ht.symbols.is_empty(){return .Some(false)}
+    .Some(lamaraw.alloc.Mem.lj92_c1_rect(data[td.scan_offset..data.len()],ht.fast.view_of(),ht.max_code.view_of(),ht.val_offset.view_of(),
+        ht.symbols.view_of(),image,base,stride,cw,ch,w,h,td.precision.to_u64())==1i32)
+}
 /// State for a full-width 2-component predictor-1 tile whose output rows
 /// are lent disjointly through the native rectangle trampoline.
 pub struct RectRowDecoder {
@@ -1533,6 +1549,40 @@ test "predictor-1 overlapping refill preserves partial bytes across row and crop
         for y in 0u64..ch {
             for x in 0u64..cw { assert crop[1u64+y*stride+x]==full[y*w+x] }
             for x in cw..stride { assert crop[1u64+y*stride+x]==0xACE1u16 }
+        }
+    }
+}
+
+test "native one-component predictor-1 exact cropped output and real tail validation" {
+    provide {lamaraw.alloc.Mem}{
+        let h=17u64
+        for w in [3u64,9u64,17u64,31u64,63u64,127u64,257u64]{
+            let jpeg=high_magnitude_scan(w,h,1u64)
+            let td=TileDecoder.new()
+            td.parse_header(jpeg.view_of())?
+            let owner=lamaraw.alloc.samples_u16(w*h)?
+            let b=owner.buf_of()
+            let image=lamaraw.alloc.CrxBorrow{data:b.data,len:b.len}
+            assert td.native_c1_rect(jpeg.view_of(),image,0u64,w,w,h,w,h)==.Some(true)
+            let full=owner.to_vec()
+            owner.close()
+            for i in 0u64..w*h{
+                let pred=if i%w>0u64{full[i-1u64].to_i32()}else if i>=w{full[i-w].to_i32()}else{32768i32}
+                assert full[i]==((pred+high_magnitude_diff(i))&65535i32).to_u16()
+            }
+            let cw=w-1u64;let ch=h-1u64;let stride=cw+3u64
+            let cropped=lamaraw.alloc.samples_u16(stride*ch+2u64)?
+            let cb=cropped.buf_of()
+            let rect=lamaraw.alloc.CrxBorrow{data:cb.data,len:cb.len}
+            assert td.native_c1_rect(jpeg.view_of(),rect,1u64,stride,cw,ch,w,h)==.Some(true)
+            let crop=cropped.to_vec()
+            assert crop[0u64]==0u16 && crop[stride*ch+1u64]==0u16
+            for y in 0u64..ch{
+                for x in 0u64..cw{assert crop[1u64+y*stride+x]==full[y*w+x]}
+                for x in cw..stride{assert crop[1u64+y*stride+x]==0u16}
+            }
+            assert td.native_c1_rect(jpeg.view_of()[0u64..jpeg.len()-5u64],rect,1u64,stride,cw,ch,w,h)==.Some(false)
+            cropped.close()
         }
     }
 }
