@@ -319,3 +319,11 @@ canaries and return without traps. A Blood unit test covers one through
 four components at 16 bits, long and category-16 codes, signed magnitudes,
 cropped/strided curve output and real EOI truncation. No new physical
 camera evidence row, performance or full-format parity is claimed here.
+
+Regression on exact source aca440064a41a57d8738437ad1010322533986b0:
+100/100 Windows release Blood tests, 36 ABI exports, all C/C++ consumers,
+2,669 full-suite fuzz cases without findings, 62 edge cases, 12
+serial/parallel properties and 298 edge mutations. Android API 28 arm64
+cross-build passed 41 exports, 16 KiB ELF alignment and DNG/CR2 consumer
+linkage; SHA-256 f3ce966533c8d4a3313713887c339fd3dc979de8c14e20b7a99527e13e0cb872.
+No Android device execution claimed.
