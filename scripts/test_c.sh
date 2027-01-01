@@ -52,4 +52,6 @@ sh scripts/test_cr2_c.sh
 ./build/test_pef_native
 "$CC" -std=c11 -O2 -Wall -Wextra tests/c/test_lj92_rect_native.c src/decoder/native/lj92_rect.c -o build/test_lj92_rect_native
 ./build/test_lj92_rect_native
+"$CC" -std=c11 -Wall -Wextra -I include tests/c/test_cr3_tracks.c -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_cr3_tracks
+./build/test_cr3_tracks
 echo "test_c.sh: ok"

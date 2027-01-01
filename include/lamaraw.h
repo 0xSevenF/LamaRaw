@@ -191,6 +191,19 @@ int32_t lamaraw_memory_info_v1(lamaraw_context ctx, const uint8_t *bytes, size_t
                                uint32_t *shape, size_t word_count);
 int32_t lamaraw_decode_memory_u16_v1(lamaraw_context ctx, const uint8_t *bytes, size_t len,
                                      uint16_t *out, size_t sample_count);
+/* Additive ABI-1 for CR3 files with separate equally sized full-resolution
+ * RAW tracks (e.g. Dual Pixel RAW). Index zero preserves the primary RAW.
+ * The five shape words are width, height, cpp, bits, image_count.
+ * Smaller previews and multi-sample burst rolls are not exposed here.
+ * Native-endian u16 output, caller-owned immutable input/disjoint output,
+ * finite context limits and no retained pointers, as in borrowed decode.
+ * Secondary-track calibration is not inferred from primary metadata. */
+int32_t lamaraw_cr3_memory_image_info_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                       size_t len, uint32_t index,
+                                       uint32_t *shape, size_t word_count);
+int32_t lamaraw_decode_cr3_memory_image_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                              size_t len, uint32_t index,
+                                              uint16_t *out, size_t sample_count);
 uint32_t lamaraw_preview_count(lamaraw_file file);
 int32_t lamaraw_preview_info(
     lamaraw_file file,

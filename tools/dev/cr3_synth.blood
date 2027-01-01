@@ -86,3 +86,24 @@ pub fn synthetic_cr3() -> Vec<u8> {
     cr3_append_bytes(mut out,mdat.view_of())
     out
 }
+
+/// Two independent equal-geometry CRX samples. No camera files.
+pub fn synthetic_cr3_dual()->Vec<u8>{
+    let (sample,hs)=cr3_flat_crx()
+    let ftyp=cr3_box_of(0x66747970u32,[99u8,114u8,120u8,32u8,0u8,0u8,0u8,0u8,99u8,114u8,120u8,32u8])
+    let placeholder=cr3_synthetic_moov(sample.len().to_u32(),hs,0u32)
+    let off=(ftyp.len()+8u64+2u64*(placeholder.len()-8u64)+8u64).to_u32()
+    let first=cr3_synthetic_moov(sample.len().to_u32(),hs,off)
+    let second=cr3_synthetic_moov(sample.len().to_u32(),hs,off+sample.len().to_u32())
+    let moov_body=Vec.new<u8>()
+    cr3_append_bytes(mut moov_body,first.view_of()[8u64..first.len()])
+    cr3_append_bytes(mut moov_body,second.view_of()[8u64..second.len()])
+    let mdat_body=Vec.new<u8>()
+    cr3_append_bytes(mut mdat_body,sample.view_of())
+    cr3_append_bytes(mut mdat_body,sample.view_of())
+    let out=Vec.new<u8>()
+    cr3_append_bytes(mut out,ftyp.view_of())
+    cr3_append_bytes(mut out,cr3_box_of(0x6d6f6f76u32,moov_body.view_of()).view_of())
+    cr3_append_bytes(mut out,cr3_box_of(0x6d646174u32,mdat_body.view_of()).view_of())
+    out
+}

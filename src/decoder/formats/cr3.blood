@@ -199,10 +199,11 @@ pub struct Cr3Plan {
     pub sample_len: u64
     pub ctmd_offset: u64
     pub ctmd_len: u64
+    pub image_count: u32
 }
 
 /// Parses a CR3 ISO-BMFF container and locates the largest full-resolution RAW track.
-pub fn parse_cr3_container(bytes: [u8]) -> Cr3Plan fails { Cr3Error } {
+priv fn parse_cr3_tracks(bytes: [u8], index:u32, strict:bool) -> Cr3Plan fails { Cr3Error } {
     if !is_cr3(bytes) {
         fail Cr3Error { message: "not a Canon CR3 file (missing ftypcrx header)" }
     }
@@ -215,6 +216,7 @@ pub fn parse_cr3_container(bytes: [u8]) -> Cr3Plan fails { Cr3Error } {
     let ctmd_tracks=0u64
     let best_found = false
     let best_area: u64 = 0u64
+    let candidates=Vec.new<RawTrack>()
     let best = RawTrack {
         width: 0u32,
         height: 0u32,
@@ -247,6 +249,10 @@ pub fn parse_cr3_container(bytes: [u8]) -> Cr3Plan fails { Cr3Error } {
                             best = tr
                             best_area = area
                             best_found = true
+                            candidates.truncate(0u64)
+                            candidates.push(tr)
+                        }else if tr.width==best.width && tr.height==best.height {
+                            candidates.push(tr)
                         }
                     }
                 }
@@ -259,6 +265,36 @@ pub fn parse_cr3_container(bytes: [u8]) -> Cr3Plan fails { Cr3Error } {
     if !best_found || !best.has_cmp1 {
         fail Cr3Error { message: "CR3 contains no RAW track with CMP1 header" }
     }
+    if index.to_u64()>=candidates.len(){
+        fail Cr3Error {message:"CR3 full-resolution image index out of range"}
+    }
+    // Preserve the historical primary path. The explicit indexed API also
+    // validates each equal-geometry RAW track; it never silently reorders,
+    // falls back to previews, or accepts overlapping alternative samples.
+    if strict {
+        if candidates.len()>16u64 {fail Cr3Error{message:"unsupported CR3 full-resolution track count"}}
+        for k in 0u64..candidates.len(){
+            let tr=candidates[k]
+            if !tr.has_sample || tr.sample_len==0u64 || tr.sample_offset>bytes.len() || tr.sample_len>bytes.len()-tr.sample_offset {
+                fail Cr3Error{message:"CR3 indexed RAW sample offset/size invalid"}
+            }
+            let stored=false
+            for b in top {
+                if b.kind==fourcc(109u8,100u8,97u8,116u8) && tr.sample_offset>=b.body && tr.sample_offset<=b.end && tr.sample_len<=b.end-tr.sample_offset {stored=true}
+            }
+            if !stored {fail Cr3Error{message:"CR3 indexed RAW sample outside mdat"}}
+            for j in 0u64..k {
+                let other=candidates[j]
+                if tr.sample_offset<other.sample_offset+other.sample_len && other.sample_offset<tr.sample_offset+tr.sample_len {
+                    fail Cr3Error{message:"CR3 indexed RAW samples overlap"}
+                }
+            }
+            let h=parse_crx_header(bytes[tr.cmp1_start..tr.cmp1_end])?
+            check_crx_header(h)?
+            if h.width!=tr.width || h.height!=tr.height {fail Cr3Error{message:"CR3 indexed RAW header geometry mismatch"}}
+        }
+    }
+    best=candidates[index.to_u64()]
     if !best.has_sample {
         fail Cr3Error { message: "CR3 RAW track missing sample offset/size" }
     }
@@ -280,7 +316,19 @@ pub fn parse_cr3_container(bytes: [u8]) -> Cr3Plan fails { Cr3Error } {
         sample_len: best.sample_len,
         ctmd_offset:if ctmd_valid{ctmd_offset}else{0u64},
         ctmd_len:if ctmd_valid{ctmd_len}else{0u64},
+        image_count:candidates.len().to_u32(),
     }
+}
+
+/// Existing semantics: first largest full-resolution mosaic.
+pub fn parse_cr3_container(bytes:[u8])->Cr3Plan fails {Cr3Error}{
+    parse_cr3_tracks(bytes,0u32,false)?
+}
+
+/// Explicit equally sized full-resolution tracks, in physical track order.
+/// Multi-sample burst rolls remain unsupported; this is not frame selection.
+pub fn parse_cr3_container_image(bytes:[u8],index:u32)->Cr3Plan fails {Cr3Error}{
+    parse_cr3_tracks(bytes,index,true)?
 }
 
 priv fn cfa_name(cfa: u8) -> str {
@@ -519,6 +567,23 @@ priv fn budget(p:Cr3Plan, caller_owns:bool, limit:u64) fails { lamaraw.DecodeErr
 priv fn decode_plan(bytes:[u8], p:Cr3Plan, mut dst:[u16], parallel:bool) needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
     let sample=bytes[p.sample_offset..p.sample_offset+p.sample_len]
     try {decode_crx_into(p.header,sample,mut dst,parallel)?} catch {e=>{fail .Corrupt{msg:e.message}}}
+}
+
+/// Geometry and number of validated full-resolution RAW images in a CR3.
+pub fn inspect_mosaic_image_shape(bytes:[u8],index:u32)->[u32;5] fails {lamaraw.DecodeError}{
+    let p=try {parse_cr3_container_image(bytes,index)?} catch {e=>{fail .Corrupt{msg:e.message}}}
+    [p.header.width,p.header.height,1u32,p.header.bits.to_u32(),p.image_count]
+}
+
+/// Decode an explicitly indexed full-resolution CRX track to caller storage.
+/// No secondary-track calibration is inferred from the primary metadata.
+pub fn decode_mosaic_image_into(bytes:[u8],index:u32,mut dst:[u16],opt:lamaraw.memory.DecodeOptions) needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError}{
+    lamaraw.memory.check_limit(16u64*1024u64*1024u64,opt.max_memory)?
+    let p=try {parse_cr3_container_image(bytes,index)?} catch {e=>{fail .Corrupt{msg:e.message}}}
+    budget(p,true,opt.max_memory)?
+    let n=p.header.width.to_u64()*p.header.height.to_u64()
+    if dst.len()<n{fail .Invalid{msg:"CR3 indexed output buffer too small"}}
+    decode_plan(bytes,p,mut dst[0u64..n],opt.max_memory==0u64)?
 }
 
 pub fn decode_mosaic(bytes:[u8],opt:lamaraw.memory.DecodeOptions,parallel:bool) -> lamaraw.RawImage needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError} {

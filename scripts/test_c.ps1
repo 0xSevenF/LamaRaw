@@ -150,4 +150,8 @@ if ($LASTEXITCODE -ne 0) { throw "Pentax native test failed" }
 if ($LASTEXITCODE -ne 0) { throw "LJ92 native rectangle test link failed" }
 & build/test_lj92_rect_native.exe
 if ($LASTEXITCODE -ne 0) { throw "LJ92 native rectangle test failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_cr3_tracks.c build/lamaraw.lib -o build/test_cr3_tracks.exe
+if ($LASTEXITCODE -ne 0) { throw "CR3 indexed consumer link failed" }
+& build/test_cr3_tracks.exe
+if ($LASTEXITCODE -ne 0) { throw "CR3 indexed consumer failed" }
 Write-Host "test_c.ps1: ok"
