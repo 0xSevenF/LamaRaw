@@ -12,7 +12,7 @@ LamaRaw aims to decode faster than RawSpeed, LibRaw, rawler, RAWmakase, libjpeg-
 
 Decoding means:
 
-1. Parsing the container: DNG, generic TIFF and a limited Canon CR2 mosaic path today, with RAF, ARW, NEF, CR3, RW2, PEF, IIQ and the rest of the LibRaw/RawSpeed set as they land.
+1. Parsing the container: DNG, generic TIFF and limited Canon CR2 and CR3 mosaic paths today, with RAF, ARW, NEF, RW2, PEF, IIQ and the rest of the LibRaw/RawSpeed set as they land.
 2. Reading the metadata needed to interpret the sensor data: dimensions, bits per sample, black and white levels, CFA pattern, crop/active area, orientation, white balance and color matrices.
 3. Decompressing the sensor data into a plain array of raw pixel values.
 
@@ -36,7 +36,7 @@ LamaRaw is distributed as a shared library only: `liblamaraw.so`, `liblamaraw.dy
 
 ## Status
 
-The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw images and a limited Canon CR2 mosaic subset. Other format decoders are being merged from separate development branches.
+The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw images and limited Canon CR2 and CR3 mosaic subsets. Other format decoders are being merged from separate development branches.
 
 | Format / feature | Status on `main` | Notes |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw
 | Floating-point DNG | planned | Returns unsupported |
 | Sony ARW / SR2 | in development | Implemented on a development branch, not yet merged |
 | Nikon NEF / NRW | in development | Implemented on a development branch, not yet merged |
-| Canon CR3 | in development | ISO-BMFF parser and CRX codec; `main` can only identify CR3 files |
+| Canon CR3 RAW/CRAW | **limited, tested subset** | Two public full-mosaic inputs; scoped parallel CRX decoder with mapped output; [docs/CR3.md](docs/CR3.md) |
 | Fujifilm RAF | in development | Implemented on a development branch; `main` can only identify RAF files |
 | Pentax PEF | in development | Implemented on a development branch, not yet merged |
 | Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 21 public full-mosaic samples across 21 recorded model labels; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
@@ -101,6 +101,23 @@ Four separately SHA-verified lossless mosaic DNGs converted from CC0 RawDB RAWs,
 Three lead RawSpeed; the X-T50 remains behind by 5.9% using the paired median ratio. See [derived DNG evidence and reproduction](bench/BASELINE.md#public-derived-lossless-dng-corpus-2027-01-01) for provenance, timings, peak memory and limitations. These are derived DNG inputs, not native RAF/RW2 support, and do not increase the native camera backlog evidence count.
 
 The subsequent [overlapping-bit refill benchmark](bench/BASELINE.md#overlapping-bit-refill-follow-up-2027-01-01) reduced X-T50 to 19.77 ms versus RawSpeed at 19.44 ms (paired median ratio 1.0110); the gap remains open. All four derived hashes remain exact.
+
+
+### Current public CR3 benchmark (0.2.0, 2027-01-01)
+
+Two SHA-verified Canon RAW/CRAW samples match live LibRaw, RAWmakase and
+rawler. Mapped output decodes directly into a demand-zero owner; all
+three reference decoders are slower in this five-group run.
+
+| Public CR3 | LamaRaw Vec ms | LamaRaw mapped ms | Fastest reference ms |
+| --- | ---: | ---: | ---: |
+| EOS RP CRAW | 48.58 | **43.75** | 68.16 (LibRaw OpenMP) |
+| EOS R6 Mark II RAW | 51.04 | **45.33** | 54.16 (LibRaw OpenMP) |
+
+RawSpeed cannot decode these CR3 samples. See [current CR3 proof](bench/BASELINE.md#cr3-reference-subset-2027-01-01)
+for paired ratios, other reference results and peak memory. This is two
+verified physical inputs, not all 97 Canon CR3 corpus entries or complete
+metadata parity.
 
 ### Historical DNG baseline (Milestone 1, 0.1.0)
 

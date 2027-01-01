@@ -214,8 +214,7 @@ priv fn is_raf(bytes: [u8]) -> bool {
 }
 
 priv fn is_cr3(bytes: [u8]) -> bool {
-    if bytes.len() < 12u64 { return false }
-    bytes[4u64] == 0x66u8 && bytes[5u64] == 0x74u8 && bytes[6u64] == 0x79u8 && bytes[7u64] == 0x70u8
+    lamaraw.formats.cr3.is_cr3(bytes)
 }
 
 /// Identifies a container without decoding pixels.
@@ -242,7 +241,8 @@ pub fn probe_bytes(bytes: [u8]) -> Probe {
     } else if is_raf(bytes) {
         Probe { format: lamaraw.Format.Raf, format_name: "Fujifilm RAF", identifiable: true, decodable: false }
     } else if is_cr3(bytes) {
-        Probe { format: lamaraw.Format.Cr3, format_name: "Canon CR3", identifiable: true, decodable: false }
+        let parsed=try lamaraw.formats.cr3.inspect_mosaic(bytes)
+        Probe { format: lamaraw.Format.Cr3, format_name: "Canon CR3", identifiable: true, decodable: parsed is .Ok(_) }
     } else if is_jpeg(bytes) {
         Probe { format: lamaraw.Format.Unknown, format_name: "JPEG", identifiable: true, decodable: false }
     } else {
@@ -394,8 +394,27 @@ pub fn measure_optical_black(width: u32, height: u32, mask: [u32; 4], raw: [u8])
     .Some(out)
 }
 
+
+priv fn metadata_cr3(ctx: Context, bytes:[u8]) -> Metadata fails {lamaraw.DecodeError} {
+    lamaraw.memory.check_limit(16u64*1024u64*1024u64,ctx.options.max_memory)?
+    let i=lamaraw.formats.cr3.inspect_mosaic(bytes)?
+    check_limits(ctx.options,i.width,i.height,1u32,bytes.len())?
+    let (rows,cols,colors)=cfa_from_label(i.cfa,2u32,2u32)
+    let cam=lookup_camera(ctx,i.make,i.model)?
+    let matrix=Vec.new<i32>()
+    match cam {.Some(c)=>{for v in c.matrix {matrix.push(v)}},.None=>{}}
+    Metadata {as_shot_neutral:Vec.new<Neutral>(),camera_wb:Vec.new<u32>(),
+        optical_black:[0u32,0u32,0u32,0u32],
+        make:i.make,model:i.model,width:i.width,height:i.height,cpp:1u32,bits:i.bits,
+        orientation:i.orientation,black:Vec.new<u32>(),white:i.white,
+        crop_left:i.crop[0u64],crop_top:i.crop[1u64],crop_width:i.crop[2u64],crop_height:i.crop[3u64],has_crop:i.crop[2u64]>0u32 && i.crop[3u64]>0u32,
+        cfa_rows:rows,cfa_cols:cols,cfa:move colors,color_matrix:move matrix,
+        camera_known:cam.is_some(),format:lamaraw.Format.Cr3}
+}
+
 /// Reads metadata without unpacking pixels. File tags win over the camera table.
 pub fn metadata_bytes(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.DecodeError } {
+    if lamaraw.formats.cr3.is_cr3(bytes) { return metadata_cr3(ctx,bytes)? }
     if lamaraw.formats.cr2.is_cr2(bytes) { return metadata_cr2(ctx, bytes)? }
     if !is_tiff(bytes) {
         fail .Unsupported { msg: "container format not yet implemented" }
@@ -626,11 +645,11 @@ pub fn valid_region(meta: Metadata, area: Region) -> bool {
 /// any staging/output buffer reserved by this layer and decoder scratch.
 priv fn decode_options_for(ctx: Context, file: File, reserved: u64) -> lamaraw.memory.DecodeOptions fails { lamaraw.DecodeError } {
     let limit = ctx.options.max_memory
-    if limit == 0u64 || file.meta.format != lamaraw.Format.Cr2 {
+    if limit == 0u64 || (file.meta.format != lamaraw.Format.Cr2 && file.meta.format != lamaraw.Format.Cr3) {
         return lamaraw.memory.DecodeOptions { max_memory: limit }
     }
     let held = lamaraw.limits.add(file.bytes.len(), reserved)?
-    if held >= limit { fail .Limit { msg: "CR2 file and output exhaust max_memory" } }
+    if held >= limit { fail .Limit { msg: "Canon RAW file and output exhaust max_memory" } }
     lamaraw.memory.DecodeOptions { max_memory: limit - held }
 }
 

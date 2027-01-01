@@ -78,4 +78,7 @@ if ($LASTEXITCODE -ne 0) { throw "C ABI consumer tests failed ($LASTEXITCODE)" }
 Write-Host "== synthetic CR2 fuzz =="
 & $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 2 --synthetic-cr2
 if ($LASTEXITCODE -ne 0) { throw "CR2 fuzz failed" }
+Write-Host "== synthetic CR3 fuzz =="
+& $DevBin run-fuzz --bin $FuzzBin --seconds $FuzzSeconds --timeout 5 --seed 3 --synthetic-cr3
+if ($LASTEXITCODE -ne 0) { throw "CR3 fuzz failed" }
 Write-Host "test_all.ps1: ok"

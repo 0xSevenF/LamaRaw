@@ -92,6 +92,11 @@ pub linear struct MappedRaw {
     priv data: lamaraw.alloc.Samples
 }
 
+/// Internal constructor for completed mapped raw decodes. Ownership transfers
+/// only after the decoder has initialized the full validated output.
+pub fn mapped_raw(move meta:lamaraw.RawMeta, move data:lamaraw.alloc.Samples) -> MappedRaw {
+    MappedRaw {meta:move meta,data:move data}
+}
 pub fn MappedRaw.meta_of(img: MappedRaw) -> lamaraw.RawMeta { img.meta.clone() }
 pub fn MappedRaw.hash(img: MappedRaw) -> u64 needs { lamaraw.alloc.Mem } { img.data.hash() }
 pub fn MappedRaw.len(img: MappedRaw) -> u64 { img.data.len() }

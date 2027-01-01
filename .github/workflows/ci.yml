@@ -141,6 +141,7 @@ jobs:
           sh scripts/check_abi.sh "$shared"
           ./lamaraw bench tests/synthetic/out/uncomp16.dng
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 2 --synthetic-cr2
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 3 --synthetic-cr3
 
       # ------------------------------------------------------------- Windows
       - name: Build (release)
@@ -239,6 +240,8 @@ jobs:
           $fuzz = if (Test-Path .\lamaraw-fuzz.exe) { ".\lamaraw-fuzz.exe" } else { ".\lamaraw-fuzz" }
           & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 2 --synthetic-cr2
           if ($LASTEXITCODE -ne 0) { throw "synthetic CR2 fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 3 --synthetic-cr3
+          if ($LASTEXITCODE -ne 0) { throw "synthetic CR3 fuzz failed" }
 
       # ------------------------------------------------------------- Common
       - name: Privacy gate

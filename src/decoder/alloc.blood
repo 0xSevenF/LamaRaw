@@ -23,7 +23,28 @@ pub linear struct Samples {
     priv buf: Buf
 }
 
+
+/// Non-owning, scoped CRX caller-output view; never freed as a mapping.
+@repr(C) @derive(Copy)
+pub struct CrxBorrow {
+    pub data: std.ffi.MutPtr<u16>
+    pub len: std.ffi.CSize
+}
+
+/// Each worker owns one tile's Bayer phase. Only the checked native scatter
+/// can write this descriptor, and all workers join before the borrow ends.
+@repr(C) @derive(Copy)
+pub struct CrxPlane {
+    pub image: CrxBorrow
+    pub base: u64
+    pub stride: u64
+    pub width: u64
+    pub height: u64
+}
+
 shareable extern service Mem {
+    fn crx_borrow(mut dst: [u16]) -> CrxBorrow = "lamaraw_crx_borrow_u16"
+    fn crx_scatter_row(plane: CrxPlane, row: u64, src: [u16]) -> i32 = "lamaraw_crx_scatter_row"
     fn lazy_u16(n: u64, huge: u32) -> Buf = "lamaraw_lazy_u16"
     fn lazy_free(b: Buf) = "lamaraw_lazy_free"
     fn with_u16(b: Buf, cb: fn([u16], u64) -> (), ctx: u64) = "lamaraw_with_u16"

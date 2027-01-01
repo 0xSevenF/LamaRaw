@@ -843,3 +843,38 @@ recurrence and sentinel-checked cropped writes across seven row widths;
 (281 synthetic DNG, 290 synthetic CR2, 291 edge mutation); 36 ABI symbols
 and 32 concurrent synthetic C/C++ calls passed. The four derived DNGs
 matched both actual byte and typed C ABI output hashes.
+
+## CR3 reference subset (2027-01-01)
+
+Two SHA-pinned public CR3 mosaics listed in [CR3.md](../docs/CR3.md) matched
+three live independent decoders on Windows. RawSpeed did not support the
+files; no claim of a comparison to a CR3 decoder that cannot decode them.
+Blood 0.0.28, native CPU, release opt 3 thin LTO; five rotating process groups
+of five decoders, each with seven warm decode runs, input read excluded and
+output allocation included. Every timed output agreed in full geometry,
+sample count and hash. Peak working set and peak private commit are
+process medians, in MiB.
+
+| Mode | Vec ms | Mapped ms | LibRaw OpenMP ms | RAWmakase ms | rawler ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EOS RP CRAW | 48.58 | 43.75 | 68.16 | 214.89 | 126.16 |
+| EOS R6 Mark II RAW | 51.04 | 45.33 | 54.16 | 161.96 | 165.78 |
+
+Mapped/Vec paired ratios: 0.9006 (RP), 0.9017 (R6m2). Mapped/LibRaw paired
+ratios: 0.6427 and 0.8655 respectively. The ordinary Vec and mapped paths
+were faster than the three reference libraries on these two exact inputs
+in this run. Mapped output is about 1.56x and 1.16x faster than the fastest
+reference by paired medians.
+
+| Mode | Peak WS Vec / mapped / LibRaw / RAWmakase / rawler | Peak private Vec / mapped / LibRaw / RAWmakase / rawler |
+| --- | --- | --- |
+| EOS RP CRAW | 73.30 / 73.30 / 78.93 / 280.26 / 246.91 | 77.59 / 78.08 / 76.10 / 313.14 / 259.33 |
+| EOS R6 Mark II RAW | 76.25 / 76.34 / 83.68 / 250.00 / 270.99 | 57.52 / 61.42 / 80.69 / 371.10 / 277.07 |
+
+No claim of a universal memory win: RP mapped private commit is slightly
+higher than LibRaw, although working set is lower. All performance claims
+are limited to these exact physical samples. Reproduce with PowerShell 7
+`bench/run_cr3_public.ps1`, the two public inputs stored externally as
+`rp-craw.cr3` and `r6m2-raw.cr3`, and the executable paths listed in the
+script parameters. Use `bench/run_camera_truth.ps1` for independent full
+geometry/hash and C ABI checks against the corpus manifest.

@@ -220,6 +220,12 @@ pub fn cmd_run_fuzz(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sy
         std.sys.Stdio.write_out("fuzzing generated synthetic CR2 seed\n")?
     }
 
+    if arg_flag(args, "--synthetic-cr3") {
+        // Deterministic tiny CRX fixture; never a camera photograph.
+        seeds = Vec.new<Vec<u8>>()
+        seeds.push(synthetic_cr3())
+        std.sys.Stdio.write_out("fuzzing generated synthetic CR3 seed\n")?
+    }
     let findings: u64 = 0u64
     let cases: u64 = 0u64
     let t0 = std.perf.now_ns()

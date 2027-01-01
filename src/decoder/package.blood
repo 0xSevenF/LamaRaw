@@ -22,6 +22,8 @@ Package {
             "lamaraw_copy_slice",
             "lamaraw_blit_slice",
             "lamaraw_blit_checked",
+            "lamaraw_crx_borrow_u16",
+            "lamaraw_crx_scatter_row",
             "lamaraw_with_rect_rows",
             "lamaraw_hugepage_slice",
             "lamaraw_first_touch_slice",
