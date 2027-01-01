@@ -39,7 +39,44 @@ static inline unsigned take(uint64_t hi, uint64_t lo, unsigned *pos, unsigned n)
     return (unsigned)(top >> (64-n));
 }
 
+/* With both initial 8-bit seed prefixes nonzero, all remaining symbols
+ * have fixed positions. Decode the two interleaved predictor chains
+ * directly from the registers. Zero-prefix packets use the general path. */
+static inline unsigned at(uint64_t hi,uint64_t lo,unsigned p,unsigned n) {
+    uint64_t top=p==0?hi:p<64?(hi<<p)|(lo>>(64-p)):p==64?lo:lo<<(p-64);
+    return (unsigned)(top>>(64-n));
+}
+static inline unsigned delta(unsigned prev,unsigned j,unsigned sh) {
+    if (!j) return prev;
+    int t=(int)prev-(int)(128u<<sh);
+    unsigned base=t<0 || sh==4 ? (unsigned)t&((1u<<sh)-1u) : (unsigned)t;
+    return base+(j<<sh);
+}
+static inline void seeded_packet(uint64_t hi,uint64_t lo,uint16_t *out) {
+    unsigned a=at(hi,lo,0,12), b=at(hi,lo,12,12);
+    unsigned s=4u>>(3-at(hi,lo,24,2));
+    out[0]=(uint16_t)a;out[1]=(uint16_t)b;
+    a=delta(a,at(hi,lo,26,8),s);out[2]=(uint16_t)a;
+    b=delta(b,at(hi,lo,34,8),s);out[3]=(uint16_t)b;
+    a=delta(a,at(hi,lo,42,8),s);out[4]=(uint16_t)a;
+    s=4u>>(3-at(hi,lo,50,2));
+    b=delta(b,at(hi,lo,52,8),s);out[5]=(uint16_t)b;
+    a=delta(a,at(hi,lo,60,8),s);out[6]=(uint16_t)a;
+    b=delta(b,at(hi,lo,68,8),s);out[7]=(uint16_t)b;
+    s=4u>>(3-at(hi,lo,76,2));
+    a=delta(a,at(hi,lo,78,8),s);out[8]=(uint16_t)a;
+    b=delta(b,at(hi,lo,86,8),s);out[9]=(uint16_t)b;
+    a=delta(a,at(hi,lo,94,8),s);out[10]=(uint16_t)a;
+    s=4u>>(3-at(hi,lo,102,2));
+    b=delta(b,at(hi,lo,104,8),s);out[11]=(uint16_t)b;
+    a=delta(a,at(hi,lo,112,8),s);out[12]=(uint16_t)a;
+    b=delta(b,at(hi,lo,120,8),s);out[13]=(uint16_t)b;
+}
 static inline int packet(uint64_t hi, uint64_t lo, uint16_t *out) {
+    if ((hi>>56) && ((hi>>44)&255u)) {
+        seeded_packet(hi,lo,out);
+        return 1;
+    }
     unsigned pos=0, shift=0;
     int pred[2] = {0,0};
     unsigned seeded[2] = {0,0};

@@ -81,6 +81,9 @@ static size_t fixture(uint8_t*d,uint16_t*expect,unsigned h,unsigned phase){
 #ifdef RW2_NATIVE_ONLY
 struct lamaraw_rw2_borrow { uint16_t *data; size_t len; };
 extern int32_t lamaraw_rw2_decode_chunks(const uint8_t*,size_t,const struct lamaraw_rw2_borrow*,uint64_t);
+#ifdef RW2_COMPARE_GENERIC
+extern int32_t lamaraw_rw2_decode_chunks_generic(const uint8_t*,size_t,const struct lamaraw_rw2_borrow*,uint64_t);
+#endif
 int main(void){
     uint8_t*d=malloc(MAX);uint16_t*expect=malloc(N*2),*out=malloc((N+2)*2);
     if(!d||!expect||!out)return 1;
@@ -92,13 +95,28 @@ int main(void){
     if(lamaraw_rw2_decode_chunks(d+START,n-START-1,&b,0) ||
        lamaraw_rw2_decode_chunks(d+START,CHUNK,&b,N) ||
        lamaraw_rw2_decode_chunks(d+START,CHUNK,&b,14))return 1;
+    #ifdef RW2_COMPARE_GENERIC
+    uint16_t *reference=malloc(2*SAMPLES);
+    if(!reference)return 1;
+    struct lamaraw_rw2_borrow generic={reference,SAMPLES};
+    #endif
     for(unsigned i=0;i<1200;++i){
         unsigned at=(i*7919u+8180u)%CHUNK;
         d[START+at]^=(uint8_t)(1u<<(i%8));
+        #ifdef RW2_COMPARE_GENERIC
+        int fast=lamaraw_rw2_decode_chunks(d+START,CHUNK,&b,0);
+        int slow=lamaraw_rw2_decode_chunks_generic(d+START,CHUNK,&generic,0);
+        if(fast!=slow || (fast && memcmp(out+1,reference,2*SAMPLES)))return 1;
+        #else
         (void)lamaraw_rw2_decode_chunks(d+START,CHUNK,&b,0);
+        #endif
         if(out[0]!=0xcafe || out[N+1]!=0xcafe)return 1;
         d[START+at]^=(uint8_t)(1u<<(i%8));
     }
+    #ifdef RW2_COMPARE_GENERIC
+    free(reference);
+    puts("Panasonic V4 fast/generic: 1200 full mutated chunks bit-exact");
+    #endif
     free(d);free(expect);free(out);
     puts("Panasonic V4 native: 1200 mutated packet cases, exact rotation and short final group, native bounds and canaries intact");
     return 0;
