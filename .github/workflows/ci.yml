@@ -364,7 +364,7 @@ jobs:
             throw "Unexpected Blood version: $version"
           }
           .\scripts\build_android.ps1 -NdkRoot $env:ANDROID_NDK_HOME
-          foreach ($file in @("liblamaraw.so", "lamaraw_gen.h", "test_abi", "gen_uncomp16", "test_cr2", "gen_cr2", "test_cr3_tracks")) {
+          foreach ($file in @("liblamaraw.so", "lamaraw_gen.h", "test_abi", "gen_uncomp16", "test_cr2", "gen_cr2", "test_cr3_tracks", "gen_canon_tif", "test_canon_tif")) {
             $out = Join-Path "build/android/arm64-v8a" $file
             if (-not (Test-Path -LiteralPath $out -PathType Leaf) -or (Get-Item -LiteralPath $out).Length -eq 0) {
               throw "Missing or empty output: $out"
@@ -383,6 +383,8 @@ jobs:
             build/android/arm64-v8a/gen_cr2
             build/android/arm64-v8a/test_cr2
             build/android/arm64-v8a/test_cr3_tracks
+            build/android/arm64-v8a/gen_canon_tif
+            build/android/arm64-v8a/test_canon_tif
             include/lamaraw.h
             src/cabi/support/lamaraw_util.c
             cameras/cameras.rbcd

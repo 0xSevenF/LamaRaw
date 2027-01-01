@@ -9,7 +9,7 @@ LamaRaw is an open-source, decode-only RAW library written in [Blood](https://bl
 
 Built for photographic applications that need predictable memory use, parallel decoding and a native C ABI.
 
-[![CI](https://github.com/0xSevenF/LamaRaw/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/0xSevenF/LamaRaw/actions/workflows/ci.yml) · [LGPL-2.1-or-later](LICENSE) · **0.2.0** · Blood **0.0.28**
+[![CI](https://github.com/0xSevenF/LamaRaw/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/0xSevenF/LamaRaw/actions/workflows/ci.yml) [![License: LGPL-2.1-or-later](https://img.shields.io/badge/license-LGPL--2.1--or--later-007ec6?style=flat)](LICENSE) [![Version: 0.2.0](https://img.shields.io/badge/version-0.2.0-555?style=flat)](CHANGELOG.md) [![Blood: 0.0.28](https://img.shields.io/badge/Blood-0.0.28-a91a36?style=flat)](https://blood-lang.org/)
 
 [Quick start](#quick-start) · [Camera support](#camera-and-format-support) · [Performance](#performance) · [C API](#c-api) · [Contribute](#contribute)
 
@@ -28,7 +28,7 @@ The goal is broad camera coverage with correctness and measured performance firs
 | Format | Current scope |
 | --- | --- |
 | DNG / generic TIFF CFA or LinearRaw | Uncompressed and lossless JPEG (LJ92); tiled/stripped DNG, both byte orders. [Proof](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) |
-| Canon CR2 / CR3 / CRW | Reference-verified mosaic subsets; 29 exact CR3 physical files and indexed dual-pixel tracks on EOS R. Reduced RAW and burst rolls remain incomplete. [CR2](docs/CR2.md) · [CR3](docs/CR3.md) · [CRW](docs/CRW.md) |
+| Canon CR2 / CR3 / CRW / legacy TIFF RAW | Reference-verified mosaic subsets; 29 exact CR3 physical files and indexed dual-pixel tracks on EOS R. EOS-1D/1Ds TIFF RAW is synthetic-reference-tested only. Reduced RAW and burst rolls remain incomplete. [CR2](docs/CR2.md) · [CR3](docs/CR3.md) · [CRW](docs/CRW.md) |
 | Fujifilm RAF | Native X-T50 lossless X-Trans match; other layouts synthetic-tested, legacy support pending. [Details](docs/RAF.md) |
 | Sony ARW/SR2 · Nikon NEF/NRW | Experimental, synthetic-tested; physical truth/metadata parity pending. [Sony](docs/ARW.md) · [Nikon](docs/NEF.md) |
 | Panasonic RW2 / Leica RWL | Native GX85 matches selected references under a preserve-zero policy; other reference outputs disagree. V5–V7 synthetic-tested; no physical Leica proof. [Details](docs/RW2.md) |
@@ -43,7 +43,7 @@ The unified camera database contains **1,736** provenance-tagged metadata record
 
 ### Platforms
 
-Linux x64/arm64, Windows x64 and Apple Silicon macOS are supported build targets. Windows support in Blood is experimental. Android ARM64 (API 28) has an experimental cross-build; device execution is unverified. macOS Intel and iOS are not supported. Details: [Platforms](docs/PLATFORMS.md) · [Android](docs/ANDROID.md) · [Packaging](docs/PACKAGING.md).
+Linux x64/arm64, Windows x64 and Apple Silicon macOS are supported build targets. Windows support in Blood is experimental. Android ARM64 (API 28) has an experimental cross-build; device execution is unverified. macOS Intel and iOS are not supported releases; iOS device/simulator static build/link feasibility is [experimental](docs/PLATFORMS.md#ios-feasibility-not-a-supported-build). Details: [Platforms](docs/PLATFORMS.md) · [Android](docs/ANDROID.md) · [Packaging](docs/PACKAGING.md).
 
 ## Performance
 
@@ -58,6 +58,8 @@ Selected **reference-verified** results, recorded on Windows on 2026-12-31 / 202
 | Fujifilm X-T50 RAF | Mapped | **73.56** | 126.40 |
 
 All five match the relevant recorded reference hashes. Mapped output is opt-in, not an implicit speedup of ordinary Vec or C ABI decoding. Memory varies by path and camera; CR3 and CRW have their own separately recorded runs.
+
+**CR3:** Six additional physical RAW/CRAW benchmarks are now recorded; LamaRaw led four, while LibRaw was faster on R5 and R7 CRAW. [See the measured results and memory](bench/BASELINE.md#expanded-six-file-canon-cr3-reference-benchmark-2027-01-01).
 
 [Full benchmark history, hashes and memory](bench/BASELINE.md) · [Run your own paired benchmark](bench/README.md)
 

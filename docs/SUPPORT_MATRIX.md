@@ -32,6 +32,11 @@ row-aligned restart intervals (synthetic-reference-tested), unsupported mid-row 
 public reference-verified files, and distinguishes native metadata values
 from LibRaw's derived calibration and crop. Do not infer broader compatibility.
 
+Legacy EOS-1D/EOS-1Ds TIFF RAW has a separate, strictly scoped experimental
+path with two full-size synthetic ABI and direct LibRaw SOF3 entropy-reference
+comparisons. Neither physical TIFF file has been independently retrieved and
+decoded; both camera evidence rows remain not_run. See [CR2.md](CR2.md#legacy-eos-1d--eos-1ds-tiff-raw-synthetic-reference-scope-2027-01-01).
+
 The current camera evidence ledger includes six public DNG pixel-exact comparisons with live LibRaw and RawSpeed and separate CLI/typed C ABI performance measurements. See [combined DNG benchmark results](../bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) and the earlier typed-output ABI measurements. All six tested public DNGs are faster than RawSpeed on the specified standalone mapped or Vec path. These optimizations do not expand camera or compression coverage. No complete DNG metadata or mode-parity claim follows.
 
 The Canon CR3 RAW/CRAW subset is now covered by [CR3.md](CR3.md): 29 pinned public exact physical samples, scoped parallel decoding, mapped output and typed C ABI; two distinct full-resolution tracks verified on one EOS R dual-pixel sample. Do not infer native CR3 support across all 103 physical corpus modes or burst-roll frame selection.

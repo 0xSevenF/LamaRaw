@@ -1,0 +1,3 @@
+fixture	byte_order	size_bytes	sha256	width	height	samples	coded_bits	generator_fnv	lamaraw_fnv	libraw_direct_sof3_fnv	consumer_paths	status
+EOS-1D synthetic	BE	3697149	f9c2a9ba3ddd685486f06989d24725c79ee59cc3e462a7d15948470302fb7fca	2496	1662	4148352	12	c50149c477bc80a3	c50149c477bc80a3	c50149c477bc80a3	CLI, borrowed u16, file byte/u16, crop/stride, finite budget	synthetic_exact
+EOS-1Ds synthetic	LE	9787450	63a9a46286d1b3c90efad0173d3fbba2aa2f0fe06db895b874c2d68e4eb2f378	4082	2718	11094876	12	64179ee0f3211e54	64179ee0f3211e54	64179ee0f3211e54	CLI, borrowed u16, file byte/u16, crop/stride, finite budget	synthetic_exact

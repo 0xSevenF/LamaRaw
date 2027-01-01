@@ -27,6 +27,8 @@ Outputs in `build/android/arm64-v8a/`:
 - `test_abi`: cross-linked test using the public C API.
 - `gen_uncomp16`: cross-linked synthetic 8 x 4 DNG generator.
 - `gen_cr2` and `test_cr2`: cross-linked synthetic CR2 generator and native metadata/ABI consumer; not device-executed.
+- `test_cr3_tracks`: cross-linked indexed CR3 ABI consumer; not device-executed.
+- `gen_canon_tif` and `test_canon_tif`: cross-linked legacy Canon TIFF RAW synthetic generator and C ABI tests (both full-size layouts); not device-executed.
 
 The equivalent shared-library build on Linux/macOS, with an installed
 Android NDK configured for Blood, is:

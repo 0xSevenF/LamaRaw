@@ -243,6 +243,10 @@ pub fn probe_bytes(bytes: [u8]) -> Probe {
                 if lamaraw.dng.is_dng(tf, bytes) {
                     return Probe { format: lamaraw.Format.Dng, format_name: "DNG", identifiable: true, decodable: true }
                 }
+                if lamaraw.formats.canon_tif.is_canon_tif(tf,bytes) {
+                    let parsed=try lamaraw.formats.canon_tif.inspect_mosaic(tf,bytes)
+                    return Probe {format:lamaraw.Format.Cr2,format_name:"Canon TIFF RAW",identifiable:true,decodable:parsed is .Ok(_)}
+                }
                 if lamaraw.formats.arw.is_sony(tf,bytes) {
                     let parsed=try lamaraw.formats.arw.inspect_mosaic(tf,bytes)
                     return Probe{format:lamaraw.Format.Arw,format_name:"Sony ARW/SR2",identifiable:true,decodable:parsed is .Ok(_)}
@@ -358,7 +362,11 @@ priv fn read_neutral(tf: lamaraw.tiff.TiffFile, bytes: [u8], ifd: lamaraw.tiff.I
 priv fn metadata_cr2(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.DecodeError } {
     lamaraw.memory.check_limit(16u64 * 1024u64 * 1024u64, ctx.options.max_memory)?
     let info = lamaraw.formats.cr2.inspect_mosaic(bytes)?
-    check_limits(ctx.options, info.width, info.height, 1u32, bytes.len())?
+    metadata_canon_mosaic(ctx,info,bytes.len())?
+}
+
+priv fn metadata_canon_mosaic(ctx: Context, info: lamaraw.formats.cr2.MosaicInfo, file_len: u64) -> Metadata fails { lamaraw.DecodeError } {
+    check_limits(ctx.options, info.width, info.height, 1u32, file_len)?
     let cam = lookup_camera(ctx, info.make, info.model)?
     let black = info.black.clone()
     let matrix = Vec.new<i32>()
@@ -543,6 +551,11 @@ pub fn metadata_bytes(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.Dec
         fail .Unsupported { msg: "container format not yet implemented" }
     }
     let tf = lamaraw.tiff.parse(bytes)?
+    if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.canon_tif.is_canon_tif(tf,bytes) {
+        lamaraw.memory.check_limit(16u64 * 1024u64 * 1024u64, ctx.options.max_memory)?
+        let info = lamaraw.formats.canon_tif.inspect_mosaic(tf,bytes)?
+        return metadata_canon_mosaic(ctx,info,bytes.len())?
+    }
     if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.arw.is_sony(tf,bytes) {return metadata_arw(ctx,tf,bytes)?}
     if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.nef.is_nikon(tf,bytes) {return metadata_nef(ctx,tf,bytes)?}
     if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.pef.is_pef(tf,bytes) {return metadata_pef(ctx,tf,bytes)?}
