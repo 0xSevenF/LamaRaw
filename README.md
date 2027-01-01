@@ -1,4 +1,7 @@
-# LamaRaw
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lamaraw-logo-dark.svg">
+  <img src="docs/assets/lamaraw-logo-light.svg" alt="LamaRaw" width="365">
+</picture>
 
 **Decode camera RAW. Keep every sample exact.**
 
@@ -125,6 +128,8 @@ Read the [public C header](include/lamaraw.h), [C example](examples/c/decode.c),
 ## Contribute
 
 **One camera, one reproducible fix, one pull request.** You do not need to implement a whole format to help.
+
+Know of a RAW mode we have not verified? Share the camera model, exact mode, and a link to an already-public CC0 sample in an issue. No build is required. Please do not attach personal RAW files.
 
 - [Choose a camera or unresolved mode](docs/CAMERA_BACKLOG.md). Missing licensed samples, metadata parity, malformed-input handling and regression tests are valuable work.
 - [Open an issue](https://github.com/0xSevenF/LamaRaw/issues) with the camera, mode, toolchain, expected hash and observed result. Do not post private photos or embedded personal information.
