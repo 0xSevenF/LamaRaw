@@ -45,3 +45,12 @@ OlympusDecompressor, directly linked by bench/orf_synthetic_reference.cpp
 No camera evidence ledger row is added: the generated fixtures are not
 physical photographs. Real ORF sample evidence, broader layouts, metadata
 and measured performance remain pending.
+
+Regression on exact source 8b1bee872500f3668b9a4c31a812e81bae36aefb:
+99/99 Windows release Blood tests, 36 required ABI exports, all C/C++
+consumers, 2,684 full-suite mutations without findings, 62 edge cases,
+12 serial/parallel properties and 300 edge mutations passed. Android API
+28 arm64 cross-build passed 41 exports, 16 KiB ELF alignment and DNG/CR2
+consumer linkage; SHA-256
+D0AF390CA0C5ED1497F519646C6798EBC85284B10685E35E2079CD02D2E6968B.
+No Android device execution claimed.
