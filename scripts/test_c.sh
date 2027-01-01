@@ -23,4 +23,7 @@ CC=${CC:-clang}
 ./build/test_abi
 ./build/lamaraw_decode_example tests/synthetic/out/uncomp16.dng
 sh scripts/test_cr2_c.sh
+"$CC" -std=c11 -Wall -Wextra -I include tests/c/test_arw_synth.c src/cabi/support/lamaraw_util.c \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_arw_synth
+./build/test_arw_synth
 echo "test_c.sh: ok"

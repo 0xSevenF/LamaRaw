@@ -232,6 +232,11 @@ pub fn cmd_run_fuzz(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sy
         seeds.push(synthetic_crw(true))
         std.sys.Stdio.write_out("fuzzing generated synthetic CRW seeds\n")?
     }
+    if arg_flag(args, "--synthetic-arw") {
+        seeds=Vec.new<Vec<u8>>()
+        for mode in [0u32,1u32,2u32]{seeds.push(synthetic_arw(mode))}
+        std.sys.Stdio.write_out("fuzzing generated Sony ARW seeds\n")?
+    }
     let findings: u64 = 0u64
     let cases: u64 = 0u64
     let t0 = std.perf.now_ns()

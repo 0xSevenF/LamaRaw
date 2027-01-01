@@ -143,3 +143,12 @@ CTMD source commit was also verified on Windows: 85/85 unit tests, all
 (286 general, 294 CR2, 293 CR3, 289 CRW) without findings. The V1 gate's
 synthetic version test and all 20 Linux physical tests passed; final
 combined Windows/Android validation remains separate.
+
+The original two Windows physical CR3 inputs were also checked after
+CTMD calibration using the actual native C ABI color consumer and live
+LibRaw 0.22.3 maker-note fields. EOS RP CRAW: black 513/513/513/513,
+WB 1739/1024/1024/2166, specular white 14558. EOS R6 Mark II RAW: black
+512/512/512/512, WB 2198/1024/1024/1324, specular white 14008. Both passed
+with SHA-pinned inputs and 36 required Windows ABI exports. Current
+repeated speed and memory evidence is in
+[the CTMD benchmark rerun](../bench/BASELINE.md#cr3-ctmd-reference-rerun-2027-01-01).

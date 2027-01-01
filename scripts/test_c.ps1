@@ -74,4 +74,8 @@ foreach ($mode in @("equal", "unequal", "unsliced")) {
 if ($LASTEXITCODE -ne 0) { throw "CR2 threaded C++ consumer link failed" }
 & build/test_cr2_threads.exe build/cr2-equal.cr2 build/cr2-unequal.cr2
 if ($LASTEXITCODE -ne 0) { throw "CR2 threaded consumer failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_arw_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_arw_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Sony synthetic ABI consumer link failed" }
+& build/test_arw_synth.exe
+if ($LASTEXITCODE -ne 0) { throw "Sony synthetic ABI consumer failed" }
 Write-Host "test_c.ps1: ok"

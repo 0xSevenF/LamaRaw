@@ -119,7 +119,7 @@ pub fn format_from_name(name: str) -> Format {
         Format.Dng
     } else if lower.ends_with(".raf") {
         Format.Raf
-    } else if lower.ends_with(".arw") {
+    } else if lower.ends_with(".arw") || lower.ends_with(".sr2") {
         Format.Arw
     } else if lower.ends_with(".nef") || lower.ends_with(".nrw") {
         Format.Nef
@@ -223,6 +223,9 @@ pub fn decode_bytes_serial(bytes: [u8]) -> RawImage needs { std.tasks.Tasks, lam
     let is_be = bytes[0u64] == 0x4Du8 && bytes[1u64] == 0x4Du8 && bytes[2u64] == 0x00u8 && bytes[3u64] == 0x2Au8
     if is_le || is_be {
         let tf = lamaraw.tiff.parse(bytes)?
+        if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.arw.is_sony(tf,bytes) {
+            return lamaraw.formats.arw.decode_mosaic(tf,bytes,lamaraw.memory.DecodeOptions.unlimited(),false)?
+        }
         if lamaraw.dng.is_dng(tf, bytes) || lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
             return lamaraw.dng.decode_serial(tf, bytes)?
         }
@@ -246,6 +249,9 @@ pub fn decode_bytes_with(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> RawI
     let is_be = bytes[0u64] == 0x4Du8 && bytes[1u64] == 0x4Du8 && bytes[2u64] == 0x00u8 && bytes[3u64] == 0x2Au8
     if is_le || is_be {
         let tf = lamaraw.tiff.parse(bytes)?
+        if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.arw.is_sony(tf,bytes) {
+            return lamaraw.formats.arw.decode_mosaic(tf,bytes,opt,true)?
+        }
         if lamaraw.dng.is_dng(tf, bytes) || lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
             return lamaraw.dng.decode_with(tf, bytes, opt)?
         }
@@ -259,9 +265,10 @@ pub fn decode_bytes_with(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> RawI
 pub fn decode_mapped_bytes(bytes: [u8], opt: lamaraw.memory.DecodeOptions) -> lamaraw.dng.MappedRaw needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { DecodeError } {
     if bytes.len() < 8u64 { fail .Corrupt { msg: "file too small" } }
     if lamaraw.formats.cr3.is_cr3(bytes) { return lamaraw.formats.cr3.decode_mapped(bytes,opt)? }
-    if lamaraw.formats.cr2.is_cr2(bytes) { fail .Unsupported { msg: "mapped output currently supports DNG and CR3" } }
+    if lamaraw.formats.cr2.is_cr2(bytes) { fail .Unsupported { msg: "mapped output currently supports DNG, CR3 and Sony ARW" } }
     let tf = lamaraw.tiff.parse(bytes)?
-    if !lamaraw.dng.is_dng(tf, bytes) { fail .Unsupported { msg: "mapped output currently supports DNG and CR3" } }
+    if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.arw.is_sony(tf,bytes) {return lamaraw.formats.arw.decode_mapped(tf,bytes,opt)?}
+    if !lamaraw.dng.is_dng(tf, bytes) { fail .Unsupported { msg: "mapped output currently supports DNG, CR3 and Sony ARW" } }
     lamaraw.dng.decode_mapped(tf, bytes, opt)?
 }
 
@@ -279,6 +286,9 @@ pub fn decode_into(bytes: [u8], mut dst: [u16], opt: lamaraw.memory.DecodeOption
     let is_be = bytes[0u64] == 0x4Du8 && bytes[1u64] == 0x4Du8 && bytes[2u64] == 0x00u8 && bytes[3u64] == 0x2Au8
     if is_le || is_be {
         let tf = lamaraw.tiff.parse(bytes)?
+        if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.arw.is_sony(tf,bytes) {
+            return lamaraw.formats.arw.decode_mosaic_into(tf,bytes,mut dst,opt)?
+        }
         if lamaraw.dng.is_dng(tf, bytes) || lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
             return lamaraw.dng.decode_into(tf, bytes, mut dst, opt)?
         }

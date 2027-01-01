@@ -55,4 +55,6 @@ echo "== synthetic CR3 fuzz =="
 "$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 3 --synthetic-cr3
 echo "== synthetic CRW fuzz =="
 "$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 4 --synthetic-crw
+echo "== synthetic Sony ARW fuzz =="
+"$DEV_BIN" run-fuzz --bin "$FUZZ_BIN" --seconds "$FUZZ_SECONDS" --timeout 5 --seed 5 --synthetic-arw
 echo "test_all.sh: ok"

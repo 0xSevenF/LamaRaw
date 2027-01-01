@@ -45,7 +45,7 @@ The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw
 | Regular TIFF / BigTIFF images | **available** | Separate `lamaraw-tiff` package ([docs/tiff-bench.md](docs/tiff-bench.md)); not dispatched by `lamaraw.decode_bytes` |
 | DNG JPEG XL (compression 52546) | planned | Returns unsupported |
 | Floating-point DNG | planned | Returns unsupported |
-| Sony ARW / SR2 | in development | Implemented on a development branch, not yet merged |
+| Sony ARW / SR2 | **experimental, synthetic-tested** | ARW2, packed12 and contiguous uncompressed prototype; physical truth and metadata parity pending; [docs/ARW.md](docs/ARW.md) |
 | Nikon NEF / NRW | in development | Implemented on a development branch, not yet merged |
 | Canon CR3 RAW/CRAW | **limited, tested subset** | 22 exact public full-mosaic inputs; scoped parallel CRX decoder, mapped output and partial native CTMD metadata; [docs/CR3.md](docs/CR3.md) |
 | Fujifilm RAF | in development | Implemented on a development branch; `main` can only identify RAF files |

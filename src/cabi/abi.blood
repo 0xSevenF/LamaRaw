@@ -370,11 +370,11 @@ pub fn c_decode(file_handle: u64, x: u32, y: u32, width: u32, height: u32, mut o
                             let _putf = std.hot.try_box_put(file_handle, move f)
                             return 1i32
                         }
-                        if (f.file.meta.format == lamaraw.Format.Cr2 || f.file.meta.format == lamaraw.Format.Cr3 || f.file.meta.format == lamaraw.Format.Crw) && c.ctx.options.max_memory > 0u64 {
+                        if (f.file.meta.format == lamaraw.Format.Cr2 || f.file.meta.format == lamaraw.Format.Cr3 || f.file.meta.format == lamaraw.Format.Crw || f.file.meta.format == lamaraw.Format.Arw) && c.ctx.options.max_memory > 0u64 {
                             let lim = c.ctx.options.max_memory
                             let held = f.file.bytes.len()
                             if held >= lim || need > (lim - held) / 2u64 {
-                                let code = fail_ctx(mut c, .Limit { msg: "Canon RAW C ABI staging buffer exceeds max_memory" })
+                                let code = fail_ctx(mut c, .Limit { msg: "RAW C ABI staging buffer exceeds max_memory" })
                                 let _putc = std.hot.try_box_put(f.ctx_handle, move c)
                                 let _putf = std.hot.try_box_put(file_handle, move f)
                                 return code
@@ -439,11 +439,11 @@ pub fn c_decode_strided(file_handle: u64, x: u32, y: u32, width: u32, height: u3
                             let _putf = std.hot.try_box_put(file_handle, move f)
                             return 1i32
                         }
-                        if (f.file.meta.format == lamaraw.Format.Cr2 || f.file.meta.format == lamaraw.Format.Cr3 || f.file.meta.format == lamaraw.Format.Crw) && c.ctx.options.max_memory > 0u64 {
+                        if (f.file.meta.format == lamaraw.Format.Cr2 || f.file.meta.format == lamaraw.Format.Cr3 || f.file.meta.format == lamaraw.Format.Crw || f.file.meta.format == lamaraw.Format.Arw) && c.ctx.options.max_memory > 0u64 {
                             let lim = c.ctx.options.max_memory
                             let held = f.file.bytes.len()
                             if held >= lim || need > (lim - held) / 2u64 {
-                                let code = fail_ctx(mut c, .Limit { msg: "Canon RAW C ABI staging buffer exceeds max_memory" })
+                                let code = fail_ctx(mut c, .Limit { msg: "RAW C ABI staging buffer exceeds max_memory" })
                                 let _putc = std.hot.try_box_put(f.ctx_handle, move c)
                                 let _putf = std.hot.try_box_put(file_handle, move f)
                                 return code
