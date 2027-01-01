@@ -972,3 +972,43 @@ the separate derived X-T50 DNG benchmark.
 Reproduce with `pwsh -File bench/run_raf_public.ps1` and the documented
 required sample, candidate, four reference executables and camera XML
 parameters; use `-Pairs 7 -Runs 7`.
+
+## Native DMC-GX85 V4 RW2 fixed-position predictors (2027-01-01)
+
+Generic source `462fa8797f6961651bfbf541c2348fb2809c6c65` vs optimized
+`2ac62cf66b7b7df83130e9c6652d9243a410dd3a`. Same SHA-pinned physical
+DMC-GX85 12-bit V4 native RW2 in [RW2.md](../docs/RW2.md). Windows x64,
+Blood 0.0.28, native CPU, release opt 3 thin LTO; seven rotating process
+groups, seven warm decode runs per process, includes output allocation and
+decode, excludes file read. All 63 process results have matching geometry
+4816x3464, 16,682,624 samples and their recorded expected per-reference
+hashes. The default RawSpeed and rawler hashes remain disputed.
+
+| Decoder | Decode ms | Peak working set MiB | Peak private MiB | FNV |
+| --- | ---: | ---: | ---: | --- |
+| Generic Vec | 9.78 | 55.68 | 52.64 | 5997db9de817b63f |
+| Generic mapped | 6.26 | 55.68 | 56.55 | 5997db9de817b63f |
+| Optimized Vec | 6.52 | 55.64 | 52.63 | 5997db9de817b63f |
+| Optimized mapped | 3.25 | 55.66 | 56.56 | 5997db9de817b63f |
+| LibRaw OpenMP | 95.51 | 56.72 | 53.49 | 5997db9de817b63f |
+| RawSpeed preserve-zero | 6.24 | 59.20 | 55.85 | 5997db9de817b63f |
+| RAWmakase | 9.22 | 93.58 | 90.35 | 5997db9de817b63f |
+| RawSpeed default (disputed) | 6.63 | 61.03 | 56.91 | bc243f56c19a46d2 |
+| rawler default (disputed) | 16.49 | 132.68 | 129.78 | 1de9afcbda318594 |
+
+Median paired optimized/generic ratios Vec 0.6670 (1.50x), mapped 0.5217
+(1.92x). Mapped/LibRaw 0.0340 (29.41x), mapped/RAWmakase 0.3518 (2.84x),
+mapped/RawSpeed preserve-zero 0.5227 (1.91x). Vec/LibRaw 0.0683,
+Vec/RAWmakase 0.7093, Vec/RawSpeed preserve-zero 1.0449 (4.49% slower).
+Mapped working set is lower than the exact comparators, but private
+memory is higher than LibRaw and preserve-zero RawSpeed; memory counters
+are process peaks, not decoder-only allocations. No speed ratio against
+the differing default outputs is used as an exact-output performance claim.
+
+[Raw 63 process measurements](evidence/rw2-gx85-windows-2027-01-01.csv).
+Reproduce with `bench/run_rw2_public.ps1 -Pairs 7 -Runs 7` using the
+generic and optimized candidate executables and pinned reference binaries.
+Build preserve-zero RawSpeed with unchanged baseline code and pinned
+f04002f except the explicit `decoder->interpolateBadPixels = false;`
+flag after `failOnUnknown = false`, as described in [RW2.md](../docs/RW2.md).
+This is one physical sample and policy, not broader camera or format parity.

@@ -144,6 +144,22 @@ with 123.64 MiB peak working set versus 131.60 MiB.
 [Methods, memory, raw measurements and limits](bench/BASELINE.md#native-x-t50-raf-reference-benchmark-2027-01-01).
 This is not the derived X-T50 DNG or proof of all RAF modes.
 
+### Native Panasonic DMC-GX85 RW2 benchmark (2027-01-01)
+
+Native V4 12-bit GX85. Candidate pixels exactly match LibRaw, RAWmakase and
+RawSpeed with bad-pixel interpolation disabled; default RawSpeed and rawler
+remain disputed. Seven paired rotating groups, seven warm runs per process.
+
+| LamaRaw mapped | LamaRaw Vec | RawSpeed preserve-zero | LibRaw OpenMP | RAWmakase |
+| ---: | ---: | ---: | ---: | ---: |
+| **3.25 ms** | 6.52 ms | 6.24 ms | 95.51 ms | 9.22 ms |
+
+Mapped is 1.91x faster than exact-output RawSpeed and 29.41x LibRaw by paired
+median ratio. The generic mapped candidate was 6.26 ms. Mapped peak working
+set 55.66 MiB vs exact RawSpeed 59.20 MiB, but private peak is slightly higher.
+[Full results and reference-dispute evidence](bench/BASELINE.md#native-dmc-gx85-v4-rw2-fixed-position-predictors-2027-01-01).
+Only the named sample and decode policy are verified.
+
 ### Historical DNG baseline (Milestone 1, 0.1.0)
 
 Source: [`bench/BASELINE.md`](bench/BASELINE.md). Decode time excludes file read. Median of 7 warm-cache runs, sequential on an idle CPU. LamaRaw Milestone 1 (`lamaraw 0.1.0`): Blood 0.0.28, `BLOOD_CPU=native`, `--release --opt 3 --lto thin`, 16 threads.

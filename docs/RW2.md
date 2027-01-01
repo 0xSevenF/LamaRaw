@@ -59,3 +59,26 @@ cases. Both byte/typed paths, finite/unlimited budgets, and malformed
 container and calibration tags pass. Native rotation, 1,200 mutations
 and canaries are tested separately. Only public sample hash and synthetic
 fixture generator are tracked, no sample pixels in Git.
+
+## Fixed-position predictor optimization and regression
+
+When both seed prefixes are nonzero, the 128-bit packet has fixed symbol
+positions. Unrolled interleaved predictor chains decode directly from the
+two words; the general path handles zero prefixes. The native optimization
+is differential-tested against generic source 462fa879: 1,200 complete
+mutated chunks, bit-exact with ASan and UBSan enabled, no canary failures.
+For the optional differential test, extract the generic source from this
+commit, rename its function to `lamaraw_rw2_decode_chunks_generic`, and
+compile both sources with `tests/c/test_rw2_synth.c`,
+`-DRW2_NATIVE_ONLY -DRW2_COMPARE_GENERIC`.
+
+The exact optimized source 2ac62cf66 passed 97/97 Blood release tests,
+36 required ABI exports, all C/C++ consumers, 2,376 full mutation cases
+(without findings), 62 edge cases, 12 serial/parallel properties and
+302 further edge mutations on Windows. Android API 28 arm64 cross-build
+passed 41 ABI exports, 16 KiB ELF alignment and DNG/CR2 consumer linkage;
+shared object SHA-256
+`62f3c6b91fb5840900a415950af341edb917ab267a5aadea8b0b3897cb8b74de`.
+Android runtime has not been verified. See
+[paired benchmark](../bench/BASELINE.md#native-dmc-gx85-v4-rw2-fixed-position-predictors-2027-01-01):
+mapped 1.91x exact-output RawSpeed and 29.41x LibRaw on this sample.
