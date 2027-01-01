@@ -37,3 +37,9 @@ The current camera evidence ledger includes six public DNG pixel-exact compariso
 The Canon CR3 RAW/CRAW subset is now covered by [CR3.md](CR3.md): twenty-two public exact physical samples, scoped parallel decoding, mapped output and typed C ABI. Do not infer native CR3 support across all 97 physical corpus modes.
 
 Native Canon CRW has seven exact physical CIFF samples; see [CRW.md](CRW.md). Fujifilm RAF adds one exact native X-T50 lossless X-Trans physical sample, with partial native calibration and crop metadata evidence; see [RAF.md](RAF.md). Sony ARW/SR2 and Nikon NEF/NRW remain synthetic-tested only; [ARW.md](ARW.md) and [NEF.md](NEF.md) describe the covered subsets. Do not infer other physical RAF or Sony/Nikon camera support.
+
+One native Panasonic DMC-GX85 12-bit V4 RW2 is exact to LibRaw, RAWmakase and
+RawSpeed with bad-pixel interpolation explicitly disabled. Default RawSpeed
+and rawler hashes differ. See [RW2.md](RW2.md); the manifest disagreement remains
+and this sample does not increment the agreed coverage count. No Leica physical
+file or other Panasonic layout is proven.

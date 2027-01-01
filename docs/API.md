@@ -233,3 +233,10 @@ invent a second independently measured green gain. The crop is the recorded
 file-native inset, which may differ from a reference library's adjusted active
 area. Nonuniform grid ordering or missing tags are not guessed. See
 [RAF.md](RAF.md) for the exact public X-T50 metadata and pixel proof.
+### Panasonic RW2 native V4 metadata (bounded subset)
+
+Uniform recorded black tags plus the V4 calibration offset, uniform white
+tags or coded ceiling, explicit RGB as-shot gains with one repeated green,
+and the recorded aspect crop are exposed if validated. The RAW buffer
+preserves zero and above-white predictor values; it is not an interpolated
+or clipped image. See [RW2.md](RW2.md) for the disputed GX85 reference evidence.

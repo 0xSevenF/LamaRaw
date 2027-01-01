@@ -137,13 +137,15 @@ jobs:
             ./build/test_abi
             ./build/lamaraw_decode_example tests/synthetic/out/uncomp16.dng
             sh scripts/test_cr2_c.sh
-            for fmt in arw raf nef; do
+            for fmt in arw raf nef rw2; do
               "$cc" -std=c11 -Wall -Wextra -I include "tests/c/test_${fmt}_synth.c" src/cabi/support/lamaraw_util.c \
                 -L build -llamaraw -Wl,-rpath,"$PWD/build" -o "build/test_${fmt}_synth"
               "build/test_${fmt}_synth"
             done
             "$cc" -std=c11 -O2 -Wall -Wextra tests/c/test_raf_stripe_native.c src/decoder/native/raf_stripe.c -o build/test_raf_stripe_native
             ./build/test_raf_stripe_native
+            "$cc" -std=c11 -O2 -Wall -Wextra -DRW2_NATIVE_ONLY tests/c/test_rw2_synth.c src/decoder/native/rw2_delta.c -o build/test_rw2_native
+            ./build/test_rw2_native
           fi
           sh scripts/check_abi.sh "$shared"
           ./lamaraw bench tests/synthetic/out/uncomp16.dng
@@ -153,6 +155,7 @@ jobs:
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 5 --synthetic-arw
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 6 --synthetic-raf
           ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 7 --synthetic-nef
+          ./lamaraw-dev run-fuzz --bin ./lamaraw-fuzz --seconds 10 --timeout 5 --seed 8 --synthetic-rw2
 
       # ------------------------------------------------------------- Windows
       - name: Build (release)
@@ -261,6 +264,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "synthetic Fujifilm RAF fuzz failed" }
           & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 7 --synthetic-nef
           if ($LASTEXITCODE -ne 0) { throw "synthetic Nikon NEF fuzz failed" }
+          & $dev run-fuzz --bin $fuzz --seconds 10 --timeout 5 --seed 8 --synthetic-rw2
+          if ($LASTEXITCODE -ne 0) { throw "synthetic Panasonic RW2 fuzz failed" }
 
       # ------------------------------------------------------------- Common
       - name: Privacy gate

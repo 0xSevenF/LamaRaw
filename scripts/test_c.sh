@@ -34,4 +34,8 @@ sh scripts/test_cr2_c.sh
 "$CC" -std=c11 -Wall -Wextra -I include tests/c/test_nef_synth.c src/cabi/support/lamaraw_util.c \
   -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_nef_synth
 ./build/test_nef_synth
+"$CC" -std=c11 -Wall -Wextra -I include tests/c/test_rw2_synth.c src/cabi/support/lamaraw_util.c -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_rw2_synth
+./build/test_rw2_synth
+"$CC" -std=c11 -O2 -Wall -Wextra -DRW2_NATIVE_ONLY tests/c/test_rw2_synth.c src/decoder/native/rw2_delta.c -o build/test_rw2_native
+./build/test_rw2_native
 echo "test_c.sh: ok"

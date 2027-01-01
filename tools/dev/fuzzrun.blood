@@ -275,6 +275,12 @@ pub fn cmd_run_fuzz(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sy
         }}
         std.sys.Stdio.write_out("fuzzing generated Nikon NEF word/packed/lossless/lossy seeds\n")?
     }
+    if arg_flag(args,"--synthetic-rw2"){
+        seeds=Vec.new<Vec<u8>>()
+        let fixture=std.sys.Fs.read_regular_bounded(join_path(repo_root(),"build/rw2-synthetic.rw2"),65536u64)?
+        seeds.push(fixture.view_of().to_vec())
+        std.sys.Stdio.write_out("fuzzing generated Panasonic RW2 V4 seed\n")?
+    }
     let findings: u64 = 0u64
     let cases: u64 = 0u64
     let t0 = std.perf.now_ns()

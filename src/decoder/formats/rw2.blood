@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Hazhir Ahmadzadeh. See LICENSE.
+// Bounded Panasonic V4 delta subset. See native/rw2_delta.c for notices.
+namespace lamaraw.formats.rw2
+priv const CHUNK:u64=16384u64
+priv const SAMPLES:u64=14336u64
+pub struct Rw2Info{
+    pub make:str
+    pub model:str
+    pub width:u32
+    pub height:u32
+    pub orientation:u32
+    pub cfa:Vec<u8>
+    pub black:Vec<u32>
+    pub wb:Vec<u32>
+    pub white:u32
+    pub crop:[u32;4]
+}
+priv struct Plan{info:Rw2Info,offset:u64,length:u64}
+pub fn is_rw2(d:[u8])->bool{
+    d.len()>=4u64 && d[0u64]==73u8 && d[1u64]==73u8 && d[2u64]==85u8 && d[3u64]==0u8
+}
+priv fn scalar(i:lamaraw.tiff.Ifd,tag:u16)->Option<u32>{
+    let value:Option<u32>=.None
+    for e in i.entries{if e.tag==tag{
+        if value.is_some() || e.count!=1u64 || (e.field_type!=3u16 && e.field_type!=4u16){return .None}
+        value=.Some((if e.field_type==3u16{e.value_offset&65535u64}else{e.value_offset}).to_u32())
+    }}
+    value
+}
+/// V4 has a documented +15 black tag offset. Only expose a uniform
+/// repeat value; nonuniform channel/phase interpretation is unverified.
+priv fn calibration(i:lamaraw.tiff.Ifd)->(Vec<u32>,Vec<u32>,u32,[u32;4]){
+    let br=scalar(i,0x1cu16);let bg=scalar(i,0x1du16);let bb=scalar(i,0x1eu16)
+    let black:Vec<u32>=Vec.new<u32>()
+    if br is .Some(b){if bg==br && bb==br && b<=4080u32{black=[b+15u32,b+15u32,b+15u32,b+15u32]}}
+    let r=scalar(i,0x24u16)??0u32;let g=scalar(i,0x25u16)??0u32;let b=scalar(i,0x26u16)??0u32
+    let wb:Vec<u32>=if r>0u32 && g>0u32 && b>0u32 && r<=65535u32 && g<=65535u32 && b<=65535u32{
+        [r,g,g,b]
+    }else{Vec.new<u32>()}
+    let white=4095u32
+    let wr=scalar(i,0x0eu16)
+    if wr is .Some(v){if v>0u32 && v<=4095u32 && scalar(i,0x0fu16)==wr && scalar(i,0x10u16)==wr{white=v}}
+    let top=scalar(i,0x2fu16);let left=scalar(i,0x30u16)
+    let bottom=scalar(i,0x31u16);let right=scalar(i,0x32u16)
+    let crop:[u32;4]=[0u32;4]
+    if top is .Some(t){if left is .Some(l){if bottom is .Some(bot){if right is .Some(rgt){
+        if l<rgt && t<bot && rgt<=(scalar(i,2u16)??0u32) && bot<=(scalar(i,3u16)??0u32){crop=[l,t,rgt-l,bot-t]}
+    }}}}
+    (move black,move wb,white,crop)
+}
+priv fn plan(d:[u8])->Plan fails {lamaraw.DecodeError}{
+    if !is_rw2(d) || d.len()<8u64{fail .Corrupt{msg:"invalid RW2 header"}}
+    let off=std.bytes.load_u32_le(d,4u64).to_u64()
+    if off<8u64{fail .Corrupt{msg:"invalid Panasonic IFD offset"}}
+    let i=lamaraw.tiff.parse_private_classic_ifd(d,off,true)?
+    let end=off+2u64+i.entries.len()*12u64+4u64
+    let w=scalar(i,2u16)??0u32;let h=scalar(i,3u16)??0u32
+    if w==0u32 || h==0u32 || w>lamaraw.limits.MAX_DIM || h>lamaraw.limits.MAX_DIM{
+        fail .Corrupt{msg:"invalid Panasonic raw dimensions"}
+    }
+    if scalar(i,0x2du16)!=.Some(4u32) || scalar(i,0x0au16)!=.Some(12u32) ||
+        scalar(i,0x0bu16)!=.Some(34316u32) || w%14u32!=0u32{
+        fail .Unsupported{msg:"Panasonic raw layout not verified (only V4 12-bit delta)"}
+    }
+    let n=w.to_u64()*h.to_u64()
+    lamaraw.limits.check_samples(n,d.len())?
+    let start=(scalar(i,0x118u16)??0u32).to_u64()
+    let length=(n+SAMPLES-1u64)/SAMPLES*CHUNK
+    if start<end || !lamaraw.limits.range_ok(start,length,d.len()) || start+length!=d.len(){
+        fail .Corrupt{msg:"Panasonic V4 payload bounds or trailing data"}
+    }
+    let phase=scalar(i,9u16)??0u32
+    let colors:Vec<u8>=match phase{
+        1u32=>[0u8,1u8,1u8,2u8],2u32=>[1u8,0u8,2u8,1u8],
+        3u32=>[1u8,2u8,0u8,1u8],4u32=>[2u8,1u8,1u8,0u8],
+        _=>fail .Unsupported{msg:"unknown Panasonic CFA"}
+    }
+    let tf=lamaraw.tiff.TiffFile{little:true,bigtiff:false,ifds:Vec.new<lamaraw.tiff.Ifd>()}
+    let header=d[0u64..start]
+    let make=lamaraw.tiff.get_str(tf,header,i,271u16)
+    let model=lamaraw.tiff.get_str(tf,header,i,272u16)
+    let family=make.lower()
+    if !family.starts_with("panasonic") && !family.starts_with("leica"){fail .Unsupported{msg:"unknown Panasonic RW2 camera make"}}
+    let orientation=scalar(i,274u16)??1u32
+    let (black,wb,white,crop)=calibration(i)
+    Plan{info:Rw2Info{make:make,model:model,width:w,height:h,
+        orientation:if orientation>=1u32 && orientation<=8u32{orientation}else{1u32},cfa:colors,black:move black,wb:move wb,white:white,crop:crop},offset:start,length:length}
+}
+pub fn inspect_mosaic(d:[u8])->Rw2Info fails {lamaraw.DecodeError}{let p=plan(d)?;p.info}
+priv fn meta(i:Rw2Info)->lamaraw.RawMeta{
+    lamaraw.RawMeta{make:i.make.clone(),model:i.model.clone(),width:i.width,height:i.height,cpp:1u32,bps:12u32,
+        black:i.black.clone(),white:i.white,cfa:.Some(lamaraw.Cfa{rows:2u32,cols:2u32,colors:i.cfa.clone()})}
+}
+priv fn budget(p:Plan,caller:bool,lim:u64) fails {lamaraw.DecodeError}{
+    let bytes=lamaraw.memory.output_bytes(p.info.width,p.info.height,1u32)?
+    let scratch=2u64*1024u64*1024u64
+    lamaraw.memory.check_limit(if caller{scratch}else{bytes+scratch},lim)?
+}
+priv fn group(src:[u8],img:lamaraw.alloc.CrxBorrow,i:u64,count:u64)->bool needs {lamaraw.alloc.Mem}{
+    let first=i*8u64;let n=std.num.min(8u64,count-first)
+    lamaraw.alloc.Mem.rw2_decode_chunks(src[first*CHUNK..(first+n)*CHUNK],img,first*SAMPLES)==1i32
+}
+priv fn decode(src:[u8],img:lamaraw.alloc.CrxBorrow,parallel:bool) needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError}{
+    let chunks=src.len()/CHUNK;let count=(chunks+7u64)/8u64
+    if parallel && count>1u64{
+        let err=std.sync.Atomic.new(0u64)
+        let ids=Vec.new<u64>()
+        for i in 0u64..count{ids.push(i)}
+        std.tasks.par_for(ids.view_of()){i=>if !group(src,img,i,chunks){err.store(1u64,std.sync.Ordering.Release)}}
+        let failed=err.load(std.sync.Ordering.Acquire)!=0u64
+        let _=std.sync.Atomic.into_inner(move err)
+        if failed{fail .Corrupt{msg:"Panasonic V4 delta packet invalid"}}
+    }else{
+        if lamaraw.alloc.Mem.rw2_decode_chunks(src,img,0u64)!=1i32{fail .Corrupt{msg:"Panasonic V4 delta packet invalid"}}
+    }
+}
+pub fn decode_mosaic(d:[u8],opt:lamaraw.memory.DecodeOptions,parallel:bool)->lamaraw.RawImage needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError}{
+    lamaraw.memory.check_limit(2u64*1024u64*1024u64,opt.max_memory)?
+    let p=plan(d)?;budget(p,false,opt.max_memory)?
+    let m=meta(p.info)
+    let out=Vec.filled<u16>(m.width.to_u64()*m.height.to_u64(),0u16)
+    let img=lamaraw.alloc.Mem.crx_borrow(mut out.view_of_mut())
+    decode(d[p.offset..p.offset+p.length],img,parallel && opt.max_memory==0u64)?
+    lamaraw.RawImage{make:m.make,model:m.model,width:m.width,height:m.height,cpp:m.cpp,bps:m.bps,black:m.black,white:m.white,cfa:m.cfa,data:move out}
+}
+pub fn decode_mosaic_into(d:[u8],mut out:[u16],opt:lamaraw.memory.DecodeOptions)->lamaraw.RawMeta needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError}{
+    lamaraw.memory.check_limit(2u64*1024u64*1024u64,opt.max_memory)?
+    let p=plan(d)?;budget(p,true,opt.max_memory)?
+    let n=p.info.width.to_u64()*p.info.height.to_u64()
+    if out.len()<n{fail .Invalid{msg:"Panasonic output too short"}}
+    let img=lamaraw.alloc.Mem.crx_borrow(mut out[0u64..n])
+    decode(d[p.offset..p.offset+p.length],img,opt.max_memory==0u64)?
+    meta(p.info)
+}
+pub fn decode_mapped(d:[u8],opt:lamaraw.memory.DecodeOptions)->lamaraw.dng.MappedRaw needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError}{
+    lamaraw.memory.check_limit(2u64*1024u64*1024u64,opt.max_memory)?
+    let p=plan(d)?;budget(p,false,opt.max_memory)?
+    let data=lamaraw.alloc.samples_u16(p.info.width.to_u64()*p.info.height.to_u64())?
+    let b=data.buf_of()
+    let img=lamaraw.alloc.CrxBorrow{data:b.data,len:b.len}
+    let ok=try{decode(d[p.offset..p.offset+p.length],img,opt.max_memory==0u64)?;true}catch{_=>false}
+    if !ok{data.close();fail .Corrupt{msg:"Panasonic mapped delta decode failed"}}
+    lamaraw.dng.mapped_raw(meta(p.info),move data)
+}
