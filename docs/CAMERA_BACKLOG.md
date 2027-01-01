@@ -25,7 +25,7 @@ time. The objective is independent RAW decoding, not demosaicing or rendering.
 | Status | Meaning |
 | --- | --- |
 | pixel: not_run | No ledger result, even if a decoder exists |
-| pixel: exact | Dimensions and decoded u16 LE FNV-1a matched agreed reference on the tested sample |
+| pixel: exact | Dimensions and decoded u16 LE FNV-1a matched all successful recorded references (at least two including LibRaw) on the tested sample |
 | pixel: mismatch / unsupported / error | Observed gap, not a pass |
 | metadata: partial | Some independent native metadata fields verified; no claim of complete parity |
 | metadata: verified | Agreed full metadata contract independently checked for this sample |

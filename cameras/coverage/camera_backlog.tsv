@@ -4,7 +4,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS 1000D / Digital Rebel XS / Kiss F	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS 100D	1	2	native; native-5280x3528	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS 100D / Rebel SL1 / Kiss X7	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	EOS 10D	1	2	native; native-3152x2068	crw	1	0	0	0	0	unverified
+01	Canon	EOS 10D	1	2	native; native-3152x2068	crw	1	1	1	0	1	all_listed_samples_exact
 01	Canon	EOS 1100D	1	2	native; native-4352x2874	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS 1100D / Rebel T3 / Kiss X50	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS 1200D	1	2	native; native-5344x3516	cr2	1	1	0	0	0	all_listed_samples_exact
@@ -22,7 +22,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS 250D / 200D II / Rebel SL3 / Kiss X10	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS 3000D	1	1	native-5344x3516	-	0	0	0	0	0	sample_needed
 01	Canon	EOS 3000D / 4000D / Rebel T100	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	EOS 300D	1	2	native; native-3152x2068	crw	1	0	0	0	0	unverified
+01	Canon	EOS 300D	1	2	native; native-3152x2068	crw	1	1	1	0	1	all_listed_samples_exact
 01	Canon	EOS 300D / Digital Rebel / Kiss	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS 30D	1	2	native; native-3596x2360	cr2	1	1	1	0	0	all_listed_samples_exact
 01	Canon	EOS 350D	1	1	native-3516x2328	cr2	1	1	1	0	0	all_listed_samples_exact
@@ -73,9 +73,9 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS C500	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS D2000	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS D2000C	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	EOS D30	1	1	native-2224x1456	crw	1	0	0	0	0	unverified
-01	Canon	EOS D60	1	2	native; native-3152x2068	crw	1	0	0	0	0	unverified
-01	Canon	EOS Digital Rebel	0	0	-	crw	1	0	0	0	0	unverified
+01	Canon	EOS D30	1	1	native-2224x1456	crw	1	1	1	0	1	all_listed_samples_exact
+01	Canon	EOS D60	1	2	native; native-3152x2068	crw	1	1	1	0	1	all_listed_samples_exact
+01	Canon	EOS Digital Rebel	0	0	-	crw	1	1	1	0	1	all_listed_samples_exact
 01	Canon	EOS Digital Rebel XSi	0	0	-	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS Digital Rebel XT	0	0	-	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS Digital Rebel XTi	0	0	-	cr2	1	1	0	0	0	all_listed_samples_exact
@@ -188,7 +188,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot ELPH 130 IS / IXUS 140 / IXY 110F (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot ELPH 160 / IXUS 160 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot ELPH 180	0	0	-	crw	1	0	0	0	0	unverified
-01	Canon	PowerShot G1	1	0	-	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot G1	1	0	-	crw	1	1	1	0	1	all_listed_samples_exact
 01	Canon	PowerShot G1 X	1	2	native; native-4496x3366	cr2	1	0	0	0	0	unverified
 01	Canon	PowerShot G1 X Mark II	1	2	native; native-4480x3366	cr2	1	0	0	0	0	unverified
 01	Canon	PowerShot G1 X Mark III	1	2	native; native-6288x4056	cr2	1	0	0	0	0	unverified
@@ -203,7 +203,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot G5	1	1	native-2672x1968	crw	1	0	0	0	0	unverified
 01	Canon	PowerShot G5 X	1	2	native; native-5632x3710	cr2	1	0	0	0	0	unverified
 01	Canon	PowerShot G5 X Mark II	1	1	native-5632x3710	cr3	2	0	0	0	0	unverified
-01	Canon	PowerShot G6	1	1	native-3160x2344	crw	1	0	0	0	0	unverified
+01	Canon	PowerShot G6	1	1	native-3160x2344	crw	1	1	1	0	1	all_listed_samples_exact
 01	Canon	PowerShot G7 (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot G7 X	1	2	native; native-5632x3710	cr2, crw	2	1	1	0	0	some_samples_exact
 01	Canon	PowerShot G7 X Mark II	1	2	native; native-5632x3710	cr2	1	1	1	0	0	all_listed_samples_exact

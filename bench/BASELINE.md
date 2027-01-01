@@ -878,3 +878,37 @@ are limited to these exact physical samples. Reproduce with PowerShell 7
 `rp-craw.cr3` and `r6m2-raw.cr3`, and the executable paths listed in the
 script parameters. Use `bench/run_camera_truth.ps1` for independent full
 geometry/hash and C ABI checks against the corpus manifest.
+
+## CRW native CIFF Linux reference subset (2027-01-01)
+
+Separate from Windows results. Shared Linux x64 VM, Blood
+0.0.28 generic CPU, LLVM19 release opt 3 thin LTO; before scalar CIFF decoder
+`1e59a56dd8eda7c5725886335cf2469d6bba40ad`, after exact source commit
+`f37e81b5bf7710260db12c9f1a6d90b17ff0cf10`. Pinned non-OpenMP LibRaw 0.22.3
+reference helper compiled GCC -O3. Five process groups, alternating before/after, seven decode
+runs per median, input read excluded; allocation and parsing included.
+The LibRaw C API baseline warms once, then measures open_buffer + unpack,
+with pixel hash outside the timed region. All full output dimensions, sample
+counts and hashes agree on every run. RawSpeed, rawler and RAWmakase are not
+timed here; no universal fastest-decoder or memory claim.
+
+| Camera | Scalar ms | Grouped ms | LibRaw ms | Paired grouped/scalar | Paired LibRaw/grouped |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EOS 10D | 46.09 | 38.05 | 88.57 | 0.8405 | 2.30x |
+| EOS 300D | 43.50 | 36.06 | 85.51 | 0.8193 | 2.25x |
+| EOS D30 | 22.07 | 19.90 | 46.30 | 0.8833 | 2.45x |
+| EOS D60 | 48.42 | 40.17 | 94.66 | 0.8260 | 2.35x |
+| EOS Digital Rebel | 46.38 | 39.59 | 99.87 | 0.8523 | 2.47x |
+| PowerShot G1 | 21.21 | 22.04 | 46.88 | 1.0096 | 2.14x |
+| PowerShot G6 | 53.69 | 45.85 | 114.51 | 0.8702 | 2.39x |
+
+Six low-plane samples improve 11.7–18.1% by paired medians; the G1 high-bit-only
+control is essentially unchanged (+1.0%, shared-host variability). LibRaw
+paired speedups are 2.14–2.47x on these seven specific inputs. G6 has a slow
+outlier in one paired run: see verbatim [five process groups](evidence/crw-linux-2027-01-01.tsv).
+Peak memory was not measured in this shared VM, and these timings must not be
+compared against Windows data. Reproduce the Linux LibRaw reference with
+`bench/baselines/libraw/libraw_memory_linux.cpp` compiled against the pinned
+LibRaw 0.22.3 non-OpenMP static archive (e.g. `g++ -O3 -std=c++17 -I <LibRaw> <source> <libraw.a> -lpthread -lm -lz -o libraw-memory`).
+The candidate uses `lamaraw bench --runs 7 <file>`; repeat five rotating
+process groups and verify SHA/FNV against [CRW.md](../docs/CRW.md) before timing.

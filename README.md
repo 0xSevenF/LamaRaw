@@ -12,7 +12,7 @@ LamaRaw aims to decode faster than RawSpeed, LibRaw, rawler, RAWmakase, libjpeg-
 
 Decoding means:
 
-1. Parsing the container: DNG, generic TIFF and limited Canon CR2 and CR3 mosaic paths today, with RAF, ARW, NEF, RW2, PEF, IIQ and the rest of the LibRaw/RawSpeed set as they land.
+1. Parsing the container: DNG, generic TIFF and limited Canon CR2, CR3 and native CRW paths today, with RAF, ARW, NEF, RW2, PEF, IIQ and the rest of the LibRaw/RawSpeed set as they land.
 2. Reading the metadata needed to interpret the sensor data: dimensions, bits per sample, black and white levels, CFA pattern, crop/active area, orientation, white balance and color matrices.
 3. Decompressing the sensor data into a plain array of raw pixel values.
 
@@ -36,7 +36,7 @@ LamaRaw is distributed as a shared library only: `liblamaraw.so`, `liblamaraw.dy
 
 ## Status
 
-The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw images and limited Canon CR2 and CR3 mosaic subsets. Other format decoders are being merged from separate development branches.
+The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw images and limited Canon CR2, CR3 and native CRW mosaic subsets. Other format decoders are being merged from separate development branches.
 
 | Format / feature | Status on `main` | Notes |
 | --- | --- | --- |
@@ -50,14 +50,15 @@ The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw
 | Canon CR3 RAW/CRAW | **limited, tested subset** | Two public full-mosaic inputs; scoped parallel CRX decoder with mapped output; [docs/CR3.md](docs/CR3.md) |
 | Fujifilm RAF | in development | Implemented on a development branch; `main` can only identify RAF files |
 | Pentax PEF | in development | Implemented on a development branch, not yet merged |
-| Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 21 public full-mosaic samples across 21 recorded model labels; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
+| Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 59 public full-mosaic samples; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
 | Panasonic RW2 / Leica RWL | in development | Format 4 verified on a GX85 sample; other layouts implemented but untested |
 | JPEG (JFIF/EXIF) | in development | `main` can only identify JPEG files |
-| Canon CRW, Phase One IIQ | planned | |
+| Canon CRW native CIFF | **limited, tested subset** | 7 exact public native CRWs; 1 disputed; CHDK dumps unsupported; [docs/CRW.md](docs/CRW.md) |
+| Phase One IIQ | planned | |
 | HEIC / HEIF | on hold | |
 | Compiled camera metadata database | **available** | 1,736 provenance-tagged database records; [docs/cameras.md](docs/cameras.md) |
 | Camera and RAW-mode backlog | **tracked** | 1,929 distinct make/model labels (including aliases), 1,375 SHA-pinned public RAW samples; [camera backlog](docs/CAMERA_BACKLOG.md) |
-| CR2 public truth evidence | **21 samples exact** | Live LibRaw and RawSpeed pixel/dimension matches with partial metadata assertions; [CR2 evidence](docs/CR2.md) |
+| CR2 public truth evidence | **59 samples exact** | Live LibRaw and agreed physical reference hashes; 21 Windows cases also checked against live RawSpeed and partial metadata; [CR2 evidence](docs/CR2.md) |
 | DNG public truth evidence | **6 samples exact** | Live LibRaw and RawSpeed pixel/dimension matches; regular CLI and typed C ABI performance measured separately; [DNG evidence](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) |
 | C ABI shared library | **available** | [include/lamaraw.h](include/lamaraw.h) |
 | DNG as-shot neutral metadata | Exact tag values exposed through an additive ABI-1 accessor | Synthetic memory/path/I/O cases; not full LibRaw white-balance parity |
@@ -102,6 +103,16 @@ Three lead RawSpeed; the X-T50 remains behind by 5.9% using the paired median ra
 
 The subsequent [overlapping-bit refill benchmark](bench/BASELINE.md#overlapping-bit-refill-follow-up-2027-01-01) reduced X-T50 to 19.77 ms versus RawSpeed at 19.44 ms (paired median ratio 1.0110); the gap remains open. All four derived hashes remain exact.
 
+
+### Native CRW benchmark (Linux, 2027-01-01)
+
+Seven SHA-pinned native CRWs match the agreed manifest, live LibRaw and both
+C ABI pixel outputs. The grouped reconstruction is 11.7–18.1% faster than
+the scalar path on six low-plane inputs; the high-only G1 control is nearly
+unchanged. In this separate generic Linux x64 run, LamaRaw is 2.14–2.47x
+faster than non-OpenMP LibRaw by paired medians. This is not a comparison
+against RawSpeed or Windows benchmarks. See [exact input and metadata proof](docs/CRW.md)
+and [all per-run timings](bench/BASELINE.md#crw-native-ciff-linux-reference-subset-2027-01-01).
 
 ### Current public CR3 benchmark (0.2.0, 2027-01-01)
 
