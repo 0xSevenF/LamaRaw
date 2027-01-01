@@ -327,3 +327,10 @@ serial/parallel properties and 298 edge mutations. Android API 28 arm64
 cross-build passed 41 exports, 16 KiB ELF alignment and DNG/CR2 consumer
 linkage; SHA-256 f3ce966533c8d4a3313713887c339fd3dc979de8c14e20b7a99527e13e0cb872.
 No Android device execution claimed.
+
+The current normal large nonrestart parallel path keeps one reusable ~2 MiB
+entropy window, preserving bit offset/table phase across windows and
+falling back to the established full-input route if speculative alignment
+cannot be proved. Finite serial budgets retain their prior path. See
+[paired CR2 and dense DNG evidence](../bench/BASELINE.md#bounded-cr2-and-compact-dense-lj92-lookup-2027-01-01)
+for both exact physical comparisons and process memory tradeoffs.

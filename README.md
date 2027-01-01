@@ -180,9 +180,29 @@ Peak memory for the same machine is also in `bench/BASELINE.md` (section "Peak m
 
 Twenty-one public CR2 mosaic files were reference-verified through the CLI and C ABI, with separate native metadata checks. Two of these were timed against RawSpeed; the larger set is correctness evidence, not a new performance claim. The [separate, reproducible CR2 integration benchmark](bench/BASELINE.md#cr2-mosaic-integration-public-reference-subset-2026-12-31) records timing, peak memory and comparison limits; see [CR2.md](docs/CR2.md) for metadata gaps and supported scope.
 
+### Bounded CR2 and dense lossless DNG benchmark (2027-01-01)
+
+Same public SHA-verified files and exact pixel hashes against live LibRaw
+and RawSpeed. Ordinary Vec and caller-owned typed ABI are separate paths.
+
+| Public camera | Prior/new Vec ms | Prior/new typed ms | RawSpeed ms | Vec peak WS prior/new MiB |
+| --- | ---: | ---: | ---: | ---: |
+| Canon EOS 5DS CR2 | 107.15 / **97.27** | 81.12 / **72.28** | 183.98 | 240.88 / **167.04** |
+| Canon EOS-1D X Mark II CR2 | 42.69 / **39.46** | 33.03 / **29.25** | 77.71 | 99.85 / **74.11** |
+| Leica M10-R DNG | 87.17 / **77.58** | 66.39 / **55.87** | 182.14 | 139.12 / 139.19 |
+| Pentax 645Z DNG | 137.08 / **121.71** | 109.92 / **93.93** | 200.44 | 174.34 / 174.32 |
+| Pentax K-5 II s DNG | 35.57 / **32.37** | 27.86 / **24.38** | 72.27 | 60.91 / 60.95 |
+
+The two CR2 Vec paths are 1.90x and 1.97x faster than RawSpeed by paired
+median ratios, with 26-31% less peak working set than prior LamaRaw.
+Three dense DNG Vec paths are 1.65-2.35x faster than RawSpeed; the iPhone
+and DJI ordinary Vec controls remain behind. [Complete paired methods,
+typed comparisons, private memory and exact evidence](bench/BASELINE.md#bounded-cr2-and-compact-dense-lj92-lookup-2027-01-01).
+No universal format, speed, memory or metadata claim.
+
 ### Historical other-format benchmarks (development branches)
 
-Source and measurement details: [`bench/FORMATS.md`](bench/FORMATS.md). These decoders are being merged from review branches into `main` and are not yet available on `main`. Speedup is the other library's time divided by LamaRaw's time.
+Source and measurement details: [`bench/FORMATS.md`](bench/FORMATS.md). These are archived measurements from earlier development branches, not evidence of current decoder or physical-camera coverage. Speedup is the other library's time divided by LamaRaw's time.
 
 | Format | Camera / mode | LamaRaw (ms) | Fastest other library (ms) | Speedup | Output match |
 | --- | --- | ---: | --- | ---: | --- |

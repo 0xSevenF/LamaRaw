@@ -1096,3 +1096,81 @@ findings; 62 edge cases,12 serial/parallel properties,296 edge mutations.
 Android API 28 arm64 41 exports,16 KiB alignment,DNG/CR2 consumer linkage;
 SHA-256 `66746a7d3667e32e35ecc5338363193eb92d3f80e01bf8cb546fc21b144f2c0e`.
 No runtime verification. No broader format support claim.
+
+## Bounded CR2 and compact dense LJ92 lookup (2027-01-01)
+
+Prior exact source aca440064a41a57d8738437ad1010322533986b0 and candidate
+b0935ac30acfbae4a04c8945eb4289c47dd754fe, Windows x64, Blood 0.0.28,
+native CPU release opt 3/thin LTO, 8 cores/16 threads. The nonrestart CR2
+parallel route now keeps one reusable ~2 MiB unstuffed entropy window with
+16 lookahead bytes and bounded speculative scratch. The shared resolver
+uses one 64-bit load per arbitrary prefix and a compact 12-bit
+combined-code/difference lookup; uncommon codes use the canonical table
+and CR2 category-16 convention. A failed proof reruns the existing full
+input/serial fallback; finite-memory serial routing is unchanged.
+DNG dense windows reuse the same compact lookup. This does not change
+the previously measured C1/C2 tiled paths or add physical camera coverage.
+
+Reproduce the two datasets with bench/run_bounded_ljpeg.ps1, -Corpus CR2
+or -Corpus DenseDNG, public SHA-pinned paths supplied outside the repo,
+prior/candidate release binaries and respective ABI DLL runners,
+-RawSpeed, -CamerasXml, -LibRaw, -Pairs 7 -Runs 7. Seven rotating process
+groups of seven warm decodes; every one of the 84 CR2 and 210 DNG process
+rows matched the reference geometry and pixel hash. Vec timing excludes file
+read, includes parse, output allocation and decode. Typed ABI timing uses an
+open input handle and fresh demand-zero caller output, so compare only
+within each path. Peak working set (WS) and peak process private commit are
+whole-process MiB; they are not decoder-only allocation counts.
+
+### Native CR2
+
+| Public camera | Vec old/new ms | New/old paired | WS old/new MiB | Private old/new MiB | Typed old/new ms | Typed paired | Typed WS old/new MiB | Typed private old/new MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| EOS 5DS | 107.15/97.27 | 0.9091 | 240.88/167.04 | 246.16/148.78 | 81.12/72.28 | 0.8957 | 246.35/172.16 | 308.26/211.53 |
+| EOS-1D X Mark II | 42.69/39.46 | 0.9252 | 99.85/74.11 | 119.18/87.55 | 33.03/29.25 | 0.8849 | 102.27/77.05 | 147.26/115.67 |
+
+| Public camera | RawSpeed ms / new Vec speedup | LibRaw OpenMP ms / new Vec speedup | RS WS/private MiB | LR WS/private MiB |
+| --- | ---: | ---: | ---: | ---: |
+| EOS 5DS | 183.98 / 1.899x | 697.88 / 7.200x | 165.77/162.02 | 164.85/161.93 |
+| EOS-1D X Mark II | 77.71 / 1.965x | 281.09 / 7.149x | 70.20/66.27 | 69.13/65.95 |
+
+The 5DS paired Vec decode time falls 9.09%, peak WS 30.65% and private
+commit 39.56%; the 1D X II paired Vec time falls 7.48% and WS 25.78%.
+The typed route improves 10.43% and 11.51% respectively. New WS is close
+to, but not lower than, RawSpeed or LibRaw on these files; 5DS Vec private
+commit is lower than both while 1D X II is higher. [84 exact process rows](evidence/cr2-bounded-windows-2027-01-01.csv).
+
+### Dense single-strip DNG and controls
+
+| Public camera | Vec old/new ms | New/old paired | WS old/new MiB | Private old/new MiB | Typed old/new ms | Typed paired | Typed WS old/new MiB | Typed private old/new MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Leica M10-R | 87.17/77.58 | 0.8955 | 139.12/139.19 | 125.94/126.01 | 66.39/55.87 | 0.8397 | 144.12/144.18 | 183.16/182.93 |
+| Pentax 645Z | 137.08/121.71 | 0.8916 | 174.34/174.32 | 147.06/146.98 | 109.92/93.93 | 0.8536 | 180.78/180.80 | 221.00/221.20 |
+| Pentax K-5 II s | 35.57/32.37 | 0.9080 | 60.91/60.95 | 78.92/78.90 | 27.86/24.38 | 0.8769 | 62.62/62.61 | 101.18/101.24 |
+| Apple iPhone 6s Plus (tile control) | 8.42/8.14 | 1.0106 | 39.14/39.37 | 44.05/45.13 | 5.82/6.18 | 1.0132 | 40.15/40.18 | 59.45/59.15 |
+| DJI FC6310 (uncompressed control) | 10.21/10.21 | 1.0019 | 81.85/81.84 | 58.96/58.93 | 4.17/4.22 | 1.0159 | 83.34/83.36 | 102.37/102.37 |
+
+| Public camera | RawSpeed ms / new Vec speedup | LibRaw OpenMP ms / new Vec speedup | RS WS/private MiB | LR WS/private MiB |
+| --- | ---: | ---: | ---: | ---: |
+| Leica M10-R | 182.14 / 2.349x | 569.17 / 7.321x | 137.95/133.96 | 136.71/133.68 |
+| Pentax 645Z | 200.44 / 1.646x | 712.80 / 5.862x | 175.70/171.92 | 174.63/171.66 |
+| Pentax K-5 II s | 72.27 / 2.232x | 226.92 / 7.003x | 56.23/52.24 | 55.13/51.87 |
+| Apple iPhone 6s Plus | 4.71 / 0.591x | 163.76 / 20.098x | 42.23/39.19 | 39.11/35.80 |
+| DJI FC6310 | 5.88 / 0.577x | 24.26 / 2.376x | 83.67/79.76 | 82.46/79.25 |
+
+Three dense DNG Vec paths improve 9.20-10.84% and typed paths 12.31-16.03%
+by paired medians. Memory is essentially unchanged. The tiled/uncompressed
+controls are unchanged within small timing variation; their ordinary Vec
+route is still behind RawSpeed and is not declared a win. Mapped output
+has separate results elsewhere in this report. [210 exact process rows](evidence/dng-bounded-compact-windows-2027-01-01.csv).
+No cross-format or device-performance claim follows.
+
+Exact-source regression b0935ac30acfbae4a04c8945eb4289c47dd754fe:
+101/101 release Blood tests, 36 required ABI exports and all C/C++ consumers
+(including 1600x1200 same/distinct-table CR2 fixtures of 4,021,855 and
+3,820,847 bytes, exact 67c62b18eeae6ce4 and 63211f5b27b7206a), 2,620
+full-suite mutations without findings, 62 edge cases, 12 serial/parallel
+properties, 297 edge mutations. Android API 28 arm64 cross-build, 41 exports,
+16 KiB alignment and DNG/CR2 linkage; SHA-256
+684dc2c53b7bbb6b7a3925de88f19917637b4a19073f560c5a5dba7c05f8dc42.
+No Android device execution claimed.
