@@ -123,3 +123,23 @@ records and unknown-version behavior. This expands pixel evidence to 19
 physical CR3 files (including the original two Windows benchmark cases);
 no new Windows speed or memory comparison is claimed here. SHA-256,
 commit, platform and exact hashes are in the machine-readable coverage ledger.
+
+The remaining three files in the 20-file public batch also passed pixels
+and the CTMD C ABI checks against exact code commit
+`e06df0e8d478aac5dfbff2b31b7a37d2349dafbe`. All earlier 17 inputs were
+rerun and still exact. PowerShot V1 subversion 65 has the same known WB
+offset as 66, but LibRaw 0.22.3 outputs implausible specular white values
+134/161 from the old offsets; LamaRaw deliberately exposes known WB only.
+
+| Camera and compression | Geometry | FNV | ColorData subversion | Native RGGB black | Native RGGB WB | Specular white |
+| --- | --- | --- | ---: | --- | --- | ---: |
+| PowerShot SX70 HS RAW | 5344x3950 | `5f17ed43b8211fbc` | 18 | 512,512,512,512 | 1378,1024,1024,2068 | 12500 |
+| PowerShot V1 RAW | 5928x3944 | `eb5d6ffeddc1ff8c` | 65 | absent | 1786,1024,1024,1670 | 16383 (ceiling) |
+| PowerShot V1 CRAW | 5928x3944 | `b4832cacc790ab76` | 65 | absent | 1725,1024,1024,1783 | 16383 (ceiling) |
+
+This brings total exact physical CR3 coverage to 22 files. The prior
+CTMD source commit was also verified on Windows: 85/85 unit tests, all
+36 required ABI exports, C/C++ consumers and 1,162 mutation cases
+(286 general, 294 CR2, 293 CR3, 289 CRW) without findings. The V1 gate's
+synthetic version test and all 20 Linux physical tests passed; final
+combined Windows/Android validation remains separate.
