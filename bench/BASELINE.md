@@ -1063,3 +1063,36 @@ DNG/CR2 consumer linkage; SHA-256
 `da476e50076652ad6be7f246ed60760089004da5f6a463f65fe19888756c3500`.
 No Android device runtime verified. The native C1 optimization in this
 commit is mapped-only; Vec and typed C ABI are not implicitly accelerated.
+
+## Native C1 caller-owned slice DNG optimization (2027-01-01)
+
+Prior source 80887beea7929d305050c13ec3cb0fc050011a81 and candidate
+84837f2f7bf7d3cb84f4aa6c0c628816f3061a49. Eligible parallel one-component
+predictor-1 tiles now use the same strict native composite LUT through a
+direct mutable slice, without a returned pointer or a second header parse.
+Pure callback and finite serial paths remain unchanged. Measured separately:
+ordinary Vec CLI decode and C ABI caller-owned u16 (fresh demand-zero
+allocation included; file open/read excluded). Only compare within a path.
+
+| Derived DNG | Vec old/new ms | Vec paired ratio | Typed old/new ms | Typed paired ratio | Vec WS old/new MiB | Typed WS old/new MiB | Vec private old/new MiB | Typed private old/new MiB |
+| --- | --- | ---: | --- | ---: | --- | --- | --- | --- |
+| EOS-1D X Mark II | 13.77 / 13.67 | 0.9870 | 8.58 / 8.67 | 1.0096 | 66.26 / 66.19 | 67.59 / 67.59 | 76.74 / 76.99 | 101.87 / 101.80 |
+| EOS 5DS | 32.93 / 33.01 | 1.0006 | 20.66 / 20.25 | 0.9803 | 159.00 / 159.05 | 160.05 / 160.12 | 138.62 / 138.23 | 194.74 / 194.54 |
+| DMC-GX85 | 11.60 / 11.59 | 1.0026 | 7.80 / 7.76 | 0.9945 | 54.64 / 54.60 | 56.69 / 56.51 | 65.37 / 64.77 | 88.73 / 88.58 |
+| X-T50 | 29.49 / 28.14 | 0.9586 | 20.35 / 17.99 | 0.8833 | 134.11 / 134.34 | 135.43 / 135.53 | 113.71 / 114.07 | 169.92 / 169.93 |
+
+Seven rotated process groups of four paths, seven warm runs per process;
+all 112 rows exact expected geometry/hash. X-T50 typed 11.67% lower
+paired decode time, Vec 4.14% lower. Other three controls are within noise.
+Process peak memory essentially unchanged. [Raw paired results](evidence/dng-native-slice-paired-windows-2027-01-01.csv).
+Reproduce with bench/run_dng_native_slice.ps1, supplying each exact CLI
+and its separately linked C ABI runner next to the corresponding DLL.
+
+All ten SHA-pinned public DNGs (six native and four derived) exact on
+Vec, byte and typed ABI: [30-row regression](evidence/dng-native-slice-regression-windows-2027-01-01.csv).
+Windows 99/99 Blood release,36 ABI exports, all C/C++ consumers, seven
+direct-slice row-width fixtures, 2,650 full-suite mutations with no
+findings; 62 edge cases,12 serial/parallel properties,296 edge mutations.
+Android API 28 arm64 41 exports,16 KiB alignment,DNG/CR2 consumer linkage;
+SHA-256 `66746a7d3667e32e35ecc5338363193eb92d3f80e01bf8cb546fc21b144f2c0e`.
+No runtime verification. No broader format support claim.

@@ -99,7 +99,7 @@ Four separately SHA-verified lossless mosaic DNGs converted from CC0 RawDB RAWs,
 | Panasonic DMC-GX85 | 8.24 | 8.21 | 8.18 |
 | Fujifilm X-T50 | 18.37 | **15.81** | 17.63 |
 
-X-T50 now leads RawSpeed (1.12x by paired median, 13.94% lower decode time versus prior); the three other inputs are unchanged by this C1 optimization. GX85 is effectively tied. [Latest native rectangle benchmark and methods](bench/BASELINE.md#native-c1-mapped-lossless-dng-rectangles-2027-01-01). [Original derived DNG provenance](bench/BASELINE.md#public-derived-lossless-dng-corpus-2027-01-01). Derived DNG inputs do not increase native camera coverage; all four exact but no universal DNG claim.
+X-T50 now leads RawSpeed (1.12x by paired median, 13.94% lower decode time versus prior); the three other inputs are unchanged by this C1 optimization. GX85 is effectively tied. [Latest native rectangle benchmark and methods](bench/BASELINE.md#native-c1-mapped-lossless-dng-rectangles-2027-01-01). [Original derived DNG provenance](bench/BASELINE.md#public-derived-lossless-dng-corpus-2027-01-01). Derived DNG inputs do not increase native camera coverage; all four exact but no universal DNG claim. The subsequent [caller-owned slice benchmark](bench/BASELINE.md#native-c1-caller-owned-slice-dng-optimization-2027-01-01) reduces X-T50 typed C ABI median from 20.35 to 17.99 ms (11.67% paired reduction) with all ten public DNGs exact through Vec, byte and typed output.
 
 ### Native CRW benchmark (Linux, 2027-01-01)
 
