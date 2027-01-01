@@ -25,7 +25,7 @@ The goal is broad camera coverage with correctness and measured performance firs
 | Format | Current scope |
 | --- | --- |
 | DNG / generic TIFF CFA or LinearRaw | Uncompressed and lossless JPEG (LJ92); tiled/stripped DNG, both byte orders. [Proof](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) |
-| Canon CR2 / CR3 / CRW | Reference-verified mosaic subsets; indexed CR3 dual-pixel track on EOS R. Reduced RAW and burst rolls remain incomplete. [CR2](docs/CR2.md) · [CR3](docs/CR3.md) · [CRW](docs/CRW.md) |
+| Canon CR2 / CR3 / CRW | Reference-verified mosaic subsets; 29 exact CR3 physical files and indexed dual-pixel tracks on EOS R. Reduced RAW and burst rolls remain incomplete. [CR2](docs/CR2.md) · [CR3](docs/CR3.md) · [CRW](docs/CRW.md) |
 | Fujifilm RAF | Native X-T50 lossless X-Trans match; other layouts synthetic-tested, legacy support pending. [Details](docs/RAF.md) |
 | Sony ARW/SR2 · Nikon NEF/NRW | Experimental, synthetic-tested; physical truth/metadata parity pending. [Sony](docs/ARW.md) · [Nikon](docs/NEF.md) |
 | Panasonic RW2 / Leica RWL | Native GX85 matches selected references under a preserve-zero policy; other reference outputs disagree. V5–V7 synthetic-tested; no physical Leica proof. [Details](docs/RW2.md) |
@@ -34,7 +34,7 @@ The goal is broad camera coverage with correctness and measured performance firs
 
 Floating-point DNG, JPEG XL DNG and Phase One IIQ are planned; JPEG decoding is in development (identification only on main); HEIC/HEIF is on hold.
 
-The unified camera database contains **1,736** provenance-tagged metadata records. The [camera backlog](docs/CAMERA_BACKLOG.md) tracks 1,929 make/model labels including aliases, and 1,375 SHA-pinned public samples. These inventory counts are not counts of supported camera bodies.
+The unified camera database contains **1,736** provenance-tagged metadata records. The [camera backlog](docs/CAMERA_BACKLOG.md) tracks 1,929 make/model labels including aliases, and 1,381 SHA-pinned public samples. These inventory counts are not counts of supported camera bodies.
 
 **See exactly what is tested:** [Support matrix](docs/SUPPORT_MATRIX.md) · [Camera backlog and evidence](docs/CAMERA_BACKLOG.md) · [Camera database](docs/cameras.md) · [Test data](docs/TEST_DATA.md)
 

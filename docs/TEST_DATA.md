@@ -10,6 +10,7 @@ images outside the repository. Only use public samples approved for redistributi
 | Files | Source | License |
 |---|---|---|
 | 1,375 camera RAW files | [RawDB](https://rawdb.dnglab.org), provided by the [dnglab](https://github.com/dnglab/dnglab) project and its contributing photographers | CC0 1.0; RawDB sets under other licenses are not included |
+| 6 Canon CR3 files | [WeTransfer format_parser CR3 fixtures](https://github.com/WeTransfer/format_parser/tree/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3) | CC0 1.0 |
 | 61 TIFF images | [libtiff](https://libtiff.gitlab.io/libtiff/) pics-3.8.0 collection, hosted by OSGeo | libtiff license; the collection's README states that the images have no copyright |
 | 37 TIFF images | libtiff test images, pinned to a libtiff commit | libtiff license |
 | 91 generated TIFF variants | Rebuilt with libtiff's `tiffcp` from libtiff pics | libtiff license |
@@ -18,7 +19,7 @@ images outside the repository. Only use public samples approved for redistributi
 | 25 generated JPEG variants | Derived from libtiff pics; two are optional and currently have no reproducible recipe | libtiff license |
 | 32 large JPEG images | [Wikimedia Commons](https://commons.wikimedia.org/) contributors | 27 CC0, 5 public domain |
 
-We thank RawDB/dnglab and its contributors, the libtiff project, the Independent
+We thank RawDB/dnglab, WeTransfer and their contributors, the libtiff project, the Independent
 JPEG Group, the libjpeg-turbo project and Wikimedia Commons contributors for
 making these images available. See [licenses](../corpus/LICENSES.md). The RAW
 corpus covers 767 camera models. These third-party images remain under their
@@ -75,7 +76,7 @@ parallel downloads; reduce the number with `-j` / `-Jobs` if a server limits req
 |---|---:|---|---|
 | `ci` | 255 | 296.1 MB (296,103,454 bytes) | Small representative set for GitHub Actions and quick checks. |
 | `standard` | 339 | 3.82 GB (3,820,415,931 bytes) | Includes `ci`, at least one file per format and make, and additional hard cases. |
-| `full` | 1,629 | 47.67 GB (47,665,325,105 bytes) | Every file in the manifest. |
+| `full` | 1,635 | 47.84 GB (47,841,075,781 bytes) | Every file in the manifest. |
 
 The tiers are cumulative: `full` includes `standard`, which includes `ci`.
 Each `corpus/tiers/<tier>.txt` lists its files, and the manifest's `tier` column

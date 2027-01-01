@@ -266,7 +266,8 @@ try {
   }
   if ($byPath.ContainsKey($p)) { throw "Duplicate path in manifest: $p" }
   if ($row['size_bytes'] -notmatch '^[0-9]+$' -or $row['sha256'] -cnotmatch '^[0-9a-f]{64}$') { throw "Invalid size or hash: $p" }
-  if ($row['source_url'] -cnotmatch '^https://(rawdb\.dnglab\.org|download\.osgeo\.org/libtiff|www\.ijg\.org|gitlab\.com/libtiff/libtiff|raw\.githubusercontent\.com/libjpeg-turbo/libjpeg-turbo|upload\.wikimedia\.org/wikipedia/commons)/') {
+  $canonSupplement = $row['license'] -ceq 'CC0 1.0' -and $row['fetch_kind'] -ceq 'direct' -and $row['source_url'] -cmatch '^https://raw\.githubusercontent\.com/WeTransfer/format_parser/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3/Canon%20EOS%20R(10|5|7)%20%28(CRAW|RAW)%29\.CR3$'
+  if (($row['source_url'] -cnotmatch '^https://(rawdb\.dnglab\.org|download\.osgeo\.org/libtiff|www\.ijg\.org|gitlab\.com/libtiff/libtiff|raw\.githubusercontent\.com/libjpeg-turbo/libjpeg-turbo|upload\.wikimedia\.org/wikipedia/commons)/') -and -not $canonSupplement) {
    throw "Source is not an approved public source: $p"
   }
   if (@('direct','archive','generated','optional') -cnotcontains $row['fetch_kind']) { throw "Invalid fetch kind: $p" }

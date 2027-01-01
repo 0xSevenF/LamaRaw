@@ -7,7 +7,7 @@ single sample inside an `mdat` with a bounded box walk. Supported CRX headers
 use versions 0x0100 or 0x0200, four Bayer phases, encoding 0, even image/tile
 geometry, and level count 0 (lossless RAW) or 3 (wavelet CRAW). Vertically
 stacked wavelet tiles, multi-sample burst rolls, extra dual-pixel planes and
-other modes are not claimed. The 97 public CR3 manifest entries are not all
+other modes are not claimed. The 103 public CR3 manifest entries are not all
 verified.
 
 ## Architecture and memory
@@ -200,9 +200,7 @@ build/test_cr3_tracks /path/to/eos-r.cr3 7316f2cf5ea315d1 996498456540c8e8
 
 See [sample proof](../bench/evidence/canon-cr3-indexed-linux-2027-01-01.tsv)
 and [indexed API contract](API.md#explicit-cr3-full-resolution-image-selection-abi-1).
-Six additional CC0 R10/R5/R7 primary RAW/CRAW fixtures were also checked
-against live LibRaw and both legacy output paths; independent reference
-consensus is pending, so they are not added to the pinned exact count.
+Six additional CC0 R10/R5/R7 primary RAW/CRAW fixtures from the [WeTransfer format_parser CR3 fixtures](https://github.com/WeTransfer/format_parser/tree/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3) matched the Windows CLI, both legacy C ABI paths and live LibRaw 0.22.3, RAWmakase 0.1.0 and rawler 0.8.0. RawSpeed develop-f04002f returned an error, not a conflicting successful decode. The files are now pinned in the manifest: 29/103 CR3 and 100/267 Canon physical files have exact evidence. See the [Windows reference matrix](../bench/evidence/canon-cr3-indexed-windows-2027-01-01.csv). The EOS R indexed pair also matched live LibRaw on Windows. Windows passed 101/101 unit tests, 40 required ABI exports, all C/C++ consumers and 1,107 fuzz cases; 23 previously available pinned Canon samples matched exactly. Android API 28 ARM64 cross-build verified 16 KiB ELF alignment, 45 exported symbols and linked the indexed CR3 C consumer. Android device execution and macOS CI remain unverified.
 No speed or peak-memory improvement is claimed here. Multi-sample burst-roll
 frame selection, secondary calibration and additional dual-pixel bodies remain
 open. Linux C ABI test scripts passed all consumers and 40 required exports;
