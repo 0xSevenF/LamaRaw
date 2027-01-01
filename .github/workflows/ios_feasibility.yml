@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Manual engineering probe of Blood's static Apple app targets. This is not
+# required CI, a supported platform, a release, or a binary distribution.
+name: iOS feasibility (build/link only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-feasibility-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BLOOD_VERSION: '0.0.28'
+  BLOOD_CPU: generic
+
+jobs:
+  probe:
+    name: ${{ matrix.target }} (experimental)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [ios-arm64, ios-sim-arm64]
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Privacy gate
+        shell: bash
+        run: bash scripts/privacy_check.sh --rev HEAD --history
+
+      - name: Set up pinned Blood
+        uses: ./.github/actions/setup-blood
+        with:
+          version: ${{ env.BLOOD_VERSION }}
+          install-libtiff: 'false'
+
+      - name: Build and verify static archive, link synthetic ABI consumer
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: sh scripts/build_ios_feasibility.sh "$TARGET"

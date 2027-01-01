@@ -1,6 +1,6 @@
 # Platforms and Blood 0.0.28 targets
 
-LamaRaw supports **Linux x64, Linux arm64, Windows x64 and macOS Apple Silicon (arm64)**. Intel macOS is not supported. LamaRaw builds **dynamically linked libraries only** (`liblamaraw.so`, `liblamaraw.dylib`, `lamaraw.dll` with its import library); static libraries are not built or released. The tables below describe what the Blood 0.0.28 compiler can emit, including targets and output kinds that LamaRaw does not support.
+LamaRaw supports **Linux x64, Linux arm64, Windows x64 and macOS Apple Silicon (arm64)**. Intel macOS is not supported. Supported LamaRaw library builds are **dynamically linked only** (`liblamaraw.so`, `liblamaraw.dylib`, `lamaraw.dll` with its import library); static libraries are not supported or released (manual feasibility probes are not release artifacts). The tables below describe what the Blood 0.0.28 compiler can emit, including targets and output kinds that LamaRaw does not support.
 
 This matrix is from Blood 0.0.28 on a Linux x86-64 host (`blood 0.0.28`).
 `--emit ir` accepts a target even when a later link needs an SDK that this
@@ -86,6 +86,10 @@ on Windows using the actual LamaRaw C ABI package. The observed results:
 | `ios-arm64` | `staticlib`, `ir` | Blocked: no iPhoneOS SDK; requires Xcode or `BLOOD_IOS_SDK` |
 | `ios-sim-arm64` | `staticlib`, `ir` | Blocked: no iPhoneSimulator SDK; requires Xcode or `BLOOD_IOS_SIMULATOR_SDK` |
 
+On Linux x64 at merged commit `26f26de`, both static archive probes also exited
+with status 1 for the missing corresponding SDK, while both `cdylib` probes
+exited with status 1 because Apple application targets are static-only.
+
 No iOS library, simulator run, on-device test, or app integration has been
 verified. A macOS arm64 GitHub-hosted runner has Xcode and iOS SDKs available
 ([runner image inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md)),
@@ -93,10 +97,27 @@ but actual compilation with Blood 0.0.28 must be demonstrated before adding
 a supported target. The minimum target triple in Blood's documented device
 target is iOS 17.4; application compatibility has not been tested.
 
-A future feasibility test would build distinct device and simulator archives,
-inspect their Mach-O targets and C ABI, then link a C or Swift consumer under
-the intended SDK and execute synthetic decode tests in a simulator and on
-a real ARM64 device. Apple documents bundling separate slices in an
+The opt-in [iOS feasibility workflow](../.github/workflows/ios_feasibility.yml)
+can be run manually from GitHub Actions (not on push or pull request). It
+uses the pinned Blood 0.0.28 toolchain and Apple Silicon macOS runner.
+Two independent jobs use the actual iPhoneOS and iPhoneSimulator SDKs,
+build distinct static archives with generated headers, reject the wrong
+Mach-O platform, check the frozen ABI symbols, and link the existing C
+synthetic DNG test consumer for each target. The workflow does not upload
+static binaries, sign or run an app, alter required CI or change releases.
+
+Reproduce the build and link experiment locally on an Apple Silicon Mac
+with Xcode and both SDKs installed:
+
+```sh
+sh scripts/build_ios_feasibility.sh ios-arm64
+sh scripts/build_ios_feasibility.sh ios-sim-arm64
+```
+
+The experiment remains unverified until both jobs succeed on a real macOS
+runner. Even a successful build and link would not constitute runtime proof;
+the synthetic decode assertions still need to execute in a simulator and
+on a real ARM64 device. Apple documents bundling separate slices in an
 [XCFramework](https://developer.apple.com/documentation/xcode/creating-a-multiplatform-binary-framework-bundle).
 This would require a deliberate exception to LamaRaw's shared-library-only
 policy, not simply renaming an archive to a dynamic library. Static linkage
