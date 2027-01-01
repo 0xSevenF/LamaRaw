@@ -275,3 +275,26 @@ decoder scratch. Existing owned-file, byte, crop/stride, complete
 metadata and preview APIs remain unchanged. Do not call one context
 concurrently. Use the owned-file API for detailed metadata and region or
 preview operations; the borrowed path is one-shot full-frame only.
+
+### Explicit CR3 full-resolution image selection (ABI 1)
+
+For CR3 files containing separate equal-geometry full-resolution RAW tracks,
+use the additive borrowed-input functions
+`lamaraw_cr3_memory_image_info_v1` and
+`lamaraw_decode_cr3_memory_image_u16_v1`. The former fills five u32 words:
+width, height, cpp, bits and validated image count. Index zero is the same
+primary mosaic as the ordinary API; larger indices follow physical RAW track
+order. Smaller previews, overlapping/malformed tracks and multi-sample burst
+rolls are not selected as alternate images. An unsupported file/index returns
+an error; it never substitutes the primary image.
+
+Allocate width × height × cpp native-endian u16 samples after a successful
+query, with checked arithmetic. Both encoded input and naturally aligned
+disjoint output remain caller-owned. The finite context budget accounts for
+the encoded input, output and bounded decoder scratch. Extra words/samples
+are untouched. Discard the output after any failure. The indexed API provides
+geometry/pixels only; native calibration for a secondary track is not inferred
+from primary CTMD/Camera DB values.
+
+The ordinary byte/typed and borrowed APIs retain index-zero behavior and ABI
+version 1. See [reference test](CR3.md#explicit-full-resolution-raw-image-tracks-2027-01-01).

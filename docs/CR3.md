@@ -152,3 +152,60 @@ WB 1739/1024/1024/2166, specular white 14558. EOS R6 Mark II RAW: black
 with SHA-pinned inputs and 36 required Windows ABI exports. Current
 repeated speed and memory evidence is in
 [the CTMD benchmark rerun](../bench/BASELINE.md#cr3-ctmd-reference-rerun-2027-01-01).
+
+## Explicit full-resolution RAW image tracks (2027-01-01)
+
+The additive ABI-1 borrowed-input API exposes equally sized full-resolution
+CRX tracks by physical track order. The historical primary decode remains
+index zero and unchanged. Smaller CRX/JPEG previews are excluded. An indexed
+query validates each candidate's CMP1 header, dimensions and independent
+non-overlapping single-sample range inside mdat, with a bounded track/box count.
+A malformed alternate cannot silently select another frame. The primary-only
+legacy API still works when a malformed secondary track is present.
+
+The public CC0 EOS R CRAW dual-pixel file, SHA-256
+`cfd118af4477ef37538eb953421572a7a5c80694e59764049223107cc0c9ae83`,
+was retrieved from the [independent CC0 distribution](https://github.com/tellodaniel/revelraw-sample-raw-files)
+and matched the existing pinned original bytes and size (29,045,112 bytes).
+Both full 6888×4546 mosaics (31,312,848 u16 samples each) matched live
+LibRaw 0.22.3's explicit shot selection on Linux x64 with Blood 0.0.28:
+
+| Index | LibRaw raw_count | LibRaw FNV-1a | LamaRaw indexed typed FNV-1a |
+| --- | ---: | --- | --- |
+| 0, primary | 2 | `7316f2cf5ea315d1` | `7316f2cf5ea315d1` |
+| 1, secondary | 2 | `996498456540c8e8` | `996498456540c8e8` |
+
+Code commit `e0555f5aa7103e1b072b666e7c023c40e99d271a`.
+The primary also matched the agreed manifest references, normal CLI, legacy
+file-byte/typed outputs and the generic borrowed decode. It adds one, not two,
+exact physical files to the pinned Canon coverage. Primary CTMD black
+511/511/511/511, WB 2009/1024/1024/1567 and specular white 14008 passed the
+native color C ABI check against LibRaw's black, cam_mul and linear_max.
+LamaRaw's native crop (156,58,6720,4480) differs from LibRaw's active-area
+rectangle (146,48,6742,4498); we do not claim crop or full metadata parity.
+No secondary calibration is guessed.
+
+Reproduce after building the pinned library and LamaRaw C ABI:
+
+```sh
+c++ -O2 -I /path/to/LibRaw bench/baselines/libraw/cr3_tracks.cpp \
+  /path/to/LibRaw/lib/libraw.a -lz -o build/libraw_cr3_tracks
+build/libraw_cr3_tracks /path/to/eos-r.cr3 0
+build/libraw_cr3_tracks /path/to/eos-r.cr3 1
+clang -std=c11 -O2 -I include tests/c/test_cr3_tracks.c \
+  -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/test_cr3_tracks
+build/test_cr3_tracks
+build/test_cr3_tracks /path/to/eos-r.cr3 7316f2cf5ea315d1 996498456540c8e8
+```
+
+See [sample proof](../bench/evidence/canon-cr3-indexed-linux-2027-01-01.tsv)
+and [indexed API contract](API.md#explicit-cr3-full-resolution-image-selection-abi-1).
+Six additional CC0 R10/R5/R7 primary RAW/CRAW fixtures were also checked
+against live LibRaw and both legacy output paths; independent reference
+consensus is pending, so they are not added to the pinned exact count.
+No speed or peak-memory improvement is claimed here. Multi-sample burst-roll
+frame selection, secondary calibration and additional dual-pixel bodies remain
+open. Linux C ABI test scripts passed all consumers and 40 required exports;
+the focused CR3 tests passed and 38,572 seeded single/dual-track mutations
+completed without findings. The full Linux suite could not generate its TIFF
+corpus because this environment lacks libtiff development headers.
