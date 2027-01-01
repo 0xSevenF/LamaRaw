@@ -115,8 +115,8 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS R8	1	2	native; native-6188x4120	cr3	5	0	0	0	0	unverified
 01	Canon	EOS R8 Mark II	1	1	native	-	0	0	0	0	0	sample_needed
 01	Canon	EOS Ra	1	0	-	cr3	2	0	0	0	0	unverified
-01	Canon	EOS Rebel SL1	0	0	-	cr2	1	0	0	0	0	unverified
-01	Canon	EOS Rebel SL2	0	0	-	cr2	1	0	0	0	0	unverified
+01	Canon	EOS Rebel SL1	0	0	-	cr2	1	1	0	0	0	all_listed_samples_exact
+01	Canon	EOS Rebel SL2	0	0	-	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS Rebel SL3	0	0	-	cr3	1	0	0	0	0	unverified
 01	Canon	EOS Rebel T100	0	0	-	cr2	1	0	0	0	0	unverified
 01	Canon	EOS Rebel T1i	0	0	-	cr2	1	0	0	0	0	unverified

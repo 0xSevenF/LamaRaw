@@ -50,7 +50,7 @@ The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw
 | Canon CR3 RAW/CRAW | **limited, tested subset** | 22 exact public full-mosaic inputs; scoped parallel CRX decoder, mapped output and partial native CTMD metadata; [docs/CR3.md](docs/CR3.md) |
 | Fujifilm RAF | in development | Implemented on a development branch; `main` can only identify RAF files |
 | Pentax PEF | in development | Implemented on a development branch, not yet merged |
-| Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 59 public full-mosaic samples; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
+| Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 61 public full-mosaic samples; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
 | Panasonic RW2 / Leica RWL | in development | Format 4 verified on a GX85 sample; other layouts implemented but untested |
 | JPEG (JFIF/EXIF) | in development | `main` can only identify JPEG files |
 | Canon CRW native CIFF | **limited, tested subset** | 7 exact public native CRWs; 1 disputed; CHDK dumps unsupported; [docs/CRW.md](docs/CRW.md) |
@@ -58,7 +58,7 @@ The current version is **0.2.0**. `main` decodes DNG, generic TIFF CFA/LinearRaw
 | HEIC / HEIF | on hold | |
 | Compiled camera metadata database | **available** | 1,736 provenance-tagged database records; [docs/cameras.md](docs/cameras.md) |
 | Camera and RAW-mode backlog | **tracked** | 1,929 distinct make/model labels (including aliases), 1,375 SHA-pinned public RAW samples; [camera backlog](docs/CAMERA_BACKLOG.md) |
-| CR2 public truth evidence | **59 samples exact** | Live LibRaw and agreed physical reference hashes; 21 Windows cases also checked against live RawSpeed and partial metadata; [CR2 evidence](docs/CR2.md) |
+| CR2 public truth evidence | **61 samples exact** | Live LibRaw and agreed physical reference hashes; 21 Windows cases also checked against live RawSpeed and partial metadata; [CR2 evidence](docs/CR2.md) |
 | DNG public truth evidence | **6 samples exact** | Live LibRaw and RawSpeed pixel/dimension matches; regular CLI and typed C ABI performance measured separately; [DNG evidence](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) |
 | C ABI shared library | **available** | [include/lamaraw.h](include/lamaraw.h) |
 | DNG as-shot neutral metadata | Exact tag values exposed through an additive ABI-1 accessor | Synthetic memory/path/I/O cases; not full LibRaw white-balance parity |
@@ -122,10 +122,10 @@ three reference decoders are slower in this five-group run.
 
 | Public CR3 | LamaRaw Vec ms | LamaRaw mapped ms | Fastest reference ms |
 | --- | ---: | ---: | ---: |
-| EOS RP CRAW | 48.58 | **43.75** | 68.16 (LibRaw OpenMP) |
-| EOS R6 Mark II RAW | 51.04 | **45.33** | 54.16 (LibRaw OpenMP) |
+| EOS RP CRAW | 47.22 | **43.31** | 66.92 (LibRaw OpenMP) |
+| EOS R6 Mark II RAW | 49.66 | **44.63** | 52.95 (LibRaw OpenMP) |
 
-RawSpeed cannot decode these CR3 samples. See [current CR3 proof](bench/BASELINE.md#cr3-reference-subset-2027-01-01)
+RawSpeed cannot decode these CR3 samples. See [current CR3 proof](bench/BASELINE.md#cr3-ctmd-reference-rerun-2027-01-01)
 for paired ratios, other reference results and peak memory. This is two
 verified physical inputs, not all 97 Canon CR3 corpus entries or complete
 metadata parity.

@@ -912,3 +912,30 @@ compared against Windows data. Reproduce the Linux LibRaw reference with
 LibRaw 0.22.3 non-OpenMP static archive (e.g. `g++ -O3 -std=c++17 -I <LibRaw> <source> <libraw.a> -lpthread -lm -lz -o libraw-memory`).
 The candidate uses `lamaraw bench --runs 7 <file>`; repeat five rotating
 process groups and verify SHA/FNV against [CRW.md](../docs/CRW.md) before timing.
+
+## CR3 CTMD reference rerun (2027-01-01)
+
+Repeat of the two original public CR3 Windows inputs after native CTMD
+calibration, exact code commit `e06df0e8d478aac5dfbff2b31b7a37d2349dafbe`.
+Same native Blood 0.0.28, release opt 3 thin LTO, five rotating groups and
+seven warm-run decode medians, three live references, exact geometry and
+hash on every timed output. See [raw measurements](evidence/cr3-ctmd-windows-2027-01-01.csv).
+No claim of a statistically significant speedup from metadata parsing:
+medians are comparable to the previous run and maintain the performance lead.
+
+| Mode | Vec ms | Mapped ms | LibRaw OpenMP ms | RAWmakase ms | rawler ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EOS RP CRAW | 47.22 | 43.31 | 66.92 | 211.86 | 128.77 |
+| EOS R6 Mark II RAW | 49.66 | 44.63 | 52.95 | 162.33 | 164.74 |
+
+Mapped/Vec paired ratios 0.9172 and 0.9006; mapped/LibRaw ratios 0.6443 and
+0.8430 (1.55x and 1.19x, respectively).
+
+| Mode | Peak WS Vec / mapped / LibRaw / RAWmakase / rawler | Peak private Vec / mapped / LibRaw / RAWmakase / rawler |
+| --- | --- | --- |
+| EOS RP CRAW | 73.52 / 73.65 / 78.95 / 280.38 / 246.83 | 77.71 / 78.36 / 76.09 / 313.36 / 259.50 |
+| EOS R6 Mark II RAW | 76.34 / 76.25 / 83.68 / 238.88 / 271.06 | 57.64 / 61.28 / 80.76 / 371.79 / 277.19 |
+
+Limits stay unchanged: RawSpeed cannot decode these CR3 inputs; mapped RP
+private commit remains slightly higher than LibRaw, and no broader CR3
+memory or speed win is inferred beyond the two timed samples.
