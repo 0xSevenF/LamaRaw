@@ -210,3 +210,46 @@ not available locally on this run because the public RawDB object storage
 download connection was reset or timed out. No additional camera/mode is
 marked verified on the basis of that run. The agreed full-RAW backlog and
 disputed full/reduced-RAW modes remain separate; no sRAW/mRAW parity claim.
+
+### Additional full-RAW Linux proof (2027-01-01)
+
+The local Windows download failed, so the public RawDB files were recovered
+in an isolated Linux x64 environment (no application sources or private
+photos). The exact public main `961071185c23bb6a1ce70f1f9671a1f6bcc57b0c`,
+Blood 0.0.28 generic release, was built and used to verify 29 additional
+SHA-pinned full-mosaic samples. Their dimensions, sample counts and FNV matched
+the agreed manifest, live LibRaw 0.22.3 raw_image, and a Linux C ABI consumer
+that independently hashes byte and typed output. The LibRaw reference was
+built from official tag 0.22.3 with GCC, not a timing comparison; no new
+metadata or performance claim follows. See the per-sample evidence ledger
+for tested commit, platform and exact hash.
+
+- EOS 1000D (3948x2622): `7de9a9006ae5ccb6`
+- EOS 100D (5280x3528): `5b7499baa4e1b9de`
+- EOS 1100D (4352x2874): `fcd2debbd036fdd6`
+- EOS 1200D (5344x3516): `88727ef1e62d896c`
+- EOS 1300D (5344x3516): `8b983dae1fa108bd`
+- EOS 200D (6288x4056): `f4e0171aededbfce`
+- EOS 4000D (5344x3516): `4f629ac537ce9b8e`
+- EOS 400D (3948x2622): `3b423e9ae59f3558`
+- EOS 500D (4832x3204): `bb880e017f8b8f36`
+- EOS 550D (5344x3516): `7f6706f84d7756bd`
+- EOS 5D (4476x2954): `f0b62f3e39717785`
+- EOS 5DS R (8896x5920): `2681acc872496b6a`
+- EOS 60D (5344x3516): `6b471bd48f4e3aca`
+- EOS 650D (5280x3528): `7d260b544db74f2b`
+- EOS 6D Mark II (6384x4224): `c9f608ad6cf86969`
+- EOS 6D (5568x3708): `7222b50ed6f36098`
+- EOS 700D (5280x3528): `e00a02c4d603b9a1`
+- EOS 70D (5568x3708): `1dba52ca716c8594`
+- EOS 750D (6096x4056): `a8d287ba7428bfd6`
+- EOS 760D (6096x4056): `c9d1a2a0455577c8`
+- EOS 77D (6288x4056): `3bf3dffdd20266e8`
+- EOS 80D (6288x4056): `19eb06df8feca05f`
+- EOS Digital Rebel XSi (4312x2876): `96bd51269f17da26`
+- EOS Digital Rebel XT (3516x2328): `5f55c21f1b9469ad`
+- EOS Digital Rebel XTi (3948x2622): `bbbfeb5e9ce6d167`
+- EOS Kiss Digital N (3516x2328): `1cc014a64e5df2a6`
+- EOS Kiss X3 (4832x3204): `aabc409bee8988e3`
+- EOS Kiss X4 (5344x3516): `9addca866647e9d9`
+- EOS Kiss X80 (5344x3516): `7d128887a0bc8544`
