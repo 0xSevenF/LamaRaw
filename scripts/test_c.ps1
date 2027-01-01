@@ -154,4 +154,17 @@ if ($LASTEXITCODE -ne 0) { throw "LJ92 native rectangle test failed" }
 if ($LASTEXITCODE -ne 0) { throw "CR3 indexed consumer link failed" }
 & build/test_cr3_tracks.exe
 if ($LASTEXITCODE -ne 0) { throw "CR3 indexed consumer failed" }
+# Canon EOS-1D/1Ds legacy TIFF RAW: full-size independent synthetic fixtures.
+& $cc.Source -std=c11 -O2 -Wall -Wextra tests/c/gen_canon_tif.c -o build/gen_canon_tif.exe
+if ($LASTEXITCODE -ne 0) { throw "Canon legacy TIFF generator failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra -I include tests/c/test_canon_tif.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_canon_tif.exe
+if ($LASTEXITCODE -ne 0) { throw "Canon legacy TIFF ABI consumer link failed" }
+& build/gen_canon_tif.exe build/canon-1d-synth.tif 0 0
+if ($LASTEXITCODE -ne 0) { throw "Canon EOS-1D synthetic TIFF generation failed" }
+& build/test_canon_tif.exe build/canon-1d-synth.tif 2496 1662
+if ($LASTEXITCODE -ne 0) { throw "Canon EOS-1D synthetic TIFF ABI failed" }
+& build/gen_canon_tif.exe build/canon-1ds-synth.tif 1 1
+if ($LASTEXITCODE -ne 0) { throw "Canon EOS-1Ds synthetic TIFF generation failed" }
+& build/test_canon_tif.exe build/canon-1ds-synth.tif 4082 2718
+if ($LASTEXITCODE -ne 0) { throw "Canon EOS-1Ds synthetic TIFF ABI failed" }
 Write-Host "test_c.ps1: ok"

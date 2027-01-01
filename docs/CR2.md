@@ -334,3 +334,92 @@ falling back to the established full-input route if speculative alignment
 cannot be proved. Finite serial budgets retain their prior path. See
 [paired CR2 and dense DNG evidence](../bench/BASELINE.md#bounded-cr2-and-compact-dense-lj92-lookup-2027-01-01)
 for both exact physical comparisons and process memory tradeoffs.
+
+## Legacy EOS-1D / EOS-1Ds TIFF RAW (synthetic reference scope, 2027-01-01)
+
+These early cameras do not use the CR2 signature. Their classic TIFF is a
+thumbnail container: the Canon MakerNote's absolute `RawDataOffset` (0x0081)
+locates a single unsliced lossless-JPEG SOF3 frame. The implemented experimental
+subset requires a classic TIFF in either byte order, exact Canon EOS-1D or
+EOS-1Ds make/model (including the recorded `EOS-1DS` spelling), a unique
+scalar LONG RawDataOffset, strictly bounded directory and JPEG header, two
+unit-sampled components, predictor 1, coded precision 12, no point transform
+or restart, and raw geometry 2496x1662 or 4082x2718 respectively. JPEG frame
+width is raw width; each JPEG line represents two successive raster rows.
+This layout and GRBG phase are described by LibRaw 0.22.3
+(`src/metadata/canon.cpp`, tag 0x0081; `lossless_jpeg_load_raw`) and
+[RAWmakase's published format notes](https://github.com/pch/rawmakase/blob/main/docs/raw-decoding.md).
+The TIFF thumbnail geometry is not the raw geometry. DNG takes dispatch
+precedence; a rendered TIFF with the same model but no private RAW offset is
+not claimed. Other Canon TIFF variants, including Kodak-built bodies, are
+outside scope.
+
+The strict entropy path writes interleaved samples directly into the final
+packed raster, within a conservative 16 MiB scratch budget plus the owned
+output only (a borrowed C ABI context also accounts for the input and
+caller-owned output as documented). It verifies actual prefix/residual bits,
+range, the final one-padding bits and EOI. No second full-frame copy is
+needed for packed borrowed u16 output. File orientation and the documented
+CFA are exposed; unverified native crop, WB and optical black remain absent.
+White falls back to coded precision (4095), not the camera's derived saturation
+or full calibration. The existing CR2-family `Format.Cr2` identifier is reused
+for the ABI's legacy JPEG mosaic path; probe's human-readable name is Canon
+TIFF RAW. Mapped output is not implemented.
+
+### Independent proof and reproduction
+
+Implementation source `092213453bd9e301a80e9de72304f7e985b0459b`, Linux x64,
+Blood 0.0.28, Clang 19.1.7. CLI built with `BLOOD_CPU=native`, `--release
+--opt 3 --lto thin`. Independently generated TIFF envelopes and predictor-1
+entropy contain entirely synthetic samples. Both full-size fixtures passed
+all sample comparisons against the independent generator and direct
+LibRaw 0.22.3 `lossless_jpeg_load_raw` oracle:
+
+| Fixture | Order | Raw dimensions | Samples | FNV-1a |
+| --- | --- | --- | ---: | --- |
+| EOS-1D synthetic | BE | 2496x1662 | 4,148,352 | `c50149c477bc80a3` |
+| EOS-1Ds synthetic | LE | 4082x2718 | 11,094,876 | `64179ee0f3211e54` |
+
+See the [synthetic evidence TSV](../bench/evidence/canon-legacy-tif-linux-2027-01-01.tsv).
+The independent LibRaw harness explicitly invokes its existing lossless JPEG
+loader directly on the generated scan and checks every output sample. Whole
+synthetic TIFF opening through LibRaw's camera identification returned
+unsupported (-2), so this is not a LibRaw container-parity test and is not
+physical-camera evidence. Both SHA-pinned physical EOS TIFF rows remain
+`not_run`: the original public CC0 catalog was unavailable (HTTP 503) in this
+run, and no alternate exact licensed bytes were acquired. Do not increment
+Canon camera coverage for either synthetic success.
+
+```sh
+# Includes the two synthetic legacy TIFF generators and C ABI tests;
+# works after building the shared library.
+scripts/test_c.sh
+scripts/check_abi.sh build/liblamaraw.so
+# Optional independent direct reference; use separately built pinned LibRaw 0.22.3.
+clang++ -std=c++17 -O2 -I "$LIBRAW_ROOT" \
+  bench/baselines/libraw/canon_tif_synthetic.cpp "$LIBRAW_ROOT/lib/libraw.a" \
+  -lz -pthread -o build/canon_tif_synthetic_ref
+build/canon_tif_synthetic_ref build/canon-1d-synth.tif 2496 1662
+build/canon_tif_synthetic_ref build/canon-1ds-synth.tif 4082 2718
+build/lamaraw bench --runs 1 build/canon-1d-synth.tif
+build/lamaraw bench --runs 1 build/canon-1ds-synth.tif
+```
+
+Both generated fixtures passed byte/u16 file output, borrowed typed output,
+shape, orientation, CFA, unavailable metadata semantics, crop/stride,
+finite budget and insufficient-budget rejection, and canaries. Negative
+controls included missing RAW offset, wrong model, pointer outside image or
+into the thumbnail, invalid precision/width/table selector, truncated entropy
+and bad/missing EOI. The two ABI tests exercised 256 deterministic header and
+container mutations with no trap or canary violation. The full Linux C/C++
+consumer suite passed (40 required exports), including the existing restarted
+CR2/DNG regression (1,800 deterministic mutations) and new TIFF tests. Both
+legacy synthetic fixtures replayed through the public fuzzer; seeded general
+and CR2 runs recorded 12,817 and 11,344 cases respectively, zero findings.
+All ten locally available SHA-pinned physical CR2/CR3 samples also matched
+manifest dimensions and hashes ([regression TSV](../bench/evidence/canon-legacy-tif-regression-linux-2027-01-01.tsv)).
+`blood check` passed and 100/101 release workspace tests passed; the sole
+regular-TIFF corpus test failed because libtiff development headers were
+missing (`tiffio.h`), preventing corpus generation. No full test-suite pass
+is claimed. Windows/macOS/Android CI and physical native metadata parity
+remain unverified. No speed or peak-memory comparison is claimed.
