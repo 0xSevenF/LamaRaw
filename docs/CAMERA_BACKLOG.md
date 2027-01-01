@@ -71,3 +71,10 @@ establish device runtime, metadata parity or support for every file.
 4. CRW/CIFF and legacy Canon TIFF RAW (EOS-1D/1Ds); track DNG and unusual modes
    separately. Do not retire Canon's backlog until every known gap is accounted
    for, including sample-needed and disputed cases.
+
+The consensus checker requires two or more successfully recorded references
+including LibRaw, and rejects any contradictory successful hash or disputed
+manifest flag. For the native CRW G1 row, RAWmakase cannot decode the sample;
+the other three reference hashes agree. A positive full-backlog check passed
+and isolated negative copies rejected a mismatched RawSpeed hash, a disputed
+flag and a one-reference-only row (2027-01-01).

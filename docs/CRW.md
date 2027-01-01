@@ -79,3 +79,10 @@ passed 84/84 tests, 36 required ABI exports, C and C++ consumer checks
 (287 general, 293 CR2, 290 CR3, 295 CRW) without findings. The unchanged
 history/staged privacy gate passed. See [CRW benchmark evidence](../bench/BASELINE.md#crw-native-ciff-linux-reference-subset-2027-01-01)
 for measured speed and limitations.
+
+The separate Windows edge suite passed 62/62 cases, 12 serial/parallel
+properties and another 267 short mutations, making 1,432 mutations with no
+findings for the exact code. Android ARM64 API 28 cross-build passed all
+41 required exports, 16 KiB ELF alignment and DNG/CR2 consumer linking;
+SHA-256 `539bad386a3d23f0f67cd1e1cbf454dcb59d2d47be4a2c84ae506f2bb269f9f6`.
+Android device runtime and iOS runtime remain unverified.
