@@ -90,19 +90,16 @@ The earlier [adaptive-band and typed C ABI measurements](bench/BASELINE.md#dng-a
 
 ### Expanded public derived DNG benchmark (2027-01-01)
 
-Four separately SHA-verified lossless mosaic DNGs converted from CC0 RawDB RAWs, all exact against LibRaw and RawSpeed. The standalone mapped path improved on each over merged main `83d1908`.
+Four separately SHA-verified lossless mosaic DNGs converted from CC0 RawDB RAWs, all exact against LibRaw and RawSpeed. Latest mapped paired benchmark:
 
-| Derived DNG | Prior main ms | LamaRaw ms | RawSpeed ms |
+| Derived DNG | Prior mapped ms | LamaRaw mapped ms | RawSpeed ms |
 | --- | ---: | ---: | ---: |
-| Canon EOS-1D X Mark II | 10.66 | **10.14** | 11.20 |
-| Canon EOS 5DS | 25.39 | **22.82** | 27.05 |
-| Panasonic DMC-GX85 | 8.88 | **8.42** | 9.02 |
-| Fujifilm X-T50 | 32.41 | 19.93 | **18.58** |
+| Canon EOS-1D X Mark II | 9.48 | **9.53** | 9.98 |
+| Canon EOS 5DS | 20.78 | **20.76** | 24.07 |
+| Panasonic DMC-GX85 | 8.24 | 8.21 | 8.18 |
+| Fujifilm X-T50 | 18.37 | **15.81** | 17.63 |
 
-Three lead RawSpeed; the X-T50 remains behind by 5.9% using the paired median ratio. See [derived DNG evidence and reproduction](bench/BASELINE.md#public-derived-lossless-dng-corpus-2027-01-01) for provenance, timings, peak memory and limitations. These are derived DNG inputs, not native RAF/RW2 support, and do not increase the native camera backlog evidence count.
-
-The subsequent [overlapping-bit refill benchmark](bench/BASELINE.md#overlapping-bit-refill-follow-up-2027-01-01) reduced X-T50 to 19.77 ms versus RawSpeed at 19.44 ms (paired median ratio 1.0110); the gap remains open. All four derived hashes remain exact.
-
+X-T50 now leads RawSpeed (1.12x by paired median, 13.94% lower decode time versus prior); the three other inputs are unchanged by this C1 optimization. GX85 is effectively tied. [Latest native rectangle benchmark and methods](bench/BASELINE.md#native-c1-mapped-lossless-dng-rectangles-2027-01-01). [Original derived DNG provenance](bench/BASELINE.md#public-derived-lossless-dng-corpus-2027-01-01). Derived DNG inputs do not increase native camera coverage; all four exact but no universal DNG claim.
 
 ### Native CRW benchmark (Linux, 2027-01-01)
 

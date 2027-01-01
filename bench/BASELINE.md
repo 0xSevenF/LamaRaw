@@ -1012,3 +1012,54 @@ Build preserve-zero RawSpeed with unchanged baseline code and pinned
 f04002f except the explicit `decoder->interpolateBadPixels = false;`
 flag after `failOnUnknown = false`, as described in [RW2.md](../docs/RW2.md).
 This is one physical sample and policy, not broader camera or format parity.
+
+## Native C1 mapped lossless DNG rectangles (2027-01-01)
+
+Prior source `c780c59261dcb681cd1e72afd5a0f62eb6380707`, optimized source
+`80887beea7929d305050c13ec3cb0fc050011a81`. The new native predictor-1
+one-component rectangle uses the parsed canonical 11-bit table with a
+composite signed magnitude base, low missing bits and total code length.
+The common path adds the remaining low bits without separate full/code-only
+branches. The FF-free refill overlaps a partial byte and clears it before
+a slow unstuffing refill. Unlike padded EOF decoding, the native path
+requires actual available bits and rejects an incomplete code or residual;
+eligible malformed tiles are not retried through a padded reader.
+It writes the whole or cropped output rectangle directly, no full tile
+scratch or blit. Other components/layouts are unchanged.
+
+Same four SHA-pinned derived public DNGs and live LibRaw and RawSpeed
+preflights. Windows x64, Blood 0.0.28, native CPU, release opt3 thin LTO,
+seven rotating process triples and seven warm runs per process, read excluded.
+All preflights and all timed hashes and dimensions exact.
+
+| Derived DNG | Prior mapped ms | Native C1 mapped ms | RawSpeed ms | New/prior paired | New/RS paired | WS old/new/RS MiB | Private old/new/RS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| EOS-1D X Mark II | 9.48 | 9.53 | 9.98 | 1.0000 | 0.9492 | 67.45 / 67.26 / 68.86 | 82.20 / 81.99 / 65.75 |
+| EOS 5DS | 20.78 | 20.76 | 24.07 | 0.9966 | 0.8636 | 160.12 / 160.10 / 161.39 | 144.14 / 144.20 / 158.39 |
+| DMC-GX85 | 8.24 | 8.21 | 8.18 | 0.9964 | 0.9975 | 56.08 / 56.15 / 58.04 | 73.51 / 73.52 / 54.92 |
+| X-T50 | 18.37 | 15.81 | 17.63 | 0.8606 | 0.8934 | 135.16 / 134.61 / 136.63 | 118.06 / 117.77 / 133.70 |
+
+X-T50 mapped is 13.94% lower decode time than prior on the paired median,
+10.66% lower than RawSpeed (1.12x). The other three are two-component
+controls, unchanged within measurement noise. GX85 is essentially tied
+with RawSpeed. Process peak working set and private memory are small
+changes; do not infer universal memory or speed superiority. Earlier
+non-inlined native and 11/12-bit full-fuse variants were not retained.
+
+[Raw per-process results](evidence/dng-native-c1-derived-windows-2027-01-01.csv).
+All six SHA-pinned native DNG Vec hashes also matched the existing ledger,
+and the three previously mapped-eligible inputs (FC6310, iPhone 6s Plus, Q2)
+remained exact; the same three dense/linearized inputs remain unsupported
+for mapped output. [Native regression evidence](evidence/dng-native-c1-regression-windows-2027-01-01.csv).
+No expansion in physical camera or compression coverage.
+
+Windows validation: 98/98 Blood release tests, 36 C ABI symbols and
+all C/C++ consumers, native 12/16-bit full/cropped/premature-tail tests
+and 1,500 mutations under optimized and ASan/UBSan, seven independent
+Blood mapped wrapper row widths; 2,682 full-suite mutations, 62 edge cases,
+12 serial/parallel properties, 297 edge mutations, all pass. Android
+API 28 arm64 cross-build checks 41 ABI exports, 16 KiB alignment and
+DNG/CR2 consumer linkage; SHA-256
+`da476e50076652ad6be7f246ed60760089004da5f6a463f65fe19888756c3500`.
+No Android device runtime verified. The native C1 optimization in this
+commit is mapped-only; Vec and typed C ABI are not implicitly accelerated.
