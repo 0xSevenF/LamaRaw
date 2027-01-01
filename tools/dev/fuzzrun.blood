@@ -235,7 +235,9 @@ pub fn cmd_run_fuzz(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sy
     if arg_flag(args, "--synthetic-arw") {
         seeds=Vec.new<Vec<u8>>()
         for mode in [0u32,1u32,2u32]{seeds.push(synthetic_arw(mode))}
-        std.sys.Stdio.write_out("fuzzing generated Sony ARW seeds\n")?
+        let sr2=std.sys.Fs.read_regular_bounded(join_path(repo_root(),"build/sony-sr2-calibration.sr2"),65536u64)?
+        seeds.push(sr2.view_of().to_vec())
+        std.sys.Stdio.write_out("fuzzing generated Sony ARW/SR2 seeds\n")?
     }
     if arg_flag(args, "--synthetic-raf") {
         // Only generated C ABI fixtures; no physical photos.

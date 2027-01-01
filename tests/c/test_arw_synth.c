@@ -98,12 +98,63 @@ done:
     if(c)lamaraw_context_destroy(c);
     return result;
 }
+/* Independent SR2Private synthetic block; explicit uniform four-site calibration. */
+static void sr2_encrypt(uint8_t *p,size_t n,uint32_t seed){
+    uint32_t pad[128]={0};
+    for(unsigned j=0;j<4;j++){seed=seed*UINT32_C(48828125)+1;pad[j]=seed;}
+    pad[3]=(pad[3]<<1)|((pad[0]^pad[2])>>31);
+    for(unsigned i=4;i<127;i++)pad[i]=((pad[i-4]^pad[i-2])<<1)|((pad[i-3]^pad[i-1])>>31);
+    for(size_t j=0;j<n/4;j++){
+        size_t i=127+j;
+        uint32_t v=pad[(i+1)%128]^pad[(i+65)%128];
+        pad[i%128]=v;
+        p[4*j+0]^=(uint8_t)(v>>24);p[4*j+1]^=(uint8_t)(v>>16);
+        p[4*j+2]^=(uint8_t)(v>>8);p[4*j+3]^=(uint8_t)v;
+    }
+}
+static int sr2_calibration(int bad){
+    enum { I0=START+2*N, PRIVATE=I0+54, ENC=PRIVATE+42, LEN=40 };
+    uint8_t src[ENC+LEN];uint16_t out[N];memset(src,0,sizeof src);
+    make(src,4);
+    p32(src,4,I0);p16(src,I0,4);
+    entry(src,I0+2,271,2,5,50);entry(src,I0+14,272,2,7,56);
+    entry(src,I0+26,330,4,1,64);entry(src,I0+38,0xc634,1,4,PRIVATE);
+    p16(src,PRIVATE,3);
+    entry(src,PRIVATE+2,0x7200,4,1,bad==3?START:ENC);
+    entry(src,PRIVATE+14,0x7201,4,1,bad==2?UINT32_MAX:LEN);
+    entry(src,PRIVATE+26,0x7221,4,1,bad==4?UINT32_C(0xdeadbeef):UINT32_C(0x12345678));
+    p16(src,ENC,2);
+    entry(src,ENC+2,0x7300,3,4,ENC+30);
+    entry(src,ENC+14,0x787f,3,1,16000);
+    for(unsigned i=0;i<4;i++)p16(src,ENC+30+2*i,(uint16_t)(512+(bad==1?i:0)));
+    sr2_encrypt(src+ENC,LEN,UINT32_C(0x12345678));
+    if(bad==0){
+        FILE *fp=fopen("build/sony-sr2-calibration.sr2","wb");if(!fp)return 1;
+        size_t wr=fwrite(src,1,sizeof src,fp);int closed=fclose(fp);
+        if(wr!=sizeof src||closed)return 1;
+    }
+    lamaraw_context c=lamaraw_context_create(0,3u*1024u*1024u,0,0,0,LAMARAW_FLAG_SAFE_MODE);
+    lamaraw_file f=c?lamaraw_open_memory(c,src,sizeof src):0;
+    int result=1;
+    if(!f||lamaraw_file_white(f)!=(bad<2?16000u:16383u))goto done;
+    for(unsigned i=0;i<4;i++)if(lamaraw_file_black(f,i)!=(bad==0?512u:0u))goto done;
+    if(lamaraw_decode_u16_v1(f,0,0,0,0,0,out,N)!=LAMARAW_OK||lamaraw_check_trap())goto done;
+    for(unsigned i=0;i<N;i++)if(out[i]!=(i*31)%16384)goto done;
+    result=0;
+done:
+    if(f)lamaraw_file_destroy(f);
+    if(c)lamaraw_context_destroy(c);
+    return result;
+}
+
 int main(void){
     for(int i=0;i<5;++i){
         if(one(i,0)||one(i,3u*1024u*1024u)){
             fprintf(stderr,"Sony ABI synthetic mode %d failed\n",i);return 1;
         }
     }
+    for(int i=0;i<5;i++)if(sr2_calibration(i)){fprintf(stderr,"Sony SR2Private metadata fixture %d failed\n",i);return 1;}
+    puts("Sony SR2Private: encrypted uniform calibration, nonuniform abstention, oversized offset/length and key corruption; pixels unchanged");
     puts("Sony ABI: five synthetic modes, nonlinear curves/steps and BE16, both output buffers, unlimited and bounded memory exact");
     return 0;
 }
