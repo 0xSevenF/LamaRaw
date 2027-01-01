@@ -279,7 +279,14 @@ pub fn cmd_run_fuzz(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sy
         seeds=Vec.new<Vec<u8>>()
         let fixture=std.sys.Fs.read_regular_bounded(join_path(repo_root(),"build/rw2-synthetic.rw2"),65536u64)?
         seeds.push(fixture.view_of().to_vec())
-        std.sys.Stdio.write_out("fuzzing generated Panasonic RW2 V4 seed\n")?
+        for mode in [5u64,6u64,7u64]{for bits in [12u64,14u64]{
+            if mode!=7u64 || bits==14u64{
+                let p=join_path(repo_root(),"build/rw2-v$mode-$bits.rw2")
+                let ext=std.sys.Fs.read_regular_bounded(p,65536u64)?
+                seeds.push(ext.view_of().to_vec())
+            }
+        }}
+        std.sys.Stdio.write_out("fuzzing generated Panasonic RW2 V4-V7 seeds\n")?
     }
     let findings: u64 = 0u64
     let cases: u64 = 0u64

@@ -44,6 +44,7 @@ pub struct CrxPlane {
 
 shareable extern service Mem {
     fn rw2_decode_chunks(src: [u8], image: CrxBorrow, start:u64) -> i32 = "lamaraw_rw2_decode_chunks"
+    fn rw2_decode_extended(src:[u8],image:CrxBorrow,start:u64,mode:u64,bits:u64)->i32 = "lamaraw_rw2_decode_extended"
     fn raf_decode_stripe(src: [u8], quants: [u8], image: CrxBorrow, lossless: u64, xtrans: u64, bits: u64, width: u64, height: u64, x0: u64) -> i32 = "lamaraw_raf_decode_stripe"
     fn crx_borrow(mut dst: [u16]) -> CrxBorrow = "lamaraw_crx_borrow_u16"
     fn crx_scatter_row(plane: CrxPlane, row: u64, src: [u16]) -> i32 = "lamaraw_crx_scatter_row"

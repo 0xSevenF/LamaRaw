@@ -146,6 +146,10 @@ jobs:
             ./build/test_raf_stripe_native
             "$cc" -std=c11 -O2 -Wall -Wextra -DRW2_NATIVE_ONLY tests/c/test_rw2_synth.c src/decoder/native/rw2_delta.c -o build/test_rw2_native
             ./build/test_rw2_native
+            "$cc" -std=c11 -Wall -Wextra -I include tests/c/test_rw2_extended.c src/cabi/support/lamaraw_util.c -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/test_rw2_extended
+            ./build/test_rw2_extended
+            "$cc" -std=c11 -O2 -Wall -Wextra -DRW2_NATIVE_ONLY tests/c/test_rw2_extended.c src/decoder/native/rw2_extended.c -o build/test_rw2_extended_native
+            ./build/test_rw2_extended_native
           fi
           sh scripts/check_abi.sh "$shared"
           ./lamaraw bench tests/synthetic/out/uncomp16.dng

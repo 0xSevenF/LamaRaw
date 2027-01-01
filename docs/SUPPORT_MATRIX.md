@@ -43,3 +43,7 @@ RawSpeed with bad-pixel interpolation explicitly disabled. Default RawSpeed
 and rawler hashes differ. See [RW2.md](RW2.md); the manifest disagreement remains
 and this sample does not increment the agreed coverage count. No Leica physical
 file or other Panasonic layout is proven.
+
+Panasonic V5 (12/14-bit), V6 (12/14-bit) and V7 (14-bit) have five
+independent synthetic ABI and direct RawSpeed reference comparisons;
+they do not add physical camera coverage. See [RW2.md](RW2.md).

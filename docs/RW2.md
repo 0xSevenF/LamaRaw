@@ -1,11 +1,11 @@
-# Panasonic RW2 / Leica RWL — strict V4 subset
+# Panasonic RW2 / Leica RWL — strict V4 and experimental V5-V7 subsets
 
-Only the Panasonic 12-bit V4 delta packet layout (compression 34316,
+The physically exercised Panasonic 12-bit V4 delta packet layout (compression 34316,
 raw-format tag 0x2d = 4) with little-endian IIU magic, explicit 2x2 Bayer CFA,
 width divisible by 14, tag 0x118 raw offset and complete stored 16 KiB chunks
 through EOF is accepted. The final group may contain fewer valid packets.
 This is not full Panasonic or Leica support. No physical Leica RWL has been
-tested. V2/V3/V5/V6/V7/V8 and legacy containers are not decoded by this path.
+tested. V5-V7 single-mosaic synthetic-tested subsets are described below; V2/V3/V8 and legacy containers remain unsupported.
 
 The bounded shared classic-IFD reader verifies scalar types/counts, duplicate
 mandatory tags, dimensions, raw range and exact stored length before allocating.
@@ -42,14 +42,14 @@ only to the exact named sample and decode policy.
 
 Native IFD black tags 0x1c/0x1d/0x1e are all 128; the V4 convention adds
 15, giving 143, as in all four references. Only uniform black is exposed.
-White tags 0x0e/0x0f/0x10 are all 4095. As-shot RGB 0x24/0x25/0x26
+Linearity-limit tags 0x0e/0x0f/0x10 are all 4095 on this file; these are not necessarily calibrated saturation. The white accessor exposes the nominal precision ceiling. As-shot RGB 0x24/0x25/0x26
 are 607/256/416, consistent with live LibRaw cam_mul. The four-slot ABI
 repeats a single recorded green. The native aspect crop 0x2f..0x32
 (top/left/bottom/right) is [440,8,3024,4600], so [left,top,width,height]
 is [8,440,4592,2584], matching LibRaw raw_inset_crops[0], distinct from
 the LibRaw adjusted 4608x3464 active size. BGGR matches each reference.
-Invalid or missing calibration tags result in omission or a coded white
-ceiling, not guessed channels or crop. `bench/rw2_metadata_check.c` checks
+Invalid or missing calibration tags result in omission; nominal white is a coded
+ceiling rather than inferred saturation; channels or crop are not guessed. `bench/rw2_metadata_check.c` checks
 the physical file via ABI. No complete calibration, black-level or
 camera-mode parity claim.
 
@@ -82,3 +82,48 @@ shared object SHA-256
 Android runtime has not been verified. See
 [paired benchmark](../bench/BASELINE.md#native-dmc-gx85-v4-rw2-fixed-position-predictors-2027-01-01):
 mapped 1.91x exact-output RawSpeed and 29.41x LibRaw on this sample.
+
+## Additional V5/V6/V7 single-mosaic prototypes
+
+Mode 5: 12/14-bit, respectively 10/9 little-endian packed samples per
+16-byte packet, complete 16 KiB rotated chunks, one final partial valid
+group allowed. Each word maps through the same split independently; no
+derotation copy or padding samples. Mode 7: unrotated 14-bit, 9 samples per
+16-byte packet, exact packed length. Mode 6: 12/14-bit unrotated reverse
+packet fields respectively 14/11 samples per packet, two seed fields,
+four/three groups of 2-bit scale and three 8/10-bit residuals. The V6
+zero-residual rule is not V4's predictor-preservation rule. Verified
+against pinned LibRaw and RawSpeed source semantics, subtracting 15,
+lower-clamping and applying their wider predictor-range saturation
+convention. Width must be a multiple of samples per packet, V6/V7 height must be a
+multiple of 16, compression must be 34316, no trailing payload.
+These are conservative synthetic-tested limits, not proven camera support.
+
+Uniform black tags are direct for V5+ (V4 requires +15); WB and crop are
+explicit recorded values only. Nominal white is a coded precision ceiling,
+not an interpretation of the three linearity-limit tags.
+No other format, pixel-shift/multiframe assembly, physical Leica, or
+other physical Panasonic mode is verified.
+
+Independent C fixtures cover all five mode/precision combinations, two
+geometries (larger fixtures exceed one worker group), full and partial
+logical groups within complete stored blocks, nonzero padding bits, zero and late seeds, scales 0/1/2/4,
+zero residual, high and low predictors, malformed ranges and finite/unlimited
+byte/typed ABI. 1,500 direct mutations pass optimized and ASan/UBSan,
+with canaries and bounds. The optional live RawSpeed f04002f direct packet
+oracle `bench/rw2_extended_reference.cpp` uses its public decompressor
+interfaces on the exact generated fixtures, not its camera database.
+All five short synthetic hashes agree:
+
+| V / bits | Geometry | LamaRaw and RawSpeed FNV |
+| --- | --- | --- |
+| V5 / 12 | 180x16 | dc4a1a0048c59f5f |
+| V5 / 14 | 162x16 | a248760823548724 |
+| V6 / 12 | 252x16 | bc92607f12c686a7 |
+| V6 / 14 | 198x16 | 7363ef188185a5ec |
+| V7 / 14 | 162x16 | a248760823548724 |
+
+Compile the reference with the existing pinned external RawSpeed static
+library and its include paths; run it on the generated `build/rw2-v*.rw2`
+files. Physical coverage remains unverified for all five layouts; these are
+synthetic-reference equivalence only.

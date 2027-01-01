@@ -12,7 +12,7 @@ LamaRaw aims to decode faster than RawSpeed, LibRaw, rawler, RAWmakase, libjpeg-
 
 Decoding means:
 
-1. Parsing the container: DNG, generic TIFF and limited Canon CR2, CR3 and native CRW paths, plus experimental Sony ARW/SR2, Fujifilm RAF and Nikon NEF/NRW subsets, plus a limited Panasonic RW2 V4 path, with PEF, IIQ and the rest of the LibRaw/RawSpeed set as they land.
+1. Parsing the container: DNG, generic TIFF and limited Canon CR2, CR3 and native CRW paths, plus experimental Sony ARW/SR2, Fujifilm RAF and Nikon NEF/NRW subsets, plus limited Panasonic RW2 V4-V7 paths, with PEF, IIQ and the rest of the LibRaw/RawSpeed set as they land.
 2. Reading the metadata needed to interpret the sensor data: dimensions, bits per sample, black and white levels, CFA pattern, crop/active area, orientation, white balance and color matrices.
 3. Decompressing the sensor data into a plain array of raw pixel values.
 
@@ -51,7 +51,7 @@ The current version is **0.2.0**. The implementation decodes DNG, generic TIFF C
 | Fujifilm RAF | **limited, tested subset** | One native X-T50 lossless X-Trans exact against four references; embedded TIFF and other compressed layouts synthetic-tested only; legacy support pending; [docs/RAF.md](docs/RAF.md) |
 | Pentax PEF | in development | Implemented on a development branch, not yet merged |
 | Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 64 public full-mosaic samples; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
-| Panasonic RW2 / Leica RWL | **limited, reference-disputed subset** | Native V4 GX85 exact vs LibRaw, RAWmakase and RawSpeed with interpolation disabled; default references disagree, no physical Leica proof; [docs/RW2.md](docs/RW2.md) |
+| Panasonic RW2 / Leica RWL | **limited, reference-disputed subset** | Native V4 GX85 exact vs LibRaw, RAWmakase and RawSpeed with interpolation disabled; default references disagree; five V5-V7 synthetic-reference layouts only, no physical Leica proof; [docs/RW2.md](docs/RW2.md) |
 | JPEG (JFIF/EXIF) | in development | `main` can only identify JPEG files |
 | Canon CRW native CIFF | **limited, tested subset** | 7 exact public native CRWs; 1 disputed; CHDK dumps unsupported; [docs/CRW.md](docs/CRW.md) |
 | Phase One IIQ | planned | |

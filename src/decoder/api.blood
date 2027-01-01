@@ -491,7 +491,7 @@ priv fn metadata_rw2(ctx:Context,bytes:[u8])->Metadata fails {lamaraw.DecodeErro
     let matrix=Vec.new<i32>()
     match cam {.Some(c)=>{for v in c.matrix{matrix.push(v)}},.None=>{}}
     Metadata{as_shot_neutral:Vec.new<Neutral>(),camera_wb:i.wb,optical_black:[0u32,0u32,0u32,0u32],
-        make:i.make,model:i.model,width:i.width,height:i.height,cpp:1u32,bits:12u32,orientation:i.orientation,
+        make:i.make,model:i.model,width:i.width,height:i.height,cpp:1u32,bits:i.bits,orientation:i.orientation,
         black:i.black,white:i.white,crop_left:i.crop[0u64],crop_top:i.crop[1u64],crop_width:i.crop[2u64],crop_height:i.crop[3u64],has_crop:i.crop[2u64]>0u32 && i.crop[3u64]>0u32,
         cfa_rows:2u32,cfa_cols:2u32,cfa:i.cfa,color_matrix:move matrix,camera_known:cam.is_some(),format:lamaraw.Format.Rw2}
 }

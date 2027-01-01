@@ -98,4 +98,12 @@ if ($LASTEXITCODE -ne 0) { throw "Panasonic synthetic ABI consumer failed" }
 if ($LASTEXITCODE -ne 0) { throw "Panasonic native test link failed" }
 & build/test_rw2_native.exe
 if ($LASTEXITCODE -ne 0) { throw "Panasonic native test failed" }
+& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_rw2_extended.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_rw2_extended.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 synthetic ABI consumer link failed" }
+& build/test_rw2_extended.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 synthetic ABI consumer failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra -DRW2_NATIVE_ONLY tests/c/test_rw2_extended.c src/decoder/native/rw2_extended.c -o build/test_rw2_extended_native.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 native test link failed" }
+& build/test_rw2_extended_native.exe
+if ($LASTEXITCODE -ne 0) { throw "Panasonic V5-V7 native test failed" }
 Write-Host "test_c.ps1: ok"
