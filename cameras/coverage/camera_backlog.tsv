@@ -580,7 +580,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 03	Fujifilm	X-T30 III	1	1	native-6336x4182	raf	6	0	0	0	0	unverified
 03	Fujifilm	X-T4	1	1	native-6384x4182	raf	2	0	0	0	0	unverified
 03	Fujifilm	X-T5	1	2	native-7872x4044; native-7872x5196	raf	3	0	0	0	0	unverified
-03	Fujifilm	X-T50	1	1	native-7872x5196	raf	3	0	0	0	0	unverified
+03	Fujifilm	X-T50	1	1	native-7872x5196	raf	3	1	1	0	1	some_samples_exact
 03	Fujifilm	X-T6	0	0	-	raf	3	0	0	0	0	unverified
 03	Fujifilm	X10	1	1	native-2944x2144	-	0	0	0	0	0	sample_needed
 03	Fujifilm	X100	1	2	native; native-4448x2870	-	0	0	0	0	0	sample_needed

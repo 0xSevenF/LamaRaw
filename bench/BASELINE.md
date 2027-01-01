@@ -939,3 +939,36 @@ Mapped/Vec paired ratios 0.9172 and 0.9006; mapped/LibRaw ratios 0.6443 and
 Limits stay unchanged: RawSpeed cannot decode these CR3 inputs; mapped RP
 private commit remains slightly higher than LibRaw, and no broader CR3
 memory or speed win is inferred beyond the two timed samples.
+
+## Native X-T50 RAF reference benchmark (2027-01-01)
+
+Code commit `0d142013c1996cc491b90f4cc67876b3f6decb22`; the same
+SHA-verified public native 14-bit lossless X-Trans RAF described in
+[RAF.md](../docs/RAF.md). Every one of 42 process results matches geometry
+7872x5196, one plane and FNV-1a `8d06ef475245ca81`.
+Windows x64, Blood 0.0.28, native CPU, release opt 3 thin LTO.
+Seven rotated process groups, seven warm decode runs per process, no
+simultaneous builds or tests. Includes allocation and decode; excludes
+file read. Median process decode times and peak process memory in MiB
+(not allocations scoped to decoder alone).
+
+| Decoder | Decode ms | Peak working set MiB | Peak private MiB |
+| --- | ---: | ---: | ---: |
+| LamaRaw Vec | 82.85 | 123.64 | 94.64 |
+| LamaRaw mapped | 73.56 | 123.64 | 98.52 |
+| LibRaw OpenMP | 180.41 | 130.27 | 127.58 |
+| RawSpeed | 126.40 | 131.60 | 128.39 |
+| RAWmakase | 236.57 | 286.15 | 282.91 |
+| rawler | 182.75 | 300.31 | 298.16 |
+
+Median paired ratios Vec/RawSpeed 0.6537 (1.53x), mapped/RawSpeed
+0.5890 (1.70x). Both paths have lower peak working set and private
+memory than the four reference processes in this measurement; mapped
+has higher private memory than Vec. No inference about other RAF modes,
+camera coverage or a universal speedup. This is the native RAF, not
+the separate derived X-T50 DNG benchmark.
+
+[Raw 42 process measurements](evidence/raf-xt50-windows-2027-01-01.csv).
+Reproduce with `pwsh -File bench/run_raf_public.ps1` and the documented
+required sample, candidate, four reference executables and camera XML
+parameters; use `-Pairs 7 -Runs 7`.

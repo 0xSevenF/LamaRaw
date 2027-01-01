@@ -36,4 +36,4 @@ The current camera evidence ledger includes six public DNG pixel-exact compariso
 
 The Canon CR3 RAW/CRAW subset is now covered by [CR3.md](CR3.md): twenty-two public exact physical samples, scoped parallel decoding, mapped output and typed C ABI. Do not infer native CR3 support across all 97 physical corpus modes.
 
-Native Canon CRW has seven exact physical CIFF samples; see [CRW.md](CRW.md). Sony ARW/SR2 and Fujifilm RAF have synthetic pixel/ABI evidence only; [ARW.md](ARW.md) and [RAF.md](RAF.md) list the exact subsets and limits. Neither prototype adds a physically verified camera to the ledger.
+Native Canon CRW has seven exact physical CIFF samples; see [CRW.md](CRW.md). Fujifilm RAF adds one exact native X-T50 lossless X-Trans physical sample, with partial native calibration and crop metadata evidence; see [RAF.md](RAF.md). Sony ARW/SR2 and Nikon NEF/NRW remain synthetic-tested only; [ARW.md](ARW.md) and [NEF.md](NEF.md) describe the covered subsets. Do not infer other physical RAF or Sony/Nikon camera support.

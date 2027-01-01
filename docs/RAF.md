@@ -68,3 +68,11 @@ Fujifilm native record IDs 0x0100, 0x0110, 0x0111 carry full geometry, inset top
 - White 16383 is a coded precision ceiling, consistent with references, not a newly inferred calibration. No optical black rectangle or unverified metadata is invented.
 
 `bench/raf_metadata_check.c` tests the actual public file through the public ABI; `tests/c/test_raf_synth.c` verifies valid and malformed-tag abstention on independently constructed native records. The reported physical pixel truth and metadata are not synthetic benchmarks.
+Regression on code 0d142013: 97/97 release tests, 36 required ABI symbols,
+C consumers (including five native metadata cases, six compressed modes
+and 901 native stripe mutations), 2,094 full-suite mutated inputs without
+findings, 62 edge cases, 12 serial/parallel properties, and 298 further
+edge mutations passed on Windows. Android API 28 arm64 cross-build passed
+41 ABI exports, 16 KiB alignment and DNG/CR2 consumer linkage; shared
+object SHA-256 `994dc043ef09b7c7692add3e0b653f2ea51d96c8ed2e506d9da7d4474e5ae805`.
+This is build/link evidence, not Android device execution.

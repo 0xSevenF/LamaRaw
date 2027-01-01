@@ -36,7 +36,7 @@ LamaRaw is distributed as a shared library only: `liblamaraw.so`, `liblamaraw.dy
 
 ## Status
 
-The current version is **0.2.0**. The implementation decodes DNG, generic TIFF CFA/LinearRaw images and limited Canon CR2, CR3 and native CRW mosaic subsets. Sony ARW/SR2, Fujifilm RAF and Nikon NEF/NRW prototypes have synthetic pixel tests; physical-camera verification is pending. Other format decoders remain in development.
+The current version is **0.2.0**. The implementation decodes DNG, generic TIFF CFA/LinearRaw images and limited Canon CR2, CR3 and native CRW mosaic subsets. Fujifilm RAF has one physically verified native X-T50 lossless sample and synthetic mode tests; Sony ARW/SR2 and Nikon NEF/NRW have synthetic pixel tests only. Other format decoders remain in development.
 
 | Format / feature | Decoder status | Notes |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ The current version is **0.2.0**. The implementation decodes DNG, generic TIFF C
 | Sony ARW / SR2 | **experimental, synthetic-tested** | ARW2, packed12 and contiguous uncompressed prototype; physical truth and metadata parity pending; [docs/ARW.md](docs/ARW.md) |
 | Nikon NEF / NRW | **experimental, synthetic-tested** | Strict CFA word/packed12/14 strips plus 12/14-bit identity lossless and bounded regular-grid lossy Huffman prototypes; other special RAW modes pending; [docs/NEF.md](docs/NEF.md) |
 | Canon CR3 RAW/CRAW | **limited, tested subset** | 22 exact public full-mosaic inputs; scoped parallel CRX decoder, mapped output and partial native CTMD metadata; [docs/CR3.md](docs/CR3.md) |
-| Fujifilm RAF | **experimental, synthetic-tested** | Embedded TIFF word/packed12 plus 12/14/16-bit compressed lossless/lossy Bayer/X-Trans; no physical truth or legacy support yet; [docs/RAF.md](docs/RAF.md) |
+| Fujifilm RAF | **limited, tested subset** | One native X-T50 lossless X-Trans exact against four references; embedded TIFF and other compressed layouts synthetic-tested only; legacy support pending; [docs/RAF.md](docs/RAF.md) |
 | Pentax PEF | in development | Implemented on a development branch, not yet merged |
 | Canon CR2 mosaic (lossless JPEG predictor 1) | **limited, tested subset** | 64 public full-mosaic samples; restart intervals, sRAW/mRAW and other layouts unsupported; [docs/CR2.md](docs/CR2.md) |
 | Panasonic RW2 / Leica RWL | in development | Format 4 verified on a GX85 sample; other layouts implemented but untested |
@@ -129,6 +129,20 @@ RawSpeed cannot decode these CR3 samples. See [current CR3 proof](bench/BASELINE
 for paired ratios, other reference results and peak memory. This is two
 verified physical inputs, not all 97 Canon CR3 corpus entries or complete
 metadata parity.
+
+### Native Fujifilm X-T50 RAF benchmark (2027-01-01)
+
+Native 14-bit lossless X-Trans RAF, exact against all four live references.
+Seven rotating process groups, seven warm decode runs per process.
+
+| LamaRaw mapped | LamaRaw Vec | RawSpeed | LibRaw OpenMP | RAWmakase | rawler |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| **73.56 ms** | 82.85 ms | 126.40 ms | 180.41 ms | 236.57 ms | 182.75 ms |
+
+Mapped is 1.70x faster than RawSpeed by paired median ratio on this file,
+with 123.64 MiB peak working set versus 131.60 MiB.
+[Methods, memory, raw measurements and limits](bench/BASELINE.md#native-x-t50-raf-reference-benchmark-2027-01-01).
+This is not the derived X-T50 DNG or proof of all RAF modes.
 
 ### Historical DNG baseline (Milestone 1, 0.1.0)
 
