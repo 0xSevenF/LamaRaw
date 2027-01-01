@@ -94,3 +94,4 @@ Windows release: 97/97 unit tests, 36 exports, all C/C++ consumers including
 six lossy, four lossless and eight uncompressed Nikon cases, 2,069 total
 mutation cases without findings; 62/62 edge cases, 12 properties and 297
 additional edge mutations passed. No physical Nikon or speed promotion.
+Exact source de70606a45e31c3485da8f043fd18ef1fa205506 also cross-built Android ARM64/API 28 with 41 required ABI symbols, 16 KiB ELF alignment and DNG/CR2 consumer linkage; SHA-256 20df5c7c583a2fe30556260b4c80d2ab71f4e6de524570559f1262a23e7b7e62. No device/iOS runtime proof.
