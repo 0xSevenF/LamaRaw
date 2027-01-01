@@ -35,7 +35,7 @@ pixels. Generated fixtures are also mutation seeds.
 
 No physical Nikon sample has been verified in this integration, and no
 camera backlog entry is promoted. Earlier format-branch bench figures are
-historical; they do not establish current LamaRaw parity. Legacy NRW packed-word, Nikon lossy/high-efficiency modes,
+historical; they do not establish current LamaRaw parity. Legacy NRW packed-word, other Nikon lossy/high-efficiency modes,
 non-ascending strip offsets, and private MakerNote calibration remain pending.
 
 Windows release evidence: 94/94 Blood unit tests, 36 required ABI symbols, all actual C/C++ tests including the eight Nikon layout cases (both byte/typed and both budgets), 32 concurrent CR2 checks, Sony SR2 and six compressed RAF modes; 2,075 general/format-specific mutations without findings. This establishes synthetic pixel truth only.
@@ -66,8 +66,31 @@ samples, test both output ownership paths and finite/unlimited budgets,
 and reject shortened entropy and oversized MakerNote value ranges. A
 separate C encoder exercises the same four combinations with independent
 fixture geometry and verifies both C ABI paths. These fixtures are included in
-the targeted Nikon mutation suite. Actual cameras, lossy curves, split rows,
-and high-efficiency formats remain unverified/unsupported.
+the targeted Nikon mutation suite. Actual cameras remain unverified; a bounded regular-grid lossy and split-row extension is described below. Other proprietary modes remain unsupported.
 Additional independent decoder unit: explicit length-10 and maximum length-14 Huffman differences, +1023/-1023 and +16383/-16383, read exactly from four/six-byte streams. One-byte truncation in both cases returns an error instead of reading or inventing tail bits.
 
 Windows release suite: 95/95 Blood tests plus the subsequently added focused long-code test passed, all 36 required ABI symbols, C/C++ checks including four lossless Nikon variants and eight uncompressed variants (both output methods and budgets), 2,050 general/format mutation cases without findings. Privacy check passed; lossless physical-camera verification is still pending.
+
+## Regular-grid lossy Huffman and split rows (synthetic subset)
+
+The Huffman core now also accepts explicit 0x44/0x20 (12/14-bit) and
+0x44/0x40 (14-bit output, 12-bit coded predictor domain) from the same bounded
+Type-3 Nikon MakerNote. Curve control points must be monotonic, explicitly
+present, in range and on an exact regular grid. Linear interpolation is integer
+and bounded; unsupported partial grids, out-of-range splits and unknown
+versions return errors. The pre-/post-split canonical Huffman trees use the
+native length/shift difference encoding; the coded bit count, not zero padding,
+controls every read. The same direct one-buffer serial path handles both
+lossless and lossy; no speculative or physical speed claim.
+
+Six independent synthetic configurations (three modes, both byte orders)
+cover varying signed simple residuals, positive/negative shifted residuals
+on a split row, integer curve interpolation and 12-bit-domain-to-14-bit
+output. Each matches exact known pixels through Blood serial and mapped/caller
+paths and both independent C ABI paths at finite and unlimited budgets. Invalid
+split rows and nondivisible curve grids are rejected. All six are fuzz seeds.
+
+Windows release: 97/97 unit tests, 36 exports, all C/C++ consumers including
+six lossy, four lossless and eight uncompressed Nikon cases, 2,069 total
+mutation cases without findings; 62/62 edge cases, 12 properties and 297
+additional edge mutations passed. No physical Nikon or speed promotion.

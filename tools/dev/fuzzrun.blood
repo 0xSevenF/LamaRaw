@@ -266,7 +266,12 @@ pub fn cmd_run_fuzz(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sy
             let fixture=std.sys.Fs.read_regular_bounded(p,65536u64)?
             seeds.push(fixture.view_of().to_vec())
         }}
-        std.sys.Stdio.write_out("fuzzing generated Nikon NEF word/packed/lossless seeds\n")?
+        for mode in 0u64..3u64{for le in 0u64..2u64{
+            let p=join_path(repo_root(),"build/nef-lossy-$mode-$le.nef")
+            let fixture=std.sys.Fs.read_regular_bounded(p,65536u64)?
+            seeds.push(fixture.view_of().to_vec())
+        }}
+        std.sys.Stdio.write_out("fuzzing generated Nikon NEF word/packed/lossless/lossy seeds\n")?
     }
     let findings: u64 = 0u64
     let cases: u64 = 0u64

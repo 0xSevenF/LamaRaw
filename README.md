@@ -46,7 +46,7 @@ The current version is **0.2.0**. The implementation decodes DNG, generic TIFF C
 | DNG JPEG XL (compression 52546) | planned | Returns unsupported |
 | Floating-point DNG | planned | Returns unsupported |
 | Sony ARW / SR2 | **experimental, synthetic-tested** | ARW2, packed12 and contiguous uncompressed prototype; physical truth and metadata parity pending; [docs/ARW.md](docs/ARW.md) |
-| Nikon NEF / NRW | **experimental, synthetic-tested** | Strict CFA word/packed12/14 strips plus 12/14-bit identity-curve lossless Huffman prototype; lossy/special RAW modes pending; [docs/NEF.md](docs/NEF.md) |
+| Nikon NEF / NRW | **experimental, synthetic-tested** | Strict CFA word/packed12/14 strips plus 12/14-bit identity lossless and bounded regular-grid lossy Huffman prototypes; other special RAW modes pending; [docs/NEF.md](docs/NEF.md) |
 | Canon CR3 RAW/CRAW | **limited, tested subset** | 22 exact public full-mosaic inputs; scoped parallel CRX decoder, mapped output and partial native CTMD metadata; [docs/CR3.md](docs/CR3.md) |
 | Fujifilm RAF | **experimental, synthetic-tested** | Embedded TIFF word/packed12 plus 12/14/16-bit compressed lossless/lossy Bayer/X-Trans; no physical truth or legacy support yet; [docs/RAF.md](docs/RAF.md) |
 | Pentax PEF | in development | Implemented on a development branch, not yet merged |

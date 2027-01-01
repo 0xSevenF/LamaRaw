@@ -146,6 +146,75 @@ done:
     return result;
 }
 
+
+enum {YSIZE=2400};
+static void lossy_fixture(uint8_t*d,uint16_t*expected,int mode,int le){
+    unsigned b=mode?14:12,domain=mode==2?4096u:(1u<<b),scale=mode?4u:1u,step=domain/4;
+    unsigned knots[]={0,1000*scale,1500*scale,2500*scale,4095*scale};
+    uint8_t base[LSIZE];uint16_t tmp[N];loss_fixture(base,tmp,b,le);
+    memset(d,0,YSIZE);memcpy(d,base,LSIZE);memset(d+256,0,1024);
+    size_t p=256*8;int vert[]={1000,1200,1400,1600};unsigned split=3;
+    for(unsigned y=0;y<H;y++){
+        int prev[2]={0,0};
+        for(unsigned x=0;x<W;x++){
+            int e=0;
+            if(y<split){
+                e=(int)((y*W+x)%5)-2;
+                unsigned a=(unsigned)(e<0?-e:e),n=a==0?0:a==1?1:2;
+                unsigned code=b==12?(n==0?30u:n==1?14u:5u):(n==0?62u:n==1?30u:14u);
+                unsigned clen=(b==12?5u:6u)-n;
+                write_bits(d,&p,code,clen);
+                if(n)write_bits(d,&p,e<0?(unsigned)((1<<n)-1+e):(unsigned)e,n);
+            }else{
+                unsigned phase=(x/2+y)%3;
+                if(phase==2)write_bits(d,&p,b==12?254u:1022u,b==12?8u:10u);
+                else if(b==12){
+                    write_bits(d,&p,0,2);write_bits(d,&p,phase==0?32:31,6);e=phase==0?260:-260;
+                }else{
+                    write_bits(d,&p,5,3);write_bits(d,&p,phase==0?64:63,7);e=phase==0?258:-258;
+                }
+            }
+            unsigned q=x%2,i=(y%2)*2+q;
+            int v=(x<2?vert[i]:prev[q])+e;if(x<2)vert[i]=v;prev[q]=v;
+            unsigned j=(unsigned)v/step,k=(unsigned)v%step;
+            expected[y*W+x]=(uint16_t)((knots[j]*(step-k)+knots[j+1]*k)/step);
+        }
+    }
+    entry(d,LI0+2+11*12,279,4,1,(uint32_t)((p+7)/8-256),le);
+    entry(d,LEXIF+2,37500,7,606,LMN,le);entry(d,LMT+10,0x0096,7,564,32,le);
+    size_t c=LMT+32;d[c]=0x44;d[c+1]=(uint8_t)(mode==2?0x40:0x20);
+    for(unsigned j=0;j<4;j++)put(d,c+2+2*j,(j+5)*200,2,le);
+    put(d,c+10,5,2,le);
+    for(unsigned j=0;j<5;j++)put(d,c+12+2*j,knots[j],2,le);
+    put(d,c+562,split,2,le);
+}
+static int lossy(int mode,int le,uint64_t budget){
+    uint8_t d[YSIZE],bytes[2*N];uint16_t expected[N],out[N];
+    lossy_fixture(d,expected,mode,le);
+    if(!budget){
+        char path[80];snprintf(path,sizeof path,"build/nef-lossy-%d-%d.nef",mode,le);
+        FILE *fp=fopen(path,"wb");if(!fp)return 1;
+        size_t wr=fwrite(d,1,sizeof d,fp);int c=fclose(fp);if(wr!=sizeof d||c)return 1;
+    }
+    lamaraw_context ctx=lamaraw_context_create(0,budget,0,0,0,LAMARAW_FLAG_SAFE_MODE);
+    lamaraw_file f=ctx?lamaraw_open_memory(ctx,d,sizeof d):0;
+    int result=1;
+    if(!f||lamaraw_file_width(f)!=W||lamaraw_file_height(f)!=H||lamaraw_file_bits(f)!=(mode?14u:12u))goto done;
+    if(lamaraw_decode(f,0,0,0,0,bytes,sizeof bytes)!=LAMARAW_OK||
+       lamaraw_decode_u16_v1(f,0,0,0,0,0,out,N)!=LAMARAW_OK||lamaraw_check_trap())goto done;
+    for(unsigned i=0;i<N;i++)if(out[i]!=expected[i]||((uint32_t)bytes[2*i]|((uint32_t)bytes[2*i+1]<<8))!=expected[i])goto done;
+    lamaraw_file_destroy(f);f=0;
+    put(d,LMT+32+562,H+1,2,le);
+    f=lamaraw_open_memory(ctx,d,sizeof d);if(f||lamaraw_check_trap())goto done;
+    put(d,LMT+32+562,3,2,le);put(d,LMT+32+10,4,2,le);
+    f=lamaraw_open_memory(ctx,d,sizeof d);if(f||lamaraw_check_trap())goto done;
+    result=0;
+done:
+    if(f)lamaraw_file_destroy(f);
+    if(ctx)lamaraw_context_destroy(ctx);
+    return result;
+}
+
 int main(void){
     for(int m=0;m<4;m++)for(int le=0;le<2;le++){
         if(one(m,le,0)||one(m,le,3u*1024u*1024u)){fprintf(stderr,"Nikon synthetic %d/%d failed\n",m,le);return 1;}
@@ -153,6 +222,10 @@ int main(void){
     for(unsigned b=12;b<=14;b+=2)for(int le=0;le<2;le++){
         if(lossless(b,le,0)||lossless(b,le,3u*1024u*1024u)){fprintf(stderr,"Nikon lossless synthetic %u/%d failed\n",b,le);return 1;}
     }
+    for(int mode=0;mode<3;mode++)for(int le=0;le<2;le++){
+        if(lossy(mode,le,0)||lossy(mode,le,3u*1024u*1024u)){fprintf(stderr,"Nikon lossy synthetic %d/%d failed\n",mode,le);return 1;}
+    }
+    puts("Nikon ABI: six lossy exact-grid and shifted split-row modes exact; invalid split/curve grid rejected");
     puts("Nikon ABI: four lossless Huffman modes signed exact, truncated entropy and MakerNote rejected");
     puts("Nikon ABI: eight packed and word layout fixtures, odd rows, disjoint strips and short final strip, both byte/typed paths and memory budgets exact");
     return 0;

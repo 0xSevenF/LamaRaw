@@ -19,7 +19,7 @@ priv struct Plan{
     stride:u64
     words:bool
     little:bool
-    compressed:Option<lamaraw.formats.nef_lossless.Lossless>
+    compressed:Option<lamaraw.formats.nef_huffman.HuffmanPlan>
     payload_len:u64
 }
 priv fn scalar(t:lamaraw.tiff.TiffFile,d:[u8],i:lamaraw.tiff.Ifd,tag:u16)->Option<u32>{
@@ -79,11 +79,11 @@ priv fn prepare(t:lamaraw.tiff.TiffFile,d:[u8])->Plan fails {lamaraw.DecodeError
     let offsets=lamaraw.tiff.get_u64_vec(t,d,i,273u16)
     let counts=lamaraw.tiff.get_u64_vec(t,d,i,279u16)
     if offsets.len()!=oe.count || counts.len()!=oe.count{fail .Corrupt{msg:"Nikon truncated strip table"}}
-    let compressed:Option<lamaraw.formats.nef_lossless.Lossless>=if comp==34713u32{
+    let compressed:Option<lamaraw.formats.nef_huffman.HuffmanPlan>=if comp==34713u32{
         if oe.count!=1u64 || counts[0u64]<(area+3u64)/4u64 || offsets[0u64]<8u64 || !lamaraw.limits.range_ok(offsets[0u64],counts[0u64],d.len()){
             fail .Corrupt{msg:"Nikon compressed strip bounds/geometry invalid"}
         }
-        .Some(lamaraw.formats.nef_lossless.inspect(t,d,offsets[0u64],counts[0u64],bits)?)
+        .Some(lamaraw.formats.nef_huffman.inspect(t,d,offsets[0u64],counts[0u64],bits,h.to_u64())?)
     }else{.None}
     let packed_stride=(w.to_u64()*bits.to_u64()+7u64)/8u64
     let word_stride=w.to_u64()*2u64
@@ -125,7 +125,7 @@ priv fn decode_plan(d:[u8],p:Plan,mut out:[u16],parallel:bool) needs {std.tasks.
     let w=p.info.width.to_u64();let h=p.info.height.to_u64();let n=w*h
     if out.len()<n{fail .Invalid{msg:"Nikon caller output too short"}}
     if p.compressed is .Some(c){
-        lamaraw.formats.nef_lossless.decode(d[p.offsets[0u64]..p.offsets[0u64]+p.payload_len],c,w,h,mut out[0u64..n])?
+        lamaraw.formats.nef_huffman.decode(d[p.offsets[0u64]..p.offsets[0u64]+p.payload_len],c,w,h,mut out[0u64..n])?
         return
     }
     let chunk=if p.offsets.len()==1u64 {std.num.min(h,std.num.max(1u64,131072u64/w))}else{p.rps}
@@ -190,19 +190,19 @@ priv fn mapped_one(d:[u8],p:Plan,b:lamaraw.alloc.Buf,g:Band)->bool needs {lamara
         }
     }
 }
-priv struct LossCall{c:lamaraw.formats.nef_lossless.Lossless,w:u64,h:u64,ok:bool}
+priv struct LossCall{c:lamaraw.formats.nef_huffman.HuffmanPlan,w:u64,h:u64,ok:bool}
 priv fn loss_cb(src:[u8],mut out:[u16],ctx:u64,_ty:u64){
     let a=std.hot.try_box_take<LossCall>(ctx)
     match move a{
         .None=>{},
         .Some(s)=>{
-            s.ok=try{lamaraw.formats.nef_lossless.decode(src,s.c,s.w,s.h,mut out)?;true}catch{_=>false}
+            s.ok=try{lamaraw.formats.nef_huffman.decode(src,s.c,s.w,s.h,mut out)?;true}catch{_=>false}
             let _=std.hot.try_box_put(ctx,move s)
         }
     }
 }
-priv fn mapped_loss(src:[u8],out:lamaraw.alloc.Buf,c:lamaraw.formats.nef_lossless.Lossless,w:u64,h:u64)->bool needs {lamaraw.alloc.Mem}{
-    let state=LossCall{c:c,w:w,h:h,ok:false}
+priv fn mapped_loss(src:[u8],out:lamaraw.alloc.Buf,c:lamaraw.formats.nef_huffman.HuffmanPlan,w:u64,h:u64)->bool needs {lamaraw.alloc.Mem}{
+    let state=LossCall{c:c.clone(),w:w,h:h,ok:false}
     let v=std.hot.try_box_new<LossCall>(move state)
     match move v{
         .Err(_)=>false,
@@ -430,6 +430,101 @@ test "Nikon lossless identity Huffman signed differences, exact tail and MakerNo
             put(mut corrupt.view_of_mut(),1258u64+14u64,0xffffffffu32,4u64,le)
             let wrong=try lamaraw.decode_bytes(corrupt.view_of())
             assert wrong is .Err(_)
+        }}
+    }
+}
+
+/// Independent generated lossy regular-grid curve and split stream encoder.
+/// Uses explicit pre-/post-split canonical codewords and known shift residuals,
+/// not the production decoder LUT.
+priv fn synthetic_lossy(bits:u32,type2:bool,le:bool)->(Vec<u8>,Vec<u16>){
+    let (base,_)=synthetic_lossless(bits,le)
+    let d=Vec.filled<u8>(2048u64,0u8)
+    for i in 0u64..base.len(){d[i]=base[i]}
+    for i in 256u64..512u64{d[i]=0u8}
+    let w=9u64;let h=5u64;let split=2u64
+    let domain=if type2{4096u64}else{1u64<<bits.to_u64()}
+    let scale=if bits==14u32{4u64}else{1u64}
+    let knots=[0u64,1000u64*scale,1500u64*scale,2500u64*scale,4095u64*scale]
+    let step=domain/4u64
+    let p=256u64*8u64
+    let vert:[i32;4]=[1000i32,1200i32,1400i32,1600i32]
+    let expected=Vec.new<u16>()
+    for y in 0u64..h{
+        let prev:[i32;2]=[0i32;2]
+        for x in 0u64..w{
+            let e=0i32
+            if y<split{
+                e=((y*w+x)%5u64).to_i32()-2i32
+                let a=if e<0i32{0i32-e}else{e}
+                let n=if a==0i32{0u64}else if a==1i32{1u64}else{2u64}
+                let code=if bits==12u32{if n==0u64{30u32}else if n==1u64{14u32}else{5u32}}
+                    else{if n==0u64{62u32}else if n==1u64{30u32}else{14u32}}
+                let clen=if bits==12u32{5u64-n}else{6u64-n}
+                p=write_bits(mut d.view_of_mut(),p,code,clen)
+                if n>0u64{
+                    let extra=if e<0i32{((1i32<<n.to_i32())-1i32+e).to_u32()}else{e.to_u32()}
+                    p=write_bits(mut d.view_of_mut(),p,extra,n)
+                }
+            }else{
+                let phase=(x/2u64+y)%3u64
+                if phase==2u64{
+                    p=write_bits(mut d.view_of_mut(),p,if bits==12u32{254u32}else{1022u32},if bits==12u32{8u64}else{10u64})
+                }else if bits==12u32{
+                    // Tree 1 symbol 0x39: code 00, 6 kept bits.
+                    p=write_bits(mut d.view_of_mut(),p,0u32,2u64)
+                    p=write_bits(mut d.view_of_mut(),p,if phase==0u64{32u32}else{31u32},6u64)
+                    e=if phase==0u64{260i32}else{-260i32}
+                }else{
+                    // Tree 4 symbol 0x29: code 101, 7 kept bits.
+                    p=write_bits(mut d.view_of_mut(),p,5u32,3u64)
+                    p=write_bits(mut d.view_of_mut(),p,if phase==0u64{64u32}else{63u32},7u64)
+                    e=if phase==0u64{258i32}else{-258i32}
+                }
+            }
+            let q=x%2u64;let i=(y%2u64)*2u64+q
+            let v=if x<2u64{vert[i]+e}else{prev[q]+e}
+            if x<2u64{vert[i]=v}
+            prev[q]=v
+            let pos=v.to_u64();let j=pos/step;let k=pos%step
+            expected.push(((knots[j]*(step-k)+knots[j+1u64]*k)/step).to_u16())
+        }
+    }
+    let size=(p+7u64)/8u64-256u64
+    put(mut d.view_of_mut(),1024u64+2u64+11u64*12u64+8u64,size.to_u32(),4u64,le)
+    put(mut d.view_of_mut(),1200u64+6u64,606u32,4u64,le)
+    put(mut d.view_of_mut(),1258u64+14u64,564u32,4u64,le)
+    let c=1258u64+32u64
+    d[c]=0x44u8;d[c+1u64]=if type2{0x40u8}else{0x20u8}
+    for j in 0u64..4u64{put(mut d.view_of_mut(),c+2u64+2u64*j,(1000u64+200u64*j).to_u32(),2u64,le)}
+    put(mut d.view_of_mut(),c+10u64,5u32,2u64,le)
+    for j in 0u64..5u64{put(mut d.view_of_mut(),c+12u64+2u64*j,knots[j].to_u32(),2u64,le)}
+    put(mut d.view_of_mut(),c+562u64,split.to_u32(),2u64,le)
+    (move d,move expected)
+}
+test "Nikon lossy exact-grid curve and split-shift signed residuals"{
+    provide {std.tasks.PoolTasks,lamaraw.alloc.Mem}{
+        for mode in 0u64..3u64{for le in [false,true]{
+            let bits=if mode==0u64{12u32}else{14u32}
+            let (d,expect)=synthetic_lossy(bits,mode==2u64,le)
+            let r=lamaraw.decode_bytes(d.view_of())?
+            assert r.data==expect && r.width==9u32 && r.height==5u32
+            assert lamaraw.decode_bytes_serial(d.view_of())?.data==expect
+            for opt in [lamaraw.memory.DecodeOptions.unlimited(),lamaraw.memory.DecodeOptions{max_memory:3u64*1024u64*1024u64}]{
+                let m=lamaraw.decode_mapped_bytes(d.view_of(),opt)?
+                assert m.to_vec()==expect;m.close()
+                let out=Vec.filled<u16>(46u64,0xcafeu16)
+                let _=lamaraw.decode_into(d.view_of(),mut out.view_of_mut(),opt)?
+                assert out.view_of()[0u64..45u64]==expect.view_of() && out[45u64]==0xcafeu16
+            }
+            let bad=d.clone();let c=1290u64
+            put(mut bad.view_of_mut(),c+562u64,6u32,2u64,le)
+            let split=try lamaraw.decode_bytes(bad.view_of())
+            assert split is .Err(_)
+            put(mut bad.view_of_mut(),c+562u64,2u32,2u64,le)
+            put(mut bad.view_of_mut(),c+10u64,4u32,2u64,le)
+            let grid=try lamaraw.decode_bytes(bad.view_of())
+            assert grid is .Err(_)
         }}
     }
 }
