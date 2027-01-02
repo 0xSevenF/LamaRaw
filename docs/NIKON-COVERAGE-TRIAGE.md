@@ -85,3 +85,10 @@ The supplemental ledger is sixteen, without standard consensus promotion.
 Unknown explicit compressed14 declarations, HE/HE*, NEFX and scanner
 output stages remain independently scoped. No physical nonzero-split
 claim; no cross-platform or timing claim from these new stages.
+
+Two native stored-RGB Coolscan IV/V inputs have now been implemented and
+physically verified against independent freshly extracted codes and prior
+live reference full-raster proof. They remain explicit nonmosaic stages
+with distinct output/reference semantics; neither is promoted to the
+standard CFA/LibRaw consensus count. [Scanner proof](NIKON_SCAN_REFERENCE.md).
+Supplemental native-exact stages: 18; ordinary consensus: 51/242.

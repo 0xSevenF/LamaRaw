@@ -1031,3 +1031,16 @@ source reproduced both exact ABI and CLI SHA-256 values above. Full release
 The physical replay provenance above remains unchanged; this rebuild did
 not re-fetch or make a new run of all physical inputs. Remote CI and
 platform-specific validation remain required.
+
+## Nikon Scan nonmosaic native RGB
+
+In the next independent Nikon milestone, Coolscan IV ED and V ED exact
+physical outputs are exposed as stored output-referred, interleaved RGB
+(native 8- or 16-bit codes, three stored components), not sensor CFA,
+demosaiced pixels, scaled color4 or infrared. Only the two demonstrated
+physical profiles are accepted. See [scanner reference and implementation
+proof](NIKON_SCAN_REFERENCE.md) for independent full-raster comparisons,
+actual metadata-absence guards, finite memory, 132/132 release tests and
+ABI50. The Nikon supplemental ledger is now eighteen separate native
+exact stages; the standard ledger remains 51/242. No ICC transform,
+broad scan-size, comparative speed or platform/device claim.
