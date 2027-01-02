@@ -75,7 +75,8 @@ int main(int argc,char** argv){
             bool untouched=std::all_of(out.begin(),out.end(),[](auto x){return x==0xcafe;});
             if(!observe)check(sr!=0&&!f&&rc!=0&&untouched,"ambiguous native packing accepted or wrote output");
             std::printf("%s\t%llu\t%s\tshape=%d\topen=%s\tdecode=%d\toutput=%s\n",argv[2],(unsigned long long)budget,label,sr,f?"accepted":"rejected",rc,untouched?"untouched":"written");
-            if(f)check(lamaraw_file_destroy(f)==0,"file destroy");check(lamaraw_context_destroy(ctx)==0,"context destroy");
+            if(f) check(lamaraw_file_destroy(f)==0,"file destroy");
+            check(lamaraw_context_destroy(ctx)==0,"context destroy");
         }
     };
     verify("valid-first-conflicting-duplicate",[&](Bytes& a){

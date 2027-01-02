@@ -295,6 +295,20 @@ static void selftest(){
  auto dp=plan(dm,12,1,false);auto direct_test=test_values(dw.data,dp,3,1);
  need(direct_test.first==std::vector<uint16_t>({10,20,10})&&direct_test.second.bits==15,"12-bit direct odd-width tail");
  uint32_t seed=0;need(dither_value(dp,1,seed)==5&&seed==0,"separate dither observation math");
+ // Independent literal fixture for the physically observed D1X
+ // displaced BE direct curve. The omitted 2110 bytes are not predictors.
+ Bytes lm(3290,0);lm[0]=0x44;lm[1]=0x58;
+ set16(lm,2,65535,false);set16(lm,10,1,false); // misleading unshifted words
+ set16(lm,2112,1,false);set16(lm,2114,2,false);set16(lm,2116,1,false);set16(lm,2118,2,false);
+ set16(lm,2120,567,false);
+ for(unsigned i=0;i<567;i++)set16(lm,2122+2*i,5*i,false);
+ auto dp_displaced=plan(lm,12,1,false);auto dtest=test_values(dw.data,dp_displaced,3,1);
+ need(dp_displaced.domain==567&&dtest.first==std::vector<uint16_t>({5,10,5})&&dtest.second.bits==15,"legacy displaced direct curve");
+ must_fail([&]{plan(lm,12,1,true);});
+ auto lm_bad=lm;lm_bad.pop_back();must_fail([&]{plan(lm_bad,12,1,false);});
+ lm_bad=lm;set16(lm_bad,2120,566,false);must_fail([&]{plan(lm_bad,12,1,false);});
+ lm_bad=lm;set16(lm_bad,2112,567,false);must_fail([&]{plan(lm_bad,12,1,false);});
+ lm_bad=lm;set16(lm_bad,2122+2*20,0,false);must_fail([&]{plan(lm_bad,12,1,false);});
  // Prior exact synthetic long-code 12-bit identity positive/negative.
  auto p12=plan(identity_meta(1000,2000,false),12,1,false);
  auto a=test_values({0xfb,0xff,0xf8,0x00},p12,2,1);

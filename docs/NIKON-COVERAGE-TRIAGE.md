@@ -68,3 +68,11 @@ rule. Four single-reference rows remain unpromoted and the remaining
 recorded disagreements need individual stage evidence. This milestone
 does not establish compression, all cameras, full metadata, speed, or
 platform parity.
+
+The six additional physical modes in [NEF.md](NEF.md#six-further-deterministic-compressed-native-modes-2027-01-02)
+raise the supplemental ledger to ten compressed stages plus two stored-word
+stages, all separately verified. Of 185 recorded disagreements, ten now
+have deterministic native-stage evidence; the recorded disputes themselves
+are retained. The next physical gates cover 14-bit compressed modes and
+nonmosaic scanner files. HE/HE* and NEFX must remain distinct rather than
+being treated as generic lossless Bayer NEF modes.

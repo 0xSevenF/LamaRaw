@@ -30,7 +30,7 @@ The goal is broad camera coverage with correctness and measured performance firs
 | DNG / generic TIFF CFA or LinearRaw | Uncompressed, lossless JPEG (LJ92) and verified native floating-point DNG; tiled/stripped, both byte orders. [Proof](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) |
 | Canon CR2 / CR3 / CRW / legacy TIFF RAW | 222/268 selected samples have standard consensus-exact pixels, including 103/103 CR3; 31 reduced RAW native stages, two legacy TIFF RAW files, and 103 distinct burst frames independently verified. Missing camera modes and metadata/performance gaps remain. [Evidence](docs/CANON_LEGACY_CLOUD_INTEGRATION.md) · [Native stages](docs/CANON_NATIVE_STAGE_EVIDENCE.md) |
 | Fujifilm RAF | Native X-T50 lossless X-Trans match; other layouts synthetic-tested, legacy support pending. [Details](docs/RAF.md) |
-| Nikon NEF/NRW | 51/242 selected standard consensus-exact; six additional native stages separately exact: four compressed deterministic curves and two NRW stored-word modes (reference-stage differences retained). Metadata and further modes pending. [Nikon](docs/NEF.md) |
+| Nikon NEF/NRW | 51/242 selected standard consensus-exact; twelve additional native stages separately exact: ten compressed deterministic curves and two NRW stored-word modes (reference-stage differences retained). Metadata and further modes pending. [Nikon](docs/NEF.md) |
 | Sony ARW/SR2 | Experimental, synthetic-tested; physical truth/metadata parity pending. [Sony](docs/ARW.md) |
 | Panasonic RW2 / Leica RWL | Native GX85 matches selected references under a preserve-zero policy; other reference outputs disagree. V5–V7 synthetic-tested; no physical Leica proof. [Details](docs/RW2.md) |
 | Olympus ORF · Pentax PEF | Experimental, synthetic-reference-tested only. [ORF](docs/ORF.md) · [PEF](docs/PEF.md) |
@@ -62,7 +62,7 @@ All five match the relevant recorded reference hashes. Mapped output is opt-in, 
 
 **CR3:** In the latest equal single-CPU Linux comparison (six files, 264 exact runs), the R7 RAW control was ~1.15× faster than the fastest pinned LibRaw reference; CRAW cases required 1.36–1.67× its time while using ~5–15% less process RSS. [Measured native-stage timing and memory](docs/CANON_CR3_RECENT_JOINT_PERFORMANCE.md). Earlier Windows results remain in the benchmark history.
 
-**Nikon compressed:** Three independently verified deterministic native modes were 3.11–3.41× faster than the faster pinned LibRaw full-stage median on the equal single-CPU Linux comparison (3.36–3.68× with a 256 MiB budget); peak process memory was similar. [All 96 exact observations, paired ratios and RSS](docs/NEF_COMPRESSED_PERFORMANCE.md). Rawler/RawSpeed stage-mismatched timings are not compared.
+**Nikon compressed:** Ten independently verified deterministic native modes were 3.16–3.71× faster than the faster pinned LibRaw full-stage median on the equal single-CPU Linux comparison (2.87–3.78× with a 256 MiB budget); peak process memory was similar. [All 320 exact observations, paired ratios and RSS](docs/NEF_COMPRESSED_PERFORMANCE.md). Rawler/RawSpeed stage-mismatched timings are not compared.
 
 [Full benchmark history, hashes and memory](bench/BASELINE.md) · [Run your own paired benchmark](bench/README.md)
 

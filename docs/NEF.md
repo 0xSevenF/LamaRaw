@@ -886,3 +886,74 @@ remain open; four of those disagreements already have separate native
 deterministic stage proofs. Next work expands those explicit native
 stage proofs across compressed modes, not a declaration that all
 Nikon cameras or metadata/performance gates are complete.
+
+## Six further deterministic compressed native modes (2027-01-02)
+
+The joint runtime at `614ced46ed7d289cfd672256f29ea9c7512f550e`
+uses the direct recorded curve without dithering. Newly physical-exact:
+
+| Physical mode | Stored mosaic | Curve |
+| --- | --- | --- |
+| D2Hs lossy 12 | 2496x1648 | 4410, explicit 683 words |
+| D1X lossy 12 | 4028x1324 | 4458, displaced explicit 567 words |
+| D70s lossy 12 | 3040x2014 | 4410, explicit recorded words |
+| D3 lossy 12 | 4288x2844 | 4420, regular no-split grid |
+| 1 V1 lossy 12 | 3904x2606 | 4420, regular no-split grid |
+| D500 Small lossless 12 | 4200x2792 | 4630, explicit identity |
+
+D1X uses the physically observed headerless big-endian legacy MakerNote
+curve at tag 0x008c, version 4458 and length 3290; predictor words and
+567-point count start after the observed 2110-byte displacement. Reject
+unknown versions, sizes, predictors and nonmonotonic values rather than
+interpreting the earlier bytes as predictors. Its stored dimensions are
+not the effective active crop. The direct/legacy profiles require the
+selected declaration and curve to be unambiguous. Do not generalize to
+other models or MakerNote modes without physical evidence.
+
+All ten actual public CC0 inputs (six new plus D2H, 1 J2, D3 and D500
+historical regressions) were fetched with verified SHA-256 and decoded
+again on this combined source. Independent [scalar v3](../bench/nef_scalar_native_oracle_v3.cpp)
+complete code arrays, deterministic direct curves and separately computed
+dither arrays match their pinned expected digests. Both live pinned
+LibRaw 0.22.3 and 0.23 snapshot outputs match direct arrays byte-for-byte;
+Rawler's different dither output matches the complete informational dither
+array, not the native default. The four regressions also match all code,
+direct and dither arrays computed by scalar v1/v2. [Ten physical full
+proof rows](../bench/evidence/nikon-compressed-v41-native-linux-2027-01-02.tsv):
+140/140 guarded ABI and 40/40 complete CLI Vec/mapped finite/unlimited
+checks exact. [45 malformed controls](../bench/evidence/nikon-compressed-v41-malformed-linux-2027-01-02.tsv)
+on D2Hs, D1X and D70s reject and leave every output sample/canary unchanged.
+The optimized scalar synthetic test including the literal displaced
+fixture passes; address/undefined sanitizer self-test passes (leak
+checking unavailable under the execution environment's tracing).
+
+The standard selected ledger remains **51/242**. The supplemental Nikon
+ledger now contains **12 native_exact** rows (ten compressed, two NRW
+stored-word); these stages are distinct from the disputed standard
+reference consensus. No new speed or cross-platform claim.
+
+### Fail-closed packing declaration checks
+
+The actual D6 reduced-12 and Z 6 reduced-12 files are the direct 0x93 and
+first-generation external 0x51 declaration representatives. The frozen
+prior V40 runtime (source `567c3b4b7569f0aee4eadf0bf125421a387bbdd0`,
+ABI SHA-256 `b11f5a449d4c65614e74708b85ed348acfac997f02be10c5baacabf709ecb502`)
+accepted twelve of 24 intentionally ambiguous mutations: valid-first
+conflicting and identical duplicates, competing direct/block declarations
+on D6, and a Z 6 block aliased to IFD records, at both budgets. The joint
+V41 runtime requires the selected flag to be unique, curve absent,
+competing block excluded, and block bytes bounded and disjoint from
+MakerNote directory tables. All 24 actual malformed controls reject
+shape/open/decode without a trap and without changing any output word
+or outer canary. Both originals remain exact against independent per-bit
+packing extraction and all three live references, plus 28 guarded ABI
+and eight full CLI results. [Valid inputs](../bench/evidence/nikon-v41-packing-ambiguity-valid-linux-2027-01-02.tsv)
+· [Frozen prior and new mutation results](../bench/evidence/nikon-v41-packing-ambiguity-malformed-linux-2027-01-02.tsv)
+· [Reproduction harness](../bench/nef_native_flag_ambiguity.cpp).
+
+Full release Blood suite 129/129, C/C++ ABI 50 symbols and 160 mixed
+concurrent-context cases passed on the joint source. Targeted generated
+NEF fuzz (seed49, 10 seconds) ran 11,322 cases with zero findings. No
+blanket malformed-input or device support guarantee; this is the tested
+scope. Historical native-stage timing claims remain unchanged; no timing
+conclusion is drawn from correctness-only runs.
