@@ -92,3 +92,11 @@ live reference full-raster proof. They remain explicit nonmosaic stages
 with distinct output/reference semantics; neither is promoted to the
 standard CFA/LibRaw consensus count. [Scanner proof](NIKON_SCAN_REFERENCE.md).
 Supplemental native-exact stages: 18; ordinary consensus: 51/242.
+
+Three more exact native type-1 direct stages (D70/D40/D50) have actual
+strict scalar and both live pinned LibRaw full native comparison proof,
+with independently calculated dither matching recorded Rawler only.
+Their specific compressed12 declaration guards and verification are in
+[NEF.md](NEF.md#three-further-physical-nikon-12-bit-type-1-direct-entropy-profiles).
+Supplemental native-exact stages: 21, standard consensus:51/242. Remaining
+direct12 selected D40X/D3000/D80/D60/D2Xs have not been promoted.

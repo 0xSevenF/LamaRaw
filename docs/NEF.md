@@ -1044,3 +1044,31 @@ actual metadata-absence guards, finite memory, 132/132 release tests and
 ABI50. The Nikon supplemental ledger is now eighteen separate native
 exact stages; the standard ledger remains 51/242. No ICC transform,
 broad scan-size, comparative speed or platform/device claim.
+
+### Three further physical Nikon 12-bit type-1 direct entropy profiles
+
+The exact SHA-pinned D70, D40 and D50 inputs were independently observed
+as stored 3040×2014×1, 12-bit big-endian TIFF/MakerNote 2/16 with unique
+SHORT native flag1, selected type7 0x96 curve `4410` count683, length1412B.
+The alternate 0x8c metadata is distinct and not silently selected.
+Candidate `ce8eb2a13cde2c79f481e8fddc2f4d2c26b52ed6` accepts only the
+three observed model/geometry/declaration profiles and rejects conflicting
+verified direct-model or explicit type1 declarations in the selected
+compressed12 entropy path; ordinary packed paths are unaffected.
+
+All three actual full native direct arrays match the independent strict
+scalar v3 and both live pinned LibRaw 0.22.3 and snapshot202611 references
+byte-for-byte. Independent dither FNV matches the recorded Rawler FNV
+for each; Rawler was **not freshly run**. No standard consensus promotion.
+[Scalar observations](../bench/evidence/nikon-direct-first3-scalar-reference-linux-2027-01-02.tsv)
+· [Candidate physical proof](../bench/evidence/nikon-direct-first3-native-linux-2027-01-02.tsv).
+42 guarded ABI and 12 CLI exact; 69 focused malformed guards, including
+metadata shape/open/decode rejection without trap or writes; shortened
+entropy error discards output and preserves outer canaries. Full Blood
+release132/132, full C/C++ and 50 required ABI exports pass; rebuilt shared
+library SHA unchanged (`046facf1444c4e5ca2fffc401a9040da338a3b5f51e6e5b9a3dda6108fd55295`),
+CLI SHA `47d1ef77f42fd20af420e8b72789b3b0f90147b55296370ee9f1e74c8a0acdb9`.
+Prior generic/synthetic 12/14, packed and scanner controls were included;
+no fresh physical test of earlier modes in this particular run, no speed
+or broad model coverage claim. Supplemental Nikon stages now 21 (17
+compressed, two NRW stored-word, two scanner RGB); standard remains51/242.
