@@ -113,3 +113,14 @@ stored scalar and live pinned LibRaw comparison (D60 stored-height
 diagnostic; D2Xs ordinary full stored-height result). See
 [NEF.md](NEF.md#d60-and-d2xs-direct-native-profiles). Supplement: 25 exact
 stages; standard 51/242. D80 remains to be verified separately.
+
+D80 closes the 12 selected type-1 lossy native pixel profiles. The
+stored-height diagnostic is distinct from default LibRaw active height;
+see [NEF.md](NEF.md#d80-direct-native-profile-and-type-1-queue-closure).
+51 ordinary +26 independent native-stage exact = 77 of 242 selected
+Nikon corpus inputs with pixel proof; 165 have neither, not unsupported
+or unrecognized by inference. Remaining static manifest classes:
+lossless12 34, lossless14 46 NEF and one Zf NRW, lossy type2 12-bit
+43 and 14-bit 32, Small three, HE/HE* two, E5700 uncompressed12,
+D5100 uncompressed14, 5000ED scanner16, P330 unpacked NRW12.
+These are triage labels, not claims of observed actual encoding.
