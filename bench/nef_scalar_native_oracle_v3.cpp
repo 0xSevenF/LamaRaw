@@ -333,6 +333,17 @@ static void selftest(){
  auto pc=plan(regular_meta(0x20,1000,16,1,true),12,3,true);
  auto cv=test_values(cont.data,pc,2,3);
  need(cv.first==std::vector<uint16_t>({1001,999,1260,740,1261,739})&&cv.second.bits==42,"split preserves vertical parity state");
+ // Distinct near-start/near-end switches, with manually derived parity sums.
+ Writer early;early.put(0x1e,5);early.put(0x1e,5);
+ for(unsigned row=1;row<5;++row){early.put(0,2);early.put(32,6);early.put(0,2);early.put(31,6);}
+ auto pe=plan(regular_meta(0x20,1000,16,1,true),12,5,true);
+ auto ev=test_values(early.data,pe,2,5);
+ need(ev.first==std::vector<uint16_t>({1000,1000,1260,740,1260,740,1520,480,1520,480})&&ev.second.after_split==8&&ev.second.bits==74,"split near start");
+ Writer late;for(unsigned i=0;i<8;++i)late.put(0x1e,5);late.put(0,2);late.put(32,6);late.put(0,2);late.put(31,6);
+ auto pl=plan(regular_meta(0x20,1000,16,4,false),12,5,false);
+ auto lv=test_values(late.data,pl,2,5);
+ need(lv.first==std::vector<uint16_t>({1000,1000,1000,1000,1000,1000,1000,1000,1260,740})&&lv.second.after_split==2&&lv.second.bits==56,"split near end");
+ late.data.pop_back();must_fail([&]{test_values(late.data,pl,2,5);});
  // 14-bit ordinary regular-grid split. Tree3 symbol0 code 111110;
  // tree4 shifted 0x5c code 010, seven payload bits 64=>+2064,63=>-2064.
  Writer y;y.put(0x3e,6);y.put(0x3e,6);y.put(2,3);y.put(64,7);y.put(2,3);y.put(63,7);
