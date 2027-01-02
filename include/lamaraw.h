@@ -204,6 +204,21 @@ int32_t lamaraw_cr3_memory_image_info_v1(lamaraw_context ctx, const uint8_t *byt
 int32_t lamaraw_decode_cr3_memory_image_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
                                               size_t len, uint32_t index,
                                               uint16_t *out, size_t sample_count);
+/* Additive native floating DNG API: explicit tiled single-component CFA,
+ * source SampleFormat=3, 16/24/32 bits, uncompressed or Deflate with
+ * predictor 34894. No normalization, linearization, crop or integer cast.
+ * Shape words: width, height, cpp=1, source bits. A shape query validates
+ * layout, not entropy. Output contains native-endian IEEE binary32 bit
+ * patterns (uint32_t; use memcpy to obtain float, never type-pun a pointer).
+ * Signed zero and nonfinite values retain the source sign/payload. Input
+ * and naturally aligned output must be disjoint; no retained pointers.
+ * Extra words/samples untouched. On decode error discard output. Finite
+ * context memory limit includes input, output and bounded serial scratch.
+ */
+int32_t lamaraw_dng_float_info_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                  size_t len, uint32_t *shape, size_t word_count);
+int32_t lamaraw_decode_dng_float_bits_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                        size_t len, uint32_t *out, size_t sample_count);
 uint32_t lamaraw_preview_count(lamaraw_file file);
 int32_t lamaraw_preview_info(
     lamaraw_file file,

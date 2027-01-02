@@ -124,6 +124,38 @@ Handles are opaque `uint64_t` values. Destroy them with
 `lamaraw_options` and `lamaraw_io` start with `size` so a newer library can
 ignore trailing fields a older caller did not set.
 
+### Explicit native floating DNG samples
+
+`lamaraw.dng_float.inspect(bytes, options)` returns `[width, height, cpp,
+source_bits]`; `lamaraw.dng_float.decode_into(bytes, options, out)` fills a
+caller-owned `[u32]` of IEEE binary32 bit patterns. The C equivalents are
+`lamaraw_dng_float_info_v1` and `lamaraw_decode_dng_float_bits_v1`, additive
+ABI-1 functions taking a context and borrowed input/output. A successful
+shape query checks geometry and tile bounds, not entropy correctness. Only
+classic tiled CFA DNG with one component, SampleFormat 3, 16/24/32-bit native
+samples, no linearization curve, and either uncompressed Predictor 1 or
+zlib Deflate Predictor 34894 is accepted. Other floating layouts remain
+unsupported. The old u16 probe reports identifiable but not decodable for
+SampleFormat 3; old u16 decode returns UNSUPPORTED, never an implicit cast.
+
+Output is full raw raster, including the native margins. 16- and 24-bit
+floating samples expand exactly to 32-bit, without integer scaling,
+clamping, dark subtraction, crop, white balance or demosaic. The sign of
+zero and nonfinite exponent/mantissa payload remain unchanged in the
+expanded IEEE representation. Read a `uint32_t` as a float via `memcpy`
+when needed; never cast the output pointer to an incompatible type. The
+caller supplies naturally aligned, disjoint input and output buffers; no
+pointer is retained. Extra words/samples remain untouched. On any decode
+error discard the output, even if earlier tiles succeeded. The finite
+context budget includes encoded bytes, one u32 output and bounded parser
+and scratch, and uses serial tile bands. Unlimited mode parallelizes
+independent tile rows with the existing task pool. Limits reject malformed
+geometry, excessive tile counts and oversized tiles before decode.
+
+See the native-float evidence document for exact reference stage and
+physical sample scope; native floating parity does not establish parity
+with normalized u16 or rendered output.
+
 ### DNG as-shot white balance
 
 `Metadata.as_shot_neutral` and the additive ABI-1 accessor

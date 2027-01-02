@@ -583,6 +583,41 @@ pub fn c_decode_cr3_memory_image_u16_v1(ctx_handle:u64,bytes:[u8],index:u32,mut 
         }
     }
 }
+/// Native floating DNG geometry; four words width, height, cpp, source bits.
+@export("lamaraw_dng_float_info_v1")
+pub fn c_dng_float_info_v1(ctx_handle:u64,bytes:[u8],mut shape:[u32])->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=if shape.len()<4u64{fail_ctx(mut c,.Invalid{msg:"native float DNG shape needs four u32 words"})}else{
+                let result=try lamaraw.dng_float.inspect(bytes,c.ctx.options)
+                match result{
+                    .Ok(m)=>{for i in 0u64..4u64{shape[i]=m[i]};0i32},
+                    .Err(e)=>fail_ctx(mut c,e),
+                }
+            }
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+
+@export("lamaraw_decode_dng_float_bits_v1")
+pub fn c_decode_dng_float_bits_v1(ctx_handle:u64,bytes:[u8],mut out:[u32])->i32{
+    provide {std.tasks.PoolTasks}{
+        let taken=std.hot.try_box_take<CContext>(ctx_handle)
+        match taken{
+            .None=>1i32,
+            .Some(c)=>{
+                let result=try lamaraw.dng_float.decode_into(bytes,c.ctx.options,mut out)
+                let code=match result{.Ok(_)=>0i32,.Err(e)=>fail_ctx(mut c,e)}
+                let _put=std.hot.try_box_put(ctx_handle,move c)
+                code
+            },
+        }
+    }
+}
 @export("lamaraw_preview_count")
 pub fn c_preview_count(file_handle: u64) -> u32 {
     let taken = std.hot.try_box_take<CFile>(file_handle)

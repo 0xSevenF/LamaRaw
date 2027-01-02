@@ -25,7 +25,7 @@ pub fn is_generic_raw_tiff(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> bool {
     compression == 1u32 || compression == 7u32
 }
 
-priv fn find_raw_ifd(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> u64 fails { lamaraw.DecodeError } {
+pub fn find_raw_ifd(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> u64 fails { lamaraw.DecodeError } {
     let n = tf.ifds.len()
     let i: u64 = 0u64
     while i < n {
@@ -426,6 +426,9 @@ priv fn parse_raw(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> DngRaw fails { lama
     if cpp == 0u32 || cpp > 4u32 {
         fail .Corrupt { msg: "DNG SamplesPerPixel out of range" }
     }
+    if sample_fmt == 3u32 {
+        fail .Unsupported { msg: "floating-point DNG requires the native float API" }
+    }
     if bps == 0u32 || bps > 16u32 {
         fail .Corrupt { msg: "DNG BitsPerSample out of range" }
     }
@@ -437,9 +440,6 @@ priv fn parse_raw(tf: lamaraw.tiff.TiffFile, bytes: [u8]) -> DngRaw fails { lama
 
     if compression == 52546u32 {
         fail .Unsupported { msg: "DNG JPEG XL (compression 52546) not yet supported" }
-    }
-    if sample_fmt == 3u32 {
-        fail .Unsupported { msg: "floating-point DNG (SampleFormat 3) not yet supported" }
     }
     if compression != 1u32 && compression != 7u32 {
         fail .Unsupported { msg: "DNG compression $compression not yet supported" }

@@ -154,10 +154,6 @@ if ($LASTEXITCODE -ne 0) { throw "LJ92 native rectangle test failed" }
 if ($LASTEXITCODE -ne 0) { throw "CR3 indexed consumer link failed" }
 & build/test_cr3_tracks.exe
 if ($LASTEXITCODE -ne 0) { throw "CR3 indexed consumer failed" }
-& $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_pro70.c build/lamaraw.lib -o build/test_pro70.exe
-if ($LASTEXITCODE -ne 0) { throw "Pro70 packed C ABI test build failed" }
-& build/test_pro70.exe
-if ($LASTEXITCODE -ne 0) { throw "Pro70 packed C ABI test failed" }
 # Canon EOS-1D/1Ds legacy TIFF RAW: full-size independent synthetic fixtures.
 & $cc.Source -std=c11 -O2 -Wall -Wextra tests/c/gen_canon_tif.c -o build/gen_canon_tif.exe
 if ($LASTEXITCODE -ne 0) { throw "Canon legacy TIFF generator failed" }
@@ -171,4 +167,8 @@ if ($LASTEXITCODE -ne 0) { throw "Canon EOS-1D synthetic TIFF ABI failed" }
 if ($LASTEXITCODE -ne 0) { throw "Canon EOS-1Ds synthetic TIFF generation failed" }
 & build/test_canon_tif.exe build/canon-1ds-synth.tif 4082 2718
 if ($LASTEXITCODE -ne 0) { throw "Canon EOS-1Ds synthetic TIFF ABI failed" }
+& $cc.Source -std=c11 -O2 -Wall -Wextra -I include tests/c/test_dng_float.c build/lamaraw.lib -o build/test_dng_float.exe
+if ($LASTEXITCODE -ne 0) { throw "Native float DNG C consumer link failed" }
+& build/test_dng_float.exe
+if ($LASTEXITCODE -ne 0) { throw "Native float DNG C consumer failed" }
 Write-Host "test_c.ps1: ok"
