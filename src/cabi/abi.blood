@@ -644,3 +644,22 @@ pub fn c_preview_extract(file_handle: u64, index: u32, mut out: [u8]) -> i32 {
         },
     }
 }
+
+/// Explicit headerless packed samples; the caller asserts identity/layout
+/// rather than inferring a camera from byte length.
+@export("lamaraw_decode_headerless_u16_v1")
+pub fn c_decode_headerless_u16_v1(ctx_handle:u64,bytes:[u8],packing:u32,width:u32,height:u32,
+    input_stride:u64,output_stride:u64,mut out:[u16])->i32{
+    provide {std.tasks.PoolTasks}{
+        let taken=std.hot.try_box_take<CContext>(ctx_handle)
+        match taken{
+            .None=>1i32,
+            .Some(c)=>{
+                let result=try lamaraw.api.decode_headerless_into(c.ctx,bytes,packing,width,height,input_stride,output_stride,mut out)
+                let code=match result{.Ok(_)=>0i32,.Err(e)=>fail_ctx(mut c,e)}
+                let _put=std.hot.try_box_put(ctx_handle,move c)
+                code
+            },
+        }
+    }
+}

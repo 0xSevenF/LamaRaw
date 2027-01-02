@@ -916,3 +916,23 @@ pub fn decode_bytes_with(ctx: Context, bytes: [u8]) -> lamaraw.RawImage needs { 
     let file = open_bytes(ctx, bytes)?
     decode_file(ctx, file)?
 }
+
+/// Explicit headerless packed input. No camera identity, CFA, crop, WB or
+/// capture metadata is inferred. The caller supplies known packing and
+/// geometry; the automatic container probe/open APIs remain unchanged.
+pub fn decode_headerless_into(ctx:Context,bytes:[u8],packing:u32,width:u32,height:u32,
+    input_stride:u64,output_stride:u64,mut out:[u16])
+    needs {std.tasks.Tasks} fails {lamaraw.DecodeError}{
+    if packing!=lamaraw.formats.chdk.PACKING_CHDK10_LE16_MSB && packing!=lamaraw.formats.chdk.PACKING_CHDK12_LE16_MSB{
+        fail .Unsupported{msg:"unknown explicit headerless packing"}
+    }
+    if ctx.options.safe_mode(){
+        if width>ctx.options.max_width || height>ctx.options.max_height{
+            fail .Limit{msg:"headerless dimensions exceed context limits"}
+        }
+        let count=lamaraw.limits.mul(width.to_u64(),height.to_u64())?
+        if count>ctx.options.max_samples{fail .Limit{msg:"headerless sample count exceeds context limit"}}
+    }
+    lamaraw.formats.chdk.decode_profile_into(bytes,packing,width,height,input_stride,output_stride,
+        lamaraw.memory.DecodeOptions{max_memory:ctx.options.max_memory},ctx.options.threads!=1u32,mut out)?
+}
