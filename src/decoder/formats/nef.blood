@@ -830,3 +830,98 @@ test "Nikon native WB exact rational order and malformed calibration absent"{
     d[3u64]=48u8;put(mut d.view_of_mut(),78u64,0u32,2u64,false)
     assert d100_wb(d.view_of(),false).is_empty()
 }
+
+// Independently encode a small stream in each newly observed native metadata
+// layout. Real camera geometries are verified separately by SHA-pinned files.
+priv fn scoped_compressed_fixture(mode:u64)->(Vec<u8>,Vec<u16>){
+    let le=mode==1u64 || mode==3u64
+    let (base,identity_expect)=synthetic_lossless(12u32,le)
+    let d=Vec.filled<u8>(4096u64,0u8)
+    for j in 0u64..base.len(){d[j]=base[j]}
+    let model=if mode==0u64{"NIKON D3"}else if mode==1u64{"NIKON D500"}else if mode==2u64{"NIKON D2H"}else{"NIKON 1 J2"}
+    let root=1024u64
+    put(mut d.view_of_mut(),root+2u64+7u64*12u64+4u64,(model.len()+1u64).to_u32(),4u64,le)
+    for j in 0u64..20u64{d[200u64+j]=0u8}
+    for j in 0u64..model.len(){d[200u64+j]=model.byte(j)}
+    let mn=1248u64;let mt=mn+10u64;let c=mt+64u64
+    d[mn+7u64]=if mode==0u64{16u8}else if mode==2u64{0u8}else{17u8}
+    let block=if mode<2u64{46u64}else if mode==2u64{1412u64}else{624u64}
+    let count=if mode<2u64{32u32}else if mode==2u64{683u32}else{257u32}
+    let flag=if mode<2u64{3u32}else if mode==2u64{1u32}else{4u32}
+    put(mut d.view_of_mut(),1200u64+6u64,(74u64+block).to_u32(),4u64,le)
+    put(mut d.view_of_mut(),mt+8u64,2u32,2u64,le)
+    put(mut d.view_of_mut(),mt+10u64,0x93u32,2u64,le)
+    put(mut d.view_of_mut(),mt+12u64,3u32,2u64,le)
+    put(mut d.view_of_mut(),mt+14u64,1u32,4u64,le)
+    put(mut d.view_of_mut(),mt+18u64,flag,2u64,le)
+    put(mut d.view_of_mut(),mt+22u64,0x96u32,2u64,le)
+    put(mut d.view_of_mut(),mt+24u64,7u32,2u64,le)
+    put(mut d.view_of_mut(),mt+26u64,block.to_u32(),4u64,le)
+    put(mut d.view_of_mut(),mt+30u64,64u32,4u64,le)
+    put(mut d.view_of_mut(),mt+34u64,0u32,4u64,le)
+    d[c]=if mode<2u64{0x46u8}else{0x44u8}
+    d[c+1u64]=if mode<2u64{0x30u8}else if mode==2u64{0x10u8}else{0x20u8}
+    for j in 0u64..4u64{put(mut d.view_of_mut(),c+2u64+j*2u64,((j+1u64)*100u64).to_u32(),2u64,le)}
+    put(mut d.view_of_mut(),c+10u64,count,2u64,le)
+    if mode<2u64{return (move d,move identity_expect)}
+    let expected=Vec.new<u16>()
+    for j in 256u64..512u64{d[j]=0u8}
+    let p=256u64*8u64
+    for y in 0u64..5u64{for x in 0u64..9u64{
+        // Ordinary 12-bit lossy tree symbol zero has explicit code 11110.
+        p=write_bits(mut d.view_of_mut(),p,30u32,5u64)
+        let value=((y%2u64)*2u64+x%2u64+1u64)*100u64
+        expected.push((if mode==2u64{value*6u64}else{value/2u64}).to_u16())
+    }}
+    let size=(p+7u64)/8u64-256u64
+    put(mut d.view_of_mut(),root+2u64+11u64*12u64+8u64,size.to_u32(),4u64,le)
+    for j in 0u64..count.to_u64(){
+        put(mut d.view_of_mut(),c+12u64+j*2u64,(if mode==2u64{j*6u64}else{j*8u64}).to_u32(),2u64,le)
+    }
+    if mode==3u64{put(mut d.view_of_mut(),c+562u64,0u32,2u64,le)}
+    (move d,move expected)
+}
+
+test "Nikon scoped physical compressed layouts deterministic native curve and malformed gates"{
+    provide {std.tasks.PoolTasks,lamaraw.alloc.Mem}{
+        for mode in 0u64..4u64{
+            let (f,expected)=scoped_compressed_fixture(mode)
+            let le=mode==1u64 || mode==3u64
+            let r=lamaraw.decode_bytes(f.view_of())?
+            assert r.data==expected && r.width==9u32 && r.height==5u32
+            assert lamaraw.decode_bytes_serial(f.view_of())?.data==expected
+            for opt in [lamaraw.memory.DecodeOptions.unlimited(),lamaraw.memory.DecodeOptions{max_memory:3u64*1024u64*1024u64}]{
+                let m=lamaraw.decode_mapped_bytes(f.view_of(),opt)?
+                assert m.to_vec()==expected;m.close()
+                let out=Vec.filled<u16>(47u64,0xcafeu16)
+                let _=lamaraw.decode_into(f.view_of(),mut out.view_of_mut(),opt)?
+                assert out.view_of()[0u64..45u64]==expected.view_of() && out[45u64]==0xcafeu16 && out[46u64]==0xcafeu16
+            }
+            let bad=f.clone();bad[200u64]=88u8
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            let bad=f.clone();bad[1255u64]=19u8
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            let bad=f.clone();put(mut bad.view_of_mut(),1258u64+18u64,7u32,2u64,le)
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            let bad=f.clone();put(mut bad.view_of_mut(),1258u64+30u64,0xffffffffu32,4u64,le)
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            let c=1258u64+64u64
+            let bad=f.clone();put(mut bad.view_of_mut(),c+10u64,1u32,2u64,le)
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            let bad=f.clone();put(mut bad.view_of_mut(),c+2u64,65535u32,2u64,le)
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            let sz_at=1024u64+2u64+11u64*12u64+8u64
+            let bad=f.clone();let size=lamaraw.tiff.read_u32(bad.view_of(),sz_at,le)
+            put(mut bad.view_of_mut(),sz_at,size-2u32,4u64,le)
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            if mode==2u64{
+                let bad=f.clone();put(mut bad.view_of_mut(),c+12u64+300u64,0u32,2u64,le)
+                assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            }
+            if mode==3u64{
+                let bad=f.clone();put(mut bad.view_of_mut(),c+562u64,1u32,2u64,le)
+                assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            }
+        }
+    }
+}

@@ -235,3 +235,107 @@ canaries unchanged, no trap. Focused Blood rational/order/malformed
 test and release ABI 50-symbol checks passed. Native black, calibrated
 white, effective linear maximum and crop are still not supplied by
 this patch; no metadata-completion or performance claim.
+
+Combined runtime `ef1ba8a9c7360057ffabfa9503e6cc8b8610c8a4`:
+Blood check, 122/122 release unit tests, full C/C++ including 50 exports,
+160/160 mixed independent contexts pass. On seven SHA-pinned raw inputs,
+all four CLI and fourteen guarded ABI paths (126 physical checks) still
+match the previously independently compared full native arrays. The five
+native WB arrays and two explicit absences match in both budget contexts,
+and 30 physical in-memory WB mutations return absence with untouched
+canaries and explicit no-trap checks. See
+[joint WB](../bench/evidence/nikon-native-wb-joint-linux-2027-01-01.tsv),
+[joint raster](../bench/evidence/nikon-seven-native-wb-raster-joint-linux-2027-01-01.tsv),
+and [mutations](../bench/evidence/nikon-native-wb-mutations-joint-linux-2027-01-01.tsv)
+(reproduce with [mutation consumer](../bench/nikon_native_wb_mutations.py)).
+Full camera metadata remains partial; no promotion to fully verified
+metadata or performance measurement.
+
+## Compressed native-stage reference disagreement: independent oracle
+
+Four separate public CC0 Nikon compressed files were selected to investigate
+the existing disputed manifest. They were unsupported by runtime ef1ba8a
+prior to implementing newer native versions. This [independent oracle
+evidence](../bench/evidence/nikon-compressed-stage-oracle-linux-2027-01-01.tsv)
+is a diagnosis, **not** a candidate decode or consensus promotion.
+The [standalone C++ oracle](../bench/nef_scalar_native_oracle.cpp) uses
+existing canonical codebook constants, elementary bit-at-a-time code
+matching, parity predictors and independently read native curve values.
+Its committed source was compiled GCC 14.2 `-std=c++17 -O3 -Wall -Wextra`
+and executed for each exact SHA-pinned file. Build and input hashes,
+geometry, exact source ranges, complete decoded code/value digests and
+consumed bit counts are recorded in the evidence table.
+
+It proves two distinct output stages:
+- D3 and D500 12-bit lossless native MakerNote 0x96 version 4630,
+  length46/count32, four initial predictors512, compression flag3:
+  independently decoded stored predictor values are bit-exact to both
+  live LibRaw versions (0.22.3 cf02d66e and 0.23 snapshot 42f89c16).
+  The pinned Rawler 0.9.0 1da3b500 applies a dithered identity lookup.
+  Reproducing its published dither semantics from the native code values
+  and first24 entropy seed yields its complete exact output. The
+  difference is entirely that dithering, even for the nominally lossless
+  file: LibRaw - Rawler is always 0 or 1, with 9146587/12195072 and
+  15663280/20876800 respectively affected.
+- D2H 12-bit lossy type1 flag1: native 0x96 4410 length1412/count683
+  explicit monotonic lookup from 0 to4095. The native code domain used
+  by this file is 3..670. The direct recorded curve yields exact LibRaw
+  bytes; interpolated dither semantics yield exact Rawler bytes (delta
+  -7..+8).
+- 1 J2 12-bit lossy type2 flag4: native 0x96 4420 length624/count257,
+  step16, split0, interpolated curve with plateau4095. Native code
+  domain used 0..533; all 3904x2606 declared samples are actually
+  entropy-coded, including the final two entirely zero rows, not
+  fabricated padding. Deterministic integer curve interpolation matches
+  both exact LibRaw arrays; informational dither matches full Rawler
+  (delta -3..+4).
+
+No dither is proposed for default LamaRaw native decode. The ordinary
+disputed rows remain disputed; the stage-specific evidence separately
+records all actual reference digests without rewriting manifest consensus.
+For independent reproduction, compile `bench/nef_scalar_native_oracle.cpp`
+and supply a SHA-verified fixture path outside Git, the table's raw
+offset/length, absolute metadata offset/length, width/height, `be` for
+D2H/D3 or `le` for 1 J2/D500, and a scratch output prefix. Compare all
+complete `.direct.u16le` and `.dither.u16le` bytes to pinned same-stage
+reference dumps. Never commit or distribute the fixtures or dumps.
+
+### Implemented and physically verified deterministic compressed native modes
+
+The exact recovered source runtime 49ea07e9feaee391b030a6e92558566fac61d55c
+implements the four independently proven compressed native modes above,
+without dithering or extrapolating unrecorded curve values. The new
+model/maker/outer and MakerNote byte-order, native compression flag,
+MakerNote version, 0x96 tag type, length, coded precision and curve
+version/count gates are narrow; pre-existing synthetic layouts remain
+unchanged. D2H explicit 683-word direct lookup is bounded and monotonic,
+1 J2 accepts only the observed no-split regular-grid mode, D3/D500
+explicit 4630 use identity output. Unknown variants, invalid predictors,
+curve offsets, counts and out-of-precision/nonmonotonic curves reject.
+One final output buffer; compressed predictor chain is currently serial.
+No new speed claim.
+
+All four exact input files were freshly read and SHA-checked after the
+cloud recovery, and the complete direct oracle and two live pinned
+LibRaw arrays, plus informational dither oracle and live pinned Rawler
+arrays, were matched again. The release runtime's four CLI paths
+(Vec/mapped and unlimited/256MiB finite) and 14 guarded C++ ABI paths
+(full byte, strided byte, typed, borrowed typed, byte ROI, strided ROI,
+typed strided ROI at both budgets) were bit-exact to the direct oracle
+for each sample, including D500's full recheck. The reproducible proof
+consumer is [nef_native_abi_compare.cpp](../bench/nef_native_abi_compare.cpp).
+The [native-stage candidate table](../bench/evidence/nikon-compressed-native-linux-2027-01-01.tsv)
+contains exact input and output digests and binary SHA values. Four
+supplemental native-exact records do not increment the consensus ledger:
+the published manifest's disagreements remain unchanged.
+
+The independent [physical malformed consumer](../bench/nef_native_malformed.cpp)
+exercised 35 invalid metadata mutations (no output written), four
+truncated streams (clean rejection, discard output), four 1024-byte
+finite budgets (Limit and entire output untouched), all with outer
+canaries intact and no ABI traps. Blood check/three focused release
+tests and ABI50 passed. Joint full-suite/cross-platform verification
+is still required. Metadata is partial; no as-shot gain is invented for
+unsupported native layouts, nor crop or black calibration inferred from
+reference-effective fields. D3 native RGGB gains 432/256/256/376
+matched the recorded rational block.

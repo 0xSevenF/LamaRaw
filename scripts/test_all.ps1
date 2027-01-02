@@ -28,6 +28,10 @@ Write-Host "== Canon native-stage evidence integrity =="
 & powershell -NoProfile -File (Join-Path $Root "scripts\check_canon_native_stage.ps1") -SelfTest
 if ($LASTEXITCODE -ne 0) { throw "Canon native-stage evidence check failed" }
 
+Write-Host "== Nikon native-stage evidence integrity =="
+& powershell -NoProfile -File (Join-Path $Root "scripts\check_native_stage.ps1") -Make Nikon -SelfTest
+if ($LASTEXITCODE -ne 0) { throw "Nikon native-stage evidence check failed" }
+
 Write-Host "== blood check =="
 & blood check
 if ($LASTEXITCODE -ne 0) { throw "blood check failed ($LASTEXITCODE)" }
