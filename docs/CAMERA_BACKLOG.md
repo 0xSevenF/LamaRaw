@@ -78,3 +78,14 @@ manifest flag. For the native CRW G1 row, RAWmakase cannot decode the sample;
 the other three reference hashes agree. A positive full-backlog check passed
 and isolated negative copies rejected a mismatched RawSpeed hash, a disputed
 flag and a one-reference-only row (2027-01-01).
+
+Explicit headerless CHDK profile coverage is a separate capability: a pixel
+`exact` row linked to [CHDK.md](CHDK.md) proves the independently verified
+raster with the caller-supplied packing and dimensions. It does not establish
+automatic file identification or any native capture/calibration metadata.
+Eighteen such sample rows have consensus pixel proofs; two further blank-reference
+sample layouts are provisional under the existing LibRaw-required consensus rule.
+
+The SX40 HS corpus sample with a `.CR2` catalog extension is also a
+headerless CHDK12 dump. Its additional `exact` row is explicit-profile
+pixel evidence, not automatic CR2 file support.

@@ -1,0 +1,127 @@
+# Combined legacy Canon cloud verification
+
+This verification uses public base `e8c6f3f5ea05fea9d74b18598150551c449e7958`, not the owner's newer local main. Combined decoder source commit `7b70ccb` is identical to `f5dfaf1ba13d983486b60ba38c317d63c21896cb` under `src/`, `include/`, and `scripts/`; subsequent CR3 changes are proof-only. Blood 0.0.28, Debian LLVM/Clang 19.1.7, Linux x64.
+
+- `blood check` passed; `blood test --release --timeout 20` passed 107/107, zero skipped/refused/failed, using the synthetic and 35 independent TIFF fixtures.
+- `scripts/test_c.sh` passed; `scripts/check_abi.sh build/liblamaraw.so` passed 41 required exports.
+- Recompiled `tests/c/test_chdk_physical.c` against the combined shared library: all 18 SHA-pinned consensus CHDK files, four caller-supplied profile output modes each (72 observations), exact FNV and full output SHA-256 matching independently obtained reference dumps, finite-budget/strided canaries intact. Rechecked IXY 220F and G7 X in 8 observations; remain provisional under current LibRaw-required consensus rule. Explicit layout does not prove automatic file/model recognition or capture metadata.
+- Recompiled `bench/canon_legacy_tif_compare.c` with `src/cabi/support/lamaraw_util.c`: both legacy TIFFs and five CR3 sample rasters (7 observations) exact shape, FNV and independent-reference full output SHA-256, packed/typed/borrowed output comparisons and guards. These do not establish full metadata parity.
+- `build/test_pro70` against the SHA-pinned physical input and a freshly emitted LibRaw native dump (SHA `a9f3705510744ae73db28b5db1a821b1218df6ebc5ecc970de86bf7687bcc2c6`) passed all byte/typed/borrowed comparisons, absent native RGB calibration fields, finite budget and guards. Prior pinned Rawler and FlashRaw comparison proven separately.
+
+The original per-sample performance evidence is retained with its original source provenance, not re-attributed to this combined build. No new performance claims; strict stable-machine regression gates and newer local main integration still pending. No fixture payloads are committed.
+
+## Combined second validation
+
+This second joint build also uses historical public base e8c6f3f, with
+source commit `f94e57bba3c32e5796f2d3c1e0c7f9a469cd9924`, including the
+revised indexed CR2 path and explicit native-f32 DNG. The ordinary CR2
+prepare function is preserved; isolated cloud timing controls do not certify
+stable-machine no-regression. Exact release test summary: **111/111**,
+zero failure/skip/refusal. `blood check`, the full C/C++ ABI consumer suite,
+45 required exports, and the actual independently verified 5D Mark IV indexed
+C++ physical consumer passed. Both primary and secondary 6880×4544 raw
+planes matched all supplied reference bytes, including ordinary primary,
+the context budget and guard tests, and distinct-context concurrent calls.
+
+Physical revalidation on the same rebuilt shared library:
+
+- [CHDK](../bench/evidence/canon-combined-chdk-recheck-linux-2027-01-01.tsv):
+  72/72 exact observations across 18 consensus inputs; 8/8 provisional
+  observations across the two additional headerless layouts. Full output
+  SHA and FNV, asserted geometry, all four explicit output paths and guards.
+- [Mosaic](../bench/evidence/canon-combined-mosaic-recheck-linux-2027-01-01.tsv):
+  17/17 physical files exact (2 TIFF, 13 CR3, 2 integer DNG), width/height,
+  FNV and native packed output SHA, plus byte/typed/borrowed consistency
+  and guard tests. Pro70 also passed the full actual byte comparator.
+- [Native IEEE binary32 bits](../bench/evidence/canon-combined-native-float-recheck-linux-2027-01-01.tsv):
+  six input files × parallel/finite output modes = 12/12 native f32 SHA/FNV
+  exact to the recorded external native reference; shape, guards and
+  short buffer errors checked, ordinary integer probe remains unsupported
+  for the native-float API. Native-f32 agreement does not resolve existing
+  manifest integer/rendered-stage manifest disputes, which remain unchanged.
+
+The staged ledger is 136/267 exact Canon sample rows on this older public
+base (36 newly recorded consensus physical sample checks). This is not a
+claim about the newer owner's local main, automatic headerless recognition,
+secondary phase/calibration, or complete metadata parity. No new speed claim
+is attributed to this combined build. Original isolated measured controls
+and limitations remain in their corresponding format proof documents.
+
+## Additional CR3 physical batch D
+
+The unchanged combined runtime source from `f94e57b` was used to recheck the
+next ten independently SHA-pinned consensus CR3 files from batch D, each
+with packed/typed/borrowed consistency, dimensions, FNV and native full
+output SHA-256. [All 10 combined rechecks](../bench/evidence/canon-combined-cr3-batchD-recheck-linux-2027-01-01.tsv)
+passed, including a real EOS R3 high-ISO fixture. The ExifTool 13.72
+reference capture tag independently verifies ISO204800, not a filename
+inference or a claim that the historical e8 capture ABI supports it.
+The public-base staging ledger now records 146/267 exact Canon rows.
+
+## Unified native reduced CR2 joint validation
+
+Combined source `52c9711f3669f067414576c3a5c86c3df817ab3c` on the same
+historical public base adds the explicit native reduced 422/420 C ABI.
+`blood check` and release suite **113/113** passed with both the actual DP
+and four actual reduced input/oracle fixtures enabled. Full Linux C/C++
+consumer suite and **47 required ABI exports** passed. Actual C++ byte-for-byte
+reference checks passed both DP planes and four full native reduced rasters
+(50D mRAW, 7D II sRAW, 7D II mRAW with different SOF versus raster geometry,
+5D II mRAW). Limits, alias/null/alignment/overflow, guard and separate-context
+concurrency checks passed. Rendered manifest disputes remain unchanged.
+
+Rebuilt library also rechecked all previously recorded consensus/provisional
+samples and eight further physical CR2-labeled files:
+
+- [27 prior mosaic native samples](../bench/evidence/canon-combined-v4-previous-mosaic-recheck-linux-2027-01-01.tsv)
+  exact FNV/full SHA and packed/typed/borrowed consistency.
+- [Seven classic CR2 plus one mislabeled explicit CHDK SX40](../bench/evidence/canon-combined-cr2-ordinary-recheck-linux-2027-01-01.tsv):
+  all seven actual CR2 containers exact native full raster, SX40 exact
+  in four caller-supplied profile paths, not automatic CR2 probing.
+- [72 consensus CHDK paths plus eight provisional paths](../bench/evidence/canon-combined-v4-chdk-recheck-linux-2027-01-01.tsv)
+  exact full SHA/FNV, plus actual Pro70 byte comparator passed.
+- [12 native-f32 output paths](../bench/evidence/canon-combined-v4-float-recheck-linux-2027-01-01.tsv)
+  exact full SHA/FNV (six physical input files, parallel/finite), no
+  manifest promotion for unlike integer/native-float stages.
+
+The historical public-base ledger now records 154/267 exact Canon rows
+(54 additional physical consensus proofs); no claim these are merged into
+newer local main. Explicit headerless, secondary phase calibration, all
+metadata fields and stable-machine ordinary-path timing still have distinct
+requirements. Native reduced isolated benchmark measures 1.80–2.09×
+relative to pinned same-stage serial LibRaw and 55–64% lower median peak
+process RSS on these four files. Existing speed controls are not certified
+on the owner's stable machine; see format-level paired measurements.
+
+## Rebel T3 native calibration follow-up
+
+Joint source `c41343fb7376011b8485ddc13375cf0429f86925` includes only the
+additional proven native ColorData size/version branch and targeted C
+consumer controls compared with the prior combined runtime. `blood check`,
+113/113 release tests, full C/C++ ABI 47 exports, seven actual ordinary
+CR2 files full byte/typed/borrowed/full stride/finite/cropped paths and
+exact metadata dictionary comparison against the isolated calibration
+candidate passed. [Combined recheck table](../bench/evidence/canon-cr2-combined-t3-calibration-recheck-linux-2027-01-01.tsv).
+Actual T3 native black [2047,2047,2047,2048], WB [2024,1024,1024,1780],
+specular white 15094, crop [72,23,4272,2848] and 4352×2874 full raster
+FNV b51e0a5b73ce9ac3 matched; other six metadata dictionaries unchanged.
+Indexed DP both planes and all four actual native reduced rasters passed
+again. Ordinary paired timing evidence is separately attributed to the
+historical source builds; shared-cloud timing drift does not certify
+stable-machine regression or a universal memory-win claim.
+
+## Additional CR3 batch E and cloud recovery
+
+Batch E adds twelve individually verified consensus raw rasters on the
+historical public e8 source; [batch E physical proof](../bench/evidence/canon-cr3-full-batchE-physical-linux-2027-01-01.tsv)
+records all original tested source and reference provenance. Both pinned
+live LibRaw versions, full packed/typed/borrowed outputs and manifest
+hashes agreed. Native WB agreed for all twelve; native versus effective
+black/geometry distinctions are preserved. The cloud workspace reset after
+these source-only proofs were saved; the restored combined branch has the
+evidence and valid ancestry, but the twelve sample files no longer exist
+in cloud scratch. Combined-runtime physical rerun for E remains pending,
+not asserted. The ledger now records 166/267 exact Canon rows on the
+historical public-base staging, including the twelve separately tested e8
+proofs and 54 already jointly rechecked additions. Existing local main and
+its more recent tests remain separate; no push or local merge occurred.

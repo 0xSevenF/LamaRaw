@@ -130,6 +130,7 @@ static void test_color_layouts(lamaraw_context ctx, const uint8_t *bytes, size_t
         {3,1250,6,0x3f,0x2cb,0x2d0}, {3,1337,7,0x3f,0x2cb,0x2d0},
         {3,1312,10,0x3f,0x1f8,0x1fd}, {3,1353,14,0x3f,0x22c,0x231},
         {3,796,1,0x3f,0xc4,0}, {3,1227,5,0x3f,0x2b4,0x2b9},
+        {3,1346,9,0x3f,0x2cf,0x2d4},
         {3,1273,10,0x3f,0x1df,0x1e4}, {3,1506,11,0x3f,0x2d8,0x2dd},
         {3,1602,15,0x3f,0x30a,0x30f}, {7,5120,65532,0x47,0x14d,0x56a},
         {7,5120,65533,0x47,0x108,0}
@@ -184,6 +185,45 @@ static void test_color_layouts(lamaraw_context ctx, const uint8_t *bytes, size_t
         expect(f && lamaraw_file_camera_wb_v1(f, w, sizeof w) == 0 &&
                    lamaraw_check_trap() == 0, "wrong ColorData subversion stays absent");
         if (f) lamaraw_file_destroy(f);
+        /* Restore the valid version, then independently invalidate length,
+         * type, offset, record extent, zero WB and contradictory white. */
+        put16(copy + n, cases[k].ver);
+        put32(copy + color + 4, 9u);
+        f = lamaraw_open_memory(ctx, copy, n + 5120);
+        expect(f && lamaraw_file_camera_wb_v1(f, w, sizeof w) == 0 &&
+                   lamaraw_check_trap() == 0, "wrong ColorData length stays absent");
+        if (f) lamaraw_file_destroy(f);
+        put32(copy + color + 4, cases[k].count);
+        put16(copy + color + 2, 1u);
+        f = lamaraw_open_memory(ctx, copy, n + 5120);
+        expect(f && lamaraw_file_camera_wb_v1(f, w, sizeof w) == 0 &&
+                   lamaraw_check_trap() == 0, "wrong ColorData type stays absent");
+        if (f) lamaraw_file_destroy(f);
+        put16(copy + color + 2, cases[k].type);
+        put32(copy + color + 8, UINT32_MAX);
+        f = lamaraw_open_memory(ctx, copy, n + 5120);
+        expect(f && lamaraw_file_camera_wb_v1(f, w, sizeof w) == 0 &&
+                   lamaraw_check_trap() == 0, "out-of-bounds ColorData offset stays absent");
+        if (f) lamaraw_file_destroy(f);
+        put32(copy + color + 8, (uint32_t)n);
+        const size_t record_bytes = cases[k].type == 3 ? 2u * cases[k].count : cases[k].count;
+        f = lamaraw_open_memory(ctx, copy, n + record_bytes - 1);
+        expect(f && lamaraw_file_camera_wb_v1(f, w, sizeof w) == 0 &&
+                   lamaraw_check_trap() == 0, "truncated ColorData extent stays absent");
+        if (f) lamaraw_file_destroy(f);
+        put16(copy + n + 2 * cases[k].wb, 0u);
+        f = lamaraw_open_memory(ctx, copy, n + 5120);
+        expect(f && lamaraw_file_camera_wb_v1(f, w, sizeof w) == 0 &&
+                   lamaraw_check_trap() == 0, "zero ColorData WB stays absent");
+        if (f) lamaraw_file_destroy(f);
+        put16(copy + n + 2 * cases[k].wb, 1100u);
+        if (cases[k].white) {
+            put16(copy + n + 2 * cases[k].white, 1u);
+            f = lamaraw_open_memory(ctx, copy, n + 5120);
+            expect(f && lamaraw_file_camera_wb_v1(f, w, sizeof w) == 0 &&
+                       lamaraw_check_trap() == 0, "white below black stays absent");
+            if (f) lamaraw_file_destroy(f);
+        }
     }
     free(copy);
 }

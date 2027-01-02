@@ -1318,3 +1318,19 @@ in eleven alternating groups. Before/after separate medians were
 The two runs do not establish a consistent normal-path regression or a
 speed improvement; measurement variability prevents a universal 1%
 guarantee. No speed claim is made for the new synthetic-only TIFF decoder.
+
+### Per-sample independent reference update
+
+Historical Rawler 0.8.0 baseline entries are unchanged except the native
+Canon PowerShot Pro70 manifest row, SHA-256
+3e583286dd5e63b03aca3de6671b7921fc9fd814a7f4cbed50a20c028728c802.
+That specific row's original Rawler 0.8.0 status was error (no hash).
+A live independent Rawler 0.9.0 release build at exact upstream commit
+1da3b50034e37aa57b6d15a16d9567ae15234d50 now decodes the native integer
+sensor raster; all little-endian bytes equal LamaRaw and LibRaw, FNV
+c7be7fecfd68339f. The same physical raster also matched official FlashRaw
+0.7.3. See the pinned consumer probes and full SHA/byte comparison
+[evidence](evidence/pro70-independent-native-linux-2027-01-01.tsv).
+The original RAWmakase and RawSpeed unsuccessful statuses remain
+unchanged. No Rawler performance comparison or blanket version upgrade
+is implied; existing consensus requirements are unchanged.

@@ -204,6 +204,59 @@ int32_t lamaraw_cr3_memory_image_info_v1(lamaraw_context ctx, const uint8_t *byt
 int32_t lamaraw_decode_cr3_memory_image_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
                                               size_t len, uint32_t index,
                                               uint16_t *out, size_t sample_count);
+/* Explicit headerless CHDK word packing: five little-endian 16-bit words
+ * contain eight MSB-first 10-bit samples (packing 1), or three words contain
+ * four MSB-first 12-bit samples (packing 2). No identity/metadata inference.
+ * Width is divisible by 8 or 4 respectively; input_stride_bytes >= width*bits/8,
+ * and len == input_stride_bytes*height.
+ * output_stride_samples >= width, and sample_count >=
+ * (height-1)*output_stride_samples+width. Output is native-endian u16, row
+ * padding and trailing samples untouched. Input must be immutable and
+ * disjoint from naturally aligned, valid output storage. No retained pointer
+ * or extra frame allocation. All layout/limit errors precede writes.
+ * A finite max_memory counts the input plus required output span and selects
+ * serial decode; context threads=1 also selects serial. Otherwise the caller
+ * runtime's Tasks service may decode row bands in parallel.
+ * This is not automatic CRW detection and conveys no CFA/crop/WB/identity.
+ */
+#define LAMARAW_HEADERLESS_CHDK10_LE16_MSB 1u
+#define LAMARAW_HEADERLESS_CHDK12_LE16_MSB 2u
+int32_t lamaraw_decode_headerless_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
+    size_t len, uint32_t packing, uint32_t width, uint32_t height,
+    uint64_t input_stride_bytes, uint64_t output_stride_samples,
+    uint16_t *out, size_t sample_count);
+/* Additive ABI-1 native CR2 mosaic selection. Five shape words: width,
+ * height, cpp=1, bits, image_count. Index 0 is the normal primary; index 1
+ * is exposed only for the strictly validated EOS 5D Mark IV secondary
+ * storage layout. A valid single mosaic reports count=1. Shape does not
+ * guarantee full entropy decode. No secondary calibration or physical
+ * left/right role is inferred. Input must be immutable; output must be disjoint,
+ * naturally aligned caller-owned allocations for the call. Output is
+ * native-endian u16, extra words/samples untouched, discard output on
+ * error, finite max_memory counts both buffers and decoder scratch.
+ * Separate contexts may be used concurrently; one context is not
+ * concurrently reentrant. Existing ordinary CR2 API is unchanged. */
+int32_t lamaraw_cr2_memory_image_info_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                       size_t len, uint32_t index,
+                                       uint32_t *shape, size_t word_count);
+int32_t lamaraw_decode_cr2_memory_image_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                              size_t len, uint32_t index,
+                                              uint16_t *out, size_t sample_count);
+/* Additive native floating DNG API: explicit tiled single-component CFA,
+ * source SampleFormat=3, 16/24/32 bits, uncompressed or Deflate with
+ * predictor 34894. No normalization, linearization, crop or integer cast.
+ * Shape words: width, height, cpp=1, source bits. A shape query validates
+ * layout, not entropy. Output contains native-endian IEEE binary32 bit
+ * patterns (uint32_t; use memcpy to obtain float, never type-pun a pointer).
+ * Signed zero and nonfinite values retain the source sign/payload. Input
+ * and naturally aligned output must be disjoint; no retained pointers.
+ * Extra words/samples untouched. On decode error discard output. Finite
+ * context memory limit includes input, output and bounded serial scratch.
+ */
+int32_t lamaraw_dng_float_info_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                  size_t len, uint32_t *shape, size_t word_count);
+int32_t lamaraw_decode_dng_float_bits_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                        size_t len, uint32_t *out, size_t sample_count);
 /* Opt-in ABI-1 Canon CR2 native reduced sample groups. No RGB conversion,
  * interpolation, implicit reference crop or Bayer CFA. The packed raster is
  * row-major groups, 2x1 (Y0,Y1,Cb,Cr) or 2x2

@@ -583,6 +583,76 @@ pub fn c_decode_cr3_memory_image_u16_v1(ctx_handle:u64,bytes:[u8],index:u32,mut 
         }
     }
 }
+/// Additive ABI-1 native CR2 indexed shape, same five words as CR3.
+@export("lamaraw_cr2_memory_image_info_v1")
+pub fn c_cr2_memory_image_info_v1(ctx_handle:u64,bytes:[u8],index:u32,mut shape:[u32])->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=if shape.len()<5u64{fail_ctx(mut c,.Invalid{msg:"CR2 image shape needs five u32 words"})}else{
+                let result=try lamaraw.api.cr2_memory_image_shape(c.ctx,bytes,index)
+                match result{
+                    .Ok(m)=>{for i in 0u64..5u64{shape[i]=m[i]};0i32},
+                    .Err(e)=>fail_ctx(mut c,e),
+                }
+            }
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+
+@export("lamaraw_decode_cr2_memory_image_u16_v1")
+pub fn c_decode_cr2_memory_image_u16_v1(ctx_handle:u64,bytes:[u8],index:u32,mut out:[u16])->i32{
+    provide {std.tasks.PoolTasks,lamaraw.alloc.Mem}{
+        let taken=std.hot.try_box_take<CContext>(ctx_handle)
+        match taken{
+            .None=>1i32,
+            .Some(c)=>{
+                let result=try lamaraw.api.decode_cr2_memory_image_into(c.ctx,bytes,index,mut out)
+                let code=match result{.Ok(_)=>0i32,.Err(e)=>fail_ctx(mut c,e)}
+                let _put=std.hot.try_box_put(ctx_handle,move c)
+                code
+            },
+        }
+    }
+}
+/// Native floating DNG geometry; four words width, height, cpp, source bits.
+@export("lamaraw_dng_float_info_v1")
+pub fn c_dng_float_info_v1(ctx_handle:u64,bytes:[u8],mut shape:[u32])->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=if shape.len()<4u64{fail_ctx(mut c,.Invalid{msg:"native float DNG shape needs four u32 words"})}else{
+                let result=try lamaraw.dng_float.inspect(bytes,c.ctx.options)
+                match result{
+                    .Ok(m)=>{for i in 0u64..4u64{shape[i]=m[i]};0i32},
+                    .Err(e)=>fail_ctx(mut c,e),
+                }
+            }
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+
+@export("lamaraw_decode_dng_float_bits_v1")
+pub fn c_decode_dng_float_bits_v1(ctx_handle:u64,bytes:[u8],mut out:[u32])->i32{
+    provide {std.tasks.PoolTasks}{
+        let taken=std.hot.try_box_take<CContext>(ctx_handle)
+        match taken{
+            .None=>1i32,
+            .Some(c)=>{
+                let result=try lamaraw.dng_float.decode_into(bytes,c.ctx.options,mut out)
+                let code=match result{.Ok(_)=>0i32,.Err(e)=>fail_ctx(mut c,e)}
+                let _put=std.hot.try_box_put(ctx_handle,move c)
+                code
+            },
+        }
+    }
+}
 priv fn reduced_invalid(ctx_handle:u64)->i32{
     let taken=std.hot.try_box_take<CContext>(ctx_handle)
     match taken{
@@ -711,5 +781,24 @@ pub fn c_preview_extract(file_handle: u64, index: u32, mut out: [u8]) -> i32 {
             let _put = std.hot.try_box_put(file_handle, move f)
             code
         },
+    }
+}
+
+/// Explicit headerless packed samples; the caller asserts identity/layout
+/// rather than inferring a camera from byte length.
+@export("lamaraw_decode_headerless_u16_v1")
+pub fn c_decode_headerless_u16_v1(ctx_handle:u64,bytes:[u8],packing:u32,width:u32,height:u32,
+    input_stride:u64,output_stride:u64,mut out:[u16])->i32{
+    provide {std.tasks.PoolTasks}{
+        let taken=std.hot.try_box_take<CContext>(ctx_handle)
+        match taken{
+            .None=>1i32,
+            .Some(c)=>{
+                let result=try lamaraw.api.decode_headerless_into(c.ctx,bytes,packing,width,height,input_stride,output_stride,mut out)
+                let code=match result{.Ok(_)=>0i32,.Err(e)=>fail_ctx(mut c,e)}
+                let _put=std.hot.try_box_put(ctx_handle,move c)
+                code
+            },
+        }
     }
 }
