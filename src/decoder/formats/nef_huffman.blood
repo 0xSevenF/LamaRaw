@@ -79,6 +79,9 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     // Nominal12 4440 is a distinct quarter-domain stream, supported only
     // for its independently observed LE modern declaration.
     let modern_interp10=modern_interp12 && t.little && width==5584u64 && height==3728u64
+    // The Z 6 observed 4440 declaration uses a separate 24-byte settings
+    // record, not the SHORT mode tag. Scope to its proven raster.
+    let settings_interp10=modern_interp12 && t.little && width==6064u64 && height==4040u64
     let interp12_d300=known_make && (model=="NIKON D300" || model=="NIKON D300S") && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
     let interp12_d90=known_make && model=="NIKON D90" && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
     let interp12_d5000=known_make && model=="NIKON D5000" && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
@@ -120,15 +123,32 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     if ni.find(0x0093u16) is .Some(ne){
         if ne.field_type==3u16 && ne.count==1u64{native_type=lamaraw.tiff.get_u32(nt,nested,ni,0x0093u16)??0u32}
     }
+    let settings_mode=false
+    if modern && settings_interp10 && ni.find(0x0051u16).is_some(){
+        let .Some(se)=ni.find(0x0051u16) else{fail .Corrupt{msg:"Nikon settings mode missing"}}
+        let modes=0u64
+        for ne in ni.entries{if ne.tag==0x0051u16{modes+=1u64}}
+        if modes!=1u64 || ni.find(0x0093u16).is_some() || se.field_type!=7u16 || se.count!=24u64{fail .Corrupt{msg:"Nikon ambiguous or malformed settings mode"}}
+        let sa=lamaraw.tiff.entry_offset(nt,se)
+        if sa<8u64 || !lamaraw.limits.range_ok(sa,24u64,nested.len()) || !disjoint(sa,24u64,at,ce.count){fail .Corrupt{msg:"Nikon settings mode outside note or overlapping curve"}}
+        for dir in nt.ifds{
+            let span=2u64+12u64*dir.entries.len()+4u64
+            if !disjoint(sa,24u64,dir.offset,span){fail .Corrupt{msg:"Nikon settings mode overlaps MakerNote IFD"}}
+        }
+        let s=nested[sa..sa+24u64]
+        if !nt.little || s[0u64..8u64]!=[48u8,49u8,48u8,48u8,48u8,52u8,48u8,48u8] || lamaraw.tiff.read_u16(s,10u64,true)!=4u16 || lamaraw.tiff.read_u16(s,16u64,true)!=12u16{fail .Unsupported{msg:"Nikon settings compression version, mode or nominal precision unsupported"}}
+        settings_mode=true
+    }
     let explicit=ce.field_type==7u16 && nt.little==t.little
     let count=lamaraw.tiff.read_u16(c,10u64,nt.little).to_u64()
     let physical_identity=explicit && native_type==3u32 && c[0u64]==0x46u8 && c[1u64]==0x30u8 && c.len()==46u64 &&
         ((count==32u64 && ((original && modern_d3)||(modern && modern_d500))) ||
          (count==34u64 && ((original && identity_d3_14)||(modern && identity_d500_14))))
     let direct=explicit && e.field_type==7u16 && native_type==1u32 && (legacy || (original && scoped_direct)) && c[0u64]==0x44u8 && c[1u64]==0x10u8 && c.len()==1412u64 && count==683u64
-    let physical_interp10=modern && modern_interp10 && explicit && native_type==4u32 && c[0u64]==0x44u8 && c[1u64]==0x40u8 && c.len()==624u64 && count==257u64
+    let physical_interp10=modern && explicit && ((modern_interp10 && native_type==4u32)||settings_mode) && c[0u64]==0x44u8 && c[1u64]==0x40u8 && c.len()==624u64 && count==257u64
     let physical_interp20=explicit && native_type==4u32 && ((modern && (modern_1j2 || interp12_s1 || interp12_modern_declared || modern_interp12))||(original && (identity_d3_14 || interp_d300_14 || interp12_d300 || interp12_d90 || interp12_d5000 || (interp12_modern_declared && !t.little)))) &&
         c[0u64]==0x44u8 && c[1u64]==0x20u8 && c.len()==624u64 && count==257u64
+    if settings_mode && !physical_interp10{fail .Unsupported{msg:"Nikon settings mode does not match verified quarter-domain table"}}
     let physical_interp=physical_interp20 || physical_interp10
     // Only the observed profiles may claim this geometry and explicit type-2 mode.
     // Preserve other precisions, flagless synthetic fixtures, and unrelated original profiles.
@@ -159,7 +179,7 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     if identity || interp || direct{
         let curves=0u64;let flags=0u64
         for ne in ni.entries{if ne.tag==0x0096u16{curves+=1u64};if ne.tag==0x0093u16{flags+=1u64}}
-        if curves!=1u64 || flags>1u64 || (recorded_profile && flags!=1u64) || at<8u64{fail .Corrupt{msg:"Nikon conflicting native curve or mode"}}
+        if curves!=1u64 || flags>1u64 || (recorded_profile && !settings_mode && flags!=1u64) || at<8u64{fail .Corrupt{msg:"Nikon conflicting native curve or mode"}}
         for dir in nt.ifds{
             let span=2u64+12u64*dir.entries.len()+4u64
             if !disjoint(at,ce.count,dir.offset,span){fail .Corrupt{msg:"Nikon curve overlaps MakerNote IFD"}}

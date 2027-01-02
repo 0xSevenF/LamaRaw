@@ -233,3 +233,12 @@ Z6 true nominal12/coded10 observed 0x0051 settings declaration and
 native independent scalar/both live LR match FNV a63b22e83bb7c82f,
 SHA21a8b49581eca7f29f81f88ba229087b2863456dae2a5775e07077eeaa104630;
 baseline unsupported, candidate pending, no ledger promotion.
+
+The Z 6 reference-only row above is now superseded by exact candidate
+physical proof ([run 53313936754](https://github.com/0xSevenF/LamaRaw/actions/runs/53313936754)).
+Distinct unique 0x0051 typed settings structure, nominal12/coded10,
+fresh strict scalar and full CLI/ABI verified native pixels against
+previous independent reference digests, 33 negatives,136 release,
+full C/50 ABI. No other variant/model promotion.
+101/242 selected Nikon inputs now have physical pixel proof
+(51 standard +50 separate native exact),141 remain without either.

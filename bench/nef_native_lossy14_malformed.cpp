@@ -39,12 +39,13 @@ struct View{
     }
 };
 int main(int argc,char**argv){
-    if(argc<4||argc>8){std::fprintf(stderr,"usage: %s <input> <width> <height> [12|14 [split_row [structural|modern|modern-generic|coded10 [observe]]]]\n",argv[0]);return 2;}
+    if(argc<4||argc>8){std::fprintf(stderr,"usage: %s <input> <width> <height> [12|14 [split_row [structural|modern|modern-generic|coded10|settings10 [observe]]]]\n",argv[0]);return 2;}
     const unsigned bits=argc>=5?std::stoul(argv[4]):14;require(bits==12||bits==14,"coded bits");
     const unsigned split=argc>=6?std::stoul(argv[5]):0;
     const bool structural=argc>=7 && std::string(argv[6])=="structural";
     const bool generic_modern=argc>=7 && std::string(argv[6])=="modern-generic";
-    const bool coded10=argc>=7 && std::string(argv[6])=="coded10";
+    const bool settings10=argc>=7 && std::string(argv[6])=="settings10";
+    const bool coded10=(argc>=7 && std::string(argv[6])=="coded10")||settings10;
     const bool modern=(argc>=7 && std::string(argv[6])=="modern")||generic_modern||coded10;
     const bool observe=argc==8 && std::string(argv[7])=="observe";
     require((argc<7||structural||modern)&&(argc<8||(structural&&observe)),"mutation scope");
@@ -54,10 +55,11 @@ int main(int argc,char**argv){
     auto ne=t.entry(exif,37500);size_t note=t.data(ne);
     bool legacy=input[note]!='N'; size_t base=legacy?0:note+10;
     View mn{input,legacy?t.le:input[base]=='I'};size_t first=legacy?note:base+mn.get(base+4,4);
-    auto ce=mn.entry(first,legacy?0x8c:0x96),fe=mn.entry(first,0x93);
+    auto ce=mn.entry(first,legacy?0x8c:0x96),fe=mn.entry(first,settings10?0x51:0x93);
     require(ce&&fe,"selected mode tags");
+    if(settings10)require(mn.get(fe+2,2)==7&&mn.get(fe+4,4)==24&&!mn.entry(first,0x93),"unique settings declaration");
     const size_t extra=legacy?2110:0;
-    size_t curve=mn.data(ce,base),flag=mn.data(fe,base);
+    size_t curve=mn.data(ce,base),flag_block=mn.data(fe,base),flag=flag_block+(settings10?10:0);
     auto si=t.entry(root,330);auto count=t.get(si+4,4);auto sub=t.data(si);size_t raw=0;
     for(unsigned i=0;i<count;++i){size_t p=t.get(sub+4*i,4);auto co=t.entry(p,259);if(co&&t.get(t.data(co),2)==34713){raw=p;break;}if(co&&t.get(co+2,2)==4&&t.get(t.data(co),4)==34713){raw=p;break;}}
     require(raw!=0,"raw IFD");
@@ -116,6 +118,15 @@ int main(int argc,char**argv){
         if(t.le&&!generic_modern)tests.push_back({"alternate-original-note",note+7,16,1,t.le,true});
         else tests.push_back({"alternate-unverified-legacy-note",note+7,0,1,t.le,true});
         tests.push_back({"inconsistent-strip-rows",t.data(re),1,rt==3?2u:4u,t.le,true});
+        if(settings10){
+            require(flag_block+24<=input.size()&&mn.get(flag,2)==4&&mn.get(flag_block+16,2)==12,"settings mode contents");
+            tests.push_back({"settings-version",flag_block,255,1,mn.le,true});
+            tests.push_back({"settings-nominal-bits",flag_block+16,14,2,mn.le,true});
+            tests.push_back({"settings-length",fe+4,23,4,mn.le,true});
+            tests.push_back({"settings-offset",fe+8,0xffffffffu,4,mn.le,true});
+            tests.push_back({"settings-overlaps-IFD",fe+8,uint32_t(first-base),4,mn.le,true});
+            tests.push_back({"settings-overlaps-curve",fe+8,uint32_t(curve-base),4,mn.le,true});
+        }
         if(coded10){
             tests.push_back({"coded-domain-boundary",curve+2,1024,2,mn.le,true});
             tests.push_back({"nominal-bit-depth",t.data(be),14,2,t.le,true});
@@ -135,13 +146,13 @@ int main(int argc,char**argv){
         size_t slot=0;size_t table_end=first+2+size_t(mn.get(first,2))*12;
         for(size_t e=selected+12;e<table_end;e+=12){
             const auto tag=mn.get(e,2);
-            if(tag!=0x8c&&tag!=0x96&&tag!=0x93){slot=e;break;}
+            if(tag!=0x8c&&tag!=0x96&&tag!=0x93&&(!settings10||tag!=0x51)){slot=e;break;}
         }
         auto bad=input;
         if(slot==0){
             for(size_t e=first+2;e<selected;e+=12){
                 const auto tag=mn.get(e,2);
-                if(tag!=0x8c&&tag!=0x96&&tag!=0x93){slot=e;break;}
+                if(tag!=0x8c&&tag!=0x96&&tag!=0x93&&(!settings10||tag!=0x51)){slot=e;break;}
             }
             require(slot!=0,"duplicate-test earlier slot");
             std::copy_n(input.begin()+selected,12,bad.begin()+slot);
@@ -159,6 +170,15 @@ int main(int argc,char**argv){
         require(rc!=0&&rc!=LAMARAW_ERR_TRAP&&lamaraw_last_error_code(ctx)!=LAMARAW_ERR_TRAP,"duplicate conflicting selected tag");
         require(std::all_of(out.begin(),out.end(),[](auto x){return x==0xcafe;}),"duplicate selected tag wrote output");
         printf("duplicate-valid-first-%s rc=%d guard=exact output=untouched\n",selected==ce?"curve":"flag",rc);
+    }
+    if(settings10){
+        auto bad=input;size_t end=first+2+size_t(mn.get(first,2))*12;size_t slot=0;
+        for(size_t e=first+2;e<end;e+=12){auto tag=mn.get(e,2);if(tag!=0x51&&tag!=0x96&&tag!=0x93){slot=e;break;}}
+        require(slot!=0,"settings conflict slot");
+        mn.put(bad,slot,0x93,2);mn.put(bad,slot+2,3,2);mn.put(bad,slot+4,1,4);mn.put(bad,slot+8,4,2);
+        std::vector<uint16_t> out(n+8,0xcafe);auto rc=lamaraw_decode_memory_u16_v1(ctx,bad.data(),bad.size(),out.data()+4,n);
+        require(rc!=0&&rc!=LAMARAW_ERR_TRAP&&std::all_of(out.begin(),out.end(),[](auto x){return x==0xcafe;}),"conflicting settings and SHORT flag");
+        printf("settings-conflicting-short-flag rc=%d guard=exact output=untouched\n",rc);
     }
     // BE 4992x3292 is independently observed with both MakerNote 2/16
     // and 2/17. Changing only that compatible declaration is valid.

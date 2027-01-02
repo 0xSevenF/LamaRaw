@@ -1472,3 +1472,46 @@ test "Nikon modern typed 4420 across even bounded geometries and endian orders" 
         }}
     }
 }
+
+test "Nikon observed settings declaration bounded quarter-domain inspection" {
+    let (d,_)=scoped_compressed_fixture(5u64)
+    let mt=1258u64;let c=mt+64u64;let s=c+624u64
+    put(mut d.view_of_mut(),1206u64,722u32,4u64,true)
+    put(mut d.view_of_mut(),mt+10u64,0x51u32,2u64,true)
+    put(mut d.view_of_mut(),mt+12u64,7u32,2u64,true)
+    put(mut d.view_of_mut(),mt+14u64,24u32,4u64,true)
+    put(mut d.view_of_mut(),mt+18u64,688u32,4u64,true)
+    let setting=[48u8,49u8,48u8,48u8,48u8,52u8,48u8,48u8,0u8,0u8,4u8,0u8,0u8,0u8,11u8,0u8,12u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8]
+    for j in 0u64..24u64{d[s+j]=setting[j]}
+    d[c+1u64]=0x40u8
+    put(mut d.view_of_mut(),c+2u64,1023u32,2u64,true)
+    put(mut d.view_of_mut(),c+4u64,0u32,2u64,true)
+    for j in 0u64..257u64{put(mut d.view_of_mut(),c+12u64+2u64*j,(16u64*j).to_u32(),2u64,true)}
+    let t=lamaraw.tiff.parse(d.view_of())?
+    let p=lamaraw.formats.nef_huffman.inspect(t,d.view_of(),256u64,32u64,12u32,6064u64,4040u64)?
+    assert p.bits==12u32 && p.domain==1024u32 && p.curve.len()==1024u64 && p.curve[1023u64]==4092u16
+    let out=Vec.filled<u16>(3u64,0xcafeu16)
+    lamaraw.formats.nef_huffman.decode([0xf7u8,0x80u8],p,2u64,1u64,mut out.view_of_mut())?
+    assert out==[4092u16,0u16,0xcafeu16]
+    // There is no extrapolation to other stored geometry or nominal precision.
+    assert (try lamaraw.formats.nef_huffman.inspect(t,d.view_of(),256u64,32u64,12u32,6066u64,4040u64)) is .Err(_)
+    assert (try lamaraw.formats.nef_huffman.inspect(t,d.view_of(),256u64,32u64,14u32,6064u64,4040u64)) is .Err(_)
+    // Independently mutate selected IFD fields and bounded settings bytes.
+    for m in [[mt+10u64,0x7ffeu64,2u64],[mt+12u64,1u64,2u64],[mt+14u64,23u64,4u64],
+        [mt+18u64,0xffffffffu64,4u64],[mt+18u64,8u64,4u64],[mt+18u64,64u64,4u64],
+        [s,255u64,1u64],[s+10u64,7u64,2u64],[s+16u64,14u64,2u64],
+        [c+1u64,0x20u64,1u64],[c+2u64,1024u64,2u64],[c+562u64,1u64,2u64]]{
+        let bad=d.clone();put(mut bad.view_of_mut(),m[0u64],m[1u64].to_u32(),m[2u64],true)
+        let bt=lamaraw.tiff.parse(bad.view_of())?
+        assert (try lamaraw.formats.nef_huffman.inspect(bt,bad.view_of(),256u64,32u64,12u32,6064u64,4040u64)) is .Err(_)
+    }
+    for tag in [0x51u32,0x93u32]{
+        let bad=d.clone();put(mut bad.view_of_mut(),mt+8u64,3u32,2u64,true)
+        put(mut bad.view_of_mut(),mt+34u64,tag,2u64,true)
+        put(mut bad.view_of_mut(),mt+36u64,if tag==0x51u32{7u32}else{3u32},2u64,true)
+        put(mut bad.view_of_mut(),mt+38u64,if tag==0x51u32{24u32}else{1u32},4u64,true)
+        put(mut bad.view_of_mut(),mt+42u64,if tag==0x51u32{688u32}else{4u32},4u64,true)
+        let bt=lamaraw.tiff.parse(bad.view_of())?
+        assert (try lamaraw.formats.nef_huffman.inspect(bt,bad.view_of(),256u64,32u64,12u32,6064u64,4040u64)) is .Err(_)
+    }
+}
