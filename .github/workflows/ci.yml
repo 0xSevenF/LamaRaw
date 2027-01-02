@@ -45,6 +45,10 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: No Python in tracked source
+        shell: pwsh
+        run: ./scripts/check_no_python.ps1 -SelfTest
+
       - name: Camera backlog freshness
         shell: pwsh
         run: ./scripts/camera_backlog.ps1 -Check

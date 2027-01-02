@@ -363,7 +363,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 02	Nikon	D5300	1	2	native-12bit; native-14bit	nef	1	0	0	0	0	unverified
 02	Nikon	D5500	1	2	native-12bit; native-14bit	nef	2	0	0	0	0	unverified
 02	Nikon	D5600	1	2	native-12bit; native-14bit	nef	2	0	0	0	0	unverified
-02	Nikon	D6	1	2	native-12bit; native-14bit	nef	6	1	1	0	0	some_samples_exact
+02	Nikon	D6	1	2	native-12bit; native-14bit	nef	6	2	2	0	0	some_samples_exact
 02	Nikon	D60	1	2	native-12bit; native-3904x2616	nef	1	0	0	0	0	unverified
 02	Nikon	D600	1	3	native-12bit; native-14bit; native-6080x4028	nef	4	0	0	0	0	unverified
 02	Nikon	D610	1	4	native-12bit; native-14bit; native-3968x2636; native-6080x4028	nef	4	0	0	0	0	unverified
@@ -400,13 +400,13 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 02	Nikon	Z 5 II	0	0	-	nef	3	0	0	0	0	unverified
 02	Nikon	Z 50	1	2	native-12bit; native-14bit	nef	2	0	0	0	0	unverified
 02	Nikon	Z 50 II	0	0	-	nef	3	0	0	0	0	unverified
-02	Nikon	Z 6	1	2	native-12bit; native-14bit	nef	8	0	0	0	0	unverified
+02	Nikon	Z 6	1	2	native-12bit; native-14bit	nef	8	2	2	0	0	some_samples_exact
 02	Nikon	Z 6 II	1	0	-	nef	6	2	2	0	0	some_samples_exact
 02	Nikon	Z 6 III	0	0	-	nef	4	0	0	0	0	unverified
 02	Nikon	Z 6 III (HE/HE* formats are not supported yet)	1	0	-	-	0	0	0	0	0	sample_needed
 02	Nikon	Z 6_2	1	2	native-12bit; native-14bit	-	0	0	0	0	0	sample_needed
 02	Nikon	Z 7	1	2	native-12bit; native-14bit	nef	8	0	0	0	0	unverified
-02	Nikon	Z 7 II	1	0	-	nef	6	0	0	0	0	unverified
+02	Nikon	Z 7 II	1	0	-	nef	6	2	2	0	0	some_samples_exact
 02	Nikon	Z 7_2	1	2	native-12bit; native-14bit	-	0	0	0	0	0	sample_needed
 02	Nikon	Z 8	1	1	native-14bit	nef	1	0	0	0	0	unverified
 02	Nikon	Z 8 (HE/HE* formats are not supported yet)	1	0	-	-	0	0	0	0	0	sample_needed

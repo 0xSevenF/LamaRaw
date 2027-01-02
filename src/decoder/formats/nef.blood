@@ -74,7 +74,7 @@ priv fn d100_uncompressed(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64)->bool 
 // The explicitly selected flag-six/seven/ten modes are not entropy compression
 // despite the TIFF number. Require exact version, endian, native flag,
 // absent curve table and a bounded separate MakerNote.
-// First-generation Z6 records its compression mode in the 24-byte
+// First-generation Z6 and Z7 record their compression mode in the 24-byte
 // 0x0051 block instead of the usual SHORT 0x0093. The two forms are
 // intentionally not interchangeable on unproven camera models.
 priv fn z6_flag(v:[u8],flag:u32)->bool{
@@ -117,8 +117,9 @@ priv fn d4s_reduced_geometry(make:str,model:str,little:bool,comp:u32,bits:u32,w:
         comp==34713u32 && bits==12u32 && w==4936u32 && h==3288u32
 }
 priv fn nrw_msb32_geometry(make:str,model:str,little:bool,comp:u32,bits:u32,w:u32,h:u32)->bool{
-    make=="NIKON CORPORATION" && (model=="COOLPIX P1000" || model=="COOLPIX P950") &&
-        little && comp==1u32 && bits==12u32 && w==4624u32 && h==3470u32
+    little && comp==1u32 && bits==12u32 && (
+        (make=="NIKON CORPORATION" && (model=="COOLPIX P1000" || model=="COOLPIX P950") && w==4624u32 && h==3470u32) ||
+        (make=="NIKON" && model=="COOLPIX B700" && w==5200u32 && h==3902u32))
 }
 priv fn nrw_stored_word_geometry(make:str,model:str,little:bool,comp:u32,bits:u32,w:u32,h:u32)->bool{
     make=="NIKON" && (model=="COOLPIX P7700" || model=="COOLPIX P7800") &&
@@ -134,11 +135,13 @@ priv fn modern_padded_mode(make:str,model:str,little:bool,comp:u32,bits:u32,w:u3
         if bits==12u32{return SpecialPacking.ModernLe12Pad8}
         if bits==14u32{return SpecialPacking.ModernLe14Pad12}
     }
-    if model=="NIKON Z 7_2" && w==8288u32 && h==5520u32 && bits==14u32{return SpecialPacking.ModernLe14Pad8}
+    if (model=="NIKON Z 7_2" || model=="NIKON Z 7") && w==8288u32 && h==5520u32 && bits==14u32{return SpecialPacking.ModernLe14Pad8}
     SpecialPacking.Plain
 }
-priv fn z7ii_tight12(make:str,model:str,little:bool,comp:u32,bits:u32,w:u32,h:u32)->bool{
-    make=="NIKON CORPORATION" && model=="NIKON Z 7_2" && little && comp==34713u32 && bits==12u32 && w==8288u32 && h==5520u32
+priv fn modern_tight12(make:str,model:str,little:bool,comp:u32,bits:u32,w:u32,h:u32)->bool{
+    make=="NIKON CORPORATION" && little && comp==34713u32 && bits==12u32 && (
+        ((model=="NIKON Z 7_2" || model=="NIKON Z 7") && w==8288u32 && h==5520u32) ||
+        (model=="NIKON D500" && w==5600u32 && h==3728u32))
 }
 priv fn modern_pad(mode:SpecialPacking)->u64{
     if mode==SpecialPacking.ModernLe12Pad8 || mode==SpecialPacking.ModernLe14Pad8{8u64}
@@ -214,7 +217,7 @@ priv fn prepare(t:lamaraw.tiff.TiffFile,d:[u8])->Plan fails {lamaraw.DecodeError
         }
         tagged_plain=true
     }else if nrw_msb32_geometry(make,model.trim(),t.little,comp,bits,w,h){
-        if offsets.len()!=1u64 || rps!=3470u64 || counts[0u64]!=6936u64*3470u64{
+        if offsets.len()!=1u64 || rps!=h.to_u64() || counts[0u64]!=(w.to_u64()*12u64/8u64)*h.to_u64(){
             fail .Corrupt{msg:"Nikon NRW MSB32 strip geometry invalid"}
         }
         special=SpecialPacking.NrwMsb32
@@ -225,16 +228,16 @@ priv fn prepare(t:lamaraw.tiff.TiffFile,d:[u8])->Plan fails {lamaraw.DecodeError
         }
         special=SpecialPacking.NrwStoredBe16
     }else if modern!=SpecialPacking.Plain &&
-       tagged_uncompressed(t,d,offsets[0u64],counts[0u64],17u8,if bits==12u32{6u32}else{10u32},model.trim()=="NIKON Z 6")?{
+       tagged_uncompressed(t,d,offsets[0u64],counts[0u64],17u8,if bits==12u32{6u32}else{10u32},model.trim()=="NIKON Z 6" || model.trim()=="NIKON Z 7")?{
         let row=(w.to_u64()*bits.to_u64()+7u64)/8u64+modern_pad(modern)
         if offsets.len()!=1u64 || rps!=h.to_u64() || counts[0u64]!=row*h.to_u64(){
             fail .Corrupt{msg:"Nikon modern padded packed strip geometry invalid"}
         }
         special=modern
-    }else if z7ii_tight12(make,model.trim(),t.little,comp,bits,w,h) &&
-        tagged_uncompressed(t,d,offsets[0u64],counts[0u64],17u8,6u32,false)?{
-        if offsets.len()!=1u64 || rps!=5520u64 || counts[0u64]!=12432u64*5520u64{
-            fail .Corrupt{msg:"Nikon Z7II tight packed12 strip geometry invalid"}
+    }else if modern_tight12(make,model.trim(),t.little,comp,bits,w,h) &&
+        tagged_uncompressed(t,d,offsets[0u64],counts[0u64],17u8,6u32,model.trim()=="NIKON Z 7")?{
+        if offsets.len()!=1u64 || rps!=h.to_u64() || counts[0u64]!=(w.to_u64()*12u64/8u64)*h.to_u64(){
+            fail .Corrupt{msg:"Nikon modern tight packed12 strip geometry invalid"}
         }
         tagged_plain=true
     }
@@ -1179,6 +1182,10 @@ test "Nikon NRW MSB32 word-local row extraction and scope guards"{
     }
     assert !nrw_msb32_geometry(make,"COOLPIX P7700",true,1u32,12u32,4624u32,3470u32)
     assert !nrw_msb32_geometry("NIKON","COOLPIX P1000",true,1u32,12u32,4624u32,3470u32)
+    assert nrw_msb32_geometry("NIKON","COOLPIX B700",true,1u32,12u32,5200u32,3902u32)
+    assert !nrw_msb32_geometry("NIKON CORPORATION","COOLPIX B700",true,1u32,12u32,5200u32,3902u32)
+    assert !nrw_msb32_geometry("NIKON","COOLPIX B700",true,1u32,12u32,5200u32,3904u32)
+    assert !nrw_msb32_geometry("NIKON","COOLPIX B700",false,1u32,12u32,5200u32,3902u32)
 }
 test "Nikon D4S reduced12 explicit flag six native MakerNote and shape guards"{
     let d=Vec.filled<u8>(144u64,0u8)
@@ -1275,9 +1282,12 @@ test "Nikon modern exact padded LE rows for 12 and 14 bit and scope guards"{
     assert modern_padded_mode(make,"NIKON Z 6",true,34713u32,12u32,6064u32,4040u32)==SpecialPacking.ModernLe12Pad8
     assert modern_padded_mode(make,"NIKON Z 5",true,34713u32,14u32,6064u32,4040u32)==SpecialPacking.Plain
     assert modern_padded_mode(make,"NIKON Z 7_2",true,34713u32,14u32,8288u32,5520u32)==SpecialPacking.ModernLe14Pad8
-    assert z7ii_tight12(make,"NIKON Z 7_2",true,34713u32,12u32,8288u32,5520u32)
-    assert !z7ii_tight12(make,"NIKON Z 7",true,34713u32,12u32,8288u32,5520u32)
-    assert !z7ii_tight12(make,"NIKON Z 7_2",false,34713u32,12u32,8288u32,5520u32)
+    assert modern_padded_mode(make,"NIKON Z 7",true,34713u32,14u32,8288u32,5520u32)==SpecialPacking.ModernLe14Pad8
+    assert modern_tight12(make,"NIKON Z 7_2",true,34713u32,12u32,8288u32,5520u32)
+    assert modern_tight12(make,"NIKON D500",true,34713u32,12u32,5600u32,3728u32)
+    assert modern_tight12(make,"NIKON Z 7",true,34713u32,12u32,8288u32,5520u32)
+    assert !modern_tight12(make,"NIKON Z 5",true,34713u32,12u32,8288u32,5520u32)
+    assert !modern_tight12(make,"NIKON Z 7_2",false,34713u32,12u32,8288u32,5520u32)
     assert modern_padded_mode(make,"NIKON Z 6_2",false,34713u32,14u32,6064u32,4040u32)==SpecialPacking.Plain
     assert modern_padded_mode(make,"NIKON Z 6_2",true,1u32,14u32,6064u32,4040u32)==SpecialPacking.Plain
 }

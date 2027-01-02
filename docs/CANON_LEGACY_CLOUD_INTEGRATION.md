@@ -366,7 +366,7 @@ distinct digest within its roll. Native black, WB, normal and specular
 white are independently matched against bounded direct CTMD observations
 and both selected-reference opens for all 103 frames, with explicit
 presence and untouched output guards. The combined replay
-[`recheck_canon_burst_frames.py`](../bench/recheck_canon_burst_frames.py)
+[native C++ burst replay](../bench/canon_cr3_burst_recheck.cpp)
 records the independent FNV of the same proven SHA-exact byte sequence;
 see [joint evidence](../bench/evidence/canon-cr3-all-burst-frames-joint-linux-2027-01-01.tsv).
 The R8 finite frame budget remains exact at 238616424 bytes and 256 MiB,

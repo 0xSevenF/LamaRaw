@@ -1,6 +1,6 @@
 # Nikon NEF / NRW (reference-verified subset)
 
-Twenty-one selected physical Nikon files are now standard native-exact;
+Twenty-six selected physical Nikon files are now standard native-exact;
 see [joint evidence](#combined-physical-verification). Other camera modes and complete metadata remain open.
 
 This is the first bounded Nikon decoder integration. The TIFF raw-directory
@@ -180,7 +180,7 @@ the pinned Rawler 0.9.0. Pass the SHA-pinned raw input and a disposable
 output path to each probe, then compare the three complete u16le rasters
 and SHA-256 before testing LamaRaw. No raw photos or reference raster data
 are committed. After building LamaRaw, run
-`python3 bench/nikon_native_abi.py /absolute/path/liblamaraw.so /path/input.nef /path/reference.u16le WIDTH HEIGHT`
+`build/nef-native-abi /path/input.nef /path/reference.u16le WIDTH HEIGHT` (compile [C++ ABI consumer](../bench/nef_native_abi_compare.cpp) as documented in [physical proof tools](TESTING.md))
 for both finite and unlimited caller budgets with trailing guards and
 strided ROI padding. CLI `bench` and `bench-mapped` with `--runs 1 --max-memory 0`
 and `--max-memory 268435456`, `--dump` to a disposable file, must reproduce
@@ -247,7 +247,7 @@ canaries and explicit no-trap checks. See
 [joint WB](../bench/evidence/nikon-native-wb-joint-linux-2027-01-01.tsv),
 [joint raster](../bench/evidence/nikon-seven-native-wb-raster-joint-linux-2027-01-01.tsv),
 and [mutations](../bench/evidence/nikon-native-wb-mutations-joint-linux-2027-01-01.tsv)
-(reproduce with [mutation consumer](../bench/nikon_native_wb_mutations.py)).
+(reproduce with [mutation consumer](../bench/nikon_native_wb_test.cpp)).
 Full camera metadata remains partial; no promotion to fully verified
 metadata or performance measurement.
 
@@ -634,3 +634,99 @@ black is 252 in reduced12 and 1008 in packed14, not interchangeable.
 No change here to calibration export or meaning, no performance claim,
 no assertion of full metadata parity or device runtime. Joint gates
 remain pending.
+
+Joint runtime `e0620c96026a2dbd6944d09ae2832af22ed6153d` reproduces
+all eight D6/Z6/Z6 II/Z7 II selected rasters with complete equality to
+the independent bitwise extraction and both pinned LibRaw and Rawler
+native arrays. [144 CLI/ABI checks](../bench/evidence/nikon-modern8-native-joint-linux-2027-01-01.tsv)
+and [186 packing/finite-budget guards](../bench/evidence/nikon-modern8-malformed-joint-linux-2027-01-01.tsv)
+passed, including all previous three as regression controls. Nikon
+standard consensus is now 26/242; separate native-stage supplement six unchanged.
+
+### Native modern as-shot white balance
+
+Eight actual explicit type3 version2/17 LE MakerNotes contain the
+[recorded rational coefficients](../bench/evidence/nikon-modern-native-wb-recorded-linux-2027-01-01.tsv).
+The API exposes integer RGGB coefficients in their original shared
+denominator domain, not normalized or inferred from camera defaults.
+
+- D6 12 and 14: 1110/512/512/807.
+- Z6 12: 609/512/512/1085; Z6 14: 609/512/512/1086.
+- Z6 II 12 and 14: 884/512/512/684.
+- Z7 II 12: 996/512/512/588; Z7 II 14: 994/512/512/589.
+
+The parser requires the unique selected full CFA geometry and validates
+MakerNote disjointness against every CFA payload, including Z6's actual
+smaller 1520x1010 CFA proxy. Native tag0xC must be unique rational count4,
+with exact common denominator and unity greens; bounded data must not
+overlap its IFD tables or, on Z6, the distinct explicit 24-byte flag
+record. The observed explicit version and packing flags are required.
+No decode hot-path or caller ownership change.
+
+Both memory budgets on all eight originals returned four exact
+coefficients (16 checks). [Metadata guards](../bench/evidence/nikon-modern8-native-wb-guards-joint-linux-2027-01-01.tsv):
+144 malformed optional WB values returned absent with all output
+unchanged; sixteen malformed duplicate structural flags cleanly
+rejected open. Native recorded black1008x4 remains distinct from
+reference effective reduced12 black252 or full14 black1008; it is not
+silently exposed in an output-domain field. Full calibration parity
+is still pending. Blood check and all 128 release tests, full C/C++
+consumers and 50 ABI symbols, 160 mixed concurrent cases, and 6465
+generated NEF mutations (seed45, 5 seconds) passed without findings.
+No comparative timing, memory or platform runtime claim.
+### B700 NRW and D500 reduced12
+
+[Four physical host proofs](../bench/evidence/nikon-diverse2-first4-linux-2027-01-01.tsv)
+compare complete native arrays against pinned LibRaw 0.22.3/0.23
+snapshot and Rawler 0.9.0. B700 is LE TIFF comp1, exact maker NIKON,
+5200x3902, one tight 7800-byte row strip. Its independent MSB32
+word-local byte order extraction matches both references (plain LE
+and BE do not); the existing baseline silently produced incorrect
+FNV cd450ff1973785f5. The corrected narrow exact geometry uses the
+existing direct MSB32 decoder. D500 reduced12 is LE comp34713,
+5600x3728, Type3 2/17 flag6, no native curve, one tight8400-byte row
+strip. It previously failed unsupported; independent direct LE
+bit extraction matches both references exactly, so the existing
+explicit tagged tight12 plan is extended only to this proven shape.
+D4-12 BE 412 strips (8 rows, last4) and D4S14 LE stored16 right-aligned
+one strip remain exact ordinary controls with no parser changes.
+All four have 18/18 complete/guarded CLI and C ABI checks under
+unlimited and finite256MiB. Both new special paths pass
+[16 actual malformed/finite checks](../bench/evidence/nikon-diverse2-first4-malformed-linux-2027-01-01.tsv)
+with untouched output and no traps. Blood check and two focused
+release tests passed; ABI50. Candidate binary SHA256 CLI
+18a09b023e11f88165b41339724cfc4745c5838bb231397f6a8ad2204ea8830b,
+ABI ea40a040fb75da282ec7eda86ddd4e7c4959cf1ee65fded31f21217aefc16e24.
+No performance or native calibration parity claim; joint gates pending.
+
+[Three additional ordinary controls](../bench/evidence/nikon-diverse2-three-ordinary-linux-2027-01-01.tsv)
+A1000 NRW12 (4608x3456 LE right-aligned words, unaligned strip offset),
+D4 14-bit (4992x3292 BE 549 strips of six rows, last four), and D5 14-bit
+(5584x3728 LE right-aligned words) matched all three pinned live native
+references and all 54 full/guarded host paths using the same tested
+candidate source. A1000 and D5 complete direct word oracles also exact.
+No decoder changes for them; no additional physical mutation controls
+run on these three. No metadata parity or performance claim.
+
+### First-generation Z7 and final ten-mode recheck
+
+Both first-generation Z7 8288x5520 (reduced12 and packed14) were
+previously unsupported. Actual LE Type3 2/17 compression tag0x0051
+UNDEFINED24 holds flags6/10, not 0x0093; no entropy curve. Native
+row payload/stride is12432/12432 and14504/14512, respectively.
+Complete independent bit oracle versus both live LibRaw versions
+and live Rawler is exact, with all eight pad bytes zero in 14-bit.
+Extend the existing narrow tight12 and padded14 profiles, requiring
+the verified block instead of direct SHORT flag for this model only.
+D50014 is already exact ordinary LE right-aligned native word data;
+its direct stored word oracle agrees. All ten SHA-pinned agreed CC0
+inputs rechecked on final source (see full runtime commit in TSV),
+[180 complete/guarded CLI and ABI paths](../bench/evidence/nikon-diverse2-final10-linux-2027-01-01.tsv)
+and [58 malformed/finite gates](../bench/evidence/nikon-diverse2-final10-malformed-linux-2027-01-01.tsv),
+no trap, malformed output entirely untouched. Blood check and three
+focused release tests, ABI50 passed. CLI SHA256
+b85020037dc609ec2245bbdab969be54f8905381d97bb6bf0189a43021eb486d,
+ABI e68ee7e70824ad444c3ba921861d0c1ef0044948b5a62a4d92cbe0e877a6c401.
+Native Z7 black words1008×4 versus effective output black252/1008;
+D500 recorded black400×4 versus effective100/400. No metadata parity
+claim, no timing improvement claim, joint regression pending.
