@@ -5,8 +5,10 @@ LGPL-2.1-or-later CR2 implementation, retaining the LibRaw, RawSpeed and
 RAWmakase notices. It recognizes little-endian CR2, lossless JPEG SOF3 with
 predictor 1 and mosaic sampling (2 or 4 interleaved components), with no
 point transform. Row-aligned restart intervals are synthetically verified
-as a separate subset below. It does not claim sRAW/mRAW, CRW, all
-Canon bodies, or complete LibRaw metadata parity.
+as a separate subset below. A separate [native reduced RAW contract](CANON_NATIVE_STAGE_EVIDENCE.md)
+proves all 31 selected sRAW/mRAW packed native stages; it deliberately does
+not perform RGB conversion or equate that stage with rendered references.
+No claim covers every Canon body or full LibRaw metadata parity.
 
 ## Architecture
 

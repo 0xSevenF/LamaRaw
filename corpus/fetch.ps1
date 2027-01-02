@@ -248,7 +248,7 @@ $exitCode=0
 try {
  $lines=Read-Lines (Join-Path $Here 'manifest.tsv')
  $columns=$lines[0].Split([char]9)
- foreach ($required in @('path','format','make','size_bytes','sha256','license','source_url','fetch_kind','archive_member','derived_from')) {
+ foreach ($required in @('path','format','make','model','size_bytes','sha256','license','source_url','fetch_kind','archive_member','derived_from')) {
   if ($columns -cnotcontains $required) { throw "Manifest is missing column $required" }
  }
  $rows=New-Object System.Collections.ArrayList
@@ -267,7 +267,8 @@ try {
   if ($byPath.ContainsKey($p)) { throw "Duplicate path in manifest: $p" }
   if ($row['size_bytes'] -notmatch '^[0-9]+$' -or $row['sha256'] -cnotmatch '^[0-9a-f]{64}$') { throw "Invalid size or hash: $p" }
   $canonSupplement = $row['license'] -ceq 'CC0 1.0' -and $row['fetch_kind'] -ceq 'direct' -and $row['source_url'] -cmatch '^https://raw\.githubusercontent\.com/WeTransfer/format_parser/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3/Canon%20EOS%20R(10|5|7)%20%28(CRAW|RAW)%29\.CR3$'
-  if (($row['source_url'] -cnotmatch '^https://(rawdb\.dnglab\.org|download\.osgeo\.org/libtiff|www\.ijg\.org|gitlab\.com/libtiff/libtiff|raw\.githubusercontent\.com/libjpeg-turbo/libjpeg-turbo|upload\.wikimedia\.org/wikipedia/commons)/') -and -not $canonSupplement) {
+  $canonG10 = $row['license'] -ceq 'CC0 1.0' -and $row['fetch_kind'] -ceq 'direct' -and $row['make'] -ceq 'Canon' -and $row['format'] -ceq 'cr2' -and $row['model'] -ceq 'PowerShot G10' -and $row['size_bytes'] -ceq '20092969' -and $row['sha256'] -ceq '207717b321988279062a6623c8f6de53645130755eb3ee77ccb241f06f82138c' -and $row['source_url'] -ceq 'https://raw.githubusercontent.com/YeomanYe/pixwarp/b32a8c5f0aaeecea023ecd9358f93f285abb0212/public/samples/raw/canon-powershot-g10-4416x3312.cr2'
+  if (($row['source_url'] -cnotmatch '^https://(rawdb\.dnglab\.org|download\.osgeo\.org/libtiff|www\.ijg\.org|gitlab\.com/libtiff/libtiff|raw\.githubusercontent\.com/libjpeg-turbo/libjpeg-turbo|upload\.wikimedia\.org/wikipedia/commons)/') -and -not $canonSupplement -and -not $canonG10) {
    throw "Source is not an approved public source: $p"
   }
   if (@('direct','archive','generated','optional') -cnotcontains $row['fetch_kind']) { throw "Invalid fetch kind: $p" }

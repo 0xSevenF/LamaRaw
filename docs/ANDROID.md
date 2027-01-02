@@ -38,6 +38,7 @@ mkdir -p build/android/arm64-v8a
 BLOOD_CPU=generic blood build lamaraw-cabi --target android-arm64 --emit cdylib \
   --emit-header build/android/arm64-v8a/lamaraw_gen.h \
   -o build/android/arm64-v8a/liblamaraw.so --release --opt 3
+sh scripts/filter_generated_header.sh build/android/arm64-v8a/lamaraw_gen.h
 ```
 
 ## GitHub Actions
@@ -51,7 +52,7 @@ exports and C consumer cross-link via the same Windows build script.
 
 After a successful run, download the `lamaraw-android-arm64-v8a-api28`
 workflow artifact for the shared library, public and generated headers,
-cross-linked test programs, C API utilities, baked camera metadata, and license. CI does not execute ARM64 Android
+cross-linked C/C++ test programs (including Pro70, native float DNG, indexed and reduced CR2, and mixed independent contexts), C API utilities, baked camera metadata, and license. The standalone C++ test executables use the [NDK static libc++ option](https://developer.android.com/ndk/guides/cpp-support); LamaRaw remains dynamically linked. CI does not execute ARM64 Android
 binaries or certify APK integration; the device test below remains necessary.
 
 ## Runtime smoke test (ARM64 device)
@@ -72,8 +73,14 @@ adb push build/android/arm64-v8a/liblamaraw.so "$remote/"
 adb push build/android/arm64-v8a/gen_uncomp16 "$remote/"
 adb push build/android/arm64-v8a/test_abi "$remote/"
 adb push build/android/arm64-v8a/test_cr3_tracks "$remote/"
+adb push build/android/arm64-v8a/test_pro70 "$remote/"
+adb push build/android/arm64-v8a/test_dng_float "$remote/"
+adb push build/android/arm64-v8a/test_cr2_indexed "$remote/"
+adb push build/android/arm64-v8a/test_cr2_reduced "$remote/"
+adb push build/android/arm64-v8a/test_mixed_context_threads "$remote/"
 adb push cameras/cameras.rbcd "$remote/cameras/"
-adb shell "cd $remote && chmod +x gen_uncomp16 test_abi test_cr3_tracks && ./gen_uncomp16 && LD_LIBRARY_PATH=. ./test_abi && LD_LIBRARY_PATH=. ./test_cr3_tracks"
+adb shell "cd $remote && chmod +x gen_uncomp16 test_abi test_cr3_tracks test_pro70 test_dng_float && ./gen_uncomp16 && LD_LIBRARY_PATH=. ./test_abi && LD_LIBRARY_PATH=. ./test_cr3_tracks && LD_LIBRARY_PATH=. ./test_pro70 && LD_LIBRARY_PATH=. ./test_dng_float"
+adb shell "cd $remote && chmod +x test_cr2_indexed test_cr2_reduced test_mixed_context_threads && LD_LIBRARY_PATH=. ./test_cr2_indexed && LD_LIBRARY_PATH=. ./test_cr2_reduced && LD_LIBRARY_PATH=. ./test_mixed_context_threads"
 ```
 
 Expected exit code 0 and summary `c abi tests: ok`. No RAW photos are needed.

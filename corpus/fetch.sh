@@ -107,7 +107,7 @@ FILENAME==tierfile {
 }
 FNR==1 {
   sub(/\r$/,""); for(i=1;i<=NF;i++)c[$i]=i;
-  split("path format make size_bytes sha256 license source_url fetch_kind archive_member derived_from",required," ");
+  split("path format make model size_bytes sha256 license source_url fetch_kind archive_member derived_from",required," ");
   for(i in required)if(!(required[i] in c))fail("manifest is missing column " required[i]);
   next
 }
@@ -122,7 +122,8 @@ FNR==1 {
   kind=$(c["fetch_kind"]); member=$(c["archive_member"]); dep=$(c["derived_from"]);
   if(size !~ /^[0-9]+$/ || sha !~ /^[0-9a-f]+$/ || length(sha)!=64)fail("invalid size or hash: " p);
   canon_supplement=($(c["license"])=="CC0 1.0" && kind=="direct" && u ~ /^https:\/\/raw\.githubusercontent\.com\/WeTransfer\/format_parser\/c8c8661041c9e0698d0d2acc6516d87707844fa7\/spec\/fixtures\/CR3\/Canon%20EOS%20R(10|5|7)%20%28(CRAW|RAW)%29\.CR3$/);
-  if(u !~ /^https:\/\/(rawdb\.dnglab\.org|download\.osgeo\.org\/libtiff|www\.ijg\.org|gitlab\.com\/libtiff\/libtiff|raw\.githubusercontent\.com\/libjpeg-turbo\/libjpeg-turbo|upload\.wikimedia\.org\/wikipedia\/commons)\// && !canon_supplement)fail("source is not an approved public source: " p);
+  canon_g10=($(c["license"])=="CC0 1.0" && kind=="direct" && mk=="Canon" && f=="cr2" && $(c["model"])=="PowerShot G10" && size=="20092969" && sha=="207717b321988279062a6623c8f6de53645130755eb3ee77ccb241f06f82138c" && u=="https://raw.githubusercontent.com/YeomanYe/pixwarp/b32a8c5f0aaeecea023ecd9358f93f285abb0212/public/samples/raw/canon-powershot-g10-4416x3312.cr2");
+  if(u !~ /^https:\/\/(rawdb\.dnglab\.org|download\.osgeo\.org\/libtiff|www\.ijg\.org|gitlab\.com\/libtiff\/libtiff|raw\.githubusercontent\.com\/libjpeg-turbo\/libjpeg-turbo|upload\.wikimedia\.org\/wikipedia\/commons)\// && !canon_supplement && !canon_g10)fail("source is not an approved public source: " p);
   if(kind!="direct" && kind!="archive" && kind!="generated" && kind!="optional")fail("invalid fetch kind: " p);
   if(kind=="archive" && (member=="" || member ~ /^\// || member ~ /(^|\/)\.\.($|\/)/))fail("unsafe archive member: " p);
   if(member=="")member="-"; if(dep=="")dep="-";

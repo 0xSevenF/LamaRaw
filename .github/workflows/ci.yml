@@ -45,9 +45,21 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: No Python in tracked source
+        shell: pwsh
+        run: ./scripts/check_no_python.ps1 -SelfTest
+
       - name: Camera backlog freshness
         shell: pwsh
         run: ./scripts/camera_backlog.ps1 -Check
+
+      - name: Canon native-stage evidence integrity
+        shell: pwsh
+        run: ./scripts/check_canon_native_stage.ps1 -SelfTest
+
+      - name: Nikon native-stage evidence integrity
+        shell: pwsh
+        run: ./scripts/check_native_stage.ps1 -Make Nikon -SelfTest
 
       - name: Set up Blood ${{ env.BLOOD_VERSION }}
         uses: ./.github/actions/setup-blood
@@ -65,6 +77,8 @@ jobs:
           mkdir -p build
           if [ "$RUNNER_OS" = "Darwin" ]; then shared=build/liblamaraw.dylib; else shared=build/liblamaraw.so; fi
           blood build lamaraw-cabi --emit cdylib --release -o "$shared" --emit-header build/lamaraw_gen.h
+          sh scripts/filter_generated_header.sh --self-test
+          sh scripts/filter_generated_header.sh build/lamaraw_gen.h
           blood build lamaraw_cli.main --release --opt 3 -o lamaraw
           blood build lamaraw_dev.main --release -o lamaraw-dev
           ls -la build lamaraw lamaraw-dev
@@ -162,6 +176,10 @@ jobs:
             ./build/test_pef_native
             "$cc" -std=c11 -O2 -Wall -Wextra tests/c/test_lj92_rect_native.c src/decoder/native/lj92_rect.c -o build/test_lj92_rect_native
             ./build/test_lj92_rect_native
+            "$cc" -std=c11 -Wall -Wextra -I include tests/c/test_pro70.c -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/test_pro70
+            ./build/test_pro70
+            "$cc" -std=c11 -O2 -Wall -Wextra -I include tests/c/test_dng_float.c -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/test_dng_float
+            ./build/test_dng_float
           fi
           sh scripts/check_restart_mapped.sh ./lamaraw
           sh scripts/check_abi.sh "$shared"
@@ -187,6 +205,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path build | Out-Null
           blood build lamaraw-cabi --emit cdylib --release -o build\lamaraw.dll --emit-header build\lamaraw_gen.h
           if ($LASTEXITCODE -ne 0) { throw "cdylib build failed" }
+          & ./scripts/filter_generated_header.ps1 -SelfTest
+          & ./scripts/filter_generated_header.ps1 -Header build/lamaraw_gen.h
           # LamaRaw ships dynamically linked libraries only.
           blood build lamaraw_cli.main --release --opt 3 -o lamaraw.exe
           if ($LASTEXITCODE -ne 0) { throw "CLI build failed" }
@@ -364,7 +384,7 @@ jobs:
             throw "Unexpected Blood version: $version"
           }
           .\scripts\build_android.ps1 -NdkRoot $env:ANDROID_NDK_HOME
-          foreach ($file in @("liblamaraw.so", "lamaraw_gen.h", "test_abi", "gen_uncomp16", "test_cr2", "gen_cr2", "test_cr3_tracks", "gen_canon_tif", "test_canon_tif")) {
+          foreach ($file in @("liblamaraw.so", "lamaraw_gen.h", "test_abi", "gen_uncomp16", "test_cr2", "gen_cr2", "test_cr3_tracks", "gen_canon_tif", "test_canon_tif", "test_pro70", "test_dng_float", "test_cr2_indexed", "test_cr2_reduced", "test_mixed_context_threads")) {
             $out = Join-Path "build/android/arm64-v8a" $file
             if (-not (Test-Path -LiteralPath $out -PathType Leaf) -or (Get-Item -LiteralPath $out).Length -eq 0) {
               throw "Missing or empty output: $out"
@@ -385,6 +405,11 @@ jobs:
             build/android/arm64-v8a/test_cr3_tracks
             build/android/arm64-v8a/gen_canon_tif
             build/android/arm64-v8a/test_canon_tif
+            build/android/arm64-v8a/test_pro70
+            build/android/arm64-v8a/test_dng_float
+            build/android/arm64-v8a/test_cr2_indexed
+            build/android/arm64-v8a/test_cr2_reduced
+            build/android/arm64-v8a/test_mixed_context_threads
             include/lamaraw.h
             src/cabi/support/lamaraw_util.c
             cameras/cameras.rbcd

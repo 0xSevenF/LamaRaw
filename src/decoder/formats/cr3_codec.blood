@@ -43,6 +43,11 @@ pub fn parse_crx_header(p: [u8]) -> CrxHeader fails { Cr3Error } {
     let bits = p[24u64]
     let b25 = p[25u64]
     let b26 = p[26u64]
+    // The physically observed encoding-3 roll uses the default 14-bit
+    // median. Extended median-bit layouts have not been independently proven.
+    if (b26>>4u8)==3u8 && (p.len()<33u64 || (p[32u64]&128u8)!=0u8) {
+        fail Cr3Error{message:"unsupported CRX encoding-3 extended header"}
+    }
     let header_size = std.bytes.load_u32_be(p, 28u64)
     CrxHeader {
         version: version,
@@ -61,9 +66,10 @@ pub fn parse_crx_header(p: [u8]) -> CrxHeader fails { Cr3Error } {
 
 /// Validates that the CRX header describes a supported image.
 pub fn check_crx_header(h: CrxHeader) fails { Cr3Error } {
+    let encoding3=h.encoding==3u8 && h.version==512u16 && h.bits==14u8 && h.levels==3u8 && h.cfa==0u8 && h.tile_width==h.width && h.tile_height==h.height
     if (h.version != 256u16 && h.version != 512u16)
         || h.planes != 4u8
-        || h.encoding != 0u8
+        || (h.encoding != 0u8 && !encoding3)
         || (h.levels != 0u8 && h.levels != 3u8)
         || h.cfa > 3u8
         || h.bits < 8u8
@@ -96,7 +102,7 @@ pub fn check_crx_header(h: CrxHeader) fails { Cr3Error } {
 priv struct QuantSpec {
     is_adaptive: bool
     fixed_q: u32
-    base: u32
+    base: i32
     gain: u32
 }
 
@@ -105,6 +111,7 @@ priv struct BandDesc {
     start: u64
     end: u64
     quant: QuantSpec
+    partial_ll:bool
 }
 
 priv struct TileDesc {
@@ -193,6 +200,15 @@ priv fn parse_layout(h: CrxHeader, sample: [u8]) -> Vec<TileDesc> fails { Cr3Err
             if at > hdr_len || plen < 4u64 {
                 fail Cr3Error { message: "corrupt CRX plane header" }
             }
+            let partial_ll=true
+            if h.encoding==3u8 {
+                if plen!=8u64 {fail Cr3Error{message:"CRX encoding-3 plane header size"}}
+                let f=sample[pbody+4u64]
+                if (f>>4u8).to_u64()!=p || (f&7u8)!=0u8 || sample[pbody+5u64]!=0u8 || sample[pbody+6u64]!=0u8 || sample[pbody+7u64]!=0u8 {
+                    fail Cr3Error{message:"CRX encoding-3 plane flags"}
+                }
+                partial_ll=(f&8u8)!=0u8
+            }
             let psize = std.bytes.load_u32_be(sample, pbody).to_u64()
             if data > tile_end || psize > tile_end - data {
                 fail Cr3Error { message: "CRX plane extends past tile" }
@@ -227,18 +243,25 @@ priv fn parse_layout(h: CrxHeader, sample: [u8]) -> Vec<TileDesc> fails { Cr3Err
                     QuantSpec {
                         is_adaptive: true,
                         fixed_q: 0u32,
-                        base: std.bytes.load_u32_be(sample, bbody + 8u64),
-                        gain: flags & 134217727u32,
+                        base: std.bytes.load_u32_be(sample, bbody + 8u64).cast_signed(),
+                        gain: flags & 65535u32,
                     }
                 } else {
                     QuantSpec {
                         is_adaptive: false,
                         fixed_q: (flags >> 19u32) & 255u32,
-                        base: 0u32,
+                        base: 0i32,
                         gain: 0u32,
                     }
                 }
-                bands.push(BandDesc { start: data, end: bend, quant: quant })
+                let entropy_end=bend
+                if h.encoding==3u8 {
+                    if (flags>>28u32).to_u64()!=b || (flags&0x0fff0000u32)!=0u32 || std.bytes.load_u16_be(sample,bbody+14u64)!=0u16 {fail Cr3Error{message:"CRX encoding-3 subband flags"}}
+                    let pad=std.bytes.load_u16_be(sample,bbody+12u64).to_u64()
+                    if pad>bsize {fail Cr3Error{message:"CRX encoding-3 subband padding"}}
+                    entropy_end=bend-pad
+                }
+                bands.push(BandDesc { start: data, end: entropy_end, quant: quant,partial_ll:partial_ll })
                 data = bend
                 b = b + 1u64
             }
@@ -806,6 +829,7 @@ priv struct QuantMap {
     width: u64
     height: u64
     values: Vec<i32>
+    native_qp:bool
 }
 
 @overflow(wrap)
@@ -862,7 +886,51 @@ priv fn decode_quant_map(data: [u8], start: u64, end: u64, w: u64, h: u64) -> Qu
         }
         y = y + 1u64
     }
-    QuantMap { width: w, height: h, values: values }
+    QuantMap { width: w, height: h, values: values,native_qp:false }
+}
+
+/// Actual version-2 QP map representation used by the proven encoding-3
+/// roll. Read the unary escape (23 zeros) and 8-bit value explicitly; the
+/// previous encoding-0 map decoder is retained until its own regressions
+/// establish a common replacement.
+priv fn read_native_qp_code(mut cur:BitCursor,src:[u8],k:u32)->u32 fails {Cr3Error}{
+    let zeros=0u32
+    while true {
+        if cursor_overrun(cur){fail Cr3Error{message:"CRX QP code past end"}}
+        if cursor_get_bit(mut cur,src)==1u32{break}
+        zeros+=1u32
+        if zeros>23u32{fail Cr3Error{message:"CRX QP unary escape too long"}}
+    }
+    let v=if zeros==23u32{cursor_get_bits(mut cur,src,8u32)}else{(zeros<<k)|cursor_get_bits(mut cur,src,k)}
+    if cursor_overrun(cur){fail Cr3Error{message:"CRX QP code overrun"}}
+    v
+}
+priv fn decode_native_qp_map(data:[u8],start:u64,end:u64,w:u64,h:u64)->QuantMap fails {Cr3Error}{
+    if w==0u64 || h==0u64 || w*h>MAX_SAMPLES/16u64{fail Cr3Error{message:"CRX QP map dimensions"}}
+    let src=data[start..end]
+    let values=Vec.filled<i32>(w*h,0i32)
+    let cur=cursor_new(src.len())
+    let k=0u32
+    for y in 0u64..h {
+        let left=if y==0u64{0i32}else{values[(y-1u64)*w]}
+        for x in 0u64..w {
+            let above=if y==0u64{0i32}else{values[(y-1u64)*w+x]}
+            let corner=if y==0u64{0i32}else if x==0u64{above}else{values[(y-1u64)*w+x-1u64]}
+            let q=read_native_qp_code(mut cur,src,k)?
+            let pred=if y==0u64{left}else{median_pred(left,above,corner)}
+            let v=pred.to_i64()+signed_residual(q).to_i64()
+            if v< -4i64 || v>140i64{fail Cr3Error{message:"CRX QP outside verified arithmetic range"}}
+            values[y*w+x]=v.to_i32();left=v.to_i32()
+            let est=if y>0u64 && x+1u64<w {
+                let delta=i32_abs_diff(values[(y-1u64)*w+x+1u64],above)
+                ((q.to_u64()+2u64*delta)>>1u64).to_u32()
+            }else{q}
+            let next=adapt_k(k,est)
+            k=if next>7u32{7u32}else{next}
+        }
+    }
+    for i in 0u64..values.len(){values[i]+=4i32}
+    QuantMap{width:w,height:h,values:move values,native_qp:true}
 }
 
 @inline
@@ -881,12 +949,30 @@ priv fn q_step(q: u32) -> i32 {
     (sc << shift.cast_signed()) >> 6i32
 }
 
+/// The three wavelet levels use row averages over 4, 2 and 1 QP rows
+/// respectively; column indexing is x, x/2, x/4. The gated encoding-3
+/// source has a single tile, with no neighbour halo to account for.
+priv fn native_qp_step(qmap:QuantMap,band_idx:u64,x:u64,y:u64)->i32 fails {Cr3Error}{
+    let group=if band_idx<4u64{4u64}else if band_idx<7u64{2u64}else{1u64}
+    let mx=if band_idx<4u64{x}else if band_idx<7u64{x>>1u64}else{x>>2u64}
+    let r0=y*group
+    if r0>=qmap.height || mx>=qmap.width{fail Cr3Error{message:"CRX native QP map too small"}}
+    let sum=0i64
+    for i in 0u64..group {
+        let yy=if r0+i<qmap.height{r0+i}else{qmap.height-1u64}
+        sum+=qmap.values[yy*qmap.width+mx].to_i64()
+    }
+    let q=sum/group.to_i64()
+    if q<0i64 || q>144i64{fail Cr3Error{message:"CRX native QP value out of range"}}
+    q_step(q.to_u32())
+}
+
 priv fn fixed_scale_for_quant(quant: QuantSpec) -> i32 {
     if !quant.is_adaptive {
         let st = q_step(quant.fixed_q)
         if st < 1i32 { 1i32 } else { st }
     } else if quant.gain == 0u32 {
-        if quant.base > 2147483647u32 { std.i32.MAX } else if quant.base < 1u32 { 1i32 } else { quant.base.cast_signed() }
+        if quant.base > 1474560i32 {1474560i32} else if quant.base < 1i32 {1i32}else{quant.base}
     } else {
         1i32
     }
@@ -963,7 +1049,7 @@ priv fn dequantize_band(
             }
             let q = (qp - 124i64).to_u32()
             let s64 = quant.base.to_i64() + (quant.gain.to_i64() * q_step(q).to_i64()) / 8i64
-            let sc: i32 = if s64 < 1i64 { 1i32 } else if s64 > 2147483647i64 { std.i32.MAX } else { s64.to_i32() }
+            let sc: i32 = if s64 < 1i64 { 1i32 } else if s64 > 1474560i64 { 1474560i32 } else { s64.to_i32() }
             buf[row_off + x] = buf[row_off + x].saturating_mul(sc)
             x = x + 1u64
         }
@@ -1217,6 +1303,14 @@ priv fn dequant_row(
     }
     let x: u64 = 0u64
     while x < bw {
+        if qmap.native_qp {
+            let step=native_qp_step(qmap,band_idx,x,j)?
+            let s64=quant.base.to_i64()+(quant.gain.to_i64()*step.to_i64())/8i64
+            let sc=if s64<1i64{1i32}else if s64>1474560i64{1474560i32}else{s64.to_i32()}
+            row[x]=row[x].saturating_mul(sc)
+            x+=1u64
+            continue
+        }
         let qp: i64 = if band_idx < 7u64 {
             let r0 = j * 2u64
             let r1 = if r0 + 1u64 < qmap.height { r0 + 1u64 } else { qmap.height - 1u64 }
@@ -1239,7 +1333,7 @@ priv fn dequant_row(
         }
         let q = (qp - 124i64).to_u32()
         let s64 = quant.base.to_i64() + (quant.gain.to_i64() * q_step(q).to_i64()) / 8i64
-        let sc: i32 = if s64 < 1i64 { 1i32 } else if s64 > 2147483647i64 { std.i32.MAX } else { s64.to_i32() }
+        let sc: i32 = if s64 < 1i64 { 1i32 } else if s64 > 1474560i64 { 1474560i32 } else { s64.to_i32() }
         row[x] = row[x].saturating_mul(sc)
         x = x + 1u64
     }
@@ -1330,9 +1424,19 @@ priv fn hp_next_row(
     st.next_y = y + 1u64
 }
 
-priv fn emit_synth_row(target: lamaraw.alloc.CrxPlane, row:[i32], y:u64, w:u64, mid:i32, max_val:i32, mut row16:[u16]) needs { lamaraw.alloc.Mem } fails { Cr3Error } {
+priv fn emit_synth_row(target: lamaraw.alloc.CrxPlane, row:[i32], y:u64, w:u64, mid:i32, max_val:i32, mut row16:[u16], packed_planes:bool) needs { lamaraw.alloc.Mem } fails { Cr3Error } {
     if w > row.len() || w > row16.len() { fail Cr3Error { message:"CRX scatter input bounds" } }
-    for x in 0u64..w {row16[x]=clamp_sample(row[x],mid,max_val)}
+    if packed_planes {
+        // Encoding 3 stores signed transform coefficients. Keep their exact
+        // 16-bit representation in the final disjoint CFA slots until every
+        // plane task joins; do not clamp or add median before reconstruction.
+        // The reference native intermediate representation narrows each
+        // reconstructed i32 to its low 16 bits before signed interpretation.
+        // Explicit modulo narrowing avoids implementation-defined casts.
+        for x in 0u64..w {row16[x]=(row[x]&65535i32).to_u16()}
+    }else{
+        for x in 0u64..w {row16[x]=clamp_sample(row[x],mid,max_val)}
+    }
     if lamaraw.alloc.Mem.crx_scatter_row(target,y,row16[0u64..w])==0i32 {fail Cr3Error{message:"CRX scatter output bounds"}}
 }
 priv struct LevelGen {
@@ -1637,7 +1741,7 @@ priv fn gen_get_mid(mut g: LevelGen, sample: [u8], mut prev: LevelGen, ll: [i32]
 
 }
 
-priv fn gen_step_final(target: lamaraw.alloc.CrxPlane, mut g: LevelGen, sample: [u8], mut prev: LevelGen, mut low: LevelGen, ll: [i32], qmap: QuantMap, dst0: u64, row_stride: u64, midc: i32, max_val: i32, mut row16: [u16], mut scratch: [i32]) -> () needs { lamaraw.alloc.Mem } fails { Cr3Error } {
+priv fn gen_step_final(target: lamaraw.alloc.CrxPlane, mut g: LevelGen, sample: [u8], mut prev: LevelGen, mut low: LevelGen, ll: [i32], qmap: QuantMap, dst0: u64, row_stride: u64, midc: i32, max_val: i32, mut row16: [u16], mut scratch: [i32], packed_planes:bool) -> () needs { lamaraw.alloc.Mem } fails { Cr3Error } {
     let w = g.sp.ow
     let top = g.sp.top
     let bottom = g.sp.bottom
@@ -1650,7 +1754,7 @@ priv fn gen_step_final(target: lamaraw.alloc.CrxPlane, mut g: LevelGen, sample: 
             hp_next_row(mut g.hl, sample, mut g.hl_row.slice_mut(0u64, g.sp.high), g.has_map, qmap)?
         }
         lift_row_horiz(g.ll_row[0u64..g.sp.low], g.hl_row[0u64..g.sp.high], mut g.top_h.slice_mut(0u64, w), g.before, g.after)
-        emit_synth_row(target, g.top_h[0u64..w], 0u64, w, midc, max_val, mut row16)?
+        emit_synth_row(target, g.top_h[0u64..w], 0u64, w, midc, max_val, mut row16, packed_planes)?
         g.phase = 2u64
         return
     }
@@ -1659,7 +1763,7 @@ priv fn gen_step_final(target: lamaraw.alloc.CrxPlane, mut g: LevelGen, sample: 
         gen_top_row(mut g, sample, qmap)?
         gen_bottom_row(mut g, sample, qmap)?
         lift_vert_even_and_store(g.top_h[0u64..w], g.ring[0u64..w], g.ring[0u64..w], mut g.ev_prev.slice_mut(0u64, w), mut g.even_row.slice_mut(0u64, w))
-        emit_synth_row(target, g.even_row[0u64..w], 0u64, w, midc, max_val, mut row16)?
+        emit_synth_row(target, g.even_row[0u64..w], 0u64, w, midc, max_val, mut row16, packed_planes)?
         g.phase = 1u64
         return
     }
@@ -1691,13 +1795,13 @@ priv fn gen_step_final(target: lamaraw.alloc.CrxPlane, mut g: LevelGen, sample: 
         } else {
             lift_vert_even_and_store(g.top_h[0u64..w], g.ring[l_slot..l_slot + w], g.ring[r_slot..r_slot + w], mut g.ev_prev.slice_mut(0u64, w), mut g.even_row.slice_mut(0u64, w))
         }
-        emit_synth_row(target, g.even_row[0u64..w], 2u64 * ey, w, midc, max_val, mut row16)?
+        emit_synth_row(target, g.even_row[0u64..w], 2u64 * ey, w, midc, max_val, mut row16, packed_planes)?
         if !g.ev_flip {
             lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_prev[0u64..w], g.ev_next[0u64..w], mut g.even_row.slice_mut(0u64, w))
         } else {
             lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_next[0u64..w], g.ev_prev[0u64..w], mut g.even_row.slice_mut(0u64, w))
         }
-        emit_synth_row(target, g.even_row[0u64..w], 2u64 * oy + 1u64, w, midc, max_val, mut row16)?
+        emit_synth_row(target, g.even_row[0u64..w], 2u64 * oy + 1u64, w, midc, max_val, mut row16, packed_planes)?
         g.ev_flip = !g.ev_flip
     } else {
         if !g.ev_flip {
@@ -1705,7 +1809,7 @@ priv fn gen_step_final(target: lamaraw.alloc.CrxPlane, mut g: LevelGen, sample: 
         } else {
             lift_vert_odd_row(g.ring[hi_slot..hi_slot + w], g.ev_next[0u64..w], g.ev_next[0u64..w], mut g.even_row.slice_mut(0u64, w))
         }
-        emit_synth_row(target, g.even_row[0u64..w], 2u64 * oy + 1u64, w, midc, max_val, mut row16)?
+        emit_synth_row(target, g.even_row[0u64..w], 2u64 * oy + 1u64, w, midc, max_val, mut row16, packed_planes)?
     }
     g.oy = oy + 1u64
     if g.oy >= bottom {
@@ -1729,6 +1833,7 @@ priv fn decode_wavelet_plane_pipe(
     row_stride: u64,
     mid: i32,
     max_val: i32,
+    packed_planes:bool,
 ) -> () needs { lamaraw.alloc.Mem } fails { Cr3Error } {
     let lvls: Vec<SplitLevel> = Vec.with_capacity<SplitLevel>(3u64)
     let n = pw
@@ -1748,7 +1853,13 @@ priv fn decode_wavelet_plane_pipe(
     }
     let b0 = bands[band_base]
     let ll_buf = Vec.filled<i32>(n * m, 0i32)
-    decode_lossless_into(sample, b0.start, b0.end, n, m, mut ll_buf)?
+    if packed_planes && !b0.partial_ll {
+        // This encoding-3 component uses the nonpartial Rice row mode for
+        // LL too, just as the reference's nonprogressive component.
+        decode_high_pass_into(sample,b0.start,b0.end,n,m,1i32,mut ll_buf)?
+    }else{
+        decode_lossless_into(sample, b0.start, b0.end, n, m, mut ll_buf)?
+    }
     let j: u64 = 0u64
     while j < m {
         dequant_row(mut ll_buf.slice_mut(j * n, (j + 1u64) * n), 0u64, n, j, b0.quant, has_map, qmap, false)?
@@ -1762,7 +1873,7 @@ priv fn decode_wavelet_plane_pipe(
     let scratch = Vec.filled<i32>(1u64, 0i32)
     let guard: u64 = 0u64
     while fing.phase != 2u64 {
-        gen_step_final(target, mut fing, sample, mut midg, mut lowg, ll_buf[0u64..n * m], qmap, dst0, row_stride, mid, max_val, mut row16.slice_mut(0u64, pw), mut scratch.slice_mut(0u64, 1u64))?
+        gen_step_final(target, mut fing, sample, mut midg, mut lowg, ll_buf[0u64..n * m], qmap, dst0, row_stride, mid, max_val, mut row16.slice_mut(0u64, pw), mut scratch.slice_mut(0u64, 1u64),packed_planes)?
         guard = guard + 1u64
         if guard > ph + 8u64 {
             fail Cr3Error { message: "CRX wavelet pipeline stalled" }
@@ -1781,7 +1892,7 @@ priv fn clamp_sample(v: i32, mid: i32, max_val: i32) -> u16 {
 /// One independent tile/plane unit owns every second sample of every second
 /// row within its rectangular tile, so a checked scatter never overlaps
 /// another unit. Keep the borrow alive until the task join.
-priv fn decode_crx_unit(h: CrxHeader, sample: [u8], tiles: [TileDesc], qmaps: [QuantMap], image: lamaraw.alloc.CrxBorrow, unit: u64) -> bool needs { lamaraw.alloc.Mem } {
+priv fn decode_crx_unit_checked(h: CrxHeader, sample: [u8], tiles: [TileDesc], qmaps: [QuantMap], image: lamaraw.alloc.CrxBorrow, unit: u64) needs { lamaraw.alloc.Mem } fails {Cr3Error} {
     let t_idx=unit>>2u64
     let p_idx=unit&3u64
     let td=tiles[t_idx]
@@ -1797,15 +1908,16 @@ priv fn decode_crx_unit(h: CrxHeader, sample: [u8], tiles: [TileDesc], qmaps: [Q
     let band_base=p_idx*td.bands_per_plane
     if h.levels==0u8 {
         let b0=td.bands[band_base]
-        return decode_lossless_scatter(target,sample,b0.start,b0.end,pw,ph,dst0,width*2u64,mid,max_val)
+        if !decode_lossless_scatter(target,sample,b0.start,b0.end,pw,ph,dst0,width*2u64,mid,max_val){fail Cr3Error{message:"CRX lossless plane decode failed"}}
+        return
     }
     let before=td.left>0u64
     let after=td.left+td.width<width
     let qm=qmaps[t_idx]
-    try {
-        decode_wavelet_plane_pipe(target,sample,td.bands,band_base,pw,ph,before,after,td.has_map,qm,dst0,width*2u64,mid,max_val)?
-        true
-    } catch { _ => false }
+    decode_wavelet_plane_pipe(target,sample,td.bands,band_base,pw,ph,before,after,td.has_map,qm,dst0,width*2u64,mid,max_val,h.encoding==3u8)?
+}
+priv fn decode_crx_unit(h:CrxHeader,sample:[u8],tiles:[TileDesc],qmaps:[QuantMap],image:lamaraw.alloc.CrxBorrow,unit:u64)->bool needs {lamaraw.alloc.Mem}{
+    try {decode_crx_unit_checked(h,sample,tiles,qmaps,image,unit)?;true} catch {_=>false}
 }
 
 priv fn decode_crx_into(h: CrxHeader, sample:[u8], mut out:[u16], parallel:bool) needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { Cr3Error } {
@@ -1833,9 +1945,9 @@ priv fn decode_crx_target(h: CrxHeader, sample:[u8], image:lamaraw.alloc.CrxBorr
         if td.has_map {
             let mw=(td.width+15u64)>>4u64
             let mh=(td.height+3u64)>>2u64
-            qmaps.push(decode_quant_map(sample,td.map_start,td.map_end,mw,mh)?)
+            if h.encoding==3u8 {qmaps.push(decode_native_qp_map(sample,td.map_start,td.map_end,mw,mh)?)}else{qmaps.push(decode_quant_map(sample,td.map_start,td.map_end,mw,mh)?)}
         } else {
-            qmaps.push(QuantMap{width:0u64,height:0u64,values:Vec.new<i32>()})
+            qmaps.push(QuantMap{width:0u64,height:0u64,values:Vec.new<i32>(),native_qp:false})
         }
     }
     let units=tiles.len()*4u64
@@ -1848,7 +1960,83 @@ priv fn decode_crx_target(h: CrxHeader, sample:[u8], image:lamaraw.alloc.CrxBorr
         for ok in done {if !ok {fail Cr3Error{message:"CRX plane decode failed"}}}
     } else {
         for id in 0u64..units {
-            if !decode_crx_unit(h,sample,tiles.view_of(),qmaps.view_of(),image,id) {fail Cr3Error{message:"CRX plane decode failed"}}
+            decode_crx_unit_checked(h,sample,tiles.view_of(),qmaps.view_of(),image,id)?
         }
     }
+    // Every plane has completed; transform each disjoint 2x2 CFA group in
+    // place. No extra full-frame coefficient array is allocated.
+    if h.encoding==3u8 && lamaraw.alloc.Mem.crx_reconstruct_encoding3(image,width,height,h.bits.to_u64())==0i32 {
+        fail Cr3Error{message:"CRX encoding-3 reconstruction bounds"}
+    }
+}
+
+test "CRX encoding-3 integer native reconstruction and bounds" {
+    provide {lamaraw.alloc.Mem}{
+        let v=[100u16,65516u16,30u16,40u16]
+        let img=lamaraw.alloc.Mem.crx_borrow(mut v)
+        assert lamaraw.alloc.Mem.crx_reconstruct_encoding3(img,2u64,2u64,14u64)==1i32
+        assert v==[8351u16,8287u16,8257u16,8254u16]
+        assert lamaraw.alloc.Mem.crx_reconstruct_encoding3(img,3u64,2u64,14u64)==0i32
+        assert lamaraw.alloc.Mem.crx_reconstruct_encoding3(img,2u64,3u64,14u64)==0i32
+        assert lamaraw.alloc.Mem.crx_reconstruct_encoding3(img,2u64,2u64,13u64)==0i32
+        assert lamaraw.alloc.Mem.crx_reconstruct_encoding3(img,2u64,4u64,14u64)==0i32
+        assert v==[8351u16,8287u16,8257u16,8254u16]
+        let hi=[32767u16,32768u16,32767u16,32767u16]
+        let high=lamaraw.alloc.Mem.crx_borrow(mut hi)
+        assert lamaraw.alloc.Mem.crx_reconstruct_encoding3(high,2u64,2u64,14u64)==1i32
+        assert hi==[16383u16,16383u16,11233u16,0u16]
+        let lo=[32768u16,32767u16,32768u16,32768u16]
+        let low=lamaraw.alloc.Mem.crx_borrow(mut lo)
+        assert lamaraw.alloc.Mem.crx_reconstruct_encoding3(low,2u64,2u64,14u64)==1i32
+        assert lo==[0u16,0u16,5152u16,16383u16]
+        let dst=[0xcafeu16,0xcafeu16]
+        let img=lamaraw.alloc.Mem.crx_borrow(mut dst)
+        let target=lamaraw.alloc.CrxPlane{image:img,base:0u64,stride:2u64,width:1u64,height:1u64}
+        let row16=[0u16]
+        let large=[32768i32]
+        let small=[-32769i32]
+        assert (try emit_synth_row(target,large,0u64,1u64,8192i32,16383i32,mut row16,true)) is .Ok(_)
+        assert dst==[32768u16,0xcafeu16]
+        assert (try emit_synth_row(target,small,0u64,1u64,8192i32,16383i32,mut row16,true)) is .Ok(_)
+        assert dst==[32767u16,0xcafeu16]
+        let max=[2147483647i32]
+        let min=[-2147483647i32-1i32]
+        assert (try emit_synth_row(target,max,0u64,1u64,8192i32,16383i32,mut row16,true)) is .Ok(_)
+        assert dst==[65535u16,0xcafeu16]
+        assert (try emit_synth_row(target,min,0u64,1u64,8192i32,16383i32,mut row16,true)) is .Ok(_)
+        assert dst==[0u16,0xcafeu16]
+        assert (try emit_synth_row(target,max,1u64,1u64,8192i32,16383i32,mut row16,true)) is .Err(_)
+        assert dst==[0u16,0xcafeu16]
+    }
+}
+
+test "CRX encoding-3 physical header and QP level bounds" {
+    let h=Vec.filled<u8>(52u64,0u8)
+    h[4u64]=2u8
+    h[11u64]=4u8;h[15u64]=4u8;h[19u64]=4u8;h[23u64]=4u8
+    h[24u64]=14u8;h[25u64]=64u8;h[26u64]=51u8;h[31u64]=8u8
+    let parsed=parse_crx_header(h.view_of())?
+    check_crx_header(parsed)?
+    h[32u64]=128u8
+    assert (try parse_crx_header(h.view_of())) is .Err(_)
+    h[32u64]=0u8;h[25u64]=65u8
+    let cfa=parse_crx_header(h.view_of())?
+    assert (try check_crx_header(cfa)) is .Err(_)
+    h[25u64]=64u8;h[19u64]=2u8
+    let tiles=parse_crx_header(h.view_of())?
+    assert (try check_crx_header(tiles)) is .Err(_)
+    let escape=[0u8,0u8,1u8,42u8]
+    let native=decode_native_qp_map(escape,0u64,4u64,1u64,1u64)?
+    assert native.native_qp && native.values==[25i32]
+    let malformed=[0u8,0u8,0u8,0u8]
+    assert (try decode_native_qp_map(malformed,0u64,4u64,1u64,1u64)) is .Err(_)
+    let vals=Vec.new<i32>()
+    for v in [24i32,30i32,30i32,36i32,36i32,42i32,42i32,48i32]{vals.push(v)}
+    let map=QuantMap{width:2u64,height:4u64,values:move vals,native_qp:true}
+    assert native_qp_step(map,0u64,0u64,0u64)?==28i32
+    assert native_qp_step(map,0u64,1u64,0u64)?==57i32
+    assert native_qp_step(map,4u64,0u64,0u64)?==14i32
+    assert native_qp_step(map,4u64,1u64,1u64)?==57i32
+    assert native_qp_step(map,7u64,0u64,0u64)?==10i32
+    assert (try native_qp_step(map,0u64,0u64,1u64)) is .Err(_)
 }

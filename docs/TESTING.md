@@ -376,3 +376,47 @@ test "example public corpus sample matches reference truth" {
 ```
 
 The second test is silent when `LAMARAW_SAMPLES` is unset, so synthetic CI runs can pass. List skipped sample tests in your PR. If the variable is set and the sample is missing, the test fails instead of hiding the problem.
+
+## Physical proof consumers (C++ ABI/reference checks)
+
+The correctness-only helpers below replace the historical proof scripts
+without changing decoder source or weakening the commit ancestry guards.
+They do not require a separate scripting runtime, and no camera fixture or
+native raster is tracked in Git. Build the release shared library first;
+example Linux/macOS commands from the repository root:
+
+```sh
+c++ -std=c++17 -O2 -I include bench/nef_native_abi_compare.cpp -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/nef-native-abi
+c++ -std=c++17 -O2 -I include bench/nikon_native_wb_test.cpp -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/nikon-native-wb-test
+c++ -std=c++17 -O2 bench/canon_cr3_burst_ctmd_probe.cpp -o build/canon-cr3-burst-ctmd-probe
+c++ -std=c++17 -O2 -I include bench/canon_cr3_burst_recheck.cpp -L build -llamaraw -Wl,-rpath,"$PWD/build" -o build/canon-cr3-burst-recheck
+```
+
+- `build/nef-native-abi INPUT REFERENCE_U16LE WIDTH HEIGHT [NOMINAL_WHITE [CODED_BITS]]` compares full and strided/ROI ABI results, two memory budgets and canaries.
+- `build/nikon-native-wb-test INPUT...` verifies full input SHA pins, directly recorded numerical WB fields, actual ABI results and in-memory malformed optional records.
+- `build/canon-cr3-burst-ctmd-probe --selftest` tests known SHA answers and independent synthetic CTMD field extraction/ranges. With a pinned CR3 path instead, it emits only bounded numeric native CTMD fields.
+- `build/canon-cr3-burst-recheck --audit-tables bench/evidence "$(git rev-parse HEAD)"` audits the 103 existing numerical proof rows, not their physical source.
+- `BLOOD_THREADS=4 build/canon-cr3-burst-recheck CORPUS_DIR bench/evidence "$(git rev-parse HEAD)"` replays the full three SHA-named public burst inputs and checks each independently recorded native SHA/FNV, frame geometry and calibration with guarded output. No public fixtures are fetched automatically.
+
+The SHA helpers include known-answer checks. The auditor and synthetic
+selftest do not stand in for actual physical proofs. Keep the existing
+historical tested commit ancestry and timestamps: changing the evidence
+consumer does not retroactively rerun those proof cases. The no-Python
+check runs independently of the unchanged privacy check; it rejects
+tracked Python source or bytecode paths, notebooks, and cache files.
+
+On combined source `d61ddaaff22f5a83fdef6a816f433a38f1852529`, all
+three replacement C++ consumers compiled with warnings-as-errors and
+ran: CTMD independent synthetic fields and malformed range, SHA-256
+known answers (empty, abc and streamed million bytes), 103-row native
+burst proof-table integrity, and 176 actual modern Nikon WB results
+matched all prior numeric results exactly. The Canon physical burst
+inputs were unavailable for a fresh C++ replay; the table audit is not
+that replay and the historical full physical evidence is unchanged.
+
+The separate [scalar Nikon oracle v2](NEF_SCALAR_ORACLE_V2_PLAN.md)
+also passed its fixed synthetic `--self-test` in optimized and
+ASan/UBSan builds. Its physical 12-bit regression and 14-bit/split
+physical comparisons remain required before any new native-stage
+evidence. The diagnostic split-reference halo is not the default
+deterministic native decoder contract.

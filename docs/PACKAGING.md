@@ -16,6 +16,7 @@ Windows (when Blood and `lld-link` are available):
 
 ```powershell
 blood build lamaraw-cabi --emit cdylib --release -o build/lamaraw.dll --emit-header build/lamaraw_gen.h
+.\scripts\filter_generated_header.ps1 -Header build/lamaraw_gen.h
 ```
 
 ## Platforms

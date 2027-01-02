@@ -1,0 +1,102 @@
+# Nikon selected corpus triage
+
+The [camera backlog](CAMERA_BACKLOG.md) is the authoritative generated
+inventory. The selected corpus has 152 distinct make/model labels, 142
+database rows and 91 labels with 242 pinned public samples (232 NEF, 10 NRW).
+Sixty-one labels are sample-needed. Aliases, hacks, scanner data and
+compound labels do not imply unique camera bodies or support; no unresolved
+items are removed from the backlog.
+
+For current exact counts consult the generated
+[mode backlog](../cameras/coverage/camera_mode_backlog.tsv) and
+[model backlog](../cameras/coverage/camera_backlog.tsv). The separate
+[Nikon native-stage ledger](../cameras/coverage/nikon_native_stage_evidence.tsv)
+records explicit stages when the complete live reference outputs differ.
+Do not add those rows to the standard consensus totals. See [NEF.md](NEF.md)
+for individual physical and malformed-input proofs.
+
+| Selected manifest grouping | Agreement | Disputed |
+| --- | ---: | ---: |
+| Uncompressed | 37 | 3 |
+| NEF Compressed/Uncompressed | 1 | 0 |
+| NEF Compressed/Uncompressed (reduced to 12 bit) | 10 | 0 |
+| NEF Compressed/Packed 14 bits | 5 | 0 |
+| NEF Compressed/Unpacked 12 bits | 2 | 1 |
+| NEF Compressed/Lossless (includes one NRW) | 0 | 86 |
+| NEF Compressed/Lossy (type 1) | 0 | 12 |
+| NEF Compressed/Lossy (type 2) | 0 | 80 |
+| NEF Compressed/Small | 0 | 3 |
+| NEF Compressed/High Efficiency / HE* | 2 | 0 |
+| **Total** | **57** | **185** |
+
+Agreement flags are not alone sufficient for consensus. Of the 57,
+49 have four successful references, four have three; the others have
+only one (two Coolscan nonmosaic and two Z f HE/HE*). The 53 historically eligible inputs are a candidate queue, not proof;
+subsequent live checks can expose differences even where old hashes agreed.
+Preserve the existing LibRaw-plus-one gate;
+do not promote the four one-reference entries. Investigate scanner
+color4-image and HE/HE* independently of ordinary Bayer NEF.
+
+The 185 recorded disagreements require separately explicit native stage and
+reference semantics. The first actual D3/D500 lossless, D2H lossy
+type1 and 1 J2 lossy type2 files have deterministic native stage
+proofs; expand with more versions and camera modes using the same method:
+compare coded geometry and decoded sample
+indices, independently apply the recorded curve, and separately
+observe any deterministic dither or reference-effective transform.
+Do not alter recorded reference hashes to force agreement. Two historically
+agreed NRW P7700/P7800 entries have separately proved complete stored-word
+rasters, but current Rawler shifts the words right by four bits. Retain the
+standard consensus gate and preserve all stored bits; the supplemental rows
+are not a second count of cameras. Any proven
+native-stage rows need linked input SHA, geometry, FNV and full output
+SHA, explicit stage and tested commit, independent basis and distinct
+status. They do not automatically count toward standard consensus.
+
+After each representative layout, expand to the remaining physically
+available samples. Keep metadata, pixel correctness, benchmark and
+runtime platform gates distinct. The 61 missing exact labels and new
+shooting modes remain open until licensed public input/identity and
+physical native reference evidence establish them. The selected set
+is neither a complete public sample catalogue nor exhaustive model support.
+
+The previously eligible 53-row selected ordinary/agreed queue has
+now been physically tested: 51 standard consensus-exact; the two
+P7700/P7800 physical stored-word results are separate due to the
+observed native/reference-stage difference. No change to the agreement
+rule. Four single-reference rows remain unpromoted and the remaining
+recorded disagreements need individual stage evidence. This milestone
+does not establish compression, all cameras, full metadata, speed, or
+platform parity.
+
+The six additional physical modes in [NEF.md](NEF.md#six-further-deterministic-compressed-native-modes-2027-01-02)
+raise the supplemental ledger to ten compressed stages plus two stored-word
+stages, all separately verified. Of 185 recorded disagreements, ten now
+have deterministic native-stage evidence; the recorded disputes themselves
+are retained. The next physical gates cover 14-bit compressed modes and
+nonmosaic scanner files. HE/HE* and NEFX must remain distinct rather than
+being treated as generic lossless Bayer NEF modes.
+
+Four actual 14-bit compressed inputs now add separate native exact stages
+(two identity, two regular-grid lossy; both observed split rows zero),
+with strict independent scalar/live reference evidence and fail-closed
+physical declaration controls documented in [NEF.md](NEF.md#four-actual-14-bit-compressed-native-stages-and-fail-closed-declarations).
+The supplemental ledger is sixteen, without standard consensus promotion.
+Unknown explicit compressed14 declarations, HE/HE*, NEFX and scanner
+output stages remain independently scoped. No physical nonzero-split
+claim; no cross-platform or timing claim from these new stages.
+
+Two native stored-RGB Coolscan IV/V inputs have now been implemented and
+physically verified against independent freshly extracted codes and prior
+live reference full-raster proof. They remain explicit nonmosaic stages
+with distinct output/reference semantics; neither is promoted to the
+standard CFA/LibRaw consensus count. [Scanner proof](NIKON_SCAN_REFERENCE.md).
+Supplemental native-exact stages: 18; ordinary consensus: 51/242.
+
+Three more exact native type-1 direct stages (D70/D40/D50) have actual
+strict scalar and both live pinned LibRaw full native comparison proof,
+with independently calculated dither matching recorded Rawler only.
+Their specific compressed12 declaration guards and verification are in
+[NEF.md](NEF.md#three-further-physical-nikon-12-bit-type-1-direct-entropy-profiles).
+Supplemental native-exact stages: 21, standard consensus:51/242. Remaining
+direct12 selected D40X/D3000/D80/D60/D2Xs have not been promoted.

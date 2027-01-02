@@ -30,6 +30,15 @@ try_build() {
   return 0
 }
 
+# A generated public artifact is valid only after private declarations are removed.
+build_and_filter() {
+  header=$1; shift
+  rm -f "$header"
+  if "$@" && sh scripts/filter_generated_header.sh "$header"; then return 0; fi
+  rm -f "$header"
+  return 1
+}
+
 # Host / Linux glibc
 try_build linux-x64-cli blood build lamaraw_cli.main --target linux-x64 --release --opt 3 -o "$OUT/lamaraw-linux-x64"
 try_build linux-x64-cdylib blood build lamaraw-cabi --target linux-x64 --emit cdylib -o "$OUT/liblamaraw-linux-x64.so" --release --opt 3
@@ -53,7 +62,7 @@ try_build windows-x64-cli blood build lamaraw_cli.main --target windows-x64 --re
 try_build windows-arm64-cli blood build lamaraw_cli.main --target windows-arm64 --release --opt 3 -o "$OUT/lamaraw-windows-arm64.exe"
 try_build android-arm64-cli blood build lamaraw_cli.main --target android-arm64 --release --opt 3 -o "$OUT/lamaraw-android-arm64"
 mkdir -p "$OUT/android-arm64"
-try_build android-arm64-cdylib blood build lamaraw-cabi --target android-arm64 --emit cdylib --release --opt 3 --emit-header "$OUT/android-arm64/lamaraw_gen.h" -o "$OUT/android-arm64/liblamaraw.so"
-try_build wasm-wasi-cdylib blood build lamaraw-cabi --target wasm32-wasi --emit cdylib --emit-header "$OUT/lamaraw-wasm.h" -o "$OUT/lamaraw-wasi.wasm" --release --opt 3
+try_build android-arm64-cdylib build_and_filter "$OUT/android-arm64/lamaraw_gen.h" blood build lamaraw-cabi --target android-arm64 --emit cdylib --release --opt 3 --emit-header "$OUT/android-arm64/lamaraw_gen.h" -o "$OUT/android-arm64/liblamaraw.so"
+try_build wasm-wasi-cdylib build_and_filter "$OUT/lamaraw-wasm.h" blood build lamaraw-cabi --target wasm32-wasi --emit cdylib --emit-header "$OUT/lamaraw-wasm.h" -o "$OUT/lamaraw-wasi.wasm" --release --opt 3
 
 echo "wrote $LOG"

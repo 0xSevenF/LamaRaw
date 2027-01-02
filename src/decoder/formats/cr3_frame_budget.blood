@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+namespace lamaraw.formats.cr3
+
+// Explicit finite burst frame only. The supported version-2 encoding-3 path
+// has one tile, no neighbouring halo, four CFA planes decoded serially, one
+// QP map and one LL + three row generators per plane. Count *all* four planes'
+// buffer payloads even though the serial decoder drops each before the next.
+// Double those variable payloads for capacity slack and retain the existing
+// fixed 16 MiB parser/descriptor/runtime reserve. This is a decoder-owned
+// allocation budget, not a hard cap on unrelated process or OS RSS.
+priv fn encoding3_frame_scratch(h:CrxHeader)->u64 fails {lamaraw.DecodeError} {
+    try {check_crx_header(h)?} catch {e=>{fail .Corrupt{msg:e.message}}}
+    if h.encoding!=3u8 || h.version!=512u16 || h.bits!=14u8 || h.planes!=4u8 || h.cfa!=0u8 || h.levels!=3u8 || h.tile_width!=h.width || h.tile_height!=h.height {
+        fail .Corrupt{msg:"not a supported native encoding-3 frame budget profile"}
+    }
+    let width=h.width.to_u64()
+    let height=h.height.to_u64()
+    let map_w=lamaraw.limits.add(width,15u64)?/16u64
+    let map_h=lamaraw.limits.add(height,3u64)?/4u64
+    let map=lamaraw.limits.mul(4u64,lamaraw.limits.mul(map_w,map_h)?)?
+    let pw=width/2u64
+    let ph=height/2u64
+    let w=pw
+    let m=ph
+    let rows=0u64
+    for _ in 0u64..3u64 {
+        // split_dim for a single tile: low=ceil(w/2), high=floor(w/2).
+        let lo=lamaraw.limits.add(w,1u64)?/2u64
+        let hi=w/2u64
+        let hl_n=if hi==0u64{1u64}else{hi}
+        let lo_n=if lo==0u64{1u64}else{lo}
+        // LevelGen: hl/hh, lh/ll plus 12w i32 row/ring/pend elements.
+        let row_elems=lamaraw.limits.add(lamaraw.limits.mul(2u64,lamaraw.limits.add(hl_n,lo_n)?)?,lamaraw.limits.mul(12u64,w)?)?
+        let row_bytes=lamaraw.limits.mul(4u64,row_elems)?
+        // Three HpStates have two u8 and two u32 predictors per column.
+        let hp_width=lamaraw.limits.add(lamaraw.limits.mul(2u64,hi)?,lo)?
+        let hp_bytes=lamaraw.limits.mul(10u64,hp_width)?
+        let level=lamaraw.limits.add(lamaraw.limits.add(row_bytes,hp_bytes)?,32u64)? // four u64 pend IDs
+        rows=lamaraw.limits.add(rows,level)?
+        w=lo
+        m=lamaraw.limits.add(m,1u64)?/2u64
+    }
+    let ll=lamaraw.limits.mul(4u64,lamaraw.limits.mul(w,m)?)?
+    // LL nonpartial Rice (10 bytes/col) is larger than partial (4 bytes/col).
+    let prep=lamaraw.limits.mul(10u64,w)?
+    let emit=lamaraw.limits.add(lamaraw.limits.mul(2u64,pw)?,4u64)? // row16 + one i32 scratch
+    let plane=lamaraw.limits.add(lamaraw.limits.add(ll,prep)?,lamaraw.limits.add(rows,emit)?)?
+    let payload=lamaraw.limits.add(map,lamaraw.limits.mul(4u64,plane)?)?
+    lamaraw.limits.add(16u64*1024u64*1024u64,lamaraw.limits.mul(2u64,payload)?)?
+}
+
+priv fn budget_frame(p:Cr3Plan,limit:u64) fails {lamaraw.DecodeError} {
+    // The caller-owned buffers have already been subtracted by the public
+    // API. Leave every other CRX mode and unlimited behaviour unchanged.
+    if limit==0u64 || p.header.encoding!=3u8 {budget(p,true,limit)?;return}
+    lamaraw.memory.check_limit(encoding3_frame_scratch(p.header)?,limit)?
+}
+
+priv fn budget_test_header(w:u32,h:u32)->CrxHeader {
+    CrxHeader{version:512u16,width:w,height:h,tile_width:w,tile_height:h,bits:14u8,planes:4u8,cfa:0u8,encoding:3u8,levels:3u8,header_size:1000u32}
+}
+
+test "CRX finite encoding3 frame allocation bound exact dimensions and gates" {
+    let actual=budget_test_header(6188u32,4120u32)
+    assert encoding3_frame_scratch(actual)?==26318112u64
+    assert encoding3_frame_scratch(budget_test_header(16u32,16u32))?==16786240u64
+    assert encoding3_frame_scratch(budget_test_header(18u32,20u32))?==16788064u64
+    assert encoding3_frame_scratch(budget_test_header(100000u32,5000u32))?==192878016u64
+    let p=Cr3Plan{header:actual,sample_offset:0u64,sample_len:1u64,ctmd_offset:0u64,ctmd_len:0u64,image_count:1u32}
+    budget_frame(p,26318112u64)?
+    let small=try budget_frame(p,26318111u64)
+    assert small is .Err(.Limit {..})
+    // Encoding 0 retains the original reservation, no generic relaxation.
+    let lossless=actual
+    lossless.encoding=0u8;lossless.levels=0u8
+    let old=Cr3Plan{header:lossless,sample_offset:0u64,sample_len:1u64,ctmd_offset:0u64,ctmd_len:0u64,image_count:1u32}
+    let original=16u64*1024u64*1024u64+4u64*2u64*6188u64*4120u64
+    budget_frame(old,original)?
+    let lower=try budget_frame(old,original-1u64)
+    assert lower is .Err(.Limit {..})
+    let invalid=budget_test_header(100000u32,5002u32)
+    let bad=try encoding3_frame_scratch(invalid)
+    assert bad is .Err(_)
+    let invalid_dim=try encoding3_frame_scratch(budget_test_header(100002u32,2u32))
+    assert invalid_dim is .Err(_)
+    let odd=try encoding3_frame_scratch(budget_test_header(6187u32,4120u32))
+    assert odd is .Err(_)
+    let zero=try encoding3_frame_scratch(budget_test_header(0u32,4120u32))
+    assert zero is .Err(_)
+    let other=actual;other.tile_width=3094u32
+    let tiled=try encoding3_frame_scratch(other)
+    assert tiled is .Err(_)
+    let alt=actual;alt.bits=13u8
+    let wrong_bits=try encoding3_frame_scratch(alt)
+    assert wrong_bits is .Err(_)
+    let wrong_mode=try encoding3_frame_scratch(lossless)
+    assert wrong_mode is .Err(_)
+}
+
+// Pin toolchain capacity assumptions in the release suite. Sized buffers
+// have ample 2x payload slack; parser walk_boxes vectors have small initial
+// capacity and geometric growth, tested over their entire allowed count.
+test "CRX frame budget pinned Vec capacity guards" {
+    let sizes=[1u64,2u64,3u64,4u64,7u64,8u64,9u64,15u64,16u64,17u64,387u64,774u64,1547u64,3094u64,50000u64,200000u64,7825000u64]
+    for n in sizes {
+        let v=Vec.filled<i32>(n,0i32)
+        assert v.len()==n && v.cap()<=2u64*n+8u64
+        if n<=200000u64 {
+            let a=Vec.filled<u8>(n,0u8);let b=Vec.filled<u16>(n,0u16)
+            let c=Vec.filled<u32>(n,0u32);let d=Vec.filled<u64>(n,0u64)
+            assert a.cap()<=2u64*n+8u64 && b.cap()<=2u64*n+8u64 && c.cap()<=2u64*n+8u64 && d.cap()<=2u64*n+8u64
+        }
+    }
+    let boxes=Vec.new<IsoBox>()
+    let stack=Vec.new<u64>()
+    let box_growth=0u64;let stack_growth=0u64
+    for i in 0u64..4096u64 {
+        let bc=boxes.cap();let sc=stack.cap()
+        boxes.push(IsoBox{kind:0u32,body:i,end:i+1u64})
+        stack.push(i)
+        if boxes.cap()!=bc {box_growth+=boxes.cap()}
+        if stack.cap()!=sc {stack_growth+=stack.cap()}
+        let n=i+1u64
+        assert boxes.cap()<=8u64*n && stack.cap()<=8u64*n
+        assert box_growth<=16u64*n && stack_growth<=16u64*n
+    }
+    let bands=Vec.with_capacity<BandDesc>(40u64)
+    let levels=Vec.with_capacity<SplitLevel>(3u64)
+    let maps=Vec.with_capacity<QuantMap>(1u64)
+    let tile=Vec.with_capacity<TileDesc>(1u64)
+    assert bands.cap()<=88u64 && levels.cap()<=14u64 && maps.cap()<=10u64 && tile.cap()<=10u64
+}

@@ -1,0 +1,13 @@
+case	variant	reference	pairs	median_ref_over_lama	min_ref_over_lama	max_ref_over_lama	median_lama_minus_ref_rss_kib	median_ref_ms	median_lama_ms
+D2H-direct-curve	lama-open	libraw-0223	7	3.505	2.844	4.164	-28	52.945	15.106
+D2H-direct-curve	lama-open	libraw-023	7	3.547	2.906	4.304	-72	51.456	15.106
+D2H-direct-curve	lama-finite	libraw-0223	7	3.750	2.592	4.364	-28	52.945	14.382
+D2H-direct-curve	lama-finite	libraw-023	7	3.723	2.648	4.521	-20	51.456	14.382
+1J2-interpolated	lama-open	libraw-0223	7	3.521	3.150	3.803	-12	135.019	40.113
+1J2-interpolated	lama-open	libraw-023	7	3.611	3.118	4.362	-108	137.084	40.113
+1J2-interpolated	lama-finite	libraw-0223	7	3.195	2.308	4.415	12	135.019	40.223
+1J2-interpolated	lama-finite	libraw-023	7	3.373	2.660	4.290	-116	137.084	40.223
+D3-identity	lama-open	libraw-0223	7	3.220	2.562	3.509	-4	157.246	50.491
+D3-identity	lama-open	libraw-023	7	3.486	2.576	3.628	-116	158.490	50.491
+D3-identity	lama-finite	libraw-0223	7	3.616	3.503	3.872	4	157.246	42.702
+D3-identity	lama-finite	libraw-023	7	3.692	3.410	4.350	-64	158.490	42.702
