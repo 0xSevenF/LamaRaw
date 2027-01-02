@@ -184,3 +184,13 @@ allowlist; V2/AW1 stored-height data differs from default reference
 padding. J3/D4 same geometry remains unproven. [NEF.md](NEF.md#nikon-1-v2-1-aw1-and-df-shared-modern-12-bit-declarations).
 88/242 selected Nikon inputs have ordinary or separate exact native
 pixel proof (51 standard +37 separate); 154 remain without either.
+
+J3 and D4 untested notes above are superseded by exact actual
+physical native proof; D7000 generic baseline also verified.
+Narrow BE original+modern note compatibility and type7 guard were
+verified on D4 and a retained real Df regression, with compatible
+in-memory positive controls. No broader unobserved mode claim.
+[NEF.md](NEF.md#nikon-1-j3-d4-and-d7000-native-stage-and-be-note-compatibility).
+91/242 selected Nikon inputs have pixel proof (51 ordinary +40
+separate native exact); 151 lack either, metadata and performance
+tracked separately.

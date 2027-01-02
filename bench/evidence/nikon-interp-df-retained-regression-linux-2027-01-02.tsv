@@ -1,0 +1,2 @@
+sample_sha	model	width	height	native_fnv	native_sha256	case	result
+902483437706df59bed669ebb4eb7d9ecaf95b23a70d6c79e319316ce50ee884	Df	4992	3292	1e6fe0798453e5d9	e893d1943be0617b4637e71fabe76bb43898a1600b982173a829b31ef4e333a5	prior native physical replay and BE2/17 to2/16 in-memory compatibility	14/14 ABI 4/4 full-byte CLI 24/24 negative 1/1 compatible-note positive

@@ -111,7 +111,8 @@ int main(int argc,char**argv){
         tests.erase(std::remove_if(tests.begin(),tests.end(),[](const Mutation&m){return std::string(m.label)=="model";}),tests.end());
         auto re=t.entry(raw,278);require(re!=0,"recorded strip rows");
         const auto rt=t.get(re+2,2);require(rt==3||rt==4,"strip rows field");
-        tests.push_back({"alternate-original-note",note+7,16,1,t.le,true});
+        if(t.le)tests.push_back({"alternate-original-note",note+7,16,1,t.le,true});
+        else tests.push_back({"alternate-unverified-legacy-note",note+7,0,1,t.le,true});
         tests.push_back({"inconsistent-strip-rows",t.data(re),1,rt==3?2u:4u,t.le,true});
     }
     auto ctx=lamaraw_context_create(8,256ull*1024*1024,0,0,0,0);require(ctx!=0,"ctx");
@@ -152,6 +153,18 @@ int main(int argc,char**argv){
         require(rc!=0&&rc!=LAMARAW_ERR_TRAP&&lamaraw_last_error_code(ctx)!=LAMARAW_ERR_TRAP,"duplicate conflicting selected tag");
         require(std::all_of(out.begin(),out.end(),[](auto x){return x==0xcafe;}),"duplicate selected tag wrote output");
         printf("duplicate-valid-first-%s rc=%d guard=exact output=untouched\n",selected==ce?"curve":"flag",rc);
+    }
+    // BE 4992x3292 is independently observed with both MakerNote 2/16
+    // and 2/17. Changing only that compatible declaration is valid.
+    if(modern&&!t.le&&w==4992&&h==3292){
+        require(input[note+7]==16||input[note+7]==17,"compatible observed note version");
+        auto alt=input;alt[note+7]=input[note+7]==16?17:16;
+        std::vector<uint16_t> original(n+8,0xcafe),alternate(n+8,0xcafe);
+        require(lamaraw_decode_memory_u16_v1(ctx,input.data(),input.size(),original.data()+4,n)==0,"original decode");
+        require(lamaraw_decode_memory_u16_v1(ctx,alt.data(),alt.size(),alternate.data()+4,n)==0,"compatible alternate note decode");
+        require(original==alternate,"compatible note switch pixel/guard mismatch");
+        for(unsigned k=0;k<4;++k)require(original[k]==0xcafe&&original[n+4+k]==0xcafe,"outer canary");
+        std::puts("compatible-BE-note-switch exact full native bytes and guards");
     }
     require(lamaraw_context_destroy(ctx)==0,"close");
     ctx=lamaraw_context_create(1,1024,0,0,0,0);require(ctx!=0,"finite ctx");
