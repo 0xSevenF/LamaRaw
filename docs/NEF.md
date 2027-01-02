@@ -1157,3 +1157,33 @@ Source f1f3f081161e95a4e0a7059a7addcbfb12dc7b68: 42/42 ABI, 12/12 CLI,
 exports. S1 white balance not present in this API observation; no
 metadata promotion or speed claim. Nikon standard 51/242 with
 29 separate native exact stages (25 compressed, two NRW, two scanner).
+
+### D5000 physical nonzero split and D90 no-split stage
+
+D5000 and D90 SHA-pinned physical BE MakerNote 2/16, unique flag4 and
+4420 interpolated curve count257/624 bytes, stored4352×2868. D5000
+switches Huffman table at row1037; D90 split0. Both full stored native
+references were reproduced twice with the independent strict scalar
+and both live pinned LibRaw versions. Earlier reference-only triage is
+retained. The candidate enforces the observed physical declarations
+and a bounded per-image D5000 split row, separately tested with
+24 synthetic split/precision/endian combinations and literal
+strict-domain boundary tests. D90 rejects unexpected nonzero split.
+No other physical split-row or all-model coverage is inferred.
+
+Actual [one-shot GitHub proof run](https://github.com/0xSevenF/LamaRaw/actions/runs/53306105585)
+at tested source 8d14bb594c0fdc99780fea03d7e8a1df12e47f60:
+133/133 release tests, full C/C++ and 50 ABI exports, both SHA-pinned
+CC0 inputs fetched in ephemeral runner temp only, 8/8 full native CLI
+rasters exact SHA/FNV (Vec/mapped; finite/unlimited), 28/28 guarded
+ABI and 48/48 malformed/finite controls (25 D5000, 23 D90).
+The current full digests match the earlier independent references,
+not a new live LibRaw timing or metadata claim. WB was absent in the
+API observation; no metadata promotion. The local scalar passed
+optimized and ASan/UBSan testing; LeakSanitizer unsupported.
+[Numeric evidence](../bench/evidence/nikon-split-d5000-d90-physical-ci-2027-01-02.tsv).
+The opt-in bench/verify_nef_split_physical.sh repeats these two physical
+checks; it downloads public pinned inputs once each to temp with
+45-second gaps and no retries or artifacts. It is not automatic CI on
+main. 31 supplemental native exact stages (27 compressed, two NRW, two
+scanner); standard consensus remains 51/242.

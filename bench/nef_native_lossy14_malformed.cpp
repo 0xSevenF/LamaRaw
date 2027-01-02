@@ -39,8 +39,9 @@ struct View{
     }
 };
 int main(int argc,char**argv){
-    if(argc!=4&&argc!=5){std::fprintf(stderr,"usage: %s <input> <width> <height> [12|14]\n",argv[0]);return 2;}
-    const unsigned bits=argc==5?std::stoul(argv[4]):14;require(bits==12||bits==14,"coded bits");
+    if(argc!=4&&argc!=5&&argc!=6){std::fprintf(stderr,"usage: %s <input> <width> <height> [12|14 [split_row]]\n",argv[0]);return 2;}
+    const unsigned bits=argc>=5?std::stoul(argv[4]):14;require(bits==12||bits==14,"coded bits");
+    const unsigned split=argc==6?std::stoul(argv[5]):0;
     auto input=read(argv[1]);uint32_t w=std::stoul(argv[2]),h=std::stoul(argv[3]);size_t n=size_t(w)*h;
     View t{input,input[0]=='I'};size_t root=t.get(4,4);
     auto ex=t.entry(root,34665);auto exif=t.get(t.data(ex),4);
@@ -58,7 +59,7 @@ int main(int argc,char**argv){
     size_t count_raw=t.data(ce_raw);
     require(curve+12<input.size()&&flag+2<input.size(),"native block ranges");
     uint8_t version0=input[curve],version1=input[curve+1];
-    require(!legacy && version0==0x44 && version1==0x20 && mn.get(curve+10,2)==257 && mn.get(curve+562,2)==0,"lossy interpolated actual profile");
+    require(!legacy && version0==0x44 && version1==0x20 && mn.get(curve+10,2)==257 && mn.get(curve+562,2)==split && split<h,"lossy interpolated actual profile");
     auto we=t.entry(raw,256),be=t.entry(raw,258);
     require(we&&be&&t.get(be+2,2)==3&&t.get(t.data(be),2)==bits,"actual width and bit field");
     unsigned width_type=t.get(we+2,2);
@@ -85,7 +86,14 @@ int main(int argc,char**argv){
         {"entropy-short",count_raw,t.get(count_raw,4)/2,4,t.le,false},
     };
     if(version0==0x44)tests.push_back({"curve-monotonic",curve+12+extra+20*2,0,2,mn.le,true});
-    if(version0==0x44&&version1==0x20)tests.push_back({"unexpected-split",curve+562,1,2,mn.le,true});
+    if(version0==0x44&&version1==0x20){
+        if(split==0)tests.push_back({"unexpected-split",curve+562,1,2,mn.le,true});
+        else {
+            tests.push_back({"split-at-height",curve+562,h,2,mn.le,true});
+            tests.push_back({"split-beyond-height",curve+562,h+1,2,mn.le,true});
+            tests.push_back({"split-maximum",curve+562,65535,2,mn.le,true});
+        }
+    }
     auto ctx=lamaraw_context_create(8,256ull*1024*1024,0,0,0,0);require(ctx!=0,"ctx");
     for(auto m:tests){
         auto bad=input;View v{input,m.little};v.put(bad,m.at,m.value,m.n);

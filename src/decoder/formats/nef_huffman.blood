@@ -68,6 +68,8 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     let modern_1j2=known_make && model=="NIKON 1 J2" && t.little && bits==12u32
     let interp12_s1=known_make && model=="NIKON 1 S1" && t.little && bits==12u32 && width==3948u64 && height==2604u64 && e.field_type==7u16
     let interp12_d300=known_make && (model=="NIKON D300" || model=="NIKON D300S") && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
+    let interp12_d90=known_make && model=="NIKON D90" && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
+    let interp12_d5000=known_make && model=="NIKON D5000" && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
     let modern_d3=known_make && model=="NIKON D3" && !t.little && bits==12u32
     // These physical 14-bit model families have explicit verified profiles.
     // Do not let contradictory records fall through the older generic
@@ -112,11 +114,11 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
         ((count==32u64 && ((original && modern_d3)||(modern && modern_d500))) ||
          (count==34u64 && ((original && identity_d3_14)||(modern && identity_d500_14))))
     let direct=explicit && e.field_type==7u16 && native_type==1u32 && (legacy || (original && scoped_direct)) && c[0u64]==0x44u8 && c[1u64]==0x10u8 && c.len()==1412u64 && count==683u64
-    let physical_interp=explicit && native_type==4u32 && ((modern && (modern_1j2 || interp12_s1))||(original && (identity_d3_14 || interp_d300_14 || interp12_d300))) &&
+    let physical_interp=explicit && native_type==4u32 && ((modern && (modern_1j2 || interp12_s1))||(original && (identity_d3_14 || interp_d300_14 || interp12_d300 || interp12_d90 || interp12_d5000))) &&
         c[0u64]==0x44u8 && c[1u64]==0x20u8 && c.len()==624u64 && count==257u64
     // Only the observed profiles may claim this geometry and explicit type-2 mode.
     // Preserve other precisions, flagless synthetic fixtures, and unrelated original profiles.
-    let selected_interp12=known_make && (model=="NIKON 1 S1" || model=="NIKON D300" || model=="NIKON D300S") &&
+    let selected_interp12=known_make && (model=="NIKON 1 S1" || model=="NIKON D300" || model=="NIKON D300S" || model=="NIKON D90" || model=="NIKON D5000") &&
         (native_type==4u32 || (c[0u64]==0x44u8 && c[1u64]==0x20u8))
     let typed_interp12_geometry=known_make && native_type==4u32 && !t.little && width==4352u64 && height==2868u64
     if bits==12u32 && (selected_interp12 || typed_interp12_geometry) && !physical_interp{
@@ -180,7 +182,9 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
             fail .Unsupported{msg:"Nikon lossy curve grid unsupported"}
         }
         split=lamaraw.tiff.read_u16(c,562u64,nt.little).to_u64()
-        if split>height || (physical_interp && split!=0u64){fail .Corrupt{msg:"Nikon Huffman split row outside supported geometry"}}
+        // D5000 supplies a per-image switch row; only this proven physical
+        // declaration allows the bounded switch. No predictor halo or extrapolation.
+        if split>height || (physical_interp && split!=0u64 && (!interp12_d5000 || split>=height)){fail .Corrupt{msg:"Nikon Huffman split row outside supported geometry"}}
         let knots=Vec.with_capacity<u64>(count)
         for j in 0u64..count{
             let v=lamaraw.tiff.read_u16(c,12u64+2u64*j,nt.little).to_u64()
@@ -339,4 +343,25 @@ test "Nikon lossless long Huffman codes and exact short tail" {
     assert x==[16383u16,0u16]
     let t=try decode([0xffu8,0xffu8,0xffu8,0xfcu8,0u8],c14,2u64,1u64,mut x.view_of_mut())
     assert t is .Err(_)
+}
+
+test "Nikon split Huffman strict domain transitions and bounded tails" {
+    // Tree0 zero symbol 11110 twice, then Tree1 code 00 with six
+    // payload bits 32/31 gives +260/-260. No production LUT-generated stream.
+    let bytes=[0xf7u8,0x88u8,0x07u8,0xc0u8]
+    let out=Vec.filled<u16>(5u64,0xcafeu16)
+    let edge=HuffmanPlan{preds:[1000i32,1000i32,3835i32,260i32],bits:12u32,domain:4096u32,tree:0u64,split:1u64,curve:Vec.new<u16>()}
+    decode(bytes,edge,2u64,2u64,mut out.view_of_mut())?
+    assert out==[1000u16,1000u16,4095u16,0u16,0xcafeu16]
+    let truncated=try decode([0xf7u8,0x88u8,0x07u8],edge,2u64,2u64,mut out.view_of_mut())
+    assert truncated is .Err(_) && out[4u64]==0xcafeu16
+    let low=HuffmanPlan{preds:[1000i32,1000i32,3835i32,259i32],bits:12u32,domain:4096u32,tree:0u64,split:1u64,curve:Vec.new<u16>()}
+    let below=try decode(bytes,low,2u64,2u64,mut out.view_of_mut())
+    assert below is .Err(_) && out[4u64]==0xcafeu16
+    let high=HuffmanPlan{preds:[1000i32,1000i32,3836i32,260i32],bits:12u32,domain:4096u32,tree:0u64,split:1u64,curve:Vec.new<u16>()}
+    let above=try decode(bytes,high,2u64,2u64,mut out.view_of_mut())
+    assert above is .Err(_) && out[4u64]==0xcafeu16
+    let invalid=HuffmanPlan{preds:[1000i32,1000i32,1000i32,1000i32],bits:12u32,domain:4096u32,tree:0u64,split:3u64,curve:Vec.new<u16>()}
+    let outside=try decode(bytes,invalid,2u64,2u64,mut out.view_of_mut())
+    assert outside is .Err(_) && out[4u64]==0xcafeu16
 }

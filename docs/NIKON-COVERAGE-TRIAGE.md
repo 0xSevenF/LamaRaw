@@ -144,3 +144,27 @@ prefix nor the observed zero tail proves how the incomplete declared
 stored raster should be represented. Keep fail-closed and do not
 extrapolate padding or promote the sample.
 [Numeric triage](../bench/evidence/nikon-type2-reference-triage-linux-2027-01-02.tsv).
+
+D5000 and D90 reference-only observations above are now superseded
+by actual candidate proof: [GitHub run 53306105585](https://github.com/0xSevenF/LamaRaw/actions/runs/53306105585),
+full SHA/FNV, 28 guarded ABI, 8 CLI, 48 malformed and 133 release
+tests. The 1 J1 incomplete-raster observation stays reference-only.
+Nikon selected corpus now 51 ordinary +31 native = 82/242 distinct
+inputs with pixel proof, 160 without either; separate metadata and
+performance gates remain.
+
+### Pixel-shift capture sets and merged NEFX (separate backlog)
+
+Current selected Nikon corpus has no NEFX fixture. Per-exposure NEF
+pixel-shift series (Zf/Z8/Z6III/Z5II/ZR are documented examples, not an
+exhaustive list) and NX Studio's premerged NEFX output must have separate
+proof. For merged NEFX, the pinned LibRaw 0.22.3 source uses
+three meaningful 14-bit samples in a four-slot color4_image buffer.
+Verify actual pitch, geometry, and channel order; do not hash a padding
+slot, treat the output as Bayer CFA, demosaic, or promise compositing.
+Capture-set grouping/order, source exposure metadata, preview bytes,
+HLG or bracket/focus variants and large Z8 memory/GPU handoff need
+separate evidence. First obtain an approved intact small SDR capture
+set and its original NX Studio Save/Save As NEFX; a rendered TIFF is
+not an oracle for this native container. Status: not_run; no approved
+fixture or decoder comparison exists in this selected corpus.
