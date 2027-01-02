@@ -217,6 +217,7 @@ priv fn parse_cr3_tracks(bytes: [u8], index:u32, strict:bool) -> Cr3Plan fails {
     let best_found = false
     let best_area: u64 = 0u64
     let candidates=Vec.new<RawTrack>()
+    let strict_tracks=Vec.new<RawTrack>()
     let best = RawTrack {
         width: 0u32,
         height: 0u32,
@@ -244,6 +245,7 @@ priv fn parse_cr3_tracks(bytes: [u8], index:u32, strict:bool) -> Cr3Plan fails {
                         if tr.has_sample {ctmd_offset=tr.sample_offset;ctmd_len=tr.sample_len}
                     }
                     if tr.has_cmp1 {
+                        if strict {strict_tracks.push(tr)}
                         let area = tr.width.to_u64() * tr.height.to_u64()
                         if !best_found || area > best_area {
                             best = tr
@@ -273,6 +275,26 @@ priv fn parse_cr3_tracks(bytes: [u8], index:u32, strict:bool) -> Cr3Plan fails {
     // falls back to previews, or accepts overlapping alternative samples.
     if strict {
         if candidates.len()>16u64 {fail Cr3Error{message:"unsupported CR3 full-resolution track count"}}
+        let coded=parse_crx_header(bytes[best.cmp1_start..best.cmp1_end])?
+        check_crx_header(coded)?
+        let coded_area=coded.width.to_u64()*coded.height.to_u64()
+        // Sample-entry dimensions may describe only the active image while
+        // CMP1 supplies the full coded sensor dimensions. A full-size coded
+        // alternative with a different entry rectangle must not silently
+        // disappear from the indexed count. Smaller coded previews remain
+        // outside the full-resolution candidate set.
+        for tr in strict_tracks {
+            if tr.width==best.width && tr.height==best.height {continue}
+            let description=try parse_crx_header(bytes[tr.cmp1_start..tr.cmp1_end])
+            match description {
+                .Ok(other)=>{
+                    if other.width.to_u64()*other.height.to_u64()>=coded_area {
+                        fail Cr3Error{message:"CR3 indexed RAW active geometry mismatch"}
+                    }
+                },
+                .Err(_)=>{},
+            }
+        }
         for k in 0u64..candidates.len(){
             let tr=candidates[k]
             if !tr.has_sample || tr.sample_len==0u64 || tr.sample_offset>bytes.len() || tr.sample_len>bytes.len()-tr.sample_offset {
@@ -291,7 +313,12 @@ priv fn parse_cr3_tracks(bytes: [u8], index:u32, strict:bool) -> Cr3Plan fails {
             }
             let h=parse_crx_header(bytes[tr.cmp1_start..tr.cmp1_end])?
             check_crx_header(h)?
-            if h.width!=tr.width || h.height!=tr.height {fail Cr3Error{message:"CR3 indexed RAW header geometry mismatch"}}
+            if tr.width==0u32 || tr.height==0u32 || tr.width>h.width || tr.height>h.height {
+                fail Cr3Error{message:"CR3 indexed RAW sample entry exceeds coded geometry"}
+            }
+            if h.width!=coded.width || h.height!=coded.height {
+                fail Cr3Error{message:"CR3 indexed RAW coded geometry mismatch"}
+            }
         }
     }
     best=candidates[index.to_u64()]

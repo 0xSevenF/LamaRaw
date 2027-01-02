@@ -14,6 +14,7 @@ static size_t n;
 static void put8(unsigned v){if(n>=sizeof blob)abort();blob[n++]=(unsigned char)v;}
 static void put16(unsigned v){put8(v>>8);put8(v);}
 static void put32(uint32_t v){put16(v>>16);put16(v);}
+static void patch16(size_t off,unsigned v){if(off+2>n)abort();blob[off]=(unsigned char)(v>>8);blob[off+1]=(unsigned char)v;}
 static void patch32(size_t off,uint32_t v){if(off+4>n)abort();blob[off]=(unsigned char)(v>>24);blob[off+1]=(unsigned char)(v>>16);blob[off+2]=(unsigned char)(v>>8);blob[off+3]=(unsigned char)v;}
 static size_t begin(uint32_t tag){size_t at=n;put32(0);put32(tag);return at;}
 static void end(size_t at){patch32(at,(uint32_t)(n-at));}
@@ -23,12 +24,14 @@ static void sample(void){
     for(unsigned i=0;i<4;i++){marker(65282,1,i<<28);marker(65283,1,0);}
     for(unsigned i=0;i<4;i++)put8(30);
 }
-static size_t track(void){
+static size_t track(size_t *entry_dims,size_t *coded_dims){
     size_t t=begin(0x7472616b),mdia=begin(0x6d646961),minf=begin(0x6d696e66),stbl=begin(0x7374626c);
     size_t stsd=begin(0x73747364);put32(0);put32(1);
     size_t craw=begin(0x43524157);
+    *entry_dims=n+24;
     for(unsigned i=0;i<82;i++)put8(i==25||i==27?4:0);
     size_t cmp=begin(0x434d5031);
+    *coded_dims=n+8;
     put32(0);put16(256);put16(0);
     for(unsigned i=0;i<4;i++)put32(4);
     put8(14);put8(64);put8(0);put8(0);put32(108);
@@ -75,7 +78,8 @@ int main(int argc,char **argv){
     }
     if(argc!=1)return 2;
     size_t f=begin(0x66747970);put32(0x63727820);put32(0);put32(0x63727820);end(f);
-    size_t m=begin(0x6d6f6f76);size_t o0=track(),o1=track();end(m);
+    size_t entry0,entry1,coded0,coded1;
+    size_t m=begin(0x6d6f6f76);size_t o0=track(&entry0,&coded0),o1=track(&entry1,&coded1);end(m);
     size_t md=begin(0x6d646174);size_t start=n;patch32(o0,(uint32_t)n);sample();patch32(o1,(uint32_t)n);sample();end(md);
     uint16_t expected[16];for(unsigned i=0;i<16;i++)expected[i]=8193;
     uint64_t hash=fnv(expected,16);
@@ -87,10 +91,31 @@ int main(int argc,char **argv){
     lamaraw_context ctx=lamaraw_context_create(1,33554432,0,0,0,LAMARAW_FLAG_SAFE_MODE);
     uint16_t out[16];if(!ctx)return 1;
     if(lamaraw_decode_cr3_memory_image_u16_v1(ctx,blob,n,1,out,16)||fnv(out,16)!=hash)return 1;
+    /* Valid cropped sample-entry dimensions are smaller than equal coded RAWs. */
+    patch16(entry0,2);patch16(entry0+2,2);patch16(entry1,2);patch16(entry1+2,2);
+    if(verify(blob,n,hash,hash))return 1;
+    /* A differing active rectangle cannot silently hide an equal coded track. */
+    patch16(entry1,4);
+    if(lamaraw_cr3_memory_image_info_v1(ctx,blob,n,0,shape,5)==LAMARAW_OK||
+       lamaraw_decode_cr3_memory_image_u16_v1(ctx,blob,n,1,out,16)==LAMARAW_OK)return 1;
+    patch16(entry1,2);
+    /* Reject entry dimensions exceeding coded bounds, or zero. */
+    patch16(entry0,6);patch16(entry1,6);
+    if(lamaraw_cr3_memory_image_info_v1(ctx,blob,n,0,shape,5)==LAMARAW_OK)return 1;
+    patch16(entry0,2);patch16(entry1,0);
+    if(lamaraw_cr3_memory_image_info_v1(ctx,blob,n,0,shape,5)==LAMARAW_OK)return 1;
+    patch16(entry1,2);
+    /* Equal active dimensions do not make different coded dimensions equal. */
+    patch32(coded1,6);
+    if(lamaraw_cr3_memory_image_info_v1(ctx,blob,n,0,shape,5)==LAMARAW_OK||
+       lamaraw_decode_cr3_memory_image_u16_v1(ctx,blob,n,1,out,16)==LAMARAW_OK)return 1;
+    patch32(coded1,4);patch32(coded0,4);
+    if(lamaraw_decode_memory_u16_v1(ctx,blob,n,out,16)||fnv(out,16)!=hash)return 1;
+    patch16(entry0,4);patch16(entry0+2,4);patch16(entry1,4);patch16(entry1+2,4);
     patch32(o1,(uint32_t)start); /* overlapping secondary must not become another image */
     if(lamaraw_cr3_memory_image_info_v1(ctx,blob,n,0,shape,5)==LAMARAW_OK||
        lamaraw_decode_cr3_memory_image_u16_v1(ctx,blob,n,1,out,16)==LAMARAW_OK)return 1;
     if(lamaraw_decode_memory_u16_v1(ctx,blob,n,out,16)||fnv(out,16)!=hash)return 1; /* old primary remains exact */
     lamaraw_context_destroy(ctx);
-    puts("CR3 indexed limits, overlap, invalid index, short buffers and legacy primary: ok");return 0;
+    puts("CR3 indexed limits, active/coded geometry, overlap, invalid index, short buffers and legacy primary: ok");return 0;
 }
