@@ -107,7 +107,13 @@ int main(int argc,char**argv){
           s=="alternate-generic-identity-family"||s=="missing-native-flag"||s=="native-flag-type"||
           s=="native-curve-type"||s=="MakerNote-type";
     }),tests.end());
-    if(modern)tests.erase(std::remove_if(tests.begin(),tests.end(),[](const Mutation&m){return std::string(m.label)=="model";}),tests.end());
+    if(modern){
+        tests.erase(std::remove_if(tests.begin(),tests.end(),[](const Mutation&m){return std::string(m.label)=="model";}),tests.end());
+        auto re=t.entry(raw,278);require(re!=0,"recorded strip rows");
+        const auto rt=t.get(re+2,2);require(rt==3||rt==4,"strip rows field");
+        tests.push_back({"alternate-original-note",note+7,16,1,t.le,true});
+        tests.push_back({"inconsistent-strip-rows",t.data(re),1,rt==3?2u:4u,t.le,true});
+    }
     auto ctx=lamaraw_context_create(8,256ull*1024*1024,0,0,0,0);require(ctx!=0,"ctx");
     for(auto m:tests){
         auto bad=input;View v{input,m.little};v.put(bad,m.at,m.value,m.n);
