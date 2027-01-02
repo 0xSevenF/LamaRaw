@@ -70,8 +70,9 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     // Independently observed V2/AW1/J3 LE and Df/D4 BE native rasters.
     // Match verified geometry and structure, not model text; BE geometry
     // has both original 2/16 and modern 2/17 recorded declarations.
-    let interp12_modern_declared=known_make && bits==12u32 && e.field_type==7u16 &&
+    let interp12_geometry=known_make && bits==12u32 &&
         ((t.little && width==4620u64 && height==3084u64)||(!t.little && width==4992u64 && height==3292u64))
+    let interp12_modern_declared=interp12_geometry && e.field_type==7u16
     let interp12_d300=known_make && (model=="NIKON D300" || model=="NIKON D300S") && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
     let interp12_d90=known_make && model=="NIKON D90" && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
     let interp12_d5000=known_make && model=="NIKON D5000" && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
@@ -123,7 +124,7 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
         c[0u64]==0x44u8 && c[1u64]==0x20u8 && c.len()==624u64 && count==257u64
     // Only the observed profiles may claim this geometry and explicit type-2 mode.
     // Preserve other precisions, flagless synthetic fixtures, and unrelated original profiles.
-    let selected_interp12=known_make && (model=="NIKON 1 S1" || model=="NIKON D300" || model=="NIKON D300S" || model=="NIKON D90" || model=="NIKON D5000" || interp12_modern_declared) &&
+    let selected_interp12=known_make && (model=="NIKON 1 S1" || model=="NIKON D300" || model=="NIKON D300S" || model=="NIKON D90" || model=="NIKON D5000" || interp12_geometry) &&
         (native_type==4u32 || (c[0u64]==0x44u8 && c[1u64]==0x20u8))
     let typed_interp12_geometry=known_make && native_type==4u32 && !t.little && width==4352u64 && height==2868u64
     if bits==12u32 && (selected_interp12 || typed_interp12_geometry) && !physical_interp{
