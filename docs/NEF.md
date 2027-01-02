@@ -1,6 +1,6 @@
 # Nikon NEF / NRW (reference-verified subset)
 
-Seven selected physical uncompressed Nikon files are now native-exact;
+Fifteen selected physical uncompressed Nikon files are now native-exact;
 see [joint evidence](#combined-physical-verification). Other camera modes and complete metadata remain open.
 
 This is the first bounded Nikon decoder integration. The TIFF raw-directory
@@ -339,3 +339,112 @@ is still required. Metadata is partial; no as-shot gain is invented for
 unsupported native layouts, nor crop or black calibration inferred from
 reference-effective fields. D3 native RGGB gains 432/256/256/376
 matched the recorded rational block.
+
+Combined runtime `a0ad9c3f502f2039a8eeed21fdef95021985290d` independently
+rechecked all four SHA-pinned compressed inputs, full native array against
+both pinned LibRaw and the scalar direct curve oracle, separate Rawler
+dither byte agreement, 72 CLI/guarded ABI comparisons, 35 malformed control
+mutations with untouched output, four truncated-entropy guarded failures
+(discard output as specified), four finite underbudget failures with
+untouched output. All exact/rejected as expected; see [native stage proof](../bench/evidence/nikon-compressed-native-joint-linux-2027-01-01.tsv)
+and [physical negative controls](../bench/evidence/nikon-compressed-malformed-joint-linux-2027-01-01.tsv).
+Blood check, 123/123 release tests, 50 ABI exports and 160 mixed concurrent
+cases passed. A ten-second generated Nikon NEF word/packed/lossless/lossy
+seed fuzz run at seed 41 yielded 10,347 cases and zero findings; finite
+corpus and short run do not establish exhaustive robustness.
+
+The [Nikon native-stage supplement](../cameras/coverage/nikon_native_stage_evidence.tsv)
+has four stage-specific native_exact rows. They do **not** enter the
+standard consensus ledger because the recorded Rawler/LibRaw difference
+in dither behavior remains intentional and reproduced. Standard selected
+Nikon evidence remains seven of 242; these four additional native outputs
+prove separate stages, not general Nikon coverage or performance.
+Both Canon and Nikon stage evidence validators run in CI; the Nikon
+checker requires exact input identity, ancestor commit and both output
+digests on a linked evidence row, plus eleven rejected negative controls.
+
+## Additional ordinary Nikon native proofs
+
+On the exact previously tested joint runtime
+`a0ad9c3f502f2039a8eeed21fdef95021985290d`, six additional pinned
+physical Nikon ordinary RAW inputs (D1H, D300S, D3S, D700, D2X, D2Xs)
+passed all four CLI and fourteen guarded ABI paths (108 checks).
+Both live pinned LibRaw references and Rawler matched the complete
+native stored bytes, including D1H where a historical reference was
+blank. The actual input SHA, full native output SHA/FNV, exact binary
+digests and reference-effective fields are retained in
+[six-file evidence](../bench/evidence/nikon-agree-next-linux-2027-01-01.tsv).
+The standard selected Nikon ledger is now 13/242; four compressed native
+stage records remain separate.
+
+Five inputs have direct recorded WB rational blocks; the current getter
+did not yet expose those additional identities. D2X instead contains a
+private encrypted ColorBalance layout, and four native values remain
+absent until independently validated. Native black, calibrated white
+and active crop remain separate unknowns rather than synthesized from
+effective reference data. Correctness paths do not establish benchmark
+performance or full camera metadata support. Remaining camera/mode files
+stay in the backlog.
+
+Two further 14-bit uncompressed D3 and D300 physical controls were
+independently SHA-pinned and verified on a freshly rebuilt, byte-identical
+joint runtime `a0ad9c3f502f2039a8eeed21fdef95021985290d`. Both pinned
+LibRaw versions and live Rawler matched the full u16le native bytes.
+All four CLI and fourteen guarded ABI paths each passed with explicit
+14-bit coded precision, including both budget contexts. The actual
+native WB arrays are 432/256/256/375 and 425/256/256/345 in RGGB order,
+not values inherited from another file or mode.
+[Physical 14-bit evidence](../bench/evidence/nikon-agree-tail-14bit-linux-2027-01-01.tsv).
+This brings the standard selected Nikon count to 15/242, with four
+additional compressed native-stage records separately exact.
+
+## Paired performance evidence for three compressed modes
+
+[Native-stage performance](NEF_COMPRESSED_PERFORMANCE.md) records 96 exact fresh-process runs on three SHA-pinned D2H/1 J2/D3 inputs. Equal CPU width and matching deterministic native output; 3.11–3.41× median throughput advantage over the faster pinned LibRaw reference in the unlimited path, 3.36–3.68× in the finite 256 MiB path, similar process peak RSS. No general speed claim, no D500 timing and no standard consensus promotion for these distinct disputed stages.
+
+## Physical flagged packed12 NEF and word-local MSB32 NRW
+
+Source `11d6abd527c4912a809926a2beb9a66990871160` implements three
+separately verified native layout exceptions, not generic TIFF or every
+Nikon RAW mode. The [independent raw packing proof](../bench/evidence/nikon-diverse-packed-oracle-linux-2027-01-01.tsv)
+records explicit source ranges and per-file complete direct oracle
+comparisons using [nef_native_packing_oracle.cpp](../bench/nef_native_packing_oracle.cpp).
+The [runtime proof table](../bench/evidence/nikon-diverse-packed-native-linux-2027-01-01.tsv)
+records every input/output SHA, exact binary identity, per-path hashes and
+negative tests, not timing claims.
+
+- D4S reduced12: explicit LE TIFF comp34713 with native Type3 2/17
+  compression flag6, no Huffman curve, exact model/geometry 4936x3288,
+  one validated tight packed LE strip (stride7404). The former generic
+  compressed path rejected this sample. Actual native per-bit extraction
+  matches 16229568 values to both independently pinned LibRaw and Rawler.
+  Reuse existing ordinary LE band decode, no full-frame scratch.
+- COOLPIX P1000 and P950 12-bit NRW: LE TIFF comp1, exact models/geometry
+  4624x3470, one tight strip stride6936. Ordinary LE/BE interpretations
+  are wrong. Logical MSB12 stream reverses bytes within every physical
+  32-bit word; independent bitwise oracle matches all 16045280 samples
+  per file. The decoder directly addresses the appropriate physical byte
+  indices into caller bands; no temporary row or frame rearrangement.
+  The existing generic LE/BE and older Coolpix field packing remain
+  unchanged.
+
+Four CLI paths and 14 guarded C++ ABI paths per sample were exact both
+budget modes, including direct typed/borrowed and ROI/pitch guards,
+after fresh exact input SHA, same-stage both live LibRaw versions and
+Rawler comparisons. Blood check, four focused release tests including
+new flag/word scope and existing ordinary/D100 controls, and ABI50
+passed. [Physical malformed consumer](../bench/nef_native_packing_malformed.cpp)
+exercised 19 metadata/geometry/strip mutations and three insufficient
+memory contexts, all clean rejection with no writes to the entire output
+and no traps. Joint full-suite/cross-platform verification remains
+separate. No comparative performance claim is made from single
+correctness runs.
+
+Native WB/black/crop remain partial. D4S raw native 0x3D type3 four words
+768/768/768/768 differ semantically in scale from both LibRaw effective
+black192 in reduced12; no guessed native/effective substitution. D4S
+direct 0x0C WB ratio 578/256,321/256,1,1 was observed but not yet
+implemented. P1000/P950 direct ratios and distinct NRW 0104 as-shot
+blocks are separate recorded scales; no four-value WB or calibrated black
+is invented by this packing-only patch. Coded precision and explicit
+Bayer geometry are preserved.

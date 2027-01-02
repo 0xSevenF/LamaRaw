@@ -13,7 +13,7 @@ pub struct NefInfo {
     pub cfa:Option<lamaraw.Cfa>
 }
 @derive(Copy,Eq)
-priv enum SpecialPacking{Plain,D100Padded12,CoolpixField12}
+priv enum SpecialPacking{Plain,D100Padded12,CoolpixField12,NrwMsb32}
 priv struct Plan{
     info:NefInfo
     offsets:Vec<u64>
@@ -68,6 +68,35 @@ priv fn d100_uncompressed(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64)->bool 
     let .Some(ne)=nt.ifds[0u64].find(0x0093u16) else{return false}
     ne.field_type==3u16 && ne.count==1u64 && scalar(nt,nested,nt.ifds[0u64],0x0093u16)==.Some(2u32)
 }
+// The modern flag-six tag is not entropy compression despite the TIFF
+// compression number. Require the exact version, endian, compression flag,
+// absence of a curve table and a bounded separate MakerNote.
+priv fn d4s_reduced_uncompressed(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64)->bool fails {lamaraw.DecodeError}{
+    let .Some(exif)=scalar(t,d,t.ifds[0u64],34665u16) else{return false}
+    let i=lamaraw.tiff.parse_private_classic_ifd(d,exif.to_u64(),t.little)?
+    let .Some(e)=i.find(37500u16) else{return false}
+    if e.field_type!=7u16 || e.count<18u64 || e.count>1048576u64{return false}
+    let at=lamaraw.tiff.entry_offset(t,e)
+    if !lamaraw.limits.range_ok(at,e.count,d.len()) ||
+        !(if at<=off{e.count<=off-at}else{len<=at-off}){
+        fail .Corrupt{msg:"Nikon reduced packed MakerNote outside metadata range"}
+    }
+    let m=d[at..at+e.count]
+    if m[0u64..10u64]!=[78u8,105u8,107u8,111u8,110u8,0u8,2u8,17u8,0u8,0u8]{return false}
+    let nested=m[10u64..m.len()];let nt=lamaraw.tiff.parse(nested)?
+    if nt.bigtiff || !nt.little || nt.ifds.is_empty(){return false}
+    let ni=nt.ifds[0u64]
+    let .Some(ne)=ni.find(0x0093u16) else{return false}
+    ne.field_type==3u16 && ne.count==1u64 && scalar(nt,nested,ni,0x0093u16)==.Some(6u32) && ni.find(0x0096u16).is_none()
+}
+priv fn d4s_reduced_geometry(make:str,model:str,little:bool,comp:u32,bits:u32,w:u32,h:u32)->bool{
+    make=="NIKON CORPORATION" && model=="NIKON D4S" && little &&
+        comp==34713u32 && bits==12u32 && w==4936u32 && h==3288u32
+}
+priv fn nrw_msb32_geometry(make:str,model:str,little:bool,comp:u32,bits:u32,w:u32,h:u32)->bool{
+    make=="NIKON CORPORATION" && (model=="COOLPIX P1000" || model=="COOLPIX P950") &&
+        little && comp==1u32 && bits==12u32 && w==4624u32 && h==3470u32
+}
 priv fn prepare(t:lamaraw.tiff.TiffFile,d:[u8])->Plan fails {lamaraw.DecodeError}{
     if t.bigtiff || !is_nikon(t,d){fail .Unsupported{msg:"not a classic Nikon CFA RAW"}}
     let first=t.ifds[0u64]
@@ -107,6 +136,7 @@ priv fn prepare(t:lamaraw.tiff.TiffFile,d:[u8])->Plan fails {lamaraw.DecodeError
     // These physical layouts are gated by precise camera identity, geometry
     // and strip count. Do not change generic TIFF bit or field ordering.
     let special=SpecialPacking.Plain
+    let tagged_plain=false
     if make=="NIKON CORPORATION" && model.trim()=="NIKON D100" &&
        !t.little && comp==34713u32 && bits==12u32 && w==3034u32 && h==2024u32 &&
        d100_uncompressed(t,d,offsets[0u64],counts[0u64])?{
@@ -122,8 +152,19 @@ priv fn prepare(t:lamaraw.tiff.TiffFile,d:[u8])->Plan fails {lamaraw.DecodeError
             fail .Corrupt{msg:"Nikon Coolpix field-packed strip geometry invalid"}
         }
         special=SpecialPacking.CoolpixField12
+    }else if d4s_reduced_geometry(make,model.trim(),t.little,comp,bits,w,h) &&
+       d4s_reduced_uncompressed(t,d,offsets[0u64],counts[0u64])?{
+        if offsets.len()!=1u64 || rps!=3288u64 || counts[0u64]!=7404u64*3288u64{
+            fail .Corrupt{msg:"Nikon reduced packed12 strip geometry invalid"}
+        }
+        tagged_plain=true
+    }else if nrw_msb32_geometry(make,model.trim(),t.little,comp,bits,w,h){
+        if offsets.len()!=1u64 || rps!=3470u64 || counts[0u64]!=6936u64*3470u64{
+            fail .Corrupt{msg:"Nikon NRW MSB32 strip geometry invalid"}
+        }
+        special=SpecialPacking.NrwMsb32
     }
-    let compressed:Option<lamaraw.formats.nef_huffman.HuffmanPlan>=if comp==34713u32 && special==SpecialPacking.Plain{
+    let compressed:Option<lamaraw.formats.nef_huffman.HuffmanPlan>=if comp==34713u32 && special==SpecialPacking.Plain && !tagged_plain{
         if oe.count!=1u64 || counts[0u64]<(area+3u64)/4u64 || offsets[0u64]<8u64 || !lamaraw.limits.range_ok(offsets[0u64],counts[0u64],d.len()){
             fail .Corrupt{msg:"Nikon compressed strip bounds/geometry invalid"}
         }
@@ -134,7 +175,7 @@ priv fn prepare(t:lamaraw.tiff.TiffFile,d:[u8])->Plan fails {lamaraw.DecodeError
     let words=special==SpecialPacking.Plain && counts[0u64]==word_stride*rps
     let stride=if special==SpecialPacking.D100Padded12{(w.to_u64()/10u64)*16u64}else if words{word_stride}else{packed_stride}
     let end=8u64
-    if comp==1u32 || special!=SpecialPacking.Plain{for s in 0u64..offsets.len(){
+    if comp==1u32 || special!=SpecialPacking.Plain || tagged_plain{for s in 0u64..offsets.len(){
         let rows=std.num.min(rps,h.to_u64()-s*rps)
         if counts[s]!=stride*rows || offsets[s]<end || !lamaraw.limits.range_ok(offsets[s],counts[s],d.len()){
             fail .Corrupt{msg:"Nikon strips overlap, truncate or have unknown padding"}
@@ -250,10 +291,12 @@ priv fn special_rows(src:[u8],mode:SpecialPacking,w:u64,h:u64,stride:u64,y0:u64,
         if w%10u64!=0u64 || w/10u64>0xffffffffffffffffu64/16u64 || stride!=(w/10u64)*16u64{return false}
     }else if mode==SpecialPacking.CoolpixField12{
         if h%2u64!=0u64 || w>0xffffffffffffffffu64/3u64 || stride!=w*3u64/2u64{return false}
+    }else if mode==SpecialPacking.NrwMsb32{
+        if w>0xffffffffffffffffu64/3u64 || stride!=w*3u64/2u64 || stride%4u64!=0u64{return false}
     }else{return false}
     for y in 0u64..rows{
         let dy=y0+y
-        let sy=if mode==SpecialPacking.D100Padded12{dy}else{dy/2u64+if dy%2u64==0u64{0u64}else{h/2u64}}
+        let sy=if mode==SpecialPacking.CoolpixField12{dy/2u64+if dy%2u64==0u64{0u64}else{h/2u64}}else{dy}
         let row=src[sy*stride..(sy+1u64)*stride]
         if mode==SpecialPacking.D100Padded12{
             for g in 0u64..w/10u64{
@@ -264,6 +307,15 @@ priv fn special_rows(src:[u8],mode:SpecialPacking,w:u64,h:u64,stride:u64,y0:u64,
                     out[x]=(a<<4u16)|(b>>4u16)
                     out[x+1u64]=((b&15u16)<<8u16)|c
                 }
+            }
+        }else if mode==SpecialPacking.NrwMsb32{
+            // Reverse bytes within each physical 32-bit word only. Read the
+            // logical MSB pairs straight into the caller row, no staging.
+            for j in 0u64..w/2u64{
+                let p=j*3u64;let x=y*w+j*2u64
+                let a=row[p^3u64].to_u16();let b=row[(p+1u64)^3u64].to_u16();let c=row[(p+2u64)^3u64].to_u16()
+                out[x]=(a<<4u16)|(b>>4u16)
+                out[x+1u64]=((b&15u16)<<8u16)|c
             }
         }else if !lamaraw.packing.decode_packed_bits_rows(row,w,1u64,12u32,false,mut out[y*w..(y+1u64)*w]){
             return false
@@ -924,4 +976,76 @@ test "Nikon scoped physical compressed layouts deterministic native curve and ma
             }
         }
     }
+}
+
+test "Nikon NRW MSB32 word-local row extraction and scope guards"{
+    let packed=Vec.filled<u8>(36u64,0u8);let expect=Vec.new<u16>()
+    for j in 0u64..24u64{expect.push(((j*173u64+19u64)%4096u64).to_u16())}
+    // Independently form a logical MSB 12-bit stream and reverse each group
+    // of four bytes to generate actual physical word-interleaved storage.
+    for y in 0u64..3u64{
+        let logical=Vec.filled<u8>(12u64,0u8)
+        for j in 0u64..4u64{
+            let a=expect[y*8u64+j*2u64];let b=expect[y*8u64+j*2u64+1u64]
+            logical[j*3u64]=(a>>4u16).to_u8()
+            logical[j*3u64+1u64]=(((a&15u16)<<4u16)|(b>>8u16)).to_u8()
+            logical[j*3u64+2u64]=(b&255u16).to_u8()
+        }
+        for g in 0u64..3u64{for k in 0u64..4u64{
+            packed[y*12u64+g*4u64+k]=logical[g*4u64+3u64-k]
+        }}
+    }
+    let out=Vec.filled<u16>(24u64,0xcafeu16)
+    assert special_rows(packed.view_of(),SpecialPacking.NrwMsb32,8u64,3u64,12u64,0u64,3u64,mut out.view_of_mut())
+    assert out==expect
+    assert special_rows(packed.view_of(),SpecialPacking.NrwMsb32,8u64,3u64,12u64,1u64,2u64,mut out[0u64..16u64])
+    assert out.view_of()[0u64..16u64]==expect.view_of()[8u64..24u64]
+    assert !special_rows(packed.view_of()[0u64..35u64],SpecialPacking.NrwMsb32,8u64,3u64,12u64,0u64,3u64,mut out.view_of_mut())
+    assert !special_rows(packed.view_of()[0u64..18u64],SpecialPacking.NrwMsb32,4u64,3u64,6u64,0u64,3u64,mut out[0u64..12u64])
+    assert !special_rows(packed.view_of(),SpecialPacking.NrwMsb32,8u64,3u64,12u64,3u64,1u64,mut out[0u64..8u64])
+    let make="NIKON CORPORATION"
+    for m in ["COOLPIX P1000","COOLPIX P950"]{
+        assert nrw_msb32_geometry(make,m,true,1u32,12u32,4624u32,3470u32)
+        assert !nrw_msb32_geometry(make,m,false,1u32,12u32,4624u32,3470u32)
+        assert !nrw_msb32_geometry(make,m,true,34713u32,12u32,4624u32,3470u32)
+        assert !nrw_msb32_geometry(make,m,true,1u32,12u32,4624u32,3472u32)
+    }
+    assert !nrw_msb32_geometry(make,"COOLPIX P7700",true,1u32,12u32,4624u32,3470u32)
+    assert !nrw_msb32_geometry("NIKON","COOLPIX P1000",true,1u32,12u32,4624u32,3470u32)
+}
+test "Nikon D4S reduced12 explicit flag six native MakerNote and shape guards"{
+    let d=Vec.filled<u8>(144u64,0u8)
+    d[0u64]=73u8;d[1u64]=73u8
+    put(mut d.view_of_mut(),2u64,42u32,2u64,true);put(mut d.view_of_mut(),4u64,8u32,4u64,true)
+    put(mut d.view_of_mut(),8u64,1u32,2u64,true)
+    put(mut d.view_of_mut(),10u64,34665u32,2u64,true);put(mut d.view_of_mut(),12u64,4u32,2u64,true)
+    put(mut d.view_of_mut(),14u64,1u32,4u64,true);put(mut d.view_of_mut(),18u64,32u32,4u64,true)
+    put(mut d.view_of_mut(),32u64,1u32,2u64,true)
+    put(mut d.view_of_mut(),34u64,37500u32,2u64,true);put(mut d.view_of_mut(),36u64,7u32,2u64,true)
+    put(mut d.view_of_mut(),38u64,36u32,4u64,true);put(mut d.view_of_mut(),42u64,64u32,4u64,true)
+    let head=[78u8,105u8,107u8,111u8,110u8,0u8,2u8,17u8,0u8,0u8]
+    for j in 0u64..10u64{d[64u64+j]=head[j]}
+    d[74u64]=73u8;d[75u64]=73u8
+    put(mut d.view_of_mut(),76u64,42u32,2u64,true);put(mut d.view_of_mut(),78u64,8u32,4u64,true)
+    put(mut d.view_of_mut(),82u64,1u32,2u64,true)
+    put(mut d.view_of_mut(),84u64,0x93u32,2u64,true);put(mut d.view_of_mut(),86u64,3u32,2u64,true)
+    put(mut d.view_of_mut(),88u64,1u32,4u64,true);put(mut d.view_of_mut(),92u64,6u32,2u64,true)
+    let t=lamaraw.tiff.parse(d.view_of())?
+    assert d4s_reduced_uncompressed(t,d.view_of(),112u64,32u64)?
+    assert (try d4s_reduced_uncompressed(t,d.view_of(),90u64,10u64)) is .Err(_)
+    d[92u64]=7u8;assert !d4s_reduced_uncompressed(t,d.view_of(),112u64,32u64)?
+    d[92u64]=6u8;d[86u64]=4u8;assert !d4s_reduced_uncompressed(t,d.view_of(),112u64,32u64)?
+    d[86u64]=3u8;d[71u64]=16u8;assert !d4s_reduced_uncompressed(t,d.view_of(),112u64,32u64)?
+    d[71u64]=17u8
+    put(mut d.view_of_mut(),38u64,48u32,4u64,true)
+    put(mut d.view_of_mut(),82u64,2u32,2u64,true)
+    put(mut d.view_of_mut(),96u64,0x96u32,2u64,true);put(mut d.view_of_mut(),98u64,7u32,2u64,true)
+    put(mut d.view_of_mut(),100u64,1u32,4u64,true)
+    assert !d4s_reduced_uncompressed(t,d.view_of(),112u64,32u64)?
+    let make="NIKON CORPORATION";let model="NIKON D4S"
+    assert d4s_reduced_geometry(make,model,true,34713u32,12u32,4936u32,3288u32)
+    assert !d4s_reduced_geometry(make,model,false,34713u32,12u32,4936u32,3288u32)
+    assert !d4s_reduced_geometry(make,"NIKON D4",true,34713u32,12u32,4936u32,3288u32)
+    assert !d4s_reduced_geometry(make,model,true,34713u32,14u32,4936u32,3288u32)
+    assert !d4s_reduced_geometry(make,model,true,34713u32,12u32,4936u32,3286u32)
 }
