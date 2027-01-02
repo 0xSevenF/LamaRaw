@@ -301,7 +301,7 @@ version 1. See [reference test](CR3.md#explicit-full-resolution-raw-image-tracks
 
 ## Explicit headerless sensor data
 
-For known CHDK 10-bit word packing, use the explicit caller-owned
+For known CHDK 10/12-bit word packing, use the explicit caller-owned
 `lamaraw.api.decode_headerless_into` or additive ABI
 `lamaraw_decode_headerless_u16_v1`. The caller supplies packing ID,
 full width/height, input byte pitch and output sample pitch. No automatic
