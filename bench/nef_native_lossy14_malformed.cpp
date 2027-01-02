@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2027 Hazhir Ahmadzadeh. See LICENSE.
-// In-memory mutations of SHA-verified 14-bit lossy compressed NEF fixtures.
+// In-memory mutations of SHA-verified 12- or 14-bit lossy compressed NEF fixtures.
 // Only malformed control fields are changed; original files stay untouched.
 #include "lamaraw.h"
 #include <cstdint>
@@ -39,7 +39,8 @@ struct View{
     }
 };
 int main(int argc,char**argv){
-    if(argc!=4){std::fprintf(stderr,"usage: %s <input> <width> <height>\n",argv[0]);return 2;}
+    if(argc!=4&&argc!=5){std::fprintf(stderr,"usage: %s <input> <width> <height> [12|14]\n",argv[0]);return 2;}
+    const unsigned bits=argc==5?std::stoul(argv[4]):14;require(bits==12||bits==14,"coded bits");
     auto input=read(argv[1]);uint32_t w=std::stoul(argv[2]),h=std::stoul(argv[3]);size_t n=size_t(w)*h;
     View t{input,input[0]=='I'};size_t root=t.get(4,4);
     auto ex=t.entry(root,34665);auto exif=t.get(t.data(ex),4);
@@ -57,9 +58,9 @@ int main(int argc,char**argv){
     size_t count_raw=t.data(ce_raw);
     require(curve+12<input.size()&&flag+2<input.size(),"native block ranges");
     uint8_t version0=input[curve],version1=input[curve+1];
-    require(!legacy && version0==0x44 && version1==0x20 && mn.get(curve+10,2)==257 && mn.get(curve+562,2)==0,"lossy14 actual profile");
+    require(!legacy && version0==0x44 && version1==0x20 && mn.get(curve+10,2)==257 && mn.get(curve+562,2)==0,"lossy interpolated actual profile");
     auto we=t.entry(raw,256),be=t.entry(raw,258);
-    require(we&&be&&t.get(be+2,2)==3&&t.get(t.data(be),2)==14,"actual width and bit field");
+    require(we&&be&&t.get(be+2,2)==3&&t.get(t.data(be),2)==bits,"actual width and bit field");
     unsigned width_type=t.get(we+2,2);
     require(width_type==3||width_type==4,"width field");
     struct Mutation{const char*label;size_t at;uint32_t value;unsigned n;bool little,require_untouched;};

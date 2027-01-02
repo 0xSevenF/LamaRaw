@@ -1129,3 +1129,31 @@ Source 024de2f80b0ea46f554ae2dc2ee02585d300ce9e, 14/14 ABI,
 4/4 CLI, 23/23 malformed checks, 132/132 release, full C/C++ and
 50 ABI exports. Supplemental Nikon stages: 26 (22 compressed,
 two NRW, two scanner), 51/242 ordinary standard consensus.
+
+### First three 12-bit type-2 interpolated native profiles
+
+Nikon 1 S1 physical LE MakerNote 2/17, flag4, interpolated table
+4420/257/624 and split0, stored3948×2604. Both live pinned LibRaw
+versions match the independent strict scalar full stored-height
+diagnostic; default active height2602 matches the prefix but leaves
+7896 native nonzero words zero. Scalar dither matches recorded
+RawSpeed only (recorded Rawler error, not run live).
+D300 and D300S physical BE 2/16, flag4, same table and split0,
+4352×2868; both pinned default LibRaw full arrays equal scalar;
+separate dither matches recorded Rawler/RawSpeed only.
+The old generic path already decoded D300/S native pixels exactly;
+S1 previously rejected its MakerNote version. Narrow declared
+profile validation prevents contradictory declarations/fallbacks.
+Audit of prior 51 ordinary and 26 supplemental rows found no
+previously proven 4352×2868 flag4 12-bit conflicting mode; D5000
+and D90 are unverified, intentionally fail closed in this scope
+pending actual evidence. Prior comp1 and 14-bit profiles unchanged;
+no fresh physical replay of those earlier rows is claimed.
+
+[Physical evidence](../bench/evidence/nikon-interp-first-three-native-linux-2027-01-02.tsv)
+· [Complete gates](../bench/evidence/nikon-interp-first-three-gates-linux-2027-01-02.tsv).
+Source f1f3f081161e95a4e0a7059a7addcbfb12dc7b68: 42/42 ABI, 12/12 CLI,
+69/69 guarded malformed, 132/132 release, full C/C++ and 50 ABI
+exports. S1 white balance not present in this API observation; no
+metadata promotion or speed claim. Nikon standard 51/242 with
+29 separate native exact stages (25 compressed, two NRW, two scanner).
