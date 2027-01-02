@@ -1,6 +1,6 @@
 # Nikon NEF / NRW (reference-verified subset)
 
-Eighteen selected physical Nikon files are now standard native-exact;
+Twenty-one selected physical Nikon files are now standard native-exact;
 see [joint evidence](#combined-physical-verification). Other camera modes and complete metadata remain open.
 
 This is the first bounded Nikon decoder integration. The TIFF raw-directory
@@ -528,3 +528,109 @@ Two separate supplemental native-exact stage rows do not change
 ordinary consensus counts, historical manifest or shifted reference
 results. Joint full-suite/cross-platform verification and comparative
 speed remain separate.
+
+Joint runtime `b2429efba4d6abee29f91456f123c10aee15a915` rechecked both
+SHA-pinned inputs (P7700 and P7800): complete stored native bytes agree
+with the prior independent BE extraction and both LibRaw reference
+arrays; the separate right-shift transform agrees with live Rawler,
+including the observed nonzero low alignment bits. All 36 physical CLI
+and guarded C ABI paths match, coded bits12, nominal output-domain
+white65535, native black absent. The 18 physical metadata/strip/flag
+mutations and two finite underbudget failures leave output unchanged.
+See [joint native evidence](../bench/evidence/nikon-nrw-stored-word-native-joint-linux-2027-01-01.tsv),
+[independent stored/shifted checks](../bench/evidence/nikon-nrw-stored-word-oracle-joint-linux-2027-01-01.tsv),
+and [joint negative controls](../bench/evidence/nikon-nrw-stored-word-malformed-joint-linux-2027-01-01.tsv).
+Blood check, 126/126 release tests, full C/C++ ABI50, mixed160 concurrent
+cases, seed43 five-second generated NEF fuzz 5,627 cases zero findings.
+Standard Nikon exact remains 18/242; six supplemental native_exact rows
+include four compressed and these two stored-word modes; do not promote
+standard rows by ignoring the newly established reference-stage difference.
+No complete metadata or speed claim.
+
+## Physical Nikon D6 and Z6 II modern padded LE packed modes
+
+The [independent physical oracle](../bench/evidence/nikon-modern-padded-oracle-linux-2027-01-01.tsv)
+verified complete native samples for three SHA-pinned agreed CC0 files:
+D6 14-bit 5584x3728, Z6 II reduced12 and packed14 6064x4040.
+All are explicit classic LE TIFF comp34713, native Type3 2/17
+compression flag10 for packed14 or flag6 for reduced12, no entropy
+curve, one bounded raw strip. Bitwise LE extraction independently
+matches both live LibRaw versions and live Rawler; BE extraction does
+not. Actual row payload/stride/pad were 9772/9776/4 (D6),
+9096/9104/8 (Z6 II 12-bit) and 10612/10624/12 (Z6 II 14-bit); all
+observed padding bytes were zero.
+
+Exact source `ef9ef23c632670d16d8087185c0277d5e9fae5c4` uses narrow
+maker/model/geometry/depth, native flag/version, no-curve,
+one-strip exact byte length and bounded disjoint metadata gates.
+It reads only the native LE row payload, no row/frame staging.
+Decode paths preflight *every* padding byte before any caller-owned
+sample writes or mapped output allocation; invalid late pads cannot
+leave partially written buffers. Shape/probe remains structural and
+does not guarantee valid payload, as documented for existing ABI.
+The ordinary LE/BE, D4S flagged tight, older Coolpix and NRW preserved
+word paths keep their distinct layouts.
+
+[Exact runtime native proof](../bench/evidence/nikon-modern-padded-native-linux-2027-01-01.tsv):
+all three × four CLI and fourteen guarded C++ ABI paths exact to
+complete native references, explicit coded depth and nominal
+domain white4095 (12) or16383 (14) in both budget modes. The
+[physical malformed tester](../bench/nef_native_packing_malformed.cpp)
+exercises 24 guards per file: 9 metadata/strip/flag controls,
+first/last-pad invalidity borrowed finite, 1 finite-underbudget
+control, and first/last row bad padding through every borrowed
+typed/file typed/file byte at both unlimited/256MiB (12 additional
+checks). Both structural shape APIs remain successful for payload-only
+bad pads; every decode returns Corrupt and leaves entire output and
+outer canaries untouched. 72/72 physical controls, no traps.
+Blood check/four focused release tests and ABI50 passed.
+Joint full-suite/cross-platform CI remains separate; no speed claim.
+
+Native calibration still partial: D6 actual 0xC ratio1110/512,807/512,
+1,1; Z6 II both 884/512,684/512,1,1. Native 0x3D type3 four recorded
+words1008 each in both depths; reduced12 effective-reference black
+is a separate domain and is not substituted or inferred. No new
+native WB or calibrated black is exposed by this packing-only change.
+
+Joint runtime `627f3d7a6a073e3fc695e168d430e03666f85300` rechecked
+all three pinned files against the complete independent packed-row
+extraction and identical live LibRaw/Rawler native byte arrays:
+[54 full/guarded CLI and ABI checks](../bench/evidence/nikon-modern-padded-native-joint-linux-2027-01-01.tsv)
+and [72 malformed/finite-budget guards](../bench/evidence/nikon-modern-padded-malformed-joint-linux-2027-01-01.tsv)
+passed. Blood check and 127/127 release tests, full C/C++ consumers,
+50 required ABI exports, mixed160 concurrent cases, and 5,957 generated
+NEF mutations (seed44, 5 seconds) passed without findings.
+The standard Nikon ledger now records 21/242 exact; the six
+supplemental native-exact modes remain independently tracked.
+No new calibration completeness, platform runtime, comparative speed
+or peak-memory claim follows from these correctness checks.
+
+### Five additional modern native Nikon layouts
+
+[Five complete independent packing oracles](../bench/evidence/nikon-modern-next5-oracle-linux-2027-01-01.tsv)
+match both pinned LibRaw 0.22.3/0.23 snapshot and current pinned Rawler
+0.9.0. All five are SHA-pinned agreed CC0 inputs. D6 reduced12 uses
+8376+8 bytes per row. First-generation Z6 reduced12/packed14 use
+9096+8 / 10612+12. Their exact LE Type3 2/17 MakerNote lacks 0x0093;
+its UNDEFINED24 native 0x0051 block stores compression value at byte10
+(6/10, independently observed with ExifTool 13.72). The candidate
+requires digit firmware prefix, exact type/count/range, no 0x0093
+or 0x0096 curve. Z7 II reduced12 is tight 12432; packed14 is
+14504+8, direct flag6/10. Each profile is narrowly gated on model,
+full raw geometry, byte order, compression, precision, MakerNote
+version and exact one-strip length. All independently extracted
+padding bytes were zero; no extra full-frame staging is needed.
+
+Candidate source `a1e4243802d89add4ec8cefcda1618bb6779a4c4`
+passed Blood check, two focused tests, ABI50, [90 full CLI/C ABI
+checks](../bench/evidence/nikon-modern-next5-native-linux-2027-01-01.tsv)
+and [114 guarded malformed/finite checks](../bench/evidence/nikon-modern-next5-malformed-linux-2027-01-01.tsv)
+with untouched output and no traps. Both unlimited and 256 MiB modes
+are exact, including file/memory, typed/byte and mapped/default owners.
+Binary SHA256 CLI 164c750130ad5b58e781ad5803a725303eade3ec9105d333cf782d06c1bb77fa,
+ABI 3322bab75095794c40ab52976b0c982db4637c72dd7eac0524d89b5c1473d1e7.
+Native 0x3D records 1008 in each channel; pinned effective reference
+black is 252 in reduced12 and 1008 in packed14, not interchangeable.
+No change here to calibration export or meaning, no performance claim,
+no assertion of full metadata parity or device runtime. Joint gates
+remain pending.

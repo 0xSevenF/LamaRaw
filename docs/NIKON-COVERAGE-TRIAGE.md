@@ -1,14 +1,19 @@
 # Nikon selected corpus triage
 
 The [camera backlog](CAMERA_BACKLOG.md) is the authoritative generated
-inventory. As of the seven-file joint physical checkpoint on 2027-01-01
-(Linux), Nikon has 152 distinct make/model labels, 142 database rows and
-91 labels with 242 pinned public samples (232 NEF, 10 NRW). Exact pixel
-evidence exists for seven selected ordinary samples. Three labels have
-all *listed* samples exact, four have some listed samples exact, 84 have
-samples but no exact proof, and 61 labels are sample-needed. Aliases, hacks,
-scanner data and compound labels do not imply unique camera bodies or
-support; no unresolved items are removed from the backlog.
+inventory. The selected corpus has 152 distinct make/model labels, 142
+database rows and 91 labels with 242 pinned public samples (232 NEF, 10 NRW).
+Sixty-one labels are sample-needed. Aliases, hacks, scanner data and
+compound labels do not imply unique camera bodies or support; no unresolved
+items are removed from the backlog.
+
+For current exact counts consult the generated
+[mode backlog](../cameras/coverage/camera_mode_backlog.tsv) and
+[model backlog](../cameras/coverage/camera_backlog.tsv). The separate
+[Nikon native-stage ledger](../cameras/coverage/nikon_native_stage_evidence.tsv)
+records explicit stages when the complete live reference outputs differ.
+Do not add those rows to the standard consensus totals. See [NEF.md](NEF.md)
+for individual physical and malformed-input proofs.
 
 | Selected manifest grouping | Agreement | Disputed |
 | --- | ---: | ---: |
@@ -26,18 +31,24 @@ support; no unresolved items are removed from the backlog.
 
 Agreement flags are not alone sufficient for consensus. Of the 57,
 49 have four successful references, four have three; the others have
-only one (two Coolscan nonmosaic and two Z f HE/HE*). The seven proved
-ordinary samples are part of the 53 eligible consensus inputs: 46 remain
-without direct evidence. Preserve the existing LibRaw-plus-one gate;
+only one (two Coolscan nonmosaic and two Z f HE/HE*). The 53 historically eligible inputs are a candidate queue, not proof;
+subsequent live checks can expose differences even where old hashes agreed.
+Preserve the existing LibRaw-plus-one gate;
 do not promote the four one-reference entries. Investigate scanner
 color4-image and HE/HE* independently of ordinary Bayer NEF.
 
-The 185 disagreements require separately explicit native stage and
-reference semantics. Begin with actual D3/D500 lossless, D2H lossy
-type1, 1 J2 lossy type2: compare coded geometry and decoded sample
+The 185 recorded disagreements require separately explicit native stage and
+reference semantics. The first actual D3/D500 lossless, D2H lossy
+type1 and 1 J2 lossy type2 files have deterministic native stage
+proofs; expand with more versions and camera modes using the same method:
+compare coded geometry and decoded sample
 indices, independently apply the recorded curve, and separately
 observe any deterministic dither or reference-effective transform.
-Do not alter recorded reference hashes to force agreement. Any proven
+Do not alter recorded reference hashes to force agreement. Two historically
+agreed NRW P7700/P7800 entries have separately proved complete stored-word
+rasters, but current Rawler shifts the words right by four bits. Retain the
+standard consensus gate and preserve all stored bits; the supplemental rows
+are not a second count of cameras. Any proven
 native-stage rows need linked input SHA, geometry, FNV and full output
 SHA, explicit stage and tested commit, independent basis and distinct
 status. They do not automatically count toward standard consensus.

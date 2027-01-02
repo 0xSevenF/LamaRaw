@@ -53,7 +53,7 @@ int main(int argc,char**argv){
     auto oe=t.entry(raw,273),ce=t.entry(raw,279),re=t.entry(raw,278),we=t.entry(raw,256);
     require(t.get(oe+4,4)==1&&t.get(ce+4,4)==1,"single strip");
     size_t off=t.data(oe),count=t.data(ce);
-    struct Mutation{const char*label;size_t at;uint32_t value;unsigned n;};
+    struct Mutation{const char*label;size_t at;uint32_t value;unsigned n;bool untouched=true;};
     std::vector<Mutation> tests{
         {"strip-truncated-byte-count",count,t.get(count,t.unit(ce))-1,unsigned(t.unit(ce))},
         {"strip-outside",off,0xffffffffu,unsigned(t.unit(oe))},
@@ -65,13 +65,32 @@ int main(int argc,char**argv){
         auto exif=t.scalar(root,34665);auto note=t.data(t.entry(exif,37500));size_t base=note+10;
         require(input[base]=='I'&&input[base+1]=='I',"expected LE note");
         auto first=base+t.get(base+4,4);auto flag=t.entry(first,0x93);
-        auto flag_at=t.data(flag,base);
+        size_t flag_at=0;
+        if(flag)flag_at=t.data(flag,base);
+        else{
+            auto block=t.entry(first,0x51);
+            require(block&&t.get(block+2,2)==7&&t.get(block+4,4)==24,"compression block");
+            auto at=t.data(block,base);flag_at=at+10;
+            tests.push_back({"compression-block-type",block+2,3,2});
+            tests.push_back({"compression-block-count",block+4,23,4});
+            tests.push_back({"compression-block-range",block+8,0xffffffffu,4});
+            tests.push_back({"compression-block-version",at,65,1});
+        }
         tests.push_back({"native-flag",flag_at,t.get(flag_at,2)==7?6u:7u,2});
         tests.push_back({"note-version",note+7,16,1});
         tests.push_back({"model",t.data(t.entry(root,272)),88,1});
         tests.push_back({"note-overlap",t.data(t.entry(exif,37500)),t.get(off,t.unit(oe)),4});
         // Mutate the actual MakerNote entry offset rather than its data.
         tests.back().at=t.entry(exif,37500)+8;
+        auto native_flag=t.get(flag_at,2);
+        auto bits=t.scalar(raw,258);
+        size_t raw_len=t.get(count,t.unit(ce)),raw_off=t.get(off,t.unit(oe));
+        size_t payload=(size_t(w)*bits+7)/8;
+        if((native_flag==6||native_flag==10)&&h&&raw_len%h==0&&raw_len/h>payload){
+            size_t stride=raw_len/h;
+            tests.push_back({"first-row-pad-nonzero",raw_off+payload,1,1});
+            tests.push_back({"last-row-pad-nonzero",raw_off+(h-1)*stride+payload,1,1});
+        }
     }
     auto ctx=lamaraw_context_create(8,256ull*1024*1024,0,0,0,0);require(ctx!=0,"ctx");
     for(auto m:tests){
@@ -79,10 +98,34 @@ int main(int argc,char**argv){
         std::vector<uint16_t> out(n+8,0xcafe);
         auto rc=lamaraw_decode_memory_u16_v1(ctx,bad.data(),bad.size(),out.data()+4,n);
         require(rc!=0&&rc!=LAMARAW_ERR_TRAP&&lamaraw_last_error_code(ctx)!=LAMARAW_ERR_TRAP,m.label);
-        require(std::all_of(out.begin(),out.end(),[](auto x){return x==0xcafe;}),"metadata wrote output");
-        printf("%s rc=%d guard=exact output=untouched\n",m.label,rc);
+        for(unsigned k=0;k<4;++k)require(out[k]==0xcafe&&out[n+4+k]==0xcafe,"outer canary");
+        if(m.untouched)require(std::all_of(out.begin(),out.end(),[](auto x){return x==0xcafe;}),"metadata wrote output");
+        printf("%s rc=%d guard=exact output=%s\n",m.label,rc,m.untouched?"untouched":"discard-on-error");
     }
     require(lamaraw_context_destroy(ctx)==0,"close");
+    // Both shape APIs intentionally inspect only structural layout. The
+    // entire output must stay untouched on a first/last row bad pad, through
+    // every direct full-frame typed/byte path at both budgets.
+    for(auto m:tests){
+        if(std::string(m.label)!="first-row-pad-nonzero"&&std::string(m.label)!="last-row-pad-nonzero")continue;
+        auto bad=input;t.put(bad,m.at,m.value,m.n);
+        for(uint64_t budget:{uint64_t(0),uint64_t(256)*1024*1024}){
+            auto c=lamaraw_context_create(8,budget,0,0,0,0);require(c!=0,"padding ctx");
+            uint32_t shape[4]={};require(lamaraw_memory_info_v1(c,bad.data(),bad.size(),shape,4)==0&&shape[0]==w&&shape[1]==h&&shape[2]==1,"structural shape");
+            auto f=lamaraw_open_memory(c,bad.data(),bad.size());require(f!=0,"structural file open");
+            auto guarded=[&](const char*path,auto decode){
+                std::vector<uint16_t> out(n+8,0xcafe);
+                auto rc=decode(out.data()+4);
+                require(rc==LAMARAW_ERR_CORRUPT&&lamaraw_last_error_code(c)!=LAMARAW_ERR_TRAP,path);
+                require(std::all_of(out.begin(),out.end(),[](auto x){return x==0xcafe;}),"padding wrote output");
+                printf("%s %s budget=%llu rc=%d guard=exact output=untouched\n",m.label,path,(unsigned long long)budget,rc);
+            };
+            guarded("memory-u16",[&](uint16_t*p){return lamaraw_decode_memory_u16_v1(c,bad.data(),bad.size(),p,n);});
+            guarded("file-u16",[&](uint16_t*p){return lamaraw_decode_u16_v1(f,0,0,0,0,0,p,n);});
+            guarded("file-byte",[&](uint16_t*p){return lamaraw_decode(f,0,0,0,0,reinterpret_cast<uint8_t*>(p),n*2);});
+            require(lamaraw_file_destroy(f)==0&&lamaraw_context_destroy(c)==0,"padding close");
+        }
+    }
     ctx=lamaraw_context_create(1,1024,0,0,0,0);require(ctx!=0,"finite ctx");
     std::vector<uint16_t> out(n+8,0xcafe);
     auto rc=lamaraw_decode_memory_u16_v1(ctx,input.data(),input.size(),out.data()+4,n);
