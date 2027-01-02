@@ -73,6 +73,12 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     let interp12_geometry=known_make && bits==12u32 &&
         ((t.little && width==4620u64 && height==3084u64)||(!t.little && width==4992u64 && height==3292u64))
     let interp12_modern_declared=interp12_geometry && e.field_type==7u16
+    // The observed modern 4420 structure is independent of model and shape;
+    // require an even stored CFA raster and the typed table below.
+    let modern_interp12=known_make && bits==12u32 && e.field_type==7u16 && width>=2u64 && height>=2u64 && width%2u64==0u64 && height%2u64==0u64
+    // Nominal12 4440 is a distinct quarter-domain stream, supported only
+    // for its independently observed LE modern declaration.
+    let modern_interp10=modern_interp12 && t.little && width==5584u64 && height==3728u64
     let interp12_d300=known_make && (model=="NIKON D300" || model=="NIKON D300S") && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
     let interp12_d90=known_make && model=="NIKON D90" && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
     let interp12_d5000=known_make && model=="NIKON D5000" && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
@@ -92,7 +98,7 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     let head=m[0u64..10u64]
     let original=head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,16u8,0u8,0u8]
     let legacy=legacy_d2h && head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,0u8,0u8,0u8]
-    let modern=(modern_d500 || modern_1j2 || interp12_s1 || interp12_modern_declared || identity_d500_14) && head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,17u8,0u8,0u8]
+    let modern=(modern_d500 || modern_1j2 || interp12_s1 || interp12_modern_declared || modern_interp12 || identity_d500_14) && head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,17u8,0u8,0u8]
     if !original && !legacy && !modern{fail .Unsupported{msg:"Nikon MakerNote version unsupported"}}
     let nested=m[10u64..m.len()]
     let nt=lamaraw.tiff.parse(nested)?
@@ -120,8 +126,10 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
         ((count==32u64 && ((original && modern_d3)||(modern && modern_d500))) ||
          (count==34u64 && ((original && identity_d3_14)||(modern && identity_d500_14))))
     let direct=explicit && e.field_type==7u16 && native_type==1u32 && (legacy || (original && scoped_direct)) && c[0u64]==0x44u8 && c[1u64]==0x10u8 && c.len()==1412u64 && count==683u64
-    let physical_interp=explicit && native_type==4u32 && ((modern && (modern_1j2 || interp12_s1 || interp12_modern_declared))||(original && (identity_d3_14 || interp_d300_14 || interp12_d300 || interp12_d90 || interp12_d5000 || (interp12_modern_declared && !t.little)))) &&
+    let physical_interp10=modern && modern_interp10 && explicit && native_type==4u32 && c[0u64]==0x44u8 && c[1u64]==0x40u8 && c.len()==624u64 && count==257u64
+    let physical_interp20=explicit && native_type==4u32 && ((modern && (modern_1j2 || interp12_s1 || interp12_modern_declared || modern_interp12))||(original && (identity_d3_14 || interp_d300_14 || interp12_d300 || interp12_d90 || interp12_d5000 || (interp12_modern_declared && !t.little)))) &&
         c[0u64]==0x44u8 && c[1u64]==0x20u8 && c.len()==624u64 && count==257u64
+    let physical_interp=physical_interp20 || physical_interp10
     // Only the observed profiles may claim this geometry and explicit type-2 mode.
     // Preserve other precisions, flagless synthetic fixtures, and unrelated original profiles.
     let selected_interp12=known_make && (model=="NIKON 1 S1" || model=="NIKON D300" || model=="NIKON D300S" || model=="NIKON D90" || model=="NIKON D5000" || interp12_geometry) &&
@@ -158,7 +166,7 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
         }
     }
     if !identity && !interp && !direct{fail .Unsupported{msg:"Nikon unknown Huffman/curve version"}}
-    if c[1u64]==0x40u8 && bits!=14u32{fail .Unsupported{msg:"Nikon type-2 lossy precision unsupported"}}
+    if c[1u64]==0x40u8 && bits!=14u32 && !physical_interp10{fail .Unsupported{msg:"Nikon type-2 lossy precision unsupported"}}
     let real_bits=if interp && c[1u64]==0x40u8{bits-2u32}else{bits}
     let domain=if direct{count.to_u32()}else{1u32<<real_bits}
     let ceiling=(1u32<<bits)-1u32
@@ -374,4 +382,23 @@ test "Nikon split Huffman strict domain transitions and bounded tails" {
     let invalid=HuffmanPlan{preds:[1000i32,1000i32,1000i32,1000i32],bits:12u32,domain:4096u32,tree:0u64,split:3u64,curve:Vec.new<u16>()}
     let outside=try decode(bytes,invalid,2u64,2u64,mut out.view_of_mut())
     assert outside is .Err(_) && out[4u64]==0xcafeu16
+}
+
+test "Nikon nominal twelve coded-ten strict predictor domain" {
+    // Literal tree0 zero symbols 11110 x2; 0x4440 uses the nominal12
+    // Huffman tree but quarter-sized predictor domain and 12-bit outputs.
+    let curve=Vec.new<u16>()
+    for v in 0u64..1024u64{curve.push((4u64*v).to_u16())}
+    let c=HuffmanPlan{preds:[1023i32,0i32,1023i32,0i32],bits:12u32,domain:1024u32,tree:0u64,split:0u64,curve:move curve}
+    let out=Vec.filled<u16>(3u64,0xcafeu16)
+    decode([0xf7u8,0x80u8],c,2u64,1u64,mut out.view_of_mut())?
+    assert out==[4092u16,0u16,0xcafeu16]
+    // Tree0 +1 literal 11101 then zero: code 1024 is outside the domain.
+    let above=try decode([0xefu8,0x80u8],c,2u64,1u64,mut out.view_of_mut())
+    assert above is .Err(_) && out[2u64]==0xcafeu16
+    // First zero, second -1 literal 11100: code -1 is outside the domain.
+    let below=try decode([0xf7u8,0x00u8],c,2u64,1u64,mut out.view_of_mut())
+    assert below is .Err(_) && out[2u64]==0xcafeu16
+    let truncated=try decode([0xf7u8],c,2u64,1u64,mut out.view_of_mut())
+    assert truncated is .Err(_) && out[2u64]==0xcafeu16
 }
