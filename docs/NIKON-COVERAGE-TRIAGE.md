@@ -204,3 +204,10 @@ verified fresh scalar and all candidate native paths across three
 actual inputs; no broad unobserved mode, metadata or speed claim.
 94/242 selected Nikon inputs with pixel proof (51 standard +43
 separate native exact); 148 remain without either.
+
+V3/D750/D7500 selected physical type2 12-bit files are exact native
+proofs on the existing generic modern source, no additional decoder
+change. V3 stored-height vs ordinary reference padding remains
+explicit. [NEF.md](NEF.md#v3-d750-and-d7500-unchanged-generic-modern-decoder-evidence).
+97/242 selected Nikon input proofs (51 ordinary +46 separate native
+exact); 145 lack either. No wider model/metadata/performance claim.

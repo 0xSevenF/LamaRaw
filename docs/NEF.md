@@ -1315,3 +1315,25 @@ Opt-in proof driver bench/verify_nef_modern_physical.sh does not
 run automatically on main, does not upload samples, and checks
 actual coded-domain logs. Standard 51/242, 43 additional native
 exact stages (39 compressed, two NRW, two scanner).
+
+### V3, D750 and D7500: unchanged generic modern decoder evidence
+
+Three additional physical SHA-pinned LE2/17 4420/257/624 flag4 split0
+inputs are already exact and guarded on the existing verified generic
+modern path, with no decoder/source changes. V3 stored5248×3504
+rows_per_strip3506, strict scalar and both pinned live LibRaw explicit
+stored height exact; default active3502 rows exact prefix, final
+10496 native nonzero words vs default zero. D750 stored6032×4032
+and D7500 stored5600×3728 match both pinned live default full stored
+references and independent strict scalar. Separate dither matches
+recorded reference only, no live Rawler or RawSpeed claim.
+
+[Physical evidence](../bench/evidence/nikon-interp-v3-d750-d7500-native-linux-2027-01-02.tsv)
+· [Full gates](../bench/evidence/nikon-interp-v3-d750-d7500-gates-linux-2027-01-02.tsv).
+Existing source 19eb61497d4c82fec79b6c8c4c8ac010b2737aa8, no source
+change. 42/42 guarded ABI, 12/12 full-byte CLI, 72/72 modern malformed
+and finite controls passed. 135/135 release, full C/C++ and 50 exports;
+runtime identical to prior verified source tree and local build.
+No prior cohort physical replay, broad support, metadata or speed
+claim. Standard 51/242, 46 native exact (42 compressed, two NRW,
+two scanner).
