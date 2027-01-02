@@ -65,7 +65,8 @@ int main(int argc,char**argv){
         auto exif=t.scalar(root,34665);auto note=t.data(t.entry(exif,37500));size_t base=note+10;
         require(input[base]=='I'&&input[base+1]=='I',"expected LE note");
         auto first=base+t.get(base+4,4);auto flag=t.entry(first,0x93);
-        tests.push_back({"native-flag",t.data(flag,base),7,2});
+        auto flag_at=t.data(flag,base);
+        tests.push_back({"native-flag",flag_at,t.get(flag_at,2)==7?6u:7u,2});
         tests.push_back({"note-version",note+7,16,1});
         tests.push_back({"model",t.data(t.entry(root,272)),88,1});
         tests.push_back({"note-overlap",t.data(t.entry(exif,37500)),t.get(off,t.unit(oe)),4});

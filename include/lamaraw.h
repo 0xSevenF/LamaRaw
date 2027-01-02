@@ -94,7 +94,13 @@ int32_t lamaraw_file_destroy(lamaraw_file file);
 uint32_t lamaraw_file_width(lamaraw_file file);
 uint32_t lamaraw_file_height(lamaraw_file file);
 uint32_t lamaraw_file_cpp(lamaraw_file file);
+/* Recorded coded precision; the output sample domain can be wider for
+ * explicitly preserved physical words (e.g. NRW P7700/P7800 coded12,
+ * stored 16-bit). Do not truncate or shift samples based on this field. */
 uint32_t lamaraw_file_bits(lamaraw_file file);
+/* Native/calibrated white when available; otherwise the decoder's nominal
+ * output-domain ceiling. Stored NRW word mode uses the 16-bit ceiling
+ * 65535, not a measured/calibrated white level. */
 uint32_t lamaraw_file_white(lamaraw_file file);
 uint32_t lamaraw_file_orientation(lamaraw_file file);
 uint32_t lamaraw_file_black(lamaraw_file file, uint32_t index);

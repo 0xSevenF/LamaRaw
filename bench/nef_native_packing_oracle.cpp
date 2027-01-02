@@ -21,15 +21,21 @@ int main(int argc,char**argv){
  std::string mode=argv[7];uint64_t stride=len/h,diffs=0,minv=65535,maxv=0;uint64_t first=~0ull;
  if(mode!="le"&&mode!="be"&&mode!="msb32"&&mode!="wordle"&&mode!="wordbe"&&mode!="wordle-left"&&mode!="wordbe-left")return 2;
  if(mode=="msb32"&&stride%4)return 2;
- bool words=mode.find("word")!=std::string::npos,le=mode.find("le")!=std::string::npos;
+ bool words=mode.find("word")==0,le=mode=="le"||mode.find("wordle")==0;
  unsigned shift=mode.find("left")!=std::string::npos?16-bits:0;
  if((words?2*w:(w*bits+7)/8)>stride)return 5;
  unsigned pad_nonzero=0;uint64_t row_used=words?2*w:(w*bits+7)/8;
+ uint64_t nonzero_low_alignment=0,nonzero_above_coded_width=0;
  for(uint64_t y=0;y<h;++y){
   const uint8_t*p=src.data()+y*stride;
   for(uint64_t x=0;x<w;++x){
    uint32_t v=0;
-   if(words){v=le?unsigned(p[2*x])+256u*p[2*x+1]:unsigned(p[2*x])*256u+p[2*x+1];v>>=shift;}
+   if(words){
+    v=le?unsigned(p[2*x])+256u*p[2*x+1]:unsigned(p[2*x])*256u+p[2*x+1];
+    if((v&((1u<<(16-bits))-1u))!=0)++nonzero_low_alignment;
+    if((v>>bits)!=0)++nonzero_above_coded_width;
+    v>>=shift;
+   }
    else{
     for(uint64_t j=0;j<bits;++j){auto q=x*bits+j;auto byte=q/8;if(mode=="msb32")byte=(byte/4)*4+3-byte%4;auto b=(p[byte]>>(le?q%8:7-q%8))&1u;if(le)v|=b<<j;else v=v*2+b;}
    }
@@ -39,6 +45,6 @@ int main(int argc,char**argv){
   }
   for(uint64_t k=row_used;k<stride;++k)if(p[k])++pad_nonzero;
  }
- printf("mode=%s stride=%llu row_payload=%llu diff=%llu first=%llu min=%llu max=%llu nonzero_padding=%u\n",mode.c_str(),(unsigned long long)stride,(unsigned long long)row_used,(unsigned long long)diffs,(unsigned long long)first,(unsigned long long)minv,(unsigned long long)maxv,pad_nonzero);
+ printf("mode=%s stride=%llu row_payload=%llu diff=%llu first=%llu min=%llu max=%llu nonzero_padding=%u nonzero_low_alignment=%llu nonzero_above_coded_width=%llu\n",mode.c_str(),(unsigned long long)stride,(unsigned long long)row_used,(unsigned long long)diffs,(unsigned long long)first,(unsigned long long)minv,(unsigned long long)maxv,pad_nonzero,(unsigned long long)nonzero_low_alignment,(unsigned long long)nonzero_above_coded_width);
  return diffs?1:0;
 }

@@ -1,6 +1,6 @@
 # Nikon NEF / NRW (reference-verified subset)
 
-Fifteen selected physical uncompressed Nikon files are now native-exact;
+Eighteen selected physical Nikon files are now standard native-exact;
 see [joint evidence](#combined-physical-verification). Other camera modes and complete metadata remain open.
 
 This is the first bounded Nikon decoder integration. The TIFF raw-directory
@@ -448,3 +448,83 @@ implemented. P1000/P950 direct ratios and distinct NRW 0104 as-shot
 blocks are separate recorded scales; no four-value WB or calibrated black
 is invented by this packing-only patch. Coded precision and explicit
 Bayer geometry are preserved.
+
+Joint runtime `9f9308b323cc1d7a4b89cfcff6eb67076b62ca74`: all three
+D4S reduced12, P1000 and P950 SHA-pinned raw inputs independently
+rechecked against the retained full matching live reference arrays and
+bitwise packing oracle (zero sample differences). All 54 paths (four CLI
+and fourteen guarded full/ROI ABI per file) match every stored native
+byte. Nineteen malformed strip/metadata controls plus three finite
+undersized budget controls fail cleanly with output unchanged. See
+[joint native proofs](../bench/evidence/nikon-diverse-packed-native-joint-linux-2027-01-01.tsv)
+and [physical negative controls](../bench/evidence/nikon-diverse-packed-malformed-joint-linux-2027-01-01.tsv).
+Blood check, 125/125 release tests, full C/C++/50 ABI and 160 mixed
+independent context cases pass. Five-second generated NEF fuzz seed42:
+5,251 cases, zero findings. Narrow, sample-specific physical evidence;
+no claim of global model, complete metadata, performance or platform
+runtime. Standard Nikon ledger 18/242, four compressed stages separately
+exact.
+
+## Physical NRW unpacked word stages (independent diagnosis)
+
+The two public CC0 COOLPIX P7700 / P7800 NRW files have explicit classic
+LE TIFF comp34713 and private Type3 2/0 compression flag7 (no entropy
+curve), coded BitsPerSample12 but a single 8064-byte row stride,
+two stored bytes per sample, 4032x3024 RGGB. Their actual stored
+words are BE. [Independent complete native-word proof](../bench/evidence/nikon-nrw-stored-word-oracle-linux-2027-01-01.tsv)
+compared every stored word to both pinned live LibRaw versions:
+2471d157862e19c4 / 781db8df9df42a3b. Both match their historical
+manifest values. Current live pinned Rawler right-shifts each actual
+stored word by four, producing f1e8cdc67f22b8ea / 6d6d503cca03381a;
+every shifted value independently matched, and neither shifted
+digest equals its actual direct stored digest. P7700 historical Rawler
+was absent; P7800 historical four-reference consensus differs from the
+live Rawler stage. Neither ordinary consensus row is promoted here.
+
+Importantly, actual stored raw words are **not all exact multiples
+of 16**: P7700 1131 and P7800 1242 low-nibble-nonzero samples were
+observed. All those low nibbles equal 8, distributed across the
+image (940/1020 rows respectively, interior beyond 16 pixels includes
+1106/1214 samples). No interpretation of these bits is inferred.
+A shift would discard physically recorded information. Preserve
+full stored words, distinguish coded precision12 from stored domain16
+and record nominal storage-domain ceiling 65535 if exposing this
+stage; measured/effective LibRaw white65504 and black3200 are
+separate and not assumed native fields. Current candidate remains
+unsupported until file-identity/flag-gated native stored output
+implementation and complete physical host-path tests. The corrected
+independent oracle's explicit word modes and alignment counters are
+source-pinned; no photo payloads or dumps are distributed.
+
+### Implemented preserved NRW physical stored words
+
+Source `caf4b36c7539d6413aeff8f6532e007287f317a7` selects only the
+exact P7700/P7800 maker/model, LE TIFF comp34713 coded12 geometry,
+private Type3 2/0 explicit native flag7 and absent curve, one valid
+BE-word strip of stride8064 and disjoint bounded metadata. It writes
+the entire recorded words to disjoint output bands directly, without
+mask, shift or staging. This retains the real nonzero low nibbles
+that the right-shift comparison otherwise discards.
+
+The Blood `NefInfo.sample_domain_bits` explicitly distinguishes
+nominal output domain from file coded precision. Both RawMeta and
+metadata API/C ABI preserve `bits=12` and report nominal stored-domain
+ceiling `white=65535`, not calibrated white. The C header documents
+the existing fields; no C symbol or signature changed. Other modes
+retain their original ceiling. Native black/crop/WB remain absent
+for these two files and are not inferred from effective reference values.
+
+[Complete candidate proof](../bench/evidence/nikon-nrw-stored-word-native-linux-2027-01-01.tsv):
+2 files × four CLI and fourteen guarded C++ ABI paths, both finite
+256MiB and unlimited, complete direct native physical word arrays
+exact to both live LibRaw versions, independent oracle and all stored
+bits. Both budget contexts explicitly assert coded precision12,
+nominal white65535 and absent native black. The source-pinned
+consumer and [malformed tester](../bench/nef_native_packing_malformed.cpp)
+were rebuilt and ran 18 physical metadata/strip/flag mutations and
+two finite-underbudget contexts, all error and entire output untouched,
+no traps. Blood check, four focused release tests and ABI50 passed.
+Two separate supplemental native-exact stage rows do not change
+ordinary consensus counts, historical manifest or shifted reference
+results. Joint full-suite/cross-platform verification and comparative
+speed remain separate.
