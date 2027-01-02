@@ -1337,3 +1337,27 @@ runtime identical to prior verified source tree and local build.
 No prior cohort physical replay, broad support, metadata or speed
 claim. Standard 51/242, 46 native exact (42 compressed, two NRW,
 two scanner).
+
+### D3300, 1 J4 and D7100: unchanged modern structure
+
+Three further actual SHA-pinned LE2/17 flag4 4420/257/624 split0
+physical inputs on the existing decoder. D3300 stored6016×4016,
+D7100 stored6036×4020: both pinned live default LibRaw and strict
+scalar full native bytes exact. 1 J4 stored5248×3504 with rows3506:
+strict full all 18,388,992 words exact both pinned explicit
+stored-height LibRaw. Default active3502 rows prefix exact,
+final10496 native nonzero samples vs reference zero; no J1-like
+incomplete entropy. Do not infer another Nikon 1 model's crop.
+Separate dither recorded-only; J4 matches recorded RawSpeed
+(Rawler recorded error), not live dither reference.
+
+[Observed physical numeric summary](../bench/evidence/nikon-interp-d3300-j4-d7100-native-linux-2027-01-02.tsv)
+· [Observed gates](../bench/evidence/nikon-interp-d3300-j4-d7100-gates-linux-2027-01-02.tsv).
+Actual unchanged source 6504553b95d54ba00585ce93d963d021ffac0ac4,
+42/42 ABI, 12/12 CLI, 72/72 malformed/finite, 135/135 release,
+full C/C++ and 50 ABI exports. The transient local files and raw
+test logs were lost in a subsequent cloud reset; the numerical
+summary records contemporaneously reported actual measurements,
+not a new replay. No source change, broader metadata or timing claim.
+Standard 51/242, 49 separate native exact (45 compressed, two NRW,
+two scanner).
