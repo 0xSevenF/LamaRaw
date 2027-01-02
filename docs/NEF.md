@@ -1216,3 +1216,31 @@ all six formerly accepted cases rejected without writes/traps.
 same ABI artifact. Recorded-only dither matches separate references,
 not a live Rawler or timing/metadata claim. Standard 51/242, 34
 supplemental native exact (30 compressed, two NRW, two scanner).
+
+### Nikon 1 V2, 1 AW1 and Df shared modern 12-bit declarations
+
+V2/AW1 exact physical inputs use LE MakerNote 2/17, selected flag4,
+4420/257/624, split0, stored4620×3084 with rows_per_strip3086. Both
+pinned live LibRaw explicit stored-height diagnostics match the strict
+independent scalar full bytes; default active4620×3082 matches the
+first 3082 rows but leaves the final two rows zero. Df uses BE 2/17,
+same selected table/flag/split, stored4992×3292: both pinned default
+LibRaw and scalar full stored arrays exact. Separately computed dither
+matches recorded reference only. Baseline rejected 2/17 declarations.
+
+Support the two verified endian/geometry declarations with existing
+structural bounds, uniquely selected type7 curve and flag, valid curve
+length/version and split0; no per-model allowlist, no incompatible
+original-note fallback. Reject malformed note/strip geometry and tag
+ambiguity. Existing S1/J2/14-bit profiles, ordinary uncompressed,
+and prior mode guards remain distinct; no previous physical replay
+claimed. Untested J3/D4 same-size cases not promoted.
+
+[Physical evidence](../bench/evidence/nikon-interp-modern-three-native-linux-2027-01-02.tsv)
+· [Full gates](../bench/evidence/nikon-interp-modern-three-gates-linux-2027-01-02.tsv).
+Original tested source b64c74bee29a8dc39eb9cf77d8239bdd8391e8c2,
+content-identical transported test ancestor aa789252eb0896c5810ddec9f40fdc9a5dada685.
+42/42 guarded ABI, 12/12 CLI, 72/72 malformed/finite, 133/133 release,
+full C/C++ and 50 ABI exports. No metadata or timing promotion.
+Standard 51/242, 37 supplemental native exact (33 compressed, two
+NRW, two scanner).
