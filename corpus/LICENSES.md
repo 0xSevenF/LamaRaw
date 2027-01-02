@@ -9,6 +9,7 @@ from LamaRaw's LGPL-2.1-or-later license.
 |---|---:|---|
 | [RawDB (dnglab)](https://rawdb.dnglab.org) | 1,375 camera RAW files | CC0 1.0; RawDB sets marked CC BY-NC-SA 4.0 were excluded |
 | [WeTransfer format_parser CR3 fixtures](https://github.com/WeTransfer/format_parser/tree/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3) | 6 Canon CR3 files | CC0 1.0 |
+| [PixWarp PowerShot G10 immutable mirror attribution](https://github.com/YeomanYe/pixwarp/blob/b32a8c5f0aaeecea023ecd9358f93f285abb0212/public/samples/raw/attribution.json) | 1 Canon CR2 file | Publisher records CC0 for the original raw.pixls.us sample; upstream listing unavailable at check. Exact source, Git blob and SHA-256 verified. |
 | [libtiff](https://gitlab.com/libtiff/libtiff) pics-3.8.0 and test images | 98 TIFF | libtiff license; the pics README states that the images have no copyright |
 | Variants generated from libtiff pics | 91 TIFF, 25 JPEG | Same as the source images (libtiff license) |
 | [libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo) test images | 4 JPEG | libjpeg-turbo and Independent JPEG Group licenses |

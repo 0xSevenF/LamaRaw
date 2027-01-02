@@ -5,6 +5,7 @@ param([switch]$SelfTest)
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot "physical_corpus_source.ps1")
 $tab = [char]9
 $ledger = Join-Path $root 'cameras/coverage/canon_native_stage_evidence.tsv'
 $columns = 'sha256','model','native_stage','width','height','coded_bits','serialized_representation','native_fnv','native_sha256','stage_status','reference_basis','test_commit','evidence'
@@ -13,8 +14,7 @@ if ((Get-Content -LiteralPath $ledger -TotalCount 1 -Encoding UTF8) -cne ($colum
 }
 $physical = @{}
 foreach ($r in Import-Csv (Join-Path $root 'corpus/manifest.tsv') -Delimiter $tab) {
-    $supplement = $r.fetch_kind -ceq 'direct' -and $r.format -ceq 'cr3' -and $r.source_url -cmatch '^https://raw\.githubusercontent\.com/WeTransfer/format_parser/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3/Canon%20EOS%20R(10|5|7)%20%28(CRAW|RAW)%29\.CR3$'
-    if ($r.make -ne 'Canon' -or $r.license -ne 'CC0 1.0' -or ($r.source_url -notlike 'https://rawdb.dnglab.org/*' -and -not $supplement)) { continue }
+    if ($r.make -ne 'Canon' -or !(Test-PhysicalCorpusSource $r)) { continue }
     if ($r.sha256 -cnotmatch '^[0-9a-f]{64}$' -or $physical.ContainsKey($r.sha256)) { throw 'Invalid or duplicate Canon corpus SHA-256' }
     $physical[$r.sha256] = $r
 }

@@ -6,6 +6,8 @@ param([switch]$Check)
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot "physical_corpus_source.ps1")
+if ($Check) { Test-PhysicalCorpusSourcePolicy }
 $tab = [string][char]9
 $lf = [string][char]10
 $utf8 = New-Object Text.UTF8Encoding($false)
@@ -101,8 +103,7 @@ $modeMap = @{}
 foreach ($r in Import-Csv (Join-Path $root 'corpus/manifest.tsv') -Delimiter ([char]9)) {
     # CC0 physical camera files only, including the six pinned CR3 fixtures.
     # Exclude generated/generic JPEG/TIFF test assets.
-    $canonSupplement = $r.fetch_kind -ceq 'direct' -and $r.format -ceq 'cr3' -and $r.make -ceq 'Canon' -and $r.source_url -cmatch '^https://raw\.githubusercontent\.com/WeTransfer/format_parser/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3/Canon%20EOS%20R(10|5|7)%20%28(CRAW|RAW)%29\.CR3$'
-    if ($r.license -ne 'CC0 1.0' -or ($r.source_url -notlike 'https://rawdb.dnglab.org/*' -and -not $canonSupplement)) { continue }
+    if (!(Test-PhysicalCorpusSource $r)) { continue }
     if ($r.sha256 -cnotmatch '^[0-9a-f]{64}$' -or $seen.ContainsKey($r.sha256)) { throw 'Invalid or duplicate physical sample SHA-256' }
     $seen[$r.sha256] = $true
     $m = Get-Model $r.make $r.model

@@ -98,21 +98,21 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS M50m2	0	0	-	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	EOS M6	1	2	native; native-6288x4056	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	EOS M6 Mark II	1	0	-	cr3	2	2	2	0	0	all_listed_samples_exact
-01	Canon	EOS R	1	2	native-4352x2850; native-6888x4546	cr3	8	4	4	0	0	some_samples_exact
+01	Canon	EOS R	1	2	native-4352x2850; native-6888x4546	cr3	8	8	7	0	0	all_listed_samples_exact
 01	Canon	EOS R1	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS R10	1	2	native; native-6192x4060	cr3	5	4	4	0	2	some_samples_exact
 01	Canon	EOS R100	1	0	-	cr3	2	2	2	0	0	all_listed_samples_exact
-01	Canon	EOS R3	1	1	native-6192x4152	cr3	4	3	3	0	0	some_samples_exact
-01	Canon	EOS R5	1	3	native; native-5248x3510; native-8352x5586	cr3	10	5	5	0	2	some_samples_exact
-01	Canon	EOS R5 C	1	0	-	cr3	4	1	1	0	0	some_samples_exact
+01	Canon	EOS R3	1	1	native-6192x4152	cr3	4	4	3	0	0	all_listed_samples_exact
+01	Canon	EOS R5	1	3	native; native-5248x3510; native-8352x5586	cr3	10	10	8	0	2	all_listed_samples_exact
+01	Canon	EOS R5 C	1	0	-	cr3	4	4	3	0	0	all_listed_samples_exact
 01	Canon	EOS R5 Mark II	1	3	native; native-5376x3574; native-8480x5650	cr3	4	4	4	0	0	all_listed_samples_exact
 01	Canon	EOS R50	1	2	native; native-6192x4060	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	EOS R50 V	1	2	native; native-6192x4060	cr3	2	2	2	0	0	all_listed_samples_exact
-01	Canon	EOS R6	1	3	native; native-3584x2386; native-5568x3708	cr3	4	3	3	0	0	some_samples_exact
-01	Canon	EOS R6 Mark II	1	2	native-3936x2612; native-6188x4120	cr3	8	4	4	0	1	some_samples_exact
+01	Canon	EOS R6	1	3	native; native-3584x2386; native-5568x3708	cr3	4	4	3	0	0	all_listed_samples_exact
+01	Canon	EOS R6 Mark II	1	2	native-3936x2612; native-6188x4120	cr3	8	8	7	0	1	all_listed_samples_exact
 01	Canon	EOS R6 Mark III	1	2	native-4512x2994; native-7144x4760	cr3	4	4	4	0	0	all_listed_samples_exact
-01	Canon	EOS R7	1	2	native; native-7128x4732	cr3	6	4	4	0	2	some_samples_exact
-01	Canon	EOS R8	1	2	native; native-6188x4120	cr3	5	2	2	0	0	some_samples_exact
+01	Canon	EOS R7	1	2	native; native-7128x4732	cr3	6	5	5	0	2	some_samples_exact
+01	Canon	EOS R8	1	2	native; native-6188x4120	cr3	5	5	4	0	0	all_listed_samples_exact
 01	Canon	EOS R8 Mark II	1	1	native	-	0	0	0	0	0	sample_needed
 01	Canon	EOS Ra	1	0	-	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	EOS Rebel SL1	0	0	-	cr2	1	1	0	0	0	all_listed_samples_exact
@@ -131,7 +131,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS Rebel T6s	0	0	-	cr2	1	1	1	0	0	all_listed_samples_exact
 01	Canon	EOS Rebel T7	0	0	-	cr2	1	1	1	0	0	all_listed_samples_exact
 01	Canon	EOS REBEL T7i	0	0	-	cr2	2	2	1	0	0	all_listed_samples_exact
-01	Canon	EOS RP	1	1	native-4032x2656	cr3	4	3	3	0	1	some_samples_exact
+01	Canon	EOS RP	1	1	native-4032x2656	cr3	4	4	3	0	1	all_listed_samples_exact
 01	Canon	EOS-1D	1	1	native	tif	1	1	1	0	1	all_listed_samples_exact
 01	Canon	EOS-1D C	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	EOS-1D Mark II	1	2	native; native-3596x2360	-	0	0	0	0	0	sample_needed
@@ -192,7 +192,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot G1 X	1	2	native; native-4496x3366	cr2	1	1	1	0	1	all_listed_samples_exact
 01	Canon	PowerShot G1 X Mark II	1	2	native; native-4480x3366	cr2	1	1	1	0	1	all_listed_samples_exact
 01	Canon	PowerShot G1 X Mark III	1	2	native; native-6288x4056	cr2	1	1	1	0	0	all_listed_samples_exact
-01	Canon	PowerShot G10	1	1	native-4480x3348	-	0	0	0	0	0	sample_needed
+01	Canon	PowerShot G10	1	1	native-4480x3348	cr2	1	1	1	0	0	all_listed_samples_exact
 01	Canon	PowerShot G11	1	1	native-3744x2784	cr2	1	1	1	0	0	all_listed_samples_exact
 01	Canon	PowerShot G12	1	2	native; native-3744x2784	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	PowerShot G15	1	2	native; native-4160x3124	cr2	1	1	1	0	1	all_listed_samples_exact
@@ -266,7 +266,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot SX70 HS	1	1	native-5344x3950	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	PowerShot SX710 HS	1	2	headerless-31663200; headerless-31663200	crw	1	1	0	0	1	all_listed_samples_exact
 01	Canon	PowerShot SX710 HS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	PowerShot V1	1	1	native-5928x3944	cr3	4	2	2	0	0	some_samples_exact
+01	Canon	PowerShot V1	1	1	native-5928x3944	cr3	4	4	2	0	0	all_listed_samples_exact
 02	Nikon	1	1	0	-	-	0	0	0	0	0	sample_needed
 02	Nikon	1 AW1	1	2	native-4620x3084; native-iso160	nef	1	0	0	0	0	unverified
 02	Nikon	1 J1	1	2	native-3904x2606; native-iso100	nef	1	0	0	0	0	unverified

@@ -24,6 +24,7 @@ Package {
             "lamaraw_blit_checked",
             "lamaraw_crx_borrow_u16",
             "lamaraw_crx_scatter_row",
+            "lamaraw_crx_reconstruct_encoding3",
             "lamaraw_raf_decode_stripe",
             "lamaraw_rw2_decode_chunks",
             "lamaraw_rw2_decode_extended",

@@ -62,7 +62,7 @@ target but the link or SDK is missing on this host.
 | armv7 / i686 / wasm32 without SIMD | rejected | — | — | Blood 0.0.28 does not list these triples |
 
 Public library artifacts are built from `lamaraw-cabi` (`--emit cdylib` /
-`--emit-header`), which is the C ABI already on `main`. Static libraries are not shipped.
+`--emit-header`), which is the C ABI already on `main`. When emitting a header manually, use `scripts/filter_generated_header.sh` (or `.ps1` on Windows) to remove private compiler-generated roots; `include/lamaraw.h` is the supported public header. Static libraries are not shipped.
 
 ## Android arm64 cross-build (Windows host)
 

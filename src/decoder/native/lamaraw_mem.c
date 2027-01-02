@@ -636,6 +636,48 @@ int32_t lamaraw_crx_scatter_row(const struct lamaraw_crx_plane *p,
     return 1;
 }
 
+/* Native CRX encoding-3 inverse plane transform. Integer coefficients and
+ * rounding are compatible with LibRaw 0.23 snapshot crxConvertPlaneLine
+ * (LGPL-2.1 or later); our storage is the caller-owned interleaved plane
+ * slots and each 2x2 group is transformed in place after the plane join.
+ * This recovers the coded Bayer samples, not demosaiced RGB pixels. */
+static int64_t crx_signed16(uint16_t v) {
+    return v >= 32768u ? (int64_t)v - 65536 : (int64_t)v;
+}
+static int64_t crx_floor_div(int64_t v, int64_t d) {
+    return v >= 0 ? v / d : -((-v + d - 1) / d);
+}
+static uint16_t crx_clip14(int64_t v) {
+    return v < 0 ? 0u : v > 16383 ? 16383u : (uint16_t)v;
+}
+int32_t lamaraw_crx_reconstruct_encoding3(const struct lamaraw_crx_borrow *image,
+                                          uint64_t width, uint64_t height,
+                                          uint64_t bits) {
+    if (!image || !image->data || bits != 14 || !width || !height ||
+        (width & 1u) || (height & 1u) || width > SIZE_MAX ||
+        image->len > PTRDIFF_MAX / sizeof(uint16_t) || height > image->len / width) return 0;
+    const int64_t median = INT64_C(8192) * 1024;
+    for (size_t y = 0; y < (size_t)height; y += 2) {
+        size_t row0 = y * (size_t)width, row1 = row0 + (size_t)width;
+        for (size_t x = 0; x < (size_t)width; x += 2) {
+            int64_t p0 = crx_signed16(image->data[row0+x]);
+            int64_t p1 = crx_signed16(image->data[row0+x+1]);
+            int64_t p2 = crx_signed16(image->data[row1+x]);
+            int64_t p3 = crx_signed16(image->data[row1+x+1]);
+            int64_t base = median + p0 * 1024;
+            int64_t g = base - 168*p1 - 585*p3;
+            int64_t q = ((g < 0 ? -g : g) + 512) / 512;
+            q -= q % 2;
+            if (g < 0) q = -q;
+            image->data[row0+x]   = crx_clip14(crx_floor_div(base+1510*p3+512,1024));
+            image->data[row0+x+1] = crx_clip14(crx_floor_div(p2+q+1,2));
+            image->data[row1+x]   = crx_clip14(crx_floor_div(q-p2+1,2));
+            image->data[row1+x+1] = crx_clip14(crx_floor_div(base+1927*p1+512,1024));
+        }
+    }
+    return 1;
+}
+
 /* Checked borrowing for the explicit native reduced CR2 ABI. Do not form
  * Blood read/mutable slices until null, element-size overflow, address
  * overflow, natural alignment, and disjointness have been proven. The host

@@ -121,6 +121,8 @@ jobs:
           mkdir -p build
           if [ "$RUNNER_OS" = "Darwin" ]; then shared=build/liblamaraw.dylib; else shared=build/liblamaraw.so; fi
           blood build lamaraw-cabi --emit cdylib --release --opt 3 -o "$shared" --emit-header build/lamaraw_gen.h
+          sh scripts/filter_generated_header.sh --self-test
+          sh scripts/filter_generated_header.sh build/lamaraw_gen.h
           sh scripts/check_abi.sh "$shared"
           ./lamaraw bench tests/synthetic/out/uncomp16.dng
 
@@ -159,6 +161,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path build | Out-Null
           blood build lamaraw-cabi --emit cdylib --release --opt 3 -o build\lamaraw.dll --emit-header build\lamaraw_gen.h
           if ($LASTEXITCODE -ne 0) { throw "cdylib build failed" }
+          & ./scripts/filter_generated_header.ps1 -SelfTest
+          & ./scripts/filter_generated_header.ps1 -Header build/lamaraw_gen.h
           # LamaRaw ships dynamically linked libraries only (DLL + import library).
           blood build lamaraw_cli.main --release --opt 3 --lto thin -o lamaraw.exe
           if ($LASTEXITCODE -ne 0) { throw "CLI build failed" }

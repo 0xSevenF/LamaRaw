@@ -80,3 +80,48 @@ checks on the latest combined runtime. Twenty of the 31 rendered-disputed
 physical reduced-sample rows now have distinct native-stage proof; 11
 remain. Supplemental totals: 37 rows (34 native_exact, two provisional,
 one disputed_explained). Ordinary consensus totals remain unchanged.
+
+EOS-1D Mark III has a separate `disputed_explained` stage record: the
+stored mosaic matches native Rawler and direct entropy bytes exactly;
+both live LibRaw versions return a precisely reproduced two-sample
+coordinate displacement. The original disputed consensus row and stored
+raster remain unchanged. The new native 674/v2 WB and black layout was
+separately verified on the combined runtime. See [stage explanation and
+calibration](CR2-1D-MARK-III-STAGE.md). Supplemental totals: 38 evidence
+rows, 34 native_exact, two provisional and two disputed_explained.
+
+The final eleven selected reduced CR2 cases were checked on latest
+combined runtime `e6ee2d80d6975c4b4053a6262e337d9d466b8258`, with all
+native words matching both pinned LibRaw equivalent outputs and direct
+Rawler entropy, full SHA and FNV, bounded geometry, guard, budget, and
+independent-context checks. See [final joint physical
+rechecks](../bench/evidence/cr2-reduced-final11-current-recheck-linux-2027-01-01.tsv).
+All **31/31** existing selected reduced CR2 physical sample disputes now
+have native packed-stage byte evidence. This does not imply a rendered
+or interpolated RGB match and does not change ordinary consensus. Total:
+49 supplemental evidence rows, 45 native_exact, two provisional and two
+explained disputes.
+
+Eleven native indexed **frame** records from one physical R8 burst roll
+now confirm exact 6188×4120 coded CFA output on the joint source.
+These are distinct frames within a single full-size RAW track, not
+secondary dual-pixel tracks or eleven cameras. Only frame0 contributes
+one standard consensus sample. See [all joint exact frames](../bench/evidence/canon-cr3-r8-burst-combined-recheck-linux-2027-01-01.tsv)
+and [burst scope](CANON_CR3_BURST_TABLE_AUDIT.md). Total: 60 supplemental
+records, 56 native_exact, two provisional, two disputed_explained.
+
+Another eight physical dual-pixel CR3 files each have two distinct
+indexed native output proofs, jointly rechecked on `7b63d016d2d56ae019e67f0eae1ec8de3072d7b7`.
+Their ordinary primary raster agreement counts once per file; sixteen
+separate primary/secondary stage rows are retained, not counted as new
+cameras. See [joint exact physical dual-plane rechecks](../bench/evidence/canon-cr3-dual-next8-joint-recheck-linux-2027-01-01.tsv).
+Totals: 76 stage rows, 72 native_exact, two provisional, two
+explained disputes.
+
+The final eight selected non-burst dual CR3 physical inputs received
+sixteen additional exact primary/secondary stage records, jointly
+rechecked on `f5be0c10ce04205ec95d17f68c01a7cdec240280`; see [joint
+physical dual-plane proof](../bench/evidence/canon-cr3-dual-final8-joint-recheck-linux-2027-01-01.tsv).
+Totals are now 92 supplemental evidence records, 88 native_exact, two
+provisional and two disputed_explained. The eight ordinary samples are
+counted exactly once in the standard ledger, not twice for dual planes.

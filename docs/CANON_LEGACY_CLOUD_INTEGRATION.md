@@ -236,3 +236,123 @@ Five remaining consensus-agreed ordinary CR2 samples have prior evidence
 on the newer owner's local branch, not yet integrated or jointly rechecked
 here; the remaining disputed reduced/dual/reference stages are separate.
 No claim of all Canon cameras, all metadata or performance completion.
+
+## EOS-1D Mark III native calibration and stored-raster dispute
+
+Combined source `e6ee2d80d6975c4b4053a6262e337d9d466b8258` passed Blood
+check, 115/115 release tests, full C/C++ ABI 47 exports and 160/160 mixed
+context operations. Nine actual classic CR2 rechecks passed all seven
+ABI paths, including all eight unchanged control metadata dictionaries.
+The 1D Mark III provided native recorded black 1024/1024/1024/1024,
+WB 2045/1040/1040/1556; absent explicit white remains precision fallback.
+The stored 3984×2622 raster full SHA-256 matches the direct entropy oracle
+and recorded live Rawler native bytes; the LibRaw two-sample coordinate
+correction was independently reproduced, not silently imposed.
+See [joint native recheck](../bench/evidence/canon-cr2-1d3-combined-native-recheck-linux-2027-01-01.tsv)
+and [stage-specific explanation](CR2-1D-MARK-III-STAGE.md). Ordinary
+consensus remains 194/267; the supplemental record is disputed_explained.
+
+## New physical Canon PowerShot G10 corpus enrollment
+
+The new immutable CC0-declared G10 sample was verified independently
+against both live LibRaw versions and Rawler, then jointly rechecked on
+`e6ee2d80d6975c4b4053a6262e337d9d466b8258` with seven guarded ABI paths
+and full native SHA-256; recorded metadata matches as separately observed.
+No code change to the decoder was needed. The narrow public source policy
+checks the exact URL, SHA, bytes and identity; ten negative controls pass
+and the ordinary independent-reference consensus rule is unchanged.
+The selected public-base Canon ledger is now 195/268 consensus-exact,
+including the newly located G10 (95 additional relative to the original
+100/267 baseline, 83 jointly rechecked additions, 12 historical E proofs).
+See [missing coverage triage and licensing provenance](CANON-MISSING-COVERAGE-TRIAGE.md).
+
+## Final eleven native reduced modes: 31/31 selected samples exact
+
+Eleven final actual reduced CR2 sample inputs were independently pinned;
+three reference outputs agree full SHA-256, with direct Rawler native
+entropy and both pinned LibRaw native equivalents. Source
+`e6ee2d80d6975c4b4053a6262e337d9d466b8258` on the combined runtime
+passed full native words, guards, limits and independent contexts with
+`BLOOD_THREADS=8` for all eleven; see [joint physical
+proof](../bench/evidence/cr2-reduced-final11-current-recheck-linux-2027-01-01.tsv).
+All 31 selected manifest-disputed native reduced CR2 files now have their
+separate exact native-stage proof. The unlike rendered reference manifest
+still disagrees, with no interpolation or color conversion performed.
+Ordinary consensus remains 195/268; supplemental rows now 49 (45
+native_exact, two provisional and two disputed_explained). The earlier
+paired timing supports six representative native stages only, not a
+universal performance guarantee or a comfortable ordinary regression gate.
+
+## Exact R8 burst native frames and encoding-0 regression
+
+Joint source `7b63d016d2d56ae019e67f0eae1ec8de3072d7b7` passed Blood check,
+117/117 release tests, full C/C++ ABI 49 required exports, 160/160 mixed
+context operations and bounded synthetic burst-table tests. All eleven
+actual R8 native frames passed full exact output SHA-256 against both
+pinned reference outputs on this joint runtime; generic primary packed,
+typed and borrowed paths match frame0. See [joint burst frame
+proof](../bench/evidence/canon-cr3-r8-burst-combined-recheck-linux-2027-01-01.tsv).
+Twelve previous ordinary CR3 F samples and six exact indexed planes
+remained byte-for-byte unchanged after the encoding-3 codec change;
+see [joint encoding-0 controls](../bench/evidence/canon-cr3-encoding0-after-burst-combined-recheck-linux-2027-01-01.tsv).
+R8 frame0 is one standard consensus sample; all eleven native frames
+are separate supplemental stage records. The cloud selected Canon ledger
+now records 196/268 standard exact, with 60 supplemental rows (56
+native_exact, two provisional and two explained disputes). Actual frame
+calibration was independently observed, but this pixel-only candidate
+intentionally does not inherit frame0 metadata. Additional pre-slice raw
+pointer hardening and per-frame calibration remain separate gates before
+production integration; no device, performance or general encoding-3 claim.
+
+## Eight further ordinary CR3 exact native rasters after burst support
+
+Eight additional ordinary non-burst CR3 inputs (six named CRAW crop
+modes, R5 C ordinary RAW in a filename labelled MS_BURST, and one R5
+1:1 RAW) passed physical input SHA, both live pinned reference byte
+outputs and standard manifest FNV. On joint source
+`7b63d016d2d56ae019e67f0eae1ec8de3072d7b7` all eight again returned
+byte-exact generic packed, typed and caller-owned borrowed output and
+separate indexed track0 with count1. See [joint physical
+proof](../bench/evidence/canon-cr3-nonburst-next8-joint-recheck-linux-2027-01-01.tsv)
+and [independent proof](CANON_CR3_NONBURST_NEXT8.md). No filename or
+as-shot mode label substitutes for actual container observation.
+The ordinary selected Canon ledger increases to 204/268, including
+85/103 selected CR3 files; metadata and performance remain not_run for
+these new eight. Supplemental totals unchanged (60 records, 56 exact).
+Some of these may overlap newer owner-local evidence, so this is not a
+net-new local merge or device-runtime claim.
+
+## Eight further dual-pixel CR3 physical exact primary and secondary modes
+
+Joint source `7b63d016d2d56ae019e67f0eae1ec8de3072d7b7` repeated eight
+actual generic primary packed/typed/borrowed full native outputs and
+sixteen distinct indexed track outputs. All 24 paths had exact full raw
+SHA-256 and FNV, with both planes agreeing with the previously compared
+live LibRaw references. See [joint physical recheck](../bench/evidence/canon-cr3-dual-next8-joint-recheck-linux-2027-01-01.tsv)
+and [independent physical and metadata observations](CANON_CR3_DUAL_NEXT8.md).
+The ordinary selected Canon ledger increases to 212/268 exact (93/103
+CR3). Supplemental stage totals are 76 rows, 72 native_exact, two
+provisional and two disputed_explained. Seven ordinary metadata rows
+remain partial; the actual PowerShot V1 ColorData v65 historical result
+is a specifically observed calibration mismatch on e6, not a pixel
+failure. The narrow v65 black/white layout awaits a separate joint
+correction and regression proof. No latest local metadata claim.
+
+## Final eight selected non-burst CR3 inputs, primary and both native planes
+
+All eight additional dual CR3 files passed generic primary native
+packed, typed and caller-owned borrowed output and both distinct indexed
+track outputs on joint runtime `f5be0c10ce04205ec95d17f68c01a7cdec240280`.
+Every one of 24 paths returned full exact native SHA-256/FNV against
+both previously independently compared live LibRaw versions. See
+[joint actual checks](../bench/evidence/canon-cr3-dual-final8-joint-recheck-linux-2027-01-01.tsv)
+and [original native/metadata proof](CANON_CR3_DUAL_FINAL8.md). Canon
+ordinary selected corpus now records 220/268 exact; CR3 is 101/103,
+with the R10 and R7 multi-frame burst rolls remaining. All selected
+non-burst CR3 primary mosaics are exact, and indexed secondaries have
+separate evidence. V1 RAW and CRAW both have the separately observed
+historical v65 native calibration discrepancy, not a pixel problem;
+metadata correction and associated rechecks remain a separate gate.
+Supplemental totals now 92 records, 88 native_exact, two provisional
+and two explained disputes. This does not imply full brand/metadata,
+production readiness or performance completion.

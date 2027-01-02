@@ -331,6 +331,30 @@ from primary CTMD/Camera DB values.
 The ordinary byte/typed and borrowed APIs retain index-zero behavior and ABI
 version 1. See [reference test](CR3.md#explicit-full-resolution-raw-image-tracks-2027-01-01).
 
+### Explicit CR3 burst frame selection (ABI 1)
+
+For one full-resolution RAW track containing multiple sample-table frames,
+use `lamaraw_cr3_memory_frame_info_v1` and
+`lamaraw_decode_cr3_memory_frame_u16_v1`. Their shape words are coded
+width, coded height, cpp, bits, **frame count**. This is separate from the
+image-track APIs above, whose fifth word remains track count. Smaller
+preview tracks are never exposed as native RAW frames. The frame parser
+validates complete size/offset/chunk-run tables, descriptor index, frame
+count, monotone nonoverlapping sample ranges and mdat containment before
+selecting one frame. It rejects mixed full-resolution multi-track rolls,
+unknown table layout/version, out-of-range index, short output and limit
+violations. No calibration, capture or preview metadata is inherited from
+frame zero for indexed frame selection. The legacy primary API selects
+frame zero only for a structurally validated burst fallback. Borrowed
+input/output contracts and existing ABI version remain unchanged. Null, zero-length,
+misaligned output, overflowing ranges and input/output overlap are rejected before
+creating slices; disjoint adjacent ranges are allowed. Callers must still supply
+valid allocated storage for the full input and output extents. The internal C
+borrow roots are not public API; build helpers filter their compiler-generated
+declarations. Use the supported `include/lamaraw.h`. See
+[physical burst scope](CANON_CR3_BURST_TABLE_AUDIT.md).
+
+
 ## Explicit headerless sensor data
 
 For known CHDK 10/12-bit word packing, use the explicit caller-owned

@@ -37,7 +37,7 @@ The goal is broad camera coverage with correctness and measured performance firs
 
 Floating-point DNG, JPEG XL DNG and Phase One IIQ are planned; JPEG decoding is in development (identification only on main); HEIC/HEIF is on hold.
 
-The unified camera database contains **1,736** provenance-tagged metadata records. The [camera backlog](docs/CAMERA_BACKLOG.md) tracks 1,929 make/model labels including aliases, and 1,381 SHA-pinned public samples. These inventory counts are not counts of supported camera bodies.
+The unified camera database contains **1,736** provenance-tagged metadata records. The [camera backlog](docs/CAMERA_BACKLOG.md) tracks 1,929 make/model labels including aliases, and 1,382 SHA-pinned public samples. These inventory counts are not counts of supported camera bodies.
 
 **See exactly what is tested:** [Support matrix](docs/SUPPORT_MATRIX.md) · [Camera backlog and evidence](docs/CAMERA_BACKLOG.md) · [Camera database](docs/cameras.md) · [Test data](docs/TEST_DATA.md)
 
@@ -123,6 +123,7 @@ The above is the Linux example. On Windows, use `powershell -File scripts/build_
 ```sh
 mkdir -p build
 blood build lamaraw-cabi --emit cdylib --release -o build/liblamaraw.dylib --emit-header build/lamaraw_gen.h
+sh scripts/filter_generated_header.sh build/lamaraw_gen.h
 ```
 
 Read the [public C header](include/lamaraw.h), [C example](examples/c/decode.c), [Blood/C API guide](docs/API.md) and [borrowed input, caller output and lifetime contract](docs/API.md#borrowed-encoded-input-to-packed-native-u16-abi-1) · [CR3 indexed RAW images](docs/API.md#explicit-cr3-full-resolution-image-selection-abi-1).

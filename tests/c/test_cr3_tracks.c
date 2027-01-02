@@ -38,6 +38,153 @@ static int verify(const unsigned char *data,size_t len,uint64_t h0,uint64_t h1){
     rc=0;
 done: free(out); if(ctx)lamaraw_context_destroy(ctx); if(rc)fputs("CR3 indexed C ABI verification failed\n",stderr);return rc;
 }
+
+/* Synthetic burst tables independent of the two-track fixture. Two valid
+ * native frames share one CRAW description. Exercise one or two chunks,
+ * and variable or fixed stsz; malformed table fields cannot select pixels. */
+struct burst_offsets {size_t desc_count,fixed,count,sizes,first,per,desc,offsets,entry,coded;};
+static struct burst_offsets burst_track(unsigned two_chunks,unsigned fixed){
+    struct burst_offsets pos={0};
+    size_t t=begin(0x7472616b),md=begin(0x6d646961),mi=begin(0x6d696e66),st=begin(0x7374626c);
+    size_t stsd=begin(0x73747364);put32(0);pos.desc_count=n;put32(1);
+    size_t craw=begin(0x43524157);pos.entry=n+24;
+    for(unsigned i=0;i<82;i++)put8(i==25||i==27?2:0);
+    size_t cmp=begin(0x434d5031);put32(0);put16(256);put16(0);pos.coded=n;
+    for(unsigned i=0;i<4;i++)put32(4);
+    put8(14);put8(64);put8(0);put8(0);put32(108);end(cmp);end(craw);end(stsd);
+    size_t stsz=begin(0x7374737a);put32(0);pos.fixed=n;put32(fixed?112:0);pos.count=n;put32(2);
+    if(!fixed){pos.sizes=n;put32(112);put32(112);}end(stsz);
+    size_t stsc=begin(0x73747363);put32(0);put32(1);pos.first=n;put32(1);pos.per=n;put32(two_chunks?1:2);pos.desc=n;put32(1);end(stsc);
+    size_t stco=begin(0x7374636f);put32(0);put32(two_chunks?2:1);pos.offsets=n;put32(0);if(two_chunks)put32(0);end(stco);
+    end(st);end(mi);end(md);end(t);return pos;
+}
+static int bad_frame(lamaraw_context ctx){
+    uint32_t shape[5]={0};uint16_t out[16]={0};
+    return lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,0,shape,5)!=LAMARAW_OK&&
+           lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,n,0,out,16)!=LAMARAW_OK&&
+           lamaraw_memory_info_v1(ctx,blob,n,shape,4)!=LAMARAW_OK;
+}
+/* Raw C ranges must be rejected before the compiler constructs borrowing
+ * slices; valid adjacent buffers stay disjoint and usable without copying. */
+static int frame_pointer_guards(lamaraw_context ctx,uint64_t hash){
+    uint32_t shape[6];uint16_t out[17];unsigned i;
+    union {uint64_t align;unsigned char bytes[4096];} scratch;
+    for(i=0;i<6;i++)shape[i]=0xCAFEu;
+    for(i=0;i<17;i++)out[i]=0xCAFEu;
+#define FRAME_INVALID(call) do {if((call)!=LAMARAW_ERR_INVALID_ARG||blood_last_trap_code())return 1;} while(0)
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,NULL,n,0,shape,5));
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,0,NULL,5));
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,blob,0,0,shape,5));
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,0,shape,0));
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,blob,SIZE_MAX,0,shape,5));
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,0,shape,SIZE_MAX/sizeof(uint32_t)+1));
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,(const uint8_t*)(uintptr_t)(UINTPTR_MAX-3u),8,0,shape,5));
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,0,(uint32_t*)(uintptr_t)(UINTPTR_MAX-3u),5));
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,0,(uint32_t*)(scratch.bytes+1),5));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,NULL,n,0,out,16));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,n,0,NULL,16));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,0,0,out,16));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,n,0,out,0));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,SIZE_MAX,0,out,16));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,n,0,out,SIZE_MAX/sizeof(uint16_t)+1));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,(const uint8_t*)(uintptr_t)(UINTPTR_MAX-3u),8,0,out,16));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,n,0,(uint16_t*)(uintptr_t)(UINTPTR_MAX-1u),16));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,n,0,(uint16_t*)(scratch.bytes+1),16));
+    for(i=0;i<6;i++)if(shape[i]!=0xCAFEu)return 1;
+    for(i=0;i<17;i++)if(out[i]!=0xCAFEu)return 1;
+    memcpy(scratch.bytes,blob,n);
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,scratch.bytes,n,0,(uint32_t*)scratch.bytes,5));
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,scratch.bytes,n,0,(uint32_t*)(scratch.bytes+4),5));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,scratch.bytes,n,0,(uint16_t*)scratch.bytes,16));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,scratch.bytes,n,0,(uint16_t*)(scratch.bytes+2),16));
+    if(memcmp(scratch.bytes,blob,n))return 1;
+    memcpy(scratch.bytes+4,blob,n);
+    FRAME_INVALID(lamaraw_cr3_memory_frame_info_v1(ctx,scratch.bytes+4,n,0,(uint32_t*)scratch.bytes,5));
+    FRAME_INVALID(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,scratch.bytes+4,n,0,(uint16_t*)scratch.bytes,16));
+    if(memcmp(scratch.bytes+4,blob,n))return 1;
+#undef FRAME_INVALID
+    /* Exact adjacency in both directions. */
+    uint32_t *s=(uint32_t*)scratch.bytes;
+    memcpy(scratch.bytes+5*sizeof(*s),blob,n);
+    if(lamaraw_cr3_memory_frame_info_v1(ctx,scratch.bytes+5*sizeof(*s),n,0,s,5)||s[0]!=4||s[1]!=4||s[2]!=1||s[3]!=14||s[4]!=2||memcmp(scratch.bytes+5*sizeof(*s),blob,n))return 1;
+    size_t pad=(4-n%4)%4;uint8_t *input=scratch.bytes+pad;s=(uint32_t*)(input+n);
+    memcpy(input,blob,n);
+    if(lamaraw_cr3_memory_frame_info_v1(ctx,input,n,0,s,5)||s[0]!=4||s[1]!=4||s[4]!=2||memcmp(input,blob,n))return 1;
+    uint16_t *d=(uint16_t*)scratch.bytes;
+    memcpy(scratch.bytes+16*sizeof(*d),blob,n);
+    if(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,scratch.bytes+16*sizeof(*d),n,0,d,16)||fnv(d,16)!=hash||memcmp(scratch.bytes+16*sizeof(*d),blob,n))return 1;
+    pad=(2-n%2)%2;input=scratch.bytes+pad;d=(uint16_t*)(input+n);memcpy(input,blob,n);
+    if(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,input,n,1,d,16)||fnv(d,16)!=hash||memcmp(input,blob,n))return 1;
+    lamaraw_context limited=lamaraw_context_create(1,1024,0,0,0,LAMARAW_FLAG_SAFE_MODE);if(!limited)return 1;
+    int rc=lamaraw_cr3_memory_frame_info_v1(limited,blob,n,0,shape,5);
+    int rd=lamaraw_decode_cr3_memory_frame_u16_v1(limited,blob,n,0,out,16);
+    lamaraw_context_destroy(limited);
+    if(rc!=LAMARAW_ERR_LIMIT||rd!=LAMARAW_ERR_LIMIT)return 1;
+    for(i=0;i<6;i++)if(shape[i]!=0xCAFEu)return 1;
+    for(i=0;i<17;i++)if(out[i]!=0xCAFEu)return 1;
+    return 0;
+}
+static int burst_verify(unsigned separate,unsigned fixed,uint64_t hash){
+    n=0;size_t f=begin(0x66747970);put32(0x63727820);put32(0);put32(0x63727820);end(f);
+    size_t m=begin(0x6d6f6f76);struct burst_offsets at=burst_track(separate,fixed);end(m);
+    size_t md=begin(0x6d646174),start=n;patch32(at.offsets,(uint32_t)start);sample();
+    if(separate){patch32(at.offsets+4,(uint32_t)n);}
+    sample();end(md);
+    lamaraw_context ctx=lamaraw_context_create(1,0,0,0,0,LAMARAW_FLAG_SAFE_MODE);if(!ctx)return 1;
+    int rc=1;uint32_t s[6]={0,0,0,0,0,0xcafe};uint16_t out[17]={0};out[16]=0xcafe;
+    for(unsigned i=0;i<2;i++){
+        if(lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,i,s,6)||s[0]!=4||s[1]!=4||s[2]!=1||s[3]!=14||s[4]!=2||s[5]!=0xcafe)goto done;
+        if(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,n,i,out,17)||fnv(out,16)!=hash||out[16]!=0xcafe)goto done;
+    }
+    if(lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,2,s,5)==LAMARAW_OK||
+       lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,0,s,4)==LAMARAW_OK||
+       lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,n,0,out,15)==LAMARAW_OK||
+       lamaraw_cr3_memory_image_info_v1(ctx,blob,n,0,s,5)==LAMARAW_OK||
+       lamaraw_decode_cr3_memory_image_u16_v1(ctx,blob,n,0,out,16)==LAMARAW_OK)goto done;
+    if(lamaraw_memory_info_v1(ctx,blob,n,s,4)||s[0]!=4||s[1]!=4||s[2]!=1||
+       lamaraw_decode_memory_u16_v1(ctx,blob,n,out,16)||fnv(out,16)!=hash||out[16]!=0xcafe)goto done;
+    if(!separate&&!fixed&&frame_pointer_guards(ctx,hash))goto done;
+    patch32(at.count,3);if(!bad_frame(ctx))goto done;patch32(at.count,2);
+    patch32(at.desc_count,2);if(!bad_frame(ctx))goto done;patch32(at.desc_count,1);
+    patch32(at.first,0);if(!bad_frame(ctx))goto done;patch32(at.first,1);
+    patch32(at.desc,2);if(!bad_frame(ctx))goto done;patch32(at.desc,1);
+    patch32(at.per,3);if(!bad_frame(ctx))goto done;patch32(at.per,separate?1:2);
+    patch32(at.offsets,(uint32_t)(n+1));if(!bad_frame(ctx))goto done;patch32(at.offsets,(uint32_t)start);
+    if(separate){patch32(at.offsets+4,(uint32_t)start);if(!bad_frame(ctx))goto done;patch32(at.offsets+4,(uint32_t)(start+112));}
+    if(!fixed){patch32(at.sizes,0);if(!bad_frame(ctx))goto done;patch32(at.sizes,112);}
+    if(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,n,1,out,16)||fnv(out,16)!=hash)goto done;
+    rc=0;
+ done:lamaraw_context_destroy(ctx);return rc;
+}
+
+/* Independent declared active dimensions identify the native RAW track.
+ * A malformed large-track CMP1 must not make the smaller preview win. */
+static int burst_no_proxy(void){
+    n=0;size_t f=begin(0x66747970);put32(0x63727820);put32(0);put32(0x63727820);end(f);
+    size_t m=begin(0x6d6f6f76);struct burst_offsets preview=burst_track(0,0),raw=burst_track(0,0);end(m);
+    size_t md=begin(0x6d646174);patch32(preview.offsets,(uint32_t)n);sample();sample();patch32(raw.offsets,(uint32_t)n);sample();sample();end(md);
+    patch16(raw.entry,4);patch16(raw.entry+2,4);
+    lamaraw_context ctx=lamaraw_context_create(1,0,0,0,0,LAMARAW_FLAG_SAFE_MODE);if(!ctx)return 1;
+    int rc=1;uint32_t shape[5]={0};
+    if(lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,0,shape,5)||shape[0]!=4||shape[1]!=4)goto done;
+    for(unsigned i=0;i<2;i++){
+        /* Zero or nonzero too-small width; preview remains valid. */
+        patch32(raw.coded,i*2);if(!bad_frame(ctx))goto done;
+        patch32(raw.coded,4);
+    }
+    /* Rename or truncate the independently larger CMP1, leaving the
+     * smaller CRAW preview candidate intact. Neither API may demote RAW. */
+    patch32(raw.coded-12,0x66726565);if(!bad_frame(ctx))goto done;
+    patch32(raw.coded-12,0x434d5031);
+    patch32(raw.coded-16,8);if(!bad_frame(ctx))goto done;
+    patch32(raw.coded-16,40);
+    patch16(raw.entry,0);if(!bad_frame(ctx))goto done;
+    patch16(raw.entry,4);
+    patch16(raw.entry,2);patch16(raw.entry+2,2);if(!bad_frame(ctx))goto done;
+    rc=0;
+ done:lamaraw_context_destroy(ctx);return rc;
+}
+
 int main(int argc,char **argv){
     if(argc==4){
         FILE *fp=fopen(argv[1],"rb");if(!fp)return 2;
@@ -87,6 +234,9 @@ int main(int argc,char **argv){
     if(lamaraw_cr3_memory_image_info_v1(ctx,blob,n,0,shape,5)==LAMARAW_OK||
        lamaraw_decode_cr3_memory_image_u16_v1(ctx,blob,n,1,out,16)==LAMARAW_OK)return 1;
     if(lamaraw_decode_memory_u16_v1(ctx,blob,n,out,16)||fnv(out,16)!=hash)return 1; /* old primary remains exact */
+    if(lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,0,shape,5)==LAMARAW_OK)return 1;
     lamaraw_context_destroy(ctx);
-    puts("CR3 indexed limits, active/coded geometry, overlap, invalid index, short buffers and legacy primary: ok");return 0;
+    puts("CR3 indexed limits, active/coded geometry, overlap, invalid index, short buffers and legacy primary: ok");
+    if(burst_verify(0,0,hash)||burst_verify(1,0,hash)||burst_verify(0,1,hash)||burst_verify(1,1,hash)||burst_no_proxy())return 1;
+    puts("CR3 burst variable/fixed stsz, one/multiple chunks, invalid counts/runs/description/offsets/overlap, distinct track API, pointer bounds and adjacency, legacy frame zero: ok");return 0;
 }

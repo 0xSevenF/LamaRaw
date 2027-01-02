@@ -1,0 +1,57 @@
+diff --git a/src/decoder/alloc.blood b/src/decoder/alloc.blood
+index 16803c8..0db22e8 100644
+--- a/src/decoder/alloc.blood
++++ b/src/decoder/alloc.blood
+@@ -57,0 +58,3 @@ shareable extern service Mem {
++    fn crx_stage_probe_coefficients(plane:CrxPlane,row:u64,src:[i32]) = "lamaraw_crx_stage_probe_coefficients"
++    fn crx_stage_probe_qp(values:[i32],w:u64,h:u64) = "lamaraw_crx_stage_probe_qp"
++    fn crx_stage_probe_report() = "lamaraw_crx_stage_probe_report"
+diff --git a/src/decoder/formats/cr3_codec.blood b/src/decoder/formats/cr3_codec.blood
+index de6e414..2f20f22 100644
+--- a/src/decoder/formats/cr3_codec.blood
++++ b/src/decoder/formats/cr3_codec.blood
+@@ -1435,0 +1436 @@ priv fn emit_synth_row(target: lamaraw.alloc.CrxPlane, row:[i32], y:u64, w:u64,
++        lamaraw.alloc.Mem.crx_stage_probe_coefficients(target,y,row[0u64..w])
+@@ -1948 +1949 @@ priv fn decode_crx_target(h: CrxHeader, sample:[u8], image:lamaraw.alloc.CrxBorr
+-            if h.encoding==3u8 {qmaps.push(decode_native_qp_map(sample,td.map_start,td.map_end,mw,mh)?)}else{qmaps.push(decode_quant_map(sample,td.map_start,td.map_end,mw,mh)?)}
++            if h.encoding==3u8 {let qm=decode_native_qp_map(sample,td.map_start,td.map_end,mw,mh)?;lamaraw.alloc.Mem.crx_stage_probe_qp(qm.values.view_of(),mw,mh);qmaps.push(move qm)}else{qmaps.push(decode_quant_map(sample,td.map_start,td.map_end,mw,mh)?)}
+@@ -1967,0 +1969 @@ priv fn decode_crx_target(h: CrxHeader, sample:[u8], image:lamaraw.alloc.CrxBorr
++    if h.encoding==3u8 {lamaraw.alloc.Mem.crx_stage_probe_report()}
+diff --git a/src/decoder/native/lamaraw_mem.c b/src/decoder/native/lamaraw_mem.c
+index 355be4f..7b1da4b 100644
+--- a/src/decoder/native/lamaraw_mem.c
++++ b/src/decoder/native/lamaraw_mem.c
+@@ -8,0 +9,2 @@
++#include <stdio.h> /* proof-only stage observer */
++#include <limits.h>
+@@ -680,0 +683,22 @@ int32_t lamaraw_crx_reconstruct_encoding3(const struct lamaraw_crx_borrow *image
++/* Proof-only single-thread aggregate stage observer. Not production code. */
++static FILE *stage_out;
++static void stage_write(const char *env,const int32_t *v,size_t n,uint64_t offset,FILE **shared){
++    const char *path=getenv(env);if(!path)return;
++    if(n>SIZE_MAX/4u||offset>LONG_MAX)abort();
++    FILE *f=shared?*shared:NULL;if(!f){f=fopen(path,"wb+");if(!f)abort();if(shared)*shared=f;}
++    uint8_t *buf=malloc(n*4u);if(!buf)abort();for(size_t i=0;i<n;++i){uint32_t q=(uint32_t)v[i];for(unsigned k=0;k<4;++k)buf[4*i+k]=(uint8_t)(q>>(8*k));}
++    if(fseek(f,(long)offset,SEEK_SET)||fwrite(buf,4,n,f)!=n)abort();free(buf);if(!shared&&fclose(f))abort();
++}
++struct crx_stage_stats {int32_t minv,maxv;uint64_t count,lo,hi,h32,h16;};
++static struct crx_stage_stats stage_stats[4];
++void lamaraw_crx_stage_probe_coefficients(const struct lamaraw_crx_plane *p,uint64_t row,const int32_t *line,size_t n){
++    if(!p||!line||p->stride<2||p->stride%2||p->width!=n||row>=p->height)abort();
++    unsigned plane=(unsigned)(((p->base/(p->stride/2))&1u)*2+(p->base&1u));
++    stage_write("CRX_STAGE_PATH",line,n,((uint64_t)plane*p->height+row)*p->width*4,&stage_out);
++    struct crx_stage_stats *s=&stage_stats[plane];
++    if(!s->count){s->minv=INT32_MAX;s->maxv=INT32_MIN;s->h32=s->h16=UINT64_C(14695981039346656037);}
++    for(size_t j=0;j<n;++j){int32_t v=line[j];uint32_t q=(uint32_t)v;s->minv=v<s->minv?v:s->minv;s->maxv=v>s->maxv?v:s->maxv;++s->count;if(v<-32768)++s->lo;if(v>32767)++s->hi;for(unsigned k=0;k<4;++k)s->h32=(s->h32^((q>>(8*k))&255u))*UINT64_C(1099511628211);for(unsigned k=0;k<2;++k)s->h16=(s->h16^((q>>(8*k))&255u))*UINT64_C(1099511628211);}
++}
++void lamaraw_crx_stage_probe_report(void){if(stage_out){if(fclose(stage_out))abort();stage_out=NULL;}for(unsigned i=0;i<4;i++){struct crx_stage_stats*s=&stage_stats[i];fprintf(stderr,"coefficient\t%u\t%llu\t%d\t%d\t%llu\t%llu\t%016llx\t%016llx\n",i,(unsigned long long)s->count,s->minv,s->maxv,(unsigned long long)s->lo,(unsigned long long)s->hi,(unsigned long long)s->h32,(unsigned long long)s->h16);}}
++void lamaraw_crx_stage_probe_qp(const int32_t*qp,size_t n,uint64_t w,uint64_t h){if(!qp||!w||h>n/w||w*h!=n)abort();stage_write("CRX_QP_PATH",qp,n,0,NULL);int32_t lo=INT32_MAX,hi=INT32_MIN;uint64_t hash=UINT64_C(14695981039346656037);for(size_t i=0;i<n;++i){int32_t v=qp[i];lo=v<lo?v:lo;hi=v>hi?v:hi;uint32_t q=(uint32_t)v;for(unsigned k=0;k<4;++k)hash=(hash^((q>>(8*k))&255u))*UINT64_C(1099511628211);}fprintf(stderr,"qp\t%llu\t%llu\t%d\t%d\t%016llx\n",(unsigned long long)w,(unsigned long long)h,lo,hi,(unsigned long long)hash);}
++
+diff --git a/src/decoder/package.blood b/src/decoder/package.blood
+index afbd1f1..fd95276 100644
+--- a/src/decoder/package.blood
++++ b/src/decoder/package.blood
+@@ -27,0 +28,3 @@ Package {
++            "lamaraw_crx_stage_probe_coefficients",
++            "lamaraw_crx_stage_probe_qp",
++            "lamaraw_crx_stage_probe_report",

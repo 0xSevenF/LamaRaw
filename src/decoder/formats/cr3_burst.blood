@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+namespace lamaraw.formats.cr3
+
+// A burst roll is not a set of independent full-resolution image tracks.
+// This parser is only used for explicit frame selection or a validated
+// frame-zero fallback; the ordinary single-sample and indexed-track paths
+// retain their existing plans.
+priv const MAX_BURST_FRAMES:u64=4096u64
+
+pub struct Cr3FramePlan {
+    pub raw:Cr3Plan
+    pub frame_count:u32
+}
+
+priv fn burst_children(bytes:[u8],start:u64,end:u64,budget:u64)->(Vec<IsoBox>,u64) fails {Cr3Error} {
+    let (boxes,left)=walk_boxes(bytes,start,end,budget)
+    if left==0u64 || boxes.is_empty() || boxes[boxes.len()-1u64].end!=end {
+        fail Cr3Error{message:"CR3 burst incomplete box sequence"}
+    }
+    (move boxes,left)
+}
+priv fn burst_unique(boxes:[IsoBox],kind:u32)->IsoBox fails {Cr3Error} {
+    let found=0u64
+    let result=IsoBox{kind:0u32,body:0u64,end:0u64}
+    for box in boxes {
+        if box.kind==kind {found+=1u64;result=box}
+    }
+    if found!=1u64{fail Cr3Error{message:"CR3 burst missing or duplicate table box"}}
+    result
+}
+priv fn burst_stbl(bytes:[u8],trak:IsoBox,budget:u64)->(Vec<IsoBox>,u64) fails {Cr3Error} {
+    let (a,b1)=burst_children(bytes,trak.body,trak.end,budget)?
+    let mdia=burst_unique(a.view_of(),fourcc(109u8,100u8,105u8,97u8))?
+    let (b,b2)=burst_children(bytes,mdia.body,mdia.end,b1)?
+    let minf=burst_unique(b.view_of(),fourcc(109u8,105u8,110u8,102u8))?
+    let (c,b3)=burst_children(bytes,minf.body,minf.end,b2)?
+    let table=burst_unique(c.view_of(),fourcc(115u8,116u8,98u8,108u8))?
+    burst_children(bytes,table.body,table.end,b3)?
+}
+priv fn burst_range_in_mdat(top:[IsoBox],at:u64,len:u64)->bool {
+    let found=0u64
+    for b in top {
+        if b.kind==fourcc(109u8,100u8,97u8,116u8) && at>=b.body && lamaraw.limits.range_ok(at,len,b.end){found+=1u64}
+    }
+    found==1u64
+}
+
+// Validate every frame's sample/chunk accounting before returning a selected
+// range. Canon's physically observed chunk offsets are monotone; out-of-order
+// or overlapping sample ranges are deliberately rejected by this initial
+// bounded implementation instead of silently reordering or selecting one.
+priv fn burst_sample(bytes:[u8],top:[IsoBox],table:[IsoBox],index:u32)->(u64,u64,u32) fails {Cr3Error} {
+    let stsd=burst_unique(table,fourcc(115u8,116u8,115u8,100u8))?
+    let stsz=burst_unique(table,fourcc(115u8,116u8,115u8,122u8))?
+    let stsc=burst_unique(table,fourcc(115u8,116u8,115u8,99u8))?
+    let offsets=IsoBox{kind:0u32,body:0u64,end:0u64}
+    let n_offsets=0u64
+    for b in table {
+        if b.kind==fourcc(115u8,116u8,99u8,111u8) || b.kind==fourcc(99u8,111u8,54u8,52u8) {offsets=b;n_offsets+=1u64}
+    }
+    if n_offsets!=1u64 || stsd.end-stsd.body<8u64 || stsz.end-stsz.body<12u64 || stsc.end-stsc.body<8u64 || offsets.end-offsets.body<8u64 {
+        fail Cr3Error{message:"CR3 burst malformed sample table"}
+    }
+    if std.bytes.load_u32_be(bytes,stsd.body)!=0u32 || std.bytes.load_u32_be(bytes,stsz.body)!=0u32 || std.bytes.load_u32_be(bytes,stsc.body)!=0u32 || std.bytes.load_u32_be(bytes,offsets.body)!=0u32 {
+        fail Cr3Error{message:"CR3 burst unsupported table version or flags"}
+    }
+    if std.bytes.load_u32_be(bytes,stsd.body+4u64)!=1u32 {fail Cr3Error{message:"CR3 burst multiple sample descriptions"}}
+    let (entries,_)=burst_children(bytes,stsd.body+8u64,stsd.end,16u64)?
+    if entries.len()!=1u64 || entries[0u64].kind!=fourcc(67u8,82u8,65u8,87u8) {fail Cr3Error{message:"CR3 burst invalid RAW sample description"}}
+    let entry=entries[0u64]
+    if entry.end-entry.body<CRAW_CHILDREN {fail Cr3Error{message:"CR3 burst truncated RAW sample description"}}
+    let (extensions,_)=burst_children(bytes,entry.body+CRAW_CHILDREN,entry.end,64u64)?
+    let _cmp1=burst_unique(extensions.view_of(),fourcc(67u8,77u8,80u8,49u8))?
+    let size=std.bytes.load_u32_be(bytes,stsz.body+4u64).to_u64()
+    let count=std.bytes.load_u32_be(bytes,stsz.body+8u64).to_u64()
+    let runs=std.bytes.load_u32_be(bytes,stsc.body+4u64).to_u64()
+    let chunks=std.bytes.load_u32_be(bytes,offsets.body+4u64).to_u64()
+    let ow=if offsets.kind==fourcc(115u8,116u8,99u8,111u8){4u64}else{8u64}
+    if count<2u64 || count>MAX_BURST_FRAMES || index.to_u64()>=count || runs==0u64 || runs>MAX_BURST_FRAMES || chunks==0u64 || chunks>MAX_BURST_FRAMES {
+        fail Cr3Error{message:"CR3 burst invalid count or frame index"}
+    }
+    if (size==0u64 && stsz.end-stsz.body-12u64!=count*4u64) || (size!=0u64 && stsz.end-stsz.body!=12u64) || stsc.end-stsc.body-8u64!=runs*12u64 || offsets.end-offsets.body-8u64!=chunks*ow {
+        fail Cr3Error{message:"CR3 burst truncated or excess sample table values"}
+    }
+    let last_first=0u64
+    for r in 0u64..runs {
+        let at=stsc.body+8u64+r*12u64
+        let first=std.bytes.load_u32_be(bytes,at).to_u64()
+        let n=std.bytes.load_u32_be(bytes,at+4u64).to_u64()
+        let desc=std.bytes.load_u32_be(bytes,at+8u64)
+        if (r==0u64 && first!=1u64) || first<=last_first || first>chunks || n==0u64 || n>count || desc!=1u32 {
+            fail Cr3Error{message:"CR3 burst malformed chunk run"}
+        }
+        last_first=first
+    }
+    let run=0u64
+    let sample=0u64
+    let previous_end=0u64
+    let selected_offset=0u64
+    let selected_len=0u64
+    for c in 0u64..chunks {
+        let chunk=c+1u64
+        while run+1u64<runs && std.bytes.load_u32_be(bytes,stsc.body+8u64+(run+1u64)*12u64).to_u64()==chunk {run+=1u64}
+        let per=std.bytes.load_u32_be(bytes,stsc.body+12u64+run*12u64).to_u64()
+        let oi=offsets.body+8u64+c*ow
+        let at=if ow==4u64{std.bytes.load_u32_be(bytes,oi).to_u64()}else{std.bytes.load_u64_be(bytes,oi)}
+        for _ in 0u64..per {
+            if sample>=count {fail Cr3Error{message:"CR3 burst sample count mismatch"}}
+            let len=if size==0u64{std.bytes.load_u32_be(bytes,stsz.body+12u64+sample*4u64).to_u64()}else{size}
+            if len==0u64 || at<previous_end || !burst_range_in_mdat(top,at,len) {
+                fail Cr3Error{message:"CR3 burst sample range invalid or overlaps"}
+            }
+            if sample==index.to_u64(){selected_offset=at;selected_len=len}
+            previous_end=at+len
+            at=previous_end
+            sample+=1u64
+        }
+    }
+    if sample!=count || selected_len==0u64 {fail Cr3Error{message:"CR3 burst sample count mismatch"}}
+    (selected_offset,selected_len,count.to_u32())
+}
+
+pub fn parse_cr3_frame(bytes:[u8],index:u32)->Cr3FramePlan fails {Cr3Error} {
+    if !is_cr3(bytes){fail Cr3Error{message:"not a Canon CR3 file"}}
+    let (top,b0)=burst_children(bytes,0u64,bytes.len(),MAX_BOXES)?
+    let moov=burst_unique(top.view_of(),fourcc(109u8,111u8,111u8,118u8))?
+    let (tracks,b1)=burst_children(bytes,moov.body,moov.end,b0)?
+    let budget=b1
+    let best_area=0u64
+    let equal=0u64
+    let best=IsoBox{kind:0u32,body:0u64,end:0u64}
+    let best_track:Option<RawTrack>=.None
+    let entry_w=0u32
+    let entry_h=0u32
+    for trak in tracks.view_of() {
+        if trak.kind!=fourcc(116u8,114u8,97u8,107u8){continue}
+        let (tr,b2)=parse_track(bytes,trak,budget)
+        budget=b2
+        if !raw_candidate(tr){continue}
+        // Select by the independent visual sample-entry dimensions first.
+        // A corrupt full-resolution CMP1 width must not demote that track
+        // below a valid small RAW preview and silently supply proxy pixels.
+        if tr.width==0u32 || tr.height==0u32{fail Cr3Error{message:"CR3 burst invalid sample entry dimensions"}}
+        let area=tr.width.to_u64()*tr.height.to_u64()
+        if area>best_area {best=trak;best_track=.Some(tr);best_area=area;equal=1u64;entry_w=tr.width;entry_h=tr.height}
+        else if area==best_area{equal+=1u64}
+    }
+    if equal!=1u64 || budget==0u64 {fail Cr3Error{message:"CR3 burst needs one largest declared RAW track"}}
+    let selected=match best_track{.Some(t)=>t,.None=>{fail Cr3Error{message:"CR3 burst missing RAW header"}}}
+    if !selected.has_cmp1 || selected.cmp1_count!=1u32 {fail Cr3Error{message:"CR3 burst largest CRAW entry needs one CMP1 header"}}
+    let h=parse_crx_header(bytes[selected.cmp1_start..selected.cmp1_end])?
+    check_crx_header(h)?
+    if entry_w==0u32 || entry_h==0u32 || entry_w>h.width || entry_h>h.height {fail Cr3Error{message:"CR3 burst active dimensions exceed coded RAW"}}
+    let (table,b3)=burst_stbl(bytes,best,budget)?
+    if b3==0u64{fail Cr3Error{message:"CR3 burst box budget exhausted"}}
+    let (offset,len,count)=burst_sample(bytes,top.view_of(),table.view_of(),index)?
+    // No CTMD/capture/preview calibration is inherited from frame zero.
+    Cr3FramePlan{raw:Cr3Plan{header:h,sample_offset:offset,sample_len:len,ctmd_offset:0u64,ctmd_len:0u64,image_count:1u32},frame_count:count}
+}

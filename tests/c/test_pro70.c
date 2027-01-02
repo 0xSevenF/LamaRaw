@@ -88,7 +88,8 @@ int main(int argc,char**argv){
     lim=lamaraw_context_create(0,budget-1u,0,0,0,LAMARAW_FLAG_SAFE_MODE);
     if(!lim||blood_last_trap_code()||lamaraw_decode_memory_u16_v1(lim,input,n,typed,SAMPLES)!=LAMARAW_ERR_LIMIT||blood_last_trap_code())goto done;
     for(size_t i=0;i<SAMPLES+1u;i++)if(typed[i]!=0xcaca)goto done;
-    if(lamaraw_context_destroy(lim)||blood_last_trap_code())goto done;lim=0;
+    if(lamaraw_context_destroy(lim)||blood_last_trap_code())goto done;
+    lim=0;
     lim=lamaraw_context_create(0,budget,0,0,0,LAMARAW_FLAG_SAFE_MODE);
     if(!lim||blood_last_trap_code()||lamaraw_decode_memory_u16_v1(lim,input,n,typed,SAMPLES)||blood_last_trap_code()||typed[SAMPLES]!=0xcaca)goto done;
     for(size_t i=0;i<SAMPLES;i++)if(typed[i]!=(uint16_t)(bytes[2*i]|((uint16_t)bytes[2*i+1]<<8)))goto done;

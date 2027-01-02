@@ -204,6 +204,18 @@ int32_t lamaraw_cr3_memory_image_info_v1(lamaraw_context ctx, const uint8_t *byt
 int32_t lamaraw_decode_cr3_memory_image_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
                                               size_t len, uint32_t index,
                                               uint16_t *out, size_t sample_count);
+/* Explicit burst-roll frame selection within one full-resolution RAW track.
+ * Separate from the image-track API above. Five shape words: coded width,
+ * height, cpp, bits, frame_count. Native u16 CFA output only; no capture,
+ * calibration, or preview metadata is inherited from frame zero.
+ * Borrowed immutable input, naturally aligned disjoint caller-owned output,
+ * and finite context limits follow the existing borrowed decode contract. */
+int32_t lamaraw_cr3_memory_frame_info_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                       size_t len, uint32_t index,
+                                       uint32_t *shape, size_t word_count);
+int32_t lamaraw_decode_cr3_memory_frame_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                              size_t len, uint32_t index,
+                                              uint16_t *out, size_t sample_count);
 /* Explicit headerless CHDK word packing: five little-endian 16-bit words
  * contain eight MSB-first 10-bit samples (packing 1), or three words contain
  * four MSB-first 12-bit samples (packing 2). No identity/metadata inference.

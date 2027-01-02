@@ -9,9 +9,10 @@ if (-not $NdkRoot) { throw "Specify -NdkRoot or ANDROID_NDK_HOME pointing to an 
 $NdkRoot = (Resolve-Path -LiteralPath $NdkRoot).Path
 $Bin = Join-Path $NdkRoot "toolchains/llvm/prebuilt/windows-x86_64/bin"
 $Clang = Join-Path $Bin "aarch64-linux-android28-clang.cmd"
+$ClangXX = Join-Path $Bin "aarch64-linux-android28-clang++.cmd"
 $ReadElf = Join-Path $Bin "llvm-readelf.exe"
 $Nm = Join-Path $Bin "llvm-nm.exe"
-foreach ($tool in @($Clang, $ReadElf, $Nm)) {
+foreach ($tool in @($Clang, $ClangXX, $ReadElf, $Nm)) {
     if (-not (Test-Path -LiteralPath $tool -PathType Leaf)) { throw "NDK tool missing: $tool" }
 }
 $Root = Split-Path -Parent $PSScriptRoot
@@ -31,6 +32,7 @@ try {
     New-Item -ItemType Directory -Force $Out | Out-Null
     & blood build lamaraw-cabi --target android-arm64 --emit cdylib --emit-header "$Out/lamaraw_gen.h" -o $Lib --release --opt 3
     if ($LASTEXITCODE -ne 0) { throw "Android shared-library build failed" }
+    & (Join-Path $PSScriptRoot "filter_generated_header.ps1") -Header "$Out/lamaraw_gen.h"
 
     # Check the ELF, not a host .so or an x86 binary, and the Android/Bionic tags.
     $Elf = & $ReadElf -h -l -d -n $Lib
@@ -79,7 +81,17 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Android Canon TIFF RAW fixture generator link failed" }
     & $Clang -std=c11 -O2 -Wall -Wextra -I include "tests/c/test_canon_tif.c" "src/cabi/support/lamaraw_util.c" -L $Out -llamaraw -o "$Out/test_canon_tif"
     if ($LASTEXITCODE -ne 0) { throw "Android Canon TIFF RAW C ABI consumer link failed" }
-    Write-Host "Android DNG, CR2, indexed CR3 and legacy Canon TIFF RAW consumers linked; runtime tests still require a device (see docs/ANDROID.md)."
+    & $Clang -std=c11 -O2 -Wall -Wextra -I include "tests/c/test_pro70.c" -L $Out -llamaraw -o "$Out/test_pro70"
+    if ($LASTEXITCODE -ne 0) { throw "Android Canon Pro70 consumer link failed" }
+    & $Clang -std=c11 -O2 -Wall -Wextra -I include "tests/c/test_dng_float.c" -L $Out -llamaraw -o "$Out/test_dng_float"
+    if ($LASTEXITCODE -ne 0) { throw "Android native float DNG consumer link failed" }
+    # These standalone tests own their C++ runtime, while LamaRaw is dynamic.
+    # Static libc++ keeps the separate device test package self-contained.
+    foreach ($test in @("test_cr2_indexed", "test_cr2_reduced", "test_mixed_context_threads")) {
+        & $ClangXX -std=c++17 -O2 -Wall -Wextra -pthread -static-libstdc++ -I include "tests/c/$test.cpp" -L $Out -llamaraw -o "$Out/$test"
+        if ($LASTEXITCODE -ne 0) { throw "Android C++ consumer link failed: $test" }
+    }
+    Write-Host "Android native C/C++ consumers linked; runtime and independent-context tests still require a device (see docs/ANDROID.md)."
     Get-FileHash -Algorithm SHA256 $Lib | Format-List
 } finally {
     Pop-Location
