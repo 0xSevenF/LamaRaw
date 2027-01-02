@@ -62,7 +62,7 @@ All five match the relevant recorded reference hashes. Mapped output is opt-in, 
 
 **CR3:** In the latest equal single-CPU Linux comparison (six files, 264 exact runs), the R7 RAW control was ~1.15× faster than the fastest pinned LibRaw reference; CRAW cases required 1.36–1.67× its time while using ~5–15% less process RSS. [Measured native-stage timing and memory](docs/CANON_CR3_RECENT_JOINT_PERFORMANCE.md). Earlier Windows results remain in the benchmark history.
 
-**Nikon compressed:** Ten independently verified deterministic native modes were 3.16–3.71× faster than the faster pinned LibRaw full-stage median on the equal single-CPU Linux comparison (2.87–3.78× with a 256 MiB budget); peak process memory was similar. [All 320 exact observations, paired ratios and RSS](docs/NEF_COMPRESSED_PERFORMANCE.md). Rawler/RawSpeed stage-mismatched timings are not compared.
+**Nikon compressed:** Three independently verified deterministic native modes were 3.11–3.41× faster than the faster pinned LibRaw full-stage median on the equal single-CPU Linux comparison (3.36–3.68× with a 256 MiB budget); peak process memory was similar. [All 96 exact observations, paired ratios and RSS](docs/NEF_COMPRESSED_PERFORMANCE.md). Rawler/RawSpeed stage-mismatched timings are not compared.
 
 [Full benchmark history, hashes and memory](bench/BASELINE.md) · [Run your own paired benchmark](bench/README.md)
 

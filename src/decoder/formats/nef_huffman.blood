@@ -67,6 +67,14 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     let modern_d500=known_make && model=="NIKON D500" && t.little && bits==12u32
     let modern_1j2=known_make && model=="NIKON 1 J2" && t.little && bits==12u32
     let modern_d3=known_make && model=="NIKON D3" && !t.little && bits==12u32
+    // These physical 14-bit model families have explicit verified profiles.
+    // Do not let contradictory records fall through the older generic
+    // original-note synthetic mode gates. Generic TEST fixtures remain
+    // outside this scope.
+    let declared14_model=known_make && bits==14u32 && (model=="NIKON D3" || model=="NIKON D300" || model=="NIKON D500")
+    let identity_d3_14=known_make && model=="NIKON D3" && !t.little && bits==14u32 && width==4288u64 && height==2844u64 && e.field_type==7u16
+    let identity_d500_14=known_make && model=="NIKON D500" && t.little && bits==14u32 && width==5600u64 && height==3728u64 && e.field_type==7u16
+    let interp_d300_14=known_make && model=="NIKON D300" && !t.little && bits==14u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
     let scoped_direct=known_make && !t.little && bits==12u32 && ((model=="NIKON D2Hs" && width==2496u64 && height==1648u64)||(model=="NIKON D70s" && width==3040u64 && height==2014u64))
     if known_make && model=="NIKON D1X" && !t.little && bits==12u32 && width==4028u64 && height==1324u64 {
         return displaced_direct(t,d,mo,m)?
@@ -74,7 +82,7 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     let head=m[0u64..10u64]
     let original=head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,16u8,0u8,0u8]
     let legacy=legacy_d2h && head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,0u8,0u8,0u8]
-    let modern=(modern_d500 || modern_1j2) && head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,17u8,0u8,0u8]
+    let modern=(modern_d500 || modern_1j2 || identity_d500_14) && head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,17u8,0u8,0u8]
     if !original && !legacy && !modern{fail .Unsupported{msg:"Nikon MakerNote version unsupported"}}
     let nested=m[10u64..m.len()]
     let nt=lamaraw.tiff.parse(nested)?
@@ -98,11 +106,18 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     }
     let explicit=ce.field_type==7u16 && nt.little==t.little
     let count=lamaraw.tiff.read_u16(c,10u64,nt.little).to_u64()
-    let physical_identity=explicit && native_type==3u32 && ((original && modern_d3)||(modern && modern_d500)) &&
-        c[0u64]==0x46u8 && c[1u64]==0x30u8 && c.len()==46u64 && count==32u64
+    let physical_identity=explicit && native_type==3u32 && c[0u64]==0x46u8 && c[1u64]==0x30u8 && c.len()==46u64 &&
+        ((count==32u64 && ((original && modern_d3)||(modern && modern_d500))) ||
+         (count==34u64 && ((original && identity_d3_14)||(modern && identity_d500_14))))
     let direct=explicit && native_type==1u32 && (legacy || (original && scoped_direct)) && c[0u64]==0x44u8 && c[1u64]==0x10u8 && c.len()==1412u64 && count==683u64
-    let physical_interp=explicit && native_type==4u32 && modern && modern_1j2 &&
+    let physical_interp=explicit && native_type==4u32 && ((modern && modern_1j2)||(original && (identity_d3_14 || interp_d300_14))) &&
         c[0u64]==0x44u8 && c[1u64]==0x20u8 && c.len()==624u64 && count==257u64
+    // An explicit native mode declaration is also not a generic
+    // flagless synthetic profile, even if model text is corrupted.
+    let declared14=declared14_model || (bits==14u32 && ni.find(0x0093u16).is_some())
+    if declared14 && !physical_identity && !physical_interp{
+        fail .Unsupported{msg:"Nikon 14-bit physical mode declaration does not match verified profile"}
+    }
     if direct || physical_identity || physical_interp{
         let curves=0u64;let flags=0u64
         for ne in ni.entries{if ne.tag==0x0096u16{curves+=1u64};if ne.tag==0x0093u16{flags+=1u64}}
