@@ -255,6 +255,10 @@ pub fn probe_bytes(bytes: [u8]) -> Probe {
                     let parsed=try lamaraw.formats.arw.inspect_mosaic(tf,bytes)
                     return Probe{format:lamaraw.Format.Arw,format_name:"Sony ARW/SR2",identifiable:true,decodable:parsed is .Ok(_)}
                 }
+                if lamaraw.formats.nikon_scan.is_scan(tf,bytes){
+                    let parsed=try lamaraw.formats.nikon_scan.inspect(tf,bytes)
+                    return Probe{format:lamaraw.Format.Nef,format_name:"Nikon Scan stored RGB",identifiable:true,decodable:parsed is .Ok(_)}
+                }
                 if lamaraw.formats.nef.is_nikon(tf,bytes){
                     let parsed=try lamaraw.formats.nef.inspect_mosaic(tf,bytes)
                     return Probe{format:lamaraw.Format.Nef,format_name:"Nikon NEF/NRW",identifiable:true,decodable:parsed is .Ok(_)}
@@ -477,6 +481,16 @@ priv fn metadata_arw(ctx:Context,tf:lamaraw.tiff.TiffFile,bytes:[u8]) -> Metadat
         cfa_rows:rows,cfa_cols:cols,cfa:move colors,color_matrix:move matrix,camera_known:cam.is_some(),format:lamaraw.Format.Arw}
 }
 
+priv fn metadata_nikon_scan(ctx:Context,tf:lamaraw.tiff.TiffFile,bytes:[u8])->Metadata fails {lamaraw.DecodeError}{
+    lamaraw.memory.check_limit(lamaraw.memory.BASE_OVERHEAD,ctx.options.max_memory)?
+    let i=lamaraw.formats.nikon_scan.inspect(tf,bytes)?
+    check_limits(ctx.options,i.width,i.height,3u32,bytes.len())?
+    let cam=lookup_camera(ctx,i.make,i.model)?
+    Metadata{as_shot_neutral:Vec.new<Neutral>(),camera_wb:Vec.new<u32>(),optical_black:[0u32,0u32,0u32,0u32],
+        make:i.make,model:i.model,width:i.width,height:i.height,cpp:3u32,bits:i.bits,orientation:i.orientation,
+        black:Vec.new<u32>(),white:lamaraw.formats.nikon_scan.ceiling(i),crop_left:0u32,crop_top:0u32,crop_width:0u32,crop_height:0u32,has_crop:false,
+        cfa_rows:0u32,cfa_cols:0u32,cfa:Vec.new<u8>(),color_matrix:Vec.new<i32>(),camera_known:cam.is_some(),format:lamaraw.Format.Nef}
+}
 priv fn metadata_nef(ctx:Context,tf:lamaraw.tiff.TiffFile,bytes:[u8])->Metadata fails {lamaraw.DecodeError}{
     lamaraw.memory.check_limit(2u64*1024u64*1024u64,ctx.options.max_memory)?
     let i=lamaraw.formats.nef.inspect_mosaic(tf,bytes)?
@@ -561,6 +575,7 @@ pub fn metadata_bytes(ctx: Context, bytes: [u8]) -> Metadata fails { lamaraw.Dec
         return metadata_canon_mosaic(ctx,info,bytes.len())?
     }
     if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.arw.is_sony(tf,bytes) {return metadata_arw(ctx,tf,bytes)?}
+    if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.nikon_scan.is_scan(tf,bytes) {return metadata_nikon_scan(ctx,tf,bytes)?}
     if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.nef.is_nikon(tf,bytes) {return metadata_nef(ctx,tf,bytes)?}
     if !lamaraw.dng.is_dng(tf,bytes) && lamaraw.formats.pef.is_pef(tf,bytes) {return metadata_pef(ctx,tf,bytes)?}
     if !lamaraw.dng.is_dng(tf, bytes) && !lamaraw.dng.is_generic_raw_tiff(tf, bytes) {
