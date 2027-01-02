@@ -133,3 +133,14 @@ guard audit. [NEF.md](NEF.md#first-three-12-bit-type-2-interpolated-native-profi
 51 ordinary +29 independent native exact = 80/242 selected Nikon
 inputs with pixel proof, 162 without either proof; 40 of the
 previously listed 43 type2 12-bit input proofs remain.
+
+The D5000 split1037 and D90 split0 physical reference observations
+match both pinned live LibRaw full stored rasters and strict scalar.
+The cloud reset before a LamaRaw candidate was built; these are
+reference-only, not additions to the native-exact ledger.
+The selected 1 J1 strict declared raster ends three words short.
+Its active 2604-row prefix matches both references, but neither that
+prefix nor the observed zero tail proves how the incomplete declared
+stored raster should be represented. Keep fail-closed and do not
+extrapolate padding or promote the sample.
+[Numeric triage](../bench/evidence/nikon-type2-reference-triage-linux-2027-01-02.tsv).
