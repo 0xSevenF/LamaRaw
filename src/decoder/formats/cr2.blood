@@ -982,6 +982,190 @@ pub fn decode_mosaic(d: [u8], opt: lamaraw.memory.DecodeOptions, parallel: bool)
         height: info.height, cpp: 1u32, bps: info.bits, black: info.black.clone(),
         white: white_for(info), cfa: .Some(cfa_for(info.cfa)), data: move out }
 }
+// Narrowly scoped, explicit second mosaic selection. Do not change the
+// existing ordinary primary metadata or infer a left/right phase role.
+pub struct IndexedMosaicInfo {
+    pub index: u32
+    pub count: u32
+    pub width: u32
+    pub height: u32
+    pub bits: u32
+    pub samples: u64
+}
+
+priv fn indexed_entry(d: [u8], es: [Entry], tag: u64, typ: u64, count: u64, before: u64) -> Entry fails { Cr2Error } {
+    let hit: Option<Entry> = .None
+    for e in es {
+        if e.tag == tag {
+            if hit is .Some(_) { fail .Corrupt { why: "duplicate indexed CR2 tag" } }
+            hit = .Some(e)
+        }
+    }
+    if hit is .Some(e) {
+        if e.typ != typ || e.count != count {
+            fail .Corrupt { why: "indexed CR2 tag shape" }
+        }
+        let n = type_size(typ) * count
+        let at = data_at(d, e)
+        if !lamaraw.limits.range_ok(at, n, before) || !lamaraw.limits.range_ok(at, n, d.len()) {
+            fail .Corrupt { why: "indexed CR2 tag payload bounds" }
+        }
+        return e
+    }
+    fail .Corrupt { why: "indexed CR2 required tag absent" }
+}
+
+priv fn indexed_value(d: [u8], es: [Entry], tag: u64, typ: u64, before: u64) -> u64 fails { Cr2Error } {
+    entry_uint(d, indexed_entry(d, es, tag, typ, 1u64, before)?, 0u64)?
+}
+
+/// Validate the exact observed DP IFD role and storage contract. The opaque
+/// secondary-only C6DD record is checked for shape/range, never interpreted.
+priv fn indexed_secondary_layout(d: [u8], plan: MosaicPlan) -> Cr2Layout fails { Cr2Error } {
+    if plan.lay.make != "Canon" || plan.lay.model != "Canon EOS 5D Mark IV" {
+        fail .Unsupported { why: "indexed secondary is not established for this CR2 model" }
+    }
+    let primary = u32le(d,12u64)?
+    if primary == 0u64 { fail .Unsupported { why: "indexed CR2 requires primary header IFD" } }
+    let second = next_ifd(d,primary)?
+    if second == 0u64 { fail .Unsupported { why: "CR2 does not contain a secondary raw IFD" } }
+    let p = read_ifd(d,primary)?
+    let s = read_ifd(d,second)?
+    if second <= primary || next_ifd(d,second)? != 0u64 {
+        fail .Corrupt { why: "indexed CR2 secondary IFD chain" }
+    }
+    // Primary must actually be reachable on the bounded main chain.
+    let at = u32le(d,4u64)?
+    let reached = false
+    for _ in 0u64..16u64 {
+        if at == primary { reached = true; break }
+        if at == 0u64 || at >= plan.lay.strip { break }
+        at = next_ifd(d,at)?
+    }
+    if !reached { fail .Corrupt { why: "indexed CR2 primary IFD not in chain" } }
+    let before = plan.lay.strip
+    if !lamaraw.limits.range_ok(primary, 2u64+12u64*p.len()+4u64, second)
+        || !lamaraw.limits.range_ok(second, 2u64+12u64*s.len()+4u64, before) {
+        fail .Corrupt { why: "indexed CR2 IFD overlaps raw storage" }
+    }
+    for es in [p.view_of(),s.view_of()] {
+        if indexed_value(d,es,256u64,3u64,before)? != plan.width
+            || indexed_value(d,es,257u64,3u64,before)? != plan.height
+            || indexed_value(d,es,259u64,3u64,before)? != 6u64
+            || indexed_value(d,es,50648u64,4u64,before)? != 1u64
+            || indexed_value(d,es,50656u64,4u64,before)? != 1u64
+            || indexed_value(d,es,50885u64,4u64,before)? != 1u64 {
+            fail .Corrupt { why: "indexed CR2 raw IFD geometry or markers" }
+        }
+    }
+    if find(p,50909u64) is .Some(_) {
+        fail .Corrupt { why: "indexed CR2 primary has secondary marker" }
+    }
+    let opaque = indexed_entry(d,s,50909u64,3u64,256u64,before)?
+    // Keep opaque secondary data separate from either directory.
+    if data_at(d,opaque) < second+2u64+12u64*s.len()+4u64 {
+        fail .Corrupt { why: "indexed CR2 secondary marker overlaps IFD" }
+    }
+    let po = indexed_value(d,p,273u64,4u64,before)?
+    let pn = indexed_value(d,p,279u64,4u64,before)?
+    let off = indexed_value(d,s,273u64,4u64,before)?
+    let n = indexed_value(d,s,279u64,4u64,before)?
+    // This candidate deliberately supports the observed adjacent, disjoint
+    // strips ending at EOF. Do not reinterpret arbitrary additional TIFFs.
+    if po != before || pn != plan.lay.strip_len || pn == 0u64 || n == 0u64
+        || !lamaraw.limits.range_ok(po,pn,d.len()) || !lamaraw.limits.range_ok(off,n,d.len())
+        || off != po+pn || off+n != d.len() || !starts_with_soi(d,off) {
+        fail .Corrupt { why: "indexed CR2 raw strip ranges" }
+    }
+    let pt = indexed_entry(d,p,50752u64,3u64,3u64,before)?
+    let st = indexed_entry(d,s,50752u64,3u64,3u64,before)?
+    if data_at(d,pt) < primary+2u64+12u64*p.len()+4u64 || !lamaraw.limits.range_ok(data_at(d,pt),6u64,second)
+        || data_at(d,st) < second+2u64+12u64*s.len()+4u64 || !lamaraw.limits.range_ok(data_at(d,st),6u64,data_at(d,opaque)) {
+        fail .Corrupt { why: "indexed CR2 slice payload overlaps metadata" }
+    }
+    // Two equal vertical slices as physically verified. Validate both
+    // records independently and do not guess an alternate packing.
+    let sw = entry_uint(d,st,1u64)?
+    if entry_uint(d,pt,0u64)? != 1u64 || entry_uint(d,st,0u64)? != 1u64
+        || sw == 0u64 || sw*2u64 != plan.width || entry_uint(d,st,2u64)? != sw
+        || entry_uint(d,pt,1u64)? != sw || entry_uint(d,pt,2u64)? != sw {
+        fail .Corrupt { why: "indexed CR2 slice geometry" }
+    }
+    Cr2Layout {
+        strip: off, strip_len: n, slices: [sw,sw], sensor_w: plan.width, sensor_h: plan.height,
+        cfa_tag: 0u64, make: "", model: "", black: [], white: 0u32, wb: [],
+        crop: [0u32,0u32,0u32,0u32], optical_black: [0u32,0u32,0u32,0u32], orientation: 1u32, skip: 0u64,
+    }
+}
+
+/// Construct the second plan only after the primary has completed the
+/// ordinary, unchanged validation. Match every geometry and coding
+/// property; reuse the existing entropy/prediction/slice decode, not
+/// the ordinary primary preparation hot path.
+priv fn prepare_secondary_mosaic(d: [u8], primary: MosaicPlan, move lay: Cr2Layout) -> MosaicPlan fails { lamaraw.DecodeError } {
+    let strip=d[lay.strip..lay.strip+lay.strip_len]
+    let h=try {parse_jpeg_header(strip)?} catch {e => fail mapped_error(e)}
+    if h.width!=primary.header.width || h.height!=primary.header.height
+        || h.precision!=primary.header.precision || h.comps!=primary.header.comps
+        || h.predictor!=primary.header.predictor || h.point!=primary.header.point
+        || h.restart!=primary.header.restart || h.samp0!=primary.header.samp0
+        || !h.samp_rest_11 || h.scan_tables.len()!=h.comps {
+        fail .Corrupt {msg:"indexed CR2 secondary JPEG geometry or coding mismatch"}
+    }
+    for t in h.scan_tables {
+        if t>=h.tables.len() || h.tables[t].lut.len()!=65536u64 {
+            fail .Corrupt {msg:"indexed CR2 secondary JPEG Huffman table missing"}
+        }
+    }
+    // The bounded IFD validator checked two equal positive slices exactly
+    // covering the validated primary raster; frame count, precision and
+    // allocation ceilings are consequently identical.
+    let slices=lay.slices.clone()
+    MosaicPlan {lay:move lay,header:move h,width:primary.width,height:primary.height,
+        samples:primary.samples,slices:move slices,equal:true}
+}
+
+priv fn prepare_indexed_mosaic(d: [u8], index: u32) -> (MosaicPlan, u32) fails { lamaraw.DecodeError } {
+    if index > 1u32 { fail .Invalid { msg: "CR2 indexed mosaic index out of range" } }
+    let primary = prepare_mosaic(d)?
+    let candidate = primary.lay.make == "Canon" && primary.lay.model == "Canon EOS 5D Mark IV"
+    let p = try {u32le(d,12u64)?} catch {e => fail mapped_error(e)}
+    let next = if candidate && p != 0u64 {try {next_ifd(d,p)?} catch {e => fail mapped_error(e)}} else {0u64}
+    if !candidate || next == 0u64 {
+        if index == 0u32 { return (move primary,1u32) }
+        fail .Unsupported {msg:"CR2 secondary mosaic is not established for this file"}
+    }
+    if primary.header.precision != 14u64 || primary.header.comps != 4u64
+        || primary.header.restart != 0u64 {
+        fail .Unsupported { msg: "indexed CR2 primary packing not established" }
+    }
+    let lay = try { indexed_secondary_layout(d,primary)? } catch { e => fail mapped_error(e) }
+    let secondary = prepare_secondary_mosaic(d,primary,move lay)?
+    if index==0u32 { (move primary,2u32) } else { (move secondary,2u32) }
+}
+
+priv fn indexed_info(plan: MosaicPlan, index: u32, count: u32) -> IndexedMosaicInfo {
+    IndexedMosaicInfo { index: index, count: count, width: plan.width.to_u32(), height: plan.height.to_u32(),
+        bits: plan.header.precision.to_u32(), samples: plan.samples }
+}
+
+/// Inspect one explicit native mosaic without returning inferred calibration.
+/// Index 0 is the normal primary; index 1 is the verified DP storage role.
+pub fn inspect_mosaic_indexed(d: [u8], index: u32) -> IndexedMosaicInfo fails { lamaraw.DecodeError } {
+    let (plan,count)=prepare_indexed_mosaic(d,index)?
+    indexed_info(plan,index,count)
+}
+
+/// Caller-owned tightly packed native u16 mosaic. Finite budgets select the
+/// existing bounded serial path. Input and destination must be disjoint.
+pub fn decode_mosaic_indexed_into(d: [u8], index: u32, mut dst: [u16], opt: lamaraw.memory.DecodeOptions) -> IndexedMosaicInfo needs { std.tasks.Tasks } fails { lamaraw.DecodeError } {
+    lamaraw.memory.check_limit(16u64 * 1024u64 * 1024u64,opt.max_memory)?
+    let (plan,count) = prepare_indexed_mosaic(d,index)?
+    check_budget(plan,true,opt.max_memory)?
+    decode_plan_into(d,plan,mut dst,opt.max_memory==0u64)?
+    indexed_info(plan,index,count)
+}
+
 test "PowerShot G9 native WB preset and bounds" {
     let data: Vec<u8> = Vec.filled(2140u64, 0u8)
     std.bytes.store_u32_le_slice(mut data, 0u64, 16u32)
@@ -1006,4 +1190,183 @@ test "PowerShot G9 native WB preset and bounds" {
     data[30u64] = 15u8
     data[84u64] = 3u8
     assert g9_wb(data, notes, "Canon", "PowerShot G9").is_empty()
+}
+
+priv fn dp_test_entry(mut d: [u8], at: u64, tag: u16, typ: u16, count: u32, val: u32) {
+    std.bytes.store_u16_le_slice(mut d,at,tag)
+    std.bytes.store_u16_le_slice(mut d,at+2u64,typ)
+    std.bytes.store_u32_le_slice(mut d,at+4u64,count)
+    std.bytes.store_u32_le_slice(mut d,at+8u64,val)
+}
+
+// Independent small fixture: 4-component predictor-1 JPEG, 16 decoded
+// samples. DHT code 0 means difference zero; code 10 + amplitude 1
+// means difference +1. Primary all 8192; secondary all 8193.
+priv fn dp_test_jpeg(second: bool) -> Vec<u8> {
+    let j: Vec<u8> = [
+        255u8,216u8,
+        255u8,195u8,0u8,20u8,14u8,0u8,2u8,0u8,2u8,4u8,
+        1u8,17u8,0u8,2u8,17u8,0u8,3u8,17u8,0u8,4u8,17u8,0u8,
+        255u8,196u8,0u8,21u8,0u8,
+        1u8,1u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,0u8,1u8,
+        255u8,218u8,0u8,14u8,4u8,1u8,0u8,2u8,0u8,3u8,0u8,4u8,0u8,1u8,0u8,0u8
+    ]
+    if second { j.push(182u8); j.push(208u8); j.push(0u8) }
+    else { j.push(0u8); j.push(0u8) }
+    j.push(255u8); j.push(217u8)
+    j
+}
+
+priv fn dp_test_file() -> Vec<u8> {
+    let a = dp_test_jpeg(false)
+    let b = dp_test_jpeg(true)
+    let off = 1024u64
+    let second = off+a.len()
+    let d = Vec.filled<u8>(second+b.len(),0u8)
+    d[0u64]=73u8; d[1u64]=73u8; d[2u64]=42u8; d[8u64]=67u8; d[9u64]=82u8; d[10u64]=2u8
+    std.bytes.store_u32_le_slice(mut d,4u64,16u32)
+    std.bytes.store_u32_le_slice(mut d,12u64,128u32)
+    std.bytes.store_u16_le_slice(mut d,16u64,2u16)
+    dp_test_entry(mut d,18u64,271u16,2u16,6u32,64u32)
+    dp_test_entry(mut d,30u64,272u16,2u16,21u32,80u32)
+    std.bytes.store_u32_le_slice(mut d,42u64,128u32)
+    let make = "Canon"
+    let model = "Canon EOS 5D Mark IV"
+    for i in 0u64..make.len() {d[64u64+i]=make.byte(i)}
+    for i in 0u64..model.len() {d[80u64+i]=model.byte(i)}
+    for index in 0u64..2u64 {
+        let at = if index==0u64 {128u64} else {256u64}
+        let cnt = if index==0u64 {9u64} else {10u64}
+        let slice = if index==0u64 {242u64} else {382u64}
+        let o = if index==0u64 {off} else {second}
+        let len = if index==0u64 {a.len()} else {b.len()}
+        std.bytes.store_u16_le_slice(mut d,at,cnt.to_u16())
+        let tags:[u16;9]=[256u16,257u16,259u16,273u16,279u16,50648u16,50656u16,50752u16,50885u16]
+        let types:[u16;9]=[3u16,3u16,3u16,4u16,4u16,4u16,4u16,3u16,4u16]
+        let vals:[u32;9]=[8u32,2u32,6u32,o.to_u32(),len.to_u32(),1u32,1u32,slice.to_u32(),1u32]
+        for i in 0u64..9u64{
+            dp_test_entry(mut d,at+2u64+12u64*i,tags[i],types[i],if i==7u64{3u32}else{1u32},vals[i])
+        }
+        if index==1u64{dp_test_entry(mut d,at+2u64+12u64*9u64,50909u16,3u16,256u32,400u32)}
+        std.bytes.store_u32_le_slice(mut d,at+2u64+12u64*cnt,if index==0u64{256u32}else{0u32})
+        std.bytes.store_u16_le_slice(mut d,slice,1u16)
+        std.bytes.store_u16_le_slice(mut d,slice+2u64,4u16)
+        std.bytes.store_u16_le_slice(mut d,slice+4u64,4u16)
+    }
+    std.slice.copy_from(mut d[off..second],a)
+    std.slice.copy_from(mut d[second..d.len()],b)
+    d
+}
+
+test "CR2 indexed DP synthetic distinct mosaics and primary preservation" {
+    provide {std.tasks.PoolTasks} {
+        let d=dp_test_file()
+        let ordinary=decode_mosaic(d,lamaraw.memory.DecodeOptions.unlimited(),false)?
+        assert ordinary.width==8u32 && ordinary.height==2u32 && ordinary.bps==14u32
+        let out=Vec.filled<u16>(18u64,65535u16)
+        for index in [0u32,1u32] {
+            let info=inspect_mosaic_indexed(d,index)?
+            assert info.width==8u32 && info.height==2u32 && info.bits==14u32 && info.samples==16u64 && info.index==index && info.count==2u32
+            let got=decode_mosaic_indexed_into(d,index,mut out[1u64..17u64],lamaraw.memory.DecodeOptions.unlimited())?
+            assert got.index==index
+            assert out[0u64]==65535u16 && out[17u64]==65535u16
+            for i in 1u64..17u64 { assert out[i]==8192u16+index.to_u16() }
+            if index==0u32 { assert ordinary.data==out[1u64..17u64] }
+            let finite=lamaraw.memory.DecodeOptions{max_memory:32u64*1024u64*1024u64}
+            let bounded=decode_mosaic_indexed_into(d,index,mut out[1u64..17u64],finite)?
+            assert bounded.index==index
+            for i in 1u64..17u64 { assert out[i]==8192u16+index.to_u16() }
+        }
+        let jobs=[0u32,1u32,0u32,1u32,0u32,1u32,0u32,1u32]
+        let results=std.tasks.par_map(jobs) { index =>
+            let local=Vec.filled<u16>(16u64,0u16)
+            let r=try decode_mosaic_indexed_into(d,index,mut local,lamaraw.memory.DecodeOptions.unlimited())
+            match r {
+                .Ok(_) => {let correct=true; for x in local{if x!=8192u16+index.to_u16(){correct=false}}; correct},
+                .Err(_) => false,
+            }
+        }
+        for ok in results{assert ok}
+    }
+}
+
+test "CR2 indexed DP synthetic malformed IFD ranges and caller guards" {
+    provide {std.tasks.PoolTasks} {
+        let d=dp_test_file()
+        // All rejection cases must leave an undersized/guarded caller buffer untouched.
+        let out=Vec.filled<u16>(18u64,0xdeadu16)
+        let invalid=try decode_mosaic_indexed_into(d,2u32,mut out,lamaraw.memory.DecodeOptions.unlimited())
+        assert invalid is .Err(_)
+        let short=try decode_mosaic_indexed_into(d,1u32,mut out[1u64..16u64],lamaraw.memory.DecodeOptions.unlimited())
+        assert short is .Err(_)
+        let tiny=lamaraw.memory.DecodeOptions{max_memory:1u64}
+        let refused=try decode_mosaic_indexed_into(d,1u32,mut out,tiny)
+        assert refused is .Err(_)
+        for x in out{assert x==0xdeadu16}
+        // IFD next, header pointer, bad dimensions, duplicate/missing role,
+        // overlap, length, metadata pointer and slice geometry mutations.
+        let changes:[(u64,u32);9]=[(12u64,0u32),(238u64,128u32),(378u64,256u32),(266u64,9u32),
+            (302u64,1024u32),(314u64,0u32),(374u64,128u32),(350u64,128u32),(384u64,3u32)]
+        for change in changes {
+            let bad=d.clone()
+            std.bytes.store_u32_le_slice(mut bad,change.0,change.1)
+            let r=try inspect_mosaic_indexed(bad,1u32)
+            assert r is .Err(_)
+        }
+        let truncated=try inspect_mosaic_indexed(d[0u64..d.len()-1u64],1u32)
+        assert truncated is .Err(_)
+        let secondary=1024u64+dp_test_jpeg(false).len()
+        let wrong_frame=d.clone()
+        wrong_frame[secondary+10u64]=3u8
+        let frame=try inspect_mosaic_indexed(wrong_frame,1u32)
+        assert frame is .Err(_)
+        let wrong_table=d.clone()
+        wrong_table[secondary+53u64]=16u8
+        let table=try inspect_mosaic_indexed(wrong_table,1u32)
+        assert table is .Err(_)
+    }
+}
+
+
+test "CR2 indexed DP optional SHA-pinned physical plane reference" {
+    provide {std.sys.Host,std.tasks.PoolTasks} {
+        if std.sys.Env.var("LAMARAW_CR2_DP_FIXTURE") is .Some(path) {
+            let p0=std.sys.Env.var("LAMARAW_CR2_DP_PRIMARY") ?? ""
+            let p1=std.sys.Env.var("LAMARAW_CR2_DP_SECONDARY") ?? ""
+            let d=std.sys.Fs.read(path)?
+            let a=std.sys.Fs.read(p0)?
+            let b=std.sys.Fs.read(p1)?
+            assert d.len()==61940429u64 && a.len()==62525440u64 && b.len()==a.len()
+            let info=inspect_mosaic(d)?
+            assert info.width==6880u32 && info.height==4544u32 && info.bits==14u32
+            let ordinary=decode_mosaic(d,lamaraw.memory.DecodeOptions.unlimited(),true)?
+            assert lamaraw.fnv1a_u16(ordinary.data)==0xf62ee9b96976b2cfu64
+            let n=31262720u64
+            let out=Vec.filled<u16>(n+2u64,65535u16)
+            for index in [0u32,1u32] {
+                let plan=inspect_mosaic_indexed(d,index)?
+                assert plan.width==6880u32 && plan.height==4544u32 && plan.bits==14u32 && plan.samples==n && plan.count==2u32
+                let res=decode_mosaic_indexed_into(d,index,mut out[1u64..n+1u64],lamaraw.memory.DecodeOptions.unlimited())?
+                assert res.index==index && out[0u64]==65535u16 && out[n+1u64]==65535u16
+                let ref=if index==0u32{a.view_of()}else{b.view_of()}
+                for i in 0u64..n{assert out[i+1u64]==std.bytes.load_u16_le(ref,i*2u64)}
+                if index==0u32{assert out[1u64..n+1u64]==ordinary.data}
+                let h=lamaraw.fnv1a_u16(out[1u64..n+1u64])
+                assert h==if index==0u32{0xf62ee9b96976b2cfu64}else{0x01cd172c138c0a11u64}
+                let bounded=decode_mosaic_indexed_into(d,index,mut out[1u64..n+1u64],lamaraw.memory.DecodeOptions{max_memory:64u64*1024u64*1024u64})?
+                assert bounded.index==index
+                for i in 0u64..n{assert out[i+1u64]==std.bytes.load_u16_le(ref,i*2u64)}
+            }
+            let concurrent=std.tasks.par_map([0u32,1u32]) { index =>
+                let local=Vec.filled<u16>(n,0u16)
+                let r=try decode_mosaic_indexed_into(d,index,mut local,lamaraw.memory.DecodeOptions.unlimited())
+                match r {
+                    .Ok(_) => lamaraw.fnv1a_u16(local),
+                    .Err(_) => 0u64,
+                }
+            }
+            assert concurrent[0u64]==0xf62ee9b96976b2cfu64 && concurrent[1u64]==0x01cd172c138c0a11u64
+            std.sys.Stdio.write_out("physical DP primary/secondary exact all bytes, caller guards, finite budget and concurrent paths\n")?
+        }
+    }
 }

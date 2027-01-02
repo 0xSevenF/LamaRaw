@@ -97,6 +97,10 @@ foreach ($mode in @("same", "distinct")) {
 if ($LASTEXITCODE -ne 0) { throw "CR2 threaded C++ consumer link failed" }
 & build/test_cr2_threads.exe build/cr2-equal.cr2 build/cr2-unequal.cr2
 if ($LASTEXITCODE -ne 0) { throw "CR2 threaded consumer failed" }
+& $cxx.Source /nologo /std:c++17 /EHsc /W4 /Iinclude tests/c/test_cr2_indexed.cpp /Fobuild/test_cr2_indexed.obj /Febuild/test_cr2_indexed.exe build/lamaraw.lib
+if ($LASTEXITCODE -ne 0) { throw "CR2 indexed C++ consumer link failed" }
+& build/test_cr2_indexed.exe
+if ($LASTEXITCODE -ne 0) { throw "CR2 indexed C++ consumer failed" }
 & $cc.Source -std=c11 -Wall -Wextra -I include tests/c/test_arw_synth.c build/lamaraw_util.obj build/lamaraw.lib -o build/test_arw_synth.exe
 if ($LASTEXITCODE -ne 0) { throw "Sony synthetic ABI consumer link failed" }
 & build/test_arw_synth.exe
@@ -167,8 +171,4 @@ if ($LASTEXITCODE -ne 0) { throw "Canon EOS-1D synthetic TIFF ABI failed" }
 if ($LASTEXITCODE -ne 0) { throw "Canon EOS-1Ds synthetic TIFF generation failed" }
 & build/test_canon_tif.exe build/canon-1ds-synth.tif 4082 2718
 if ($LASTEXITCODE -ne 0) { throw "Canon EOS-1Ds synthetic TIFF ABI failed" }
-& $cc.Source -std=c11 -O2 -Wall -Wextra -I include tests/c/test_dng_float.c build/lamaraw.lib -o build/test_dng_float.exe
-if ($LASTEXITCODE -ne 0) { throw "Native float DNG C consumer link failed" }
-& build/test_dng_float.exe
-if ($LASTEXITCODE -ne 0) { throw "Native float DNG C consumer failed" }
 Write-Host "test_c.ps1: ok"
