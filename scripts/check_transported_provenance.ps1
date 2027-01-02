@@ -105,3 +105,8 @@ if ($SelfTest) {
     Expect-Rejection @() 'map is empty'
     Write-Host 'Transport provenance checker: nine negative controls rejected.'
 }
+
+# Git can intentionally return nonzero during a rejected negative control.
+# A successful top-level script must not leak that stale LASTEXITCODE into
+# the GitHub Actions PowerShell step wrapper.
+exit 0
