@@ -11,7 +11,43 @@ priv fn scalar(t:lamaraw.tiff.TiffFile,d:[u8],i:lamaraw.tiff.Ifd,tag:u16)->Optio
     if e.count!=1u64 || e.field_type!=4u16{return .None}
     lamaraw.tiff.get_u32(t,d,i,tag)
 }
-pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,height:u64)->HuffmanPlan fails {lamaraw.DecodeError}{
+// Headerless BE D1X legacy MakerNote: original TIFF absolute offsets,
+// unique explicit SHORT flag and displaced, recorded direct curve.
+priv fn displaced_direct(t:lamaraw.tiff.TiffFile,d:[u8],mo:u64,m:[u8])->HuffmanPlan fails {lamaraw.DecodeError}{
+    if m[0u64..6u64]==[78u8,105u8,107u8,111u8,110u8,0u8]{fail .Unsupported{msg:"Nikon D1X legacy MakerNote header unsupported"}}
+    let n=lamaraw.tiff.read_u16_be(m,0u64).to_u64()
+    let span=2u64+n*12u64+4u64
+    if n==0u64 || span>m.len(){fail .Corrupt{msg:"Nikon D1X MakerNote IFD outside note"}}
+    let ni=lamaraw.tiff.parse_private_classic_ifd(d,mo,false)?
+    let curves=0u64;let flags=0u64
+    for ne in ni.entries{if ne.tag==0x008cu16{curves+=1u64};if ne.tag==0x0093u16{flags+=1u64}}
+    if curves!=1u64 || flags!=1u64 || ni.find(0x0096u16).is_some(){fail .Corrupt{msg:"Nikon D1X conflicting native curve or mode"}}
+    let .Some(flag)=ni.find(0x0093u16) else{fail .Corrupt{msg:"Nikon D1X compression flag missing"}}
+    if flag.field_type!=3u16 || flag.count!=1u64 || lamaraw.tiff.get_u32(t,d,ni,0x0093u16)!=.Some(1u32){fail .Unsupported{msg:"Nikon D1X compression flag unsupported"}}
+    let .Some(ce)=ni.find(0x008cu16) else{fail .Corrupt{msg:"Nikon D1X native curve missing"}}
+    if ce.field_type!=7u16 || ce.count!=3290u64{fail .Unsupported{msg:"Nikon D1X curve size unsupported"}}
+    let at=lamaraw.tiff.entry_offset(t,ce)
+    if at<mo || !lamaraw.limits.range_ok(at-mo,ce.count,m.len()) || !disjoint(at,ce.count,mo,span){fail .Corrupt{msg:"Nikon D1X curve outside note or overlapping IFD"}}
+    let c=d[at..at+ce.count]
+    let extra=2110u64
+    let count=lamaraw.tiff.read_u16_be(c,10u64+extra).to_u64()
+    if c[0u64]!=0x44u8 || c[1u64]!=0x58u8 || count!=567u64{fail .Unsupported{msg:"Nikon D1X displaced curve version unsupported"}}
+    if !lamaraw.limits.range_ok(12u64+extra,count*2u64,c.len()){fail .Corrupt{msg:"Nikon D1X curve truncated"}}
+    let preds:[i32;4]=[0i32;4]
+    for j in 0u64..4u64{
+        let v=lamaraw.tiff.read_u16_be(c,2u64+extra+j*2u64).to_u64()
+        if v>=count{fail .Corrupt{msg:"Nikon D1X predictor outside recorded domain"}}
+        preds[j]=v.to_i32()
+    }
+    let curve=Vec.new<u16>()
+    for j in 0u64..count{
+        let v=lamaraw.tiff.read_u16_be(c,12u64+extra+2u64*j)
+        if v>4095u16 || (j>0u64 && v<curve[j-1u64]){fail .Corrupt{msg:"Nikon D1X curve nonmonotonic or outside precision"}}
+        curve.push(v)
+    }
+    HuffmanPlan{preds:preds,bits:12u32,domain:count.to_u32(),tree:0u64,split:0u64,curve:move curve}
+}
+pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64,height:u64)->HuffmanPlan fails {lamaraw.DecodeError}{
     if t.bigtiff || t.ifds.is_empty() || (bits!=12u32 && bits!=14u32){fail .Unsupported{msg:"Nikon lossless mode unavailable"}}
     let exif=(scalar(t,d,t.ifds[0u64],34665u16)??fail .Corrupt{msg:"Nikon Exif IFD missing"}).to_u64()
     let i=lamaraw.tiff.parse_private_classic_ifd(d,exif,t.little)?
@@ -31,6 +67,10 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,height:u6
     let modern_d500=known_make && model=="NIKON D500" && t.little && bits==12u32
     let modern_1j2=known_make && model=="NIKON 1 J2" && t.little && bits==12u32
     let modern_d3=known_make && model=="NIKON D3" && !t.little && bits==12u32
+    let scoped_direct=known_make && !t.little && bits==12u32 && ((model=="NIKON D2Hs" && width==2496u64 && height==1648u64)||(model=="NIKON D70s" && width==3040u64 && height==2014u64))
+    if known_make && model=="NIKON D1X" && !t.little && bits==12u32 && width==4028u64 && height==1324u64 {
+        return displaced_direct(t,d,mo,m)?
+    }
     let head=m[0u64..10u64]
     let original=head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,16u8,0u8,0u8]
     let legacy=legacy_d2h && head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,0u8,0u8,0u8]
@@ -60,9 +100,18 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,height:u6
     let count=lamaraw.tiff.read_u16(c,10u64,nt.little).to_u64()
     let physical_identity=explicit && native_type==3u32 && ((original && modern_d3)||(modern && modern_d500)) &&
         c[0u64]==0x46u8 && c[1u64]==0x30u8 && c.len()==46u64 && count==32u64
-    let direct=explicit && native_type==1u32 && legacy && c[0u64]==0x44u8 && c[1u64]==0x10u8 && c.len()==1412u64 && count==683u64
+    let direct=explicit && native_type==1u32 && (legacy || (original && scoped_direct)) && c[0u64]==0x44u8 && c[1u64]==0x10u8 && c.len()==1412u64 && count==683u64
     let physical_interp=explicit && native_type==4u32 && modern && modern_1j2 &&
         c[0u64]==0x44u8 && c[1u64]==0x20u8 && c.len()==624u64 && count==257u64
+    if direct || physical_identity || physical_interp{
+        let curves=0u64;let flags=0u64
+        for ne in ni.entries{if ne.tag==0x0096u16{curves+=1u64};if ne.tag==0x0093u16{flags+=1u64}}
+        if curves!=1u64 || flags!=1u64 || at<8u64{fail .Corrupt{msg:"Nikon conflicting native curve or mode"}}
+        for dir in nt.ifds{
+            let span=2u64+12u64*dir.entries.len()+4u64
+            if !disjoint(at,ce.count,dir.offset,span){fail .Corrupt{msg:"Nikon curve overlaps MakerNote IFD"}}
+        }
+    }
     let identity=physical_identity || (original && c[0u64]==0x46u8 && c[1u64]==0u8)
     let interp=physical_interp || (original && c[0u64]==0x44u8 && (c[1u64]==0x20u8 || c[1u64]==0x40u8))
     if !identity && !interp && !direct{fail .Unsupported{msg:"Nikon unknown Huffman/curve version"}}

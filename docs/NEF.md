@@ -1,6 +1,6 @@
 # Nikon NEF / NRW (reference-verified subset)
 
-Forty-four selected physical Nikon files are now standard native-exact;
+Fifty-one selected physical Nikon files are now standard native-exact;
 see [joint evidence](#combined-physical-verification). Other camera modes and complete metadata remain open.
 
 This is the first bounded Nikon decoder integration. The TIFF raw-directory
@@ -842,3 +842,47 @@ ABI 81570200b3f34adcb03e6135453f59197cfd6722b2f240307d164226964cc999.
 Direct observed native WB/black words listed separately; D850 black400
 recorded both modes, effective output100 in reduced12 or400 in14.
 No implied calibration parity, no performance claim; joint gates pending.
+
+### Last seven historically consensus-eligible ordinary inputs
+
+Joint runtime `9114314e61ef4faee0ee52e9483918d6f44b57e3`:
+[126 exact full/guarded CLI and C ABI paths](../bench/evidence/nikon-final-agreed-tail7-joint-linux-2027-01-01.tsv)
+on all seven pinned public files agree with both LibRaw versions
+and live Rawler. D850 reduced12 previously unsupported; the narrow
+Type3 2/17 direct SHORT flag6, 8288x5520, tight12432-byte LE row
+layout is accepted. Complete independent per-bit extraction agrees
+with the references. Ten actual malformed/finite gates on that
+path return safely with the entire output unchanged.
+D81014/D810A14/D85014 ordinary right-aligned LE words have exact
+independent word extraction; D80014/D800E14/D20012 ordinary
+multi-strip files have three complete live references but no
+separate full scalar extraction. D810A14 current pinned Rawler
+matches the same native SHA, despite historic manifest error.
+D200's successful retry verifies all238 strips, stored 3904x2616
+GRBG phase (four CLI and two ABI shape/phase checks,
+[separate CFA record](../bench/evidence/nikon-d200-cfa-joint-linux-2027-01-01.tsv)).
+Reference effective crop remains separate. Blood128/128 checked
+release tests, full C/C++ ABI50, mixed160 concurrent cases and
+6257 targeted generated NEF mutations (seed48, five seconds) pass,
+zero findings. No comparative timing or peak memory claim.
+
+The [seven additional direct native WB observations](../bench/evidence/nikon-native-wb-tail7-recorded-linux-2027-01-01.tsv)
+are explicitly scoped to those supported physical modes. On the
+same joint runtime [all 66 original ABI WB results and 660 metadata
+negative controls](../bench/evidence/nikon-native-wb-33-joint-linux-2027-01-01.tsv)
+pass across 33 pinned files: 632 optional cases return absent with
+unchanged output and 28 malformed structural flags reject open
+without traps. The prior 26 originals were rerun as regression.
+No complete native calibration parity or platform/device readiness
+claim.
+
+The selected standard consensus-eligible candidate queue is now
+physically accounted for: **51/242 standard exact**, plus the two
+historically agreed P7700/P7800 rows with independently proven native
+stored-word output and a demonstrated live reference-stage difference.
+Those two remain separate and are not promoted to consensus. Four
+historically one-reference-only rows and 185 recorded disagreements
+remain open; four of those disagreements already have separate native
+deterministic stage proofs. Next work expands those explicit native
+stage proofs across compressed modes, not a declaration that all
+Nikon cameras or metadata/performance gates are complete.

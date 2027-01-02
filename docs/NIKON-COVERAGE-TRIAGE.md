@@ -59,3 +59,12 @@ runtime platform gates distinct. The 61 missing exact labels and new
 shooting modes remain open until licensed public input/identity and
 physical native reference evidence establish them. The selected set
 is neither a complete public sample catalogue nor exhaustive model support.
+
+The previously eligible 53-row selected ordinary/agreed queue has
+now been physically tested: 51 standard consensus-exact; the two
+P7700/P7800 physical stored-word results are separate due to the
+observed native/reference-stage difference. No change to the agreement
+rule. Four single-reference rows remain unpromoted and the remaining
+recorded disagreements need individual stage evidence. This milestone
+does not establish compression, all cameras, full metadata, speed, or
+platform parity.
