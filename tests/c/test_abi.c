@@ -152,104 +152,6 @@ static int mem_read(void *user, uint64_t offset, void *dst, size_t len, size_t *
     return 0;
 }
 
-static void test_headerless(lamaraw_context ctx) {
-    /* Independently concatenated MSB-first 10-bit samples, serialized as
-     * little-endian 16-bit words. Deliberate odd source/padded output pitch. */
-    const uint8_t bytes[27] = {
-        0,0,254,31,85,0,160,106,232,171,0xa5,0xa5,0xa5,
-        255,255,1,224,170,255,95,149,42,160,0xa5,0xa5,0xa5,0
-    };
-    const uint16_t truth[16] = {0,1,1023,512,341,682,42,1000,1023,1022,0,511,682,341,1000,42};
-    uint16_t out[22];
-    const uint32_t packing = LAMARAW_HEADERLESS_CHDK10_LE16_MSB;
-    uint32_t identifiable = 99, decodable = 99;
-    expect(lamaraw_probe_memory(bytes,26,&identifiable,&decodable)==LAMARAW_OK &&
-           !identifiable && !decodable && lamaraw_check_trap()==0,
-           "headerless bytes do not auto-identify");
-    for(size_t i=0;i<22;++i)out[i]=0xa5a5u;
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes,26,packing,8,2,13,11,out,22)==LAMARAW_OK &&
-           lamaraw_check_trap()==0,"explicit headerless CHDK10");
-    for(size_t y=0;y<2;++y){
-        for(size_t x=0;x<8;++x)expect(out[y*11+x]==truth[y*8+x],"headerless exact independent value");
-        for(size_t x=8;x<11;++x)expect(out[y*11+x]==0xa5a5u,"headerless pitch preserved");
-    }
-    for(size_t i=0;i<22;++i)out[i]=0xa5a5u;
-    for(size_t n=0;n<26;++n){
-        expect(lamaraw_decode_headerless_u16_v1(ctx,bytes,n,packing,8,2,13,11,out,22)!=LAMARAW_OK &&
-               lamaraw_check_trap()==0,"headerless truncated length rejected");
-    }
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes,27,packing,8,2,13,11,out,22)!=LAMARAW_OK &&
-           lamaraw_check_trap()==0,"headerless trailing source rejected");
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes,26,packing,8,2,13,11,out,18)==LAMARAW_ERR_INVALID_ARG &&
-           lamaraw_check_trap()==0,"headerless short output");
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes,26,12345,8,2,13,11,out,22)==LAMARAW_ERR_UNSUPPORTED &&
-           lamaraw_check_trap()==0,"unknown headerless packing");
-    expect(lamaraw_decode_headerless_u16_v1(0,bytes,26,packing,8,2,13,11,out,22)==LAMARAW_ERR_INVALID_ARG &&
-           lamaraw_check_trap()==0,"headerless invalid context");
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes,26,packing,7,2,13,11,out,22)==LAMARAW_ERR_INVALID_ARG &&
-           lamaraw_check_trap()==0,"headerless fractional group");
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes,26,packing,8,0,13,11,out,22)==LAMARAW_ERR_INVALID_ARG &&
-           lamaraw_check_trap()==0,"headerless zero height");
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes,26,packing,8,2,9,11,out,22)==LAMARAW_ERR_INVALID_ARG &&
-           lamaraw_check_trap()==0,"headerless short source pitch");
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes,26,packing,8,2,13,7,out,22)==LAMARAW_ERR_INVALID_ARG &&
-           lamaraw_check_trap()==0,"headerless short output pitch");
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes,26,packing,8,2,UINT64_MAX,11,out,22)!=LAMARAW_OK &&
-           lamaraw_check_trap()==0,"headerless overflowing input pitch");
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes,26,packing,8,2,13,UINT64_MAX,out,22)!=LAMARAW_OK &&
-           lamaraw_check_trap()==0,"headerless overflowing output pitch");
-    lamaraw_context tiny=lamaraw_context_create(1,63,0,0,0,LAMARAW_FLAG_SAFE_MODE);
-    expect(tiny && lamaraw_decode_headerless_u16_v1(tiny,bytes,26,packing,8,2,13,11,out,22)==LAMARAW_ERR_LIMIT &&
-           lamaraw_check_trap()==0,"headerless one byte under finite input + output span");
-    if(tiny)lamaraw_context_destroy(tiny);
-    lamaraw_context dims=lamaraw_context_create(1,0,7,2,16,LAMARAW_FLAG_SAFE_MODE);
-    expect(dims && lamaraw_decode_headerless_u16_v1(dims,bytes,26,packing,8,2,13,11,out,22)==LAMARAW_ERR_LIMIT &&
-           lamaraw_check_trap()==0,"headerless context width bound");
-    if(dims)lamaraw_context_destroy(dims);
-    lamaraw_context count=lamaraw_context_create(1,0,8,2,15,LAMARAW_FLAG_SAFE_MODE);
-    expect(count && lamaraw_decode_headerless_u16_v1(count,bytes,26,packing,8,2,13,11,out,22)==LAMARAW_ERR_LIMIT &&
-           lamaraw_check_trap()==0,"headerless context sample bound");
-    if(count)lamaraw_context_destroy(count);
-    for(size_t i=0;i<22;++i)expect(out[i]==0xa5a5u,"headerless rejected input preserves canary");
-    lamaraw_context exact=lamaraw_context_create(1,64,8,2,16,LAMARAW_FLAG_SAFE_MODE);
-    expect(exact && lamaraw_decode_headerless_u16_v1(exact,bytes,26,packing,8,2,13,11,out,22)==LAMARAW_OK &&
-           lamaraw_check_trap()==0,"headerless exact finite buffer budget");
-    for(size_t y=0;y<2;++y){
-        for(size_t x=0;x<8;++x)expect(out[y*11+x]==truth[y*8+x],"headerless finite exact value");
-        for(size_t x=8;x<11;++x)expect(out[y*11+x]==0xa5a5u,"headerless finite pitch preserved");
-    }
-    if(exact)lamaraw_context_destroy(exact);
-    /* 12-bit word packing, width divisible by four but not eight. */
-    const uint8_t bytes12[18]={0,0,255,1,0,248,0xa5,0xa5,0xa5,255,255,85,254,170,90,0xa5,0xa5,0xa5};
-    const uint16_t truth12[8]={0,1,4095,2048,4095,4094,1365,2730};
-    uint16_t out12[14];
-    for(size_t i=0;i<14;++i)out12[i]=0xa5a5u;
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes12,18,LAMARAW_HEADERLESS_CHDK12_LE16_MSB,4,2,9,7,out12,14)==LAMARAW_OK &&
-           lamaraw_check_trap()==0,"explicit headerless CHDK12");
-    for(size_t y=0;y<2;++y){
-        for(size_t x=0;x<4;++x)expect(out12[y*7+x]==truth12[y*4+x],"headerless12 exact value");
-        for(size_t x=4;x<7;++x)expect(out12[y*7+x]==0xa5a5u,"headerless12 pitch preserved");
-    }
-    for(size_t i=0;i<14;++i)out12[i]=0xa5a5u;
-    expect(lamaraw_decode_headerless_u16_v1(ctx,bytes12,18,LAMARAW_HEADERLESS_CHDK10_LE16_MSB,4,2,9,7,out12,14)==LAMARAW_ERR_INVALID_ARG &&
-           lamaraw_check_trap()==0,"headerless wrong 10-bit profile rejects four-wide row");
-    for(size_t n=0;n<18;++n)expect(lamaraw_decode_headerless_u16_v1(ctx,bytes12,n,LAMARAW_HEADERLESS_CHDK12_LE16_MSB,4,2,9,7,out12,14)!=LAMARAW_OK &&
-           lamaraw_check_trap()==0,"headerless12 short source rejected");
-    lamaraw_context tiny12=lamaraw_context_create(1,39,0,0,0,LAMARAW_FLAG_SAFE_MODE);
-    expect(tiny12 && lamaraw_decode_headerless_u16_v1(tiny12,bytes12,18,LAMARAW_HEADERLESS_CHDK12_LE16_MSB,4,2,9,7,out12,14)==LAMARAW_ERR_LIMIT &&
-           lamaraw_check_trap()==0,"headerless12 finite one byte under");
-    if(tiny12)lamaraw_context_destroy(tiny12);
-    for(size_t i=0;i<14;++i)expect(out12[i]==0xa5a5u,"headerless12 rejected input preserves canary");
-    lamaraw_context exact12=lamaraw_context_create(1,40,4,2,8,LAMARAW_FLAG_SAFE_MODE);
-    expect(exact12 && lamaraw_decode_headerless_u16_v1(exact12,bytes12,18,LAMARAW_HEADERLESS_CHDK12_LE16_MSB,4,2,9,7,out12,14)==LAMARAW_OK &&
-           lamaraw_check_trap()==0,"headerless12 exact finite buffer budget");
-    for(size_t y=0;y<2;++y){
-        for(size_t x=0;x<4;++x)expect(out12[y*7+x]==truth12[y*4+x],"headerless12 finite value");
-        for(size_t x=4;x<7;++x)expect(out12[y*7+x]==0xa5a5u,"headerless12 finite pitch");
-    }
-    if(exact12)lamaraw_context_destroy(exact12);
-}
-
 int main(int argc, char **argv) {
     const char *path = argc > 1 ? argv[1] : "tests/synthetic/out/uncomp16.dng";
     size_t len = 0;
@@ -424,7 +326,6 @@ int main(int argc, char **argv) {
                lamaraw_check_trap()==0 && typed[0]==0xa5a5u,"borrowed scratch budget enforced");
         if(limited)lamaraw_context_destroy(limited);
     }
-    test_headerless(ctx);
     expect(lamaraw_preview_count(file) == 0, "synthetic DNG has no preview");
 
     lamaraw_file_destroy(file_io);

@@ -54,4 +54,6 @@ sh scripts/test_cr2_c.sh
 ./build/test_lj92_rect_native
 "$CC" -std=c11 -Wall -Wextra -I include tests/c/test_cr3_tracks.c -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_cr3_tracks
 ./build/test_cr3_tracks
+"$CC" -std=c11 -Wall -Wextra -I include tests/c/test_pro70.c -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_pro70
+./build/test_pro70
 echo "test_c.sh: ok"

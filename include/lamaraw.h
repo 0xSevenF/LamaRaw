@@ -204,27 +204,6 @@ int32_t lamaraw_cr3_memory_image_info_v1(lamaraw_context ctx, const uint8_t *byt
 int32_t lamaraw_decode_cr3_memory_image_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
                                               size_t len, uint32_t index,
                                               uint16_t *out, size_t sample_count);
-/* Explicit headerless CHDK word packing: five little-endian 16-bit words
- * contain eight MSB-first 10-bit samples (packing 1), or three words contain
- * four MSB-first 12-bit samples (packing 2). No identity/metadata inference.
- * Width is divisible by 8 or 4 respectively; input_stride_bytes >= width*bits/8,
- * and len == input_stride_bytes*height.
- * output_stride_samples >= width, and sample_count >=
- * (height-1)*output_stride_samples+width. Output is native-endian u16, row
- * padding and trailing samples untouched. Input must be immutable and
- * disjoint from naturally aligned, valid output storage. No retained pointer
- * or extra frame allocation. All layout/limit errors precede writes.
- * A finite max_memory counts the input plus required output span and selects
- * serial decode; context threads=1 also selects serial. Otherwise the caller
- * runtime's Tasks service may decode row bands in parallel.
- * This is not automatic CRW detection and conveys no CFA/crop/WB/identity.
- */
-#define LAMARAW_HEADERLESS_CHDK10_LE16_MSB 1u
-#define LAMARAW_HEADERLESS_CHDK12_LE16_MSB 2u
-int32_t lamaraw_decode_headerless_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
-    size_t len, uint32_t packing, uint32_t width, uint32_t height,
-    uint64_t input_stride_bytes, uint64_t output_stride_samples,
-    uint16_t *out, size_t sample_count);
 uint32_t lamaraw_preview_count(lamaraw_file file);
 int32_t lamaraw_preview_info(
     lamaraw_file file,

@@ -298,12 +298,3 @@ from primary CTMD/Camera DB values.
 
 The ordinary byte/typed and borrowed APIs retain index-zero behavior and ABI
 version 1. See [reference test](CR3.md#explicit-full-resolution-raw-image-tracks-2027-01-01).
-
-## Explicit headerless sensor data
-
-For known CHDK 10/12-bit word packing, use the explicit caller-owned
-`lamaraw.api.decode_headerless_into` or additive ABI
-`lamaraw_decode_headerless_u16_v1`. The caller supplies packing ID,
-full width/height, input byte pitch and output sample pitch. No automatic
-camera detection or inferred metadata is performed. See
-[CHDK explicit profiles and evidence](CHDK.md).
