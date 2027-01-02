@@ -1,0 +1,2 @@
+source_commit	abi_sha256	cli_sha256	blood_release	full_c	abi_export	physical_abi	physical_cli	physical_guard	evidence_scope
+6504553b95d54ba00585ce93d963d021ffac0ac4	df465f08a1fb8c4165823a98f8b681cabd3434a9b1bb0460a465fcf19a3515c7	245f939545e6d9682276c43942cc8f17386430be4babb9d435f9b998224d92c3	135/135	ok	50/50	42/42	12/12	72/72	actual local observed run; numeric summary retained after scratch reset; raw/log not retained; no new replay claim

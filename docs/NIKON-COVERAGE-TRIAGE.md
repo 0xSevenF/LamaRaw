@@ -211,3 +211,25 @@ change. V3 stored-height vs ordinary reference padding remains
 explicit. [NEF.md](NEF.md#v3-d750-and-d7500-unchanged-generic-modern-decoder-evidence).
 97/242 selected Nikon input proofs (51 ordinary +46 separate native
 exact); 145 lack either. No wider model/metadata/performance claim.
+
+D3300, 1 J4 and D7100 verified on unchanged generic modern source:
+[physical numeric proof](../bench/evidence/nikon-interp-d3300-j4-d7100-native-linux-2027-01-02.tsv)
+and full local gates observed before a scratch reset. J4 strict
+complete declared raster differs from J1 incomplete entropy;
+the 242-input denominator remains unchanged. 100/242 selected
+inputs have pixel proof (51 ordinary +49 distinct native exact);
+142 without either.
+
+J1 alternate-fixture leads: three distinct raw.pixls.us originals
+are separately listed by reference corpus tooling. Current RawDB input size and full
+SHA differ or are not confirmed identical; a decoded FNV match
+does not prove file identity. Before fetching one alternate,
+verify primary per-file license and pin exact digest; compare
+strict whole-row extent within declared strip, effective active
+crop, default vs full stored reference and warning/error states.
+Do not count alternate input as replacing current selected J1
+without an explicit roster reconciliation. No alternate tested.
+Z6 true nominal12/coded10 observed 0x0051 settings declaration and
+native independent scalar/both live LR match FNV a63b22e83bb7c82f,
+SHA21a8b49581eca7f29f81f88ba229087b2863456dae2a5775e07077eeaa104630;
+baseline unsupported, candidate pending, no ledger promotion.
