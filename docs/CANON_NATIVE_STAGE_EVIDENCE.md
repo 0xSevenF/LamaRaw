@@ -60,3 +60,23 @@ rows, incorrect identities, fabricated digests/commits and invalid paths.
 This validates evidence integrity, not a fresh decode: the physical test
 results remain bound to the recorded source and reference stages. The
 ordinary consensus checker and its counts are unchanged.
+
+Six additional exact indexed CR3 plane records cover R5 and R6 Mark II
+cropped dual RAW and an independent uncropped EOS R control. Both planes
+of each physical file agree byte-for-byte with both pinned live LibRaw
+references; each secondary differs from its own primary. The three
+primary raster proofs overlap ordinary sample coverage and must not be
+counted again. The corrected indexed active-versus-coded geometry guard
+and ordinary primary regression are documented in
+[CR3 batch F](CANON_CR3_BATCH_F_PHYSICAL.md). Total: 29 evidence rows,
+26 native_exact, two provisional, one disputed-explained.
+
+Eight further actual reduced modes (7D, 5D Mark II, 6D, 60D, 70D, 1D X
+Mark II sRAW and 5D Mark III, 7D mRAW) matched all native words against
+direct Rawler entropy and both pinned native LibRaw equivalents. The
+[current combined recheck](../bench/evidence/cr2-reduced-expansion2-current-recheck-linux-2027-01-01.tsv)
+repeated actual full bytes, SHA-256, bounds, finite-budget and concurrent
+checks on the latest combined runtime. Twenty of the 31 rendered-disputed
+physical reduced-sample rows now have distinct native-stage proof; 11
+remain. Supplemental totals: 37 rows (34 native_exact, two provisional,
+one disputed_explained). Ordinary consensus totals remain unchanged.

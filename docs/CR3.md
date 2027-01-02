@@ -317,3 +317,14 @@ build/test_cr3_color public.CR3 2048,2048,2048,2048 2118,1024,1024,1638 14351
 ```
 
 [Native field evidence](../bench/evidence/canon-cr3-c50-colordata-linux-2027-01-01.tsv).
+
+## Cropped and uncropped dual-pixel indexed native output
+
+See [physical batch F](CANON_CR3_BATCH_F_PHYSICAL.md) for the R5, R6 Mark II
+and EOS R control cases. Active sample-entry dimensions and full coded RAW
+geometry are distinct; both native planes passed full-byte checks. The
+ordinary primary output remains unchanged. The separate
+[indexed timing and peak-memory evidence](CR3_INDEXED_PERFORMANCE.md)
+shows a single-thread speed deficit of 1.27–1.82× against the fastest
+matching pinned LibRaw reference per index, despite a 6.8–10.4% reduction
+in median peak process RSS. This is measured, not performance-complete.

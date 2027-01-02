@@ -41,6 +41,10 @@ function Test-NativeStages([object[]]$rows) {
         if ($r.stage_status -ceq 'disputed_explained' -and $physical[$r.sha256].hash_agreement -notlike 'disagree:*') { throw 'An explained dispute requires an actual manifest disagreement' }
         if ($r.test_commit -cnotmatch '^[0-9a-f]{40}$') { throw 'Native-stage proof requires exact tested commit' }
         if (!$commits.ContainsKey($r.test_commit)) {
+            # Quiet verification avoids native stderr exceptions in Windows PowerShell
+            # when the evidence names a nonexistent object (a negative test case).
+            $null = & git -C $root rev-parse --verify --quiet ($r.test_commit + '^{commit}')
+            if ($LASTEXITCODE -ne 0) { throw 'Native-stage proof commit is not in current history' }
             & git -C $root merge-base --is-ancestor $r.test_commit HEAD 2>$null
             if ($LASTEXITCODE -ne 0) { throw 'Native-stage proof commit is not in current history' }
             $commits[$r.test_commit] = $true
@@ -66,7 +70,7 @@ Test-NativeStages $rows
 $exact = @($rows | Where-Object stage_status -CEQ 'native_exact').Count
 $provisional = @($rows | Where-Object stage_status -CEQ 'provisional').Count
 $disputed = @($rows | Where-Object stage_status -CEQ 'disputed_explained').Count
-Write-Host "Canon native-stage supplement: $($rows.Count) verified records ($exact native_exact, $provisional provisional, $disputed disputed_explained); not added to consensus totals."
+Write-Host "Canon native-stage supplement: $($rows.Count) validated evidence records ($exact native_exact, $provisional provisional, $disputed disputed_explained); not added to consensus totals."
 if ($SelfTest) {
     function Expect-Rejection([object[]]$testRows,[string]$expected) {
         $thrown = $false

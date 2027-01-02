@@ -1,6 +1,6 @@
 # Camera and RAW-mode backlog
 
-The development order is **Canon, then Sony, Fujifilm, Nikon, Leica, then remaining
+The development order is **Canon, then Nikon, Sony, Fujifilm, then Leica and the remaining
 manufacturers**. Work advances one reviewable decoder/metadata milestone at a
 time. The objective is independent RAW decoding, not demosaicing or rendering.
 
@@ -94,3 +94,9 @@ For explicit native reduced/float output, secondary indexed planes and
 disputed/provisional reference semantics, see the separate
 [native-stage evidence supplement](CANON_NATIVE_STAGE_EVIDENCE.md). These
 rows are not counted twice and do not weaken the existing consensus gate.
+
+For the distinction between the selected physical corpus, the current
+public set index, and unresolved model labels, see the
+[Canon corpus discovery audit](CANON_CORPUS_DISCOVERY.md). Inventory overlap
+alone does not establish support and extra listed files must be classified
+before being added as proof candidates.

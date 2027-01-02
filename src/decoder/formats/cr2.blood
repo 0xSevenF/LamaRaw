@@ -527,7 +527,9 @@ priv fn color_data(d: [u8], notes: [Entry]) -> (Vec<u32>, u32, Vec<u32>) {
         } else if e.count == 1227u64 && ver == 5u64 {
             bl = 0x02b4u64
             wh = 0x02b9u64
-        } else if e.count == 692u64 && ver == 3u64 {
+        } else if (e.count == 692u64 && ver == 3u64) || (e.count == 674u64 && ver == 2u64) {
+            // Physical EOS-1D Mark III 674/2: WB word 63, native black 231..234.
+            // No independently recorded explicit white; retain precision fallback.
             bl = 0x00e7u64
         } else if (e.count == 1250u64 && ver == 6u64) || (e.count == 1337u64 && ver == 7u64)
             || (e.count == 1251u64 && ver == 7u64) || (e.count == 1338u64 && ver == 7u64) {
@@ -584,6 +586,43 @@ priv fn color_data(d: [u8], notes: [Entry]) -> (Vec<u32>, u32, Vec<u32>) {
         }
     }
     (move black, white, move wb)
+}
+
+// Independent synthetic calibration values at the physically verified
+// EOS-1D Mark III offsets. No implicit white or pixel-coordinate shift.
+test "Canon ColorData 674/2 native black WB and bounds" {
+    let base = 16u64
+    let count = 674u64
+    let data = Vec.filled<u8>(base + 2u64 * count, 0u8)
+    std.bytes.store_u32_le_slice(mut data, 0u64, base.to_u32())
+    std.bytes.store_u16_le_slice(mut data, base, 2u16)
+    for i in 0u64..4u64 {
+        std.bytes.store_u16_le_slice(mut data, base + 2u64 * (63u64 + i), (1170u64 + i).to_u16())
+        std.bytes.store_u16_le_slice(mut data, base + 2u64 * (68u64 + i), (2100u64 + i).to_u16())
+        std.bytes.store_u16_le_slice(mut data, base + 2u64 * (231u64 + i), (130u64 + i).to_u16())
+    }
+    // Adjacent words deliberately nonzero: do not infer normal/specular white.
+    std.bytes.store_u16_le_slice(mut data, base + 2u64 * 235u64, 2900u16)
+    std.bytes.store_u16_le_slice(mut data, base + 2u64 * 236u64, 3100u16)
+    let notes: Vec<Entry> = [Entry{tag:16385u64,typ:3u64,count:count,field:0u64}]
+    {
+        let (b,w,g) = color_data(data.view_of(),notes.view_of())
+        assert b.len()==4u64 && g.len()==4u64 && w==0u32
+        for i in 0u64..4u64 { assert b[i]==(130u64+i).to_u32() && g[i]==(1170u64+i).to_u32() }
+    }
+    std.bytes.store_u16_le_slice(mut data,base,3u16)
+    { let (b,w,g)=color_data(data.view_of(),notes.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+    std.bytes.store_u16_le_slice(mut data,base,2u16)
+    let wrong_count: Vec<Entry> = [Entry{tag:16385u64,typ:3u64,count:673u64,field:0u64}]
+    { let (b,w,g)=color_data(data.view_of(),wrong_count.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+    let wrong_type: Vec<Entry> = [Entry{tag:16385u64,typ:7u64,count:1348u64,field:0u64}]
+    { let (b,w,g)=color_data(data.view_of(),wrong_type.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+    std.bytes.store_u32_le_slice(mut data,0u64,0xffffffffu32)
+    { let (b,w,g)=color_data(data.view_of(),notes.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+    std.bytes.store_u32_le_slice(mut data,0u64,base.to_u32())
+    { let (b,w,g)=color_data(data[0u64..data.len()-1u64],notes.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+    std.bytes.store_u16_le_slice(mut data,base+2u64*63u64,0u16)
+    { let (b,w,g)=color_data(data.view_of(),notes.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
 }
 
 // PowerShot G9 records preset WB gains at Canon tag 0x0029, not ColorData.

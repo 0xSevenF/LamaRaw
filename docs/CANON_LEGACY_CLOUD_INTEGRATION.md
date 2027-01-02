@@ -178,3 +178,61 @@ The ordinary ledger on the historical public base rises to 186/267 exact
 rerun after the workspace reset). The two cropped dual indexed paths are
 not yet promoted; the base failure is documented and a narrow guard
 correction is being validated. This is not a newer Windows main claim.
+
+## Cropped CR3 dual indexed geometry correction
+
+Joint source `426e33fbc8ce325af6e8c3566c70100ecf64640a` passed Blood check,
+114/114 release tests, full C/C++ ABI 47 exports and the mixed-context
+160/160 native operations. The indexed CR3 tests distinguish active sample
+entry dimensions from coded full raster geometry and reject zero,
+oversized, inconsistent or overlapping tracks. Both cropped dual samples
+(R5 and R6 Mark II) plus the uncropped EOS R control passed six actual
+indexed checks against both independent reference outputs, including full
+SHA-256 and explicitly distinct secondary planes. See [joint indexed
+proof](../bench/evidence/canon-cr3-indexed-combined-recheck-linux-2027-01-01.tsv).
+All twelve F ordinary primary outputs remained exact after the fix; see
+[ordinary path recheck](../bench/evidence/canon-cr3-batchF-after-indexed-fix-linux-2027-01-01.tsv).
+The ordinary cloud ledger remains 186/267; the supplemental ledger now
+includes the six separate indexed stages (26 native_exact total).
+This proves exposed encoded native planes, not dual-pixel demosaic or
+phase correction, nor stable-PC performance or device runtime.
+
+## Further eight native reduced CR2 actual proofs
+
+The exact latest combined runtime `426e33fbc8ce325af6e8c3566c70100ecf64640a`
+was checked again with eight SHA-pinned native reduced modes: 7D, 5D Mark
+II, 6D, 60D, 70D and 1D X Mark II sRAW; 5D Mark III and 7D mRAW. All
+native output words, full reference SHA-256 and FNV, limits, guards and
+concurrent contexts passed with `BLOOD_THREADS=8`. The three separately
+recorded direct reference byte streams shared exactly the same digest.
+See [joint native recheck](../bench/evidence/cr2-reduced-expansion2-current-recheck-linux-2027-01-01.tsv)
+and [original native-stage proof](../bench/evidence/cr2-reduced-combined-expansion2-linux-2027-01-01.tsv).
+Twenty of the 31 reduced CR2 physical sample disputes now have a separate
+native-stage exact proof; the rendered-stage manifest entries remain
+unchanged. No new ordinary consensus or performance claim is made.
+
+The [indexed CR3 paired timing record](CR3_INDEXED_PERFORMANCE.md) on the
+same 426e33f runtime retained all 126 exact timed outputs. All six indexed
+physical stages were slower than the fastest matching one-thread LibRaw
+reference (1.27–1.82× elapsed); median peak process RSS was 6.8–10.4%
+lower. Ordinary-path regression and pool scaling remain separate gates.
+
+## Final eight planned ordinary CR2 physical rechecks
+
+All eight additional classic CR2 files (PowerShot S100V, G9 X, G5 X,
+Rebel T6s, T6i, T7i, PowerShot G1 X III, Rebel T7) were rechecked on
+combined source `426e33fbc8ce325af6e8c3566c70100ecf64640a`. Seven ABI
+paths per physical sample returned byte-exact full native output against
+the pinned live reference, including caller-owned borrowed, strided,
+finite-budget, cropped byte/typed and guarded output. All eight actual
+native metadata dictionaries were identical to the separately tested
+historical source, with explicit absence/fallback distinguished in the
+original reference proof. See [joint recheck](../bench/evidence/canon-cr2-ordinary-final-combined-recheck-linux-2027-01-01.tsv)
+and [independent physical reference checks](CR2-ORDINARY-FINAL.md).
+The ordinary selected Canon ledger now records 194/267 consensus-exact
+(94 additional on the older public base, 82 jointly rechecked and 12
+historical CR3 batch E pending combined recheck after scratch reset).
+Five remaining consensus-agreed ordinary CR2 samples have prior evidence
+on the newer owner's local branch, not yet integrated or jointly rechecked
+here; the remaining disputed reduced/dual/reference stages are separate.
+No claim of all Canon cameras, all metadata or performance completion.

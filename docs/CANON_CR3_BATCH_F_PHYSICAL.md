@@ -82,3 +82,50 @@ cmp /tmp/lama.u16le /tmp/ref.u16le
 - [Full native primary physical proof](../bench/evidence/canon-cr3-batchF-physical-linux-2027-01-01.tsv)
 - [Native observations and independent capture references](../bench/evidence/canon-cr3-batchF-d9-native-observations-2027-01-01.tsv)
 - [Base indexed physical observations](../bench/evidence/canon-cr3-batchF-indexed-physical-linux-2027-01-01.tsv)
+
+## Indexed geometry correction and separate native-plane proof
+
+Code commit `460bb36dca59de9ab20107a641364994491533d7` keeps the historical
+largest-entry primary selection and independent sample range/mdat/overlap
+checks. Explicit indexed queries now distinguish a positive CRAW entry
+rectangle bounded by CMP1 from the full CMP1 coded RAW dimensions, which
+must agree for every full-resolution candidate. A full-size coded
+alternative with a different entry rectangle is rejected rather than
+silently dropped from the indexed count. Smaller coded previews remain
+outside the candidate set. The box budget and 16 full-resolution track
+limit still apply. Multi-sample burst rolls are not exposed by this API.
+
+The expanded deterministic C ABI test accepts two equal coded 4×4 RAWs
+with 2×2 entry dimensions, rejects oversized and zero entry dimensions,
+differing active entry dimensions, differing coded dimensions, invalid
+index, short output, overlap and limits, and confirms the legacy primary
+still decodes exactly. Blood 0.0.28 `check`, Linux generic release library,
+47 required ABI exports, and full release suite 113/113 (zero skips) pass.
+
+For both cropped dual physical files and a separately restored historical
+uncropped EOS R control, the candidate now decodes **both** indices to
+full native u16 little-endian bytes exactly matching each live pinned
+LibRaw shot selection (all three byte buffers compared with `cmp`). The
+index zero outputs also match the historical primary packed, typed and
+borrowed paths. Index one is distinct from its own primary in all three
+files; no calibration or demosaic of the secondary was inferred.
+
+| Physical mode | Native coded dimensions | Primary FNV | Secondary FNV | Status |
+| --- | --- | --- | --- | --- |
+| EOS R5 cropped CRAW dual | 5248×3510 | `b66770b8d28d8b02` | `6039bde3e7e371ed` | both exact |
+| EOS R6 II cropped CRAW dual | 3936×2612 | `be43d848a46f60f5` | `6a910ae0f8747f29` | both exact |
+| EOS R uncropped CRAW dual (historical control) | 6888×4546 | `7316f2cf5ea315d1` | `996498456540c8e8` | both exact |
+
+The historical EOS R control was retrieved from the independent CC0
+[public distribution](https://github.com/tellodaniel/revelraw-sample-raw-files/releases/tag/v1)
+and verified exact original 29,045,112 bytes and manifest SHA
+`cfd118af4477ef37538eb953421572a7a5c80694e59764049223107cc0c9ae83`.
+It is not a new primary consensus row. Every one of the twelve batch F
+legacy primary full mosaic SHA-256 digests also matched the earlier d9
+baseline after this change; no primary regression was observed on those
+physical inputs. No performance claim is made from these non-timing checks.
+The distinct secondary-plane proofs belong in a supplemental native-stage
+ledger, not in the primary consensus total.
+
+- [Exact indexed physical stage evidence](../bench/evidence/canon-cr3-indexed-coded-geometry-physical-linux-2027-01-01.tsv)
+- [Twelve exact primary regression rechecks](../bench/evidence/canon-cr3-indexed-primary-regression-linux-2027-01-01.tsv)
