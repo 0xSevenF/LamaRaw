@@ -177,3 +177,10 @@ model allowlist or measured speed claim.
 [NEF.md](NEF.md#d3100-d700-and-d3s-generic-interpolated-mode-structure-hardening).
 85/242 selected Nikon inputs have ordinary or separate native exact
 pixel proof (51 standard +34 separate); 157 still lack either.
+
+1 V2, 1 AW1 and Df now have distinct native exact stored-raster proof.
+Their verified modern declarations are structural rather than a model
+allowlist; V2/AW1 stored-height data differs from default reference
+padding. J3/D4 same geometry remains unproven. [NEF.md](NEF.md#nikon-1-v2-1-aw1-and-df-shared-modern-12-bit-declarations).
+88/242 selected Nikon inputs have ordinary or separate exact native
+pixel proof (51 standard +37 separate); 154 remain without either.

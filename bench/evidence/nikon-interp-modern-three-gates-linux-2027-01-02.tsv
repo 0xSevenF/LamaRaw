@@ -1,0 +1,2 @@
+source_commit	abi_sha256	cli_sha256	blood_check	blood_release	full_c	abi_export	physical_abi	physical_cli	modern_guards
+b64c74bee29a8dc39eb9cf77d8239bdd8391e8c2	3dd369d5c6a8bec91b9f8b75721fa84288415b184e4cde9d41a6f5fd7eba0f3d	45ffe00590ce39d352d62bc41a0d36085a54a673b989ff274f12f59e7b98843c	ok	133/133	ok	50/50	42/42	12/12	72/72

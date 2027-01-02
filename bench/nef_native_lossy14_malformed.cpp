@@ -39,12 +39,13 @@ struct View{
     }
 };
 int main(int argc,char**argv){
-    if(argc<4||argc>8){std::fprintf(stderr,"usage: %s <input> <width> <height> [12|14 [split_row [structural [observe]]]]\n",argv[0]);return 2;}
+    if(argc<4||argc>8){std::fprintf(stderr,"usage: %s <input> <width> <height> [12|14 [split_row [structural|modern [observe]]]]\n",argv[0]);return 2;}
     const unsigned bits=argc>=5?std::stoul(argv[4]):14;require(bits==12||bits==14,"coded bits");
     const unsigned split=argc>=6?std::stoul(argv[5]):0;
     const bool structural=argc>=7 && std::string(argv[6])=="structural";
+    const bool modern=argc>=7 && std::string(argv[6])=="modern";
     const bool observe=argc==8 && std::string(argv[7])=="observe";
-    require((argc<7||structural)&&(argc<8||observe),"mutation scope");
+    require((argc<7||structural||modern)&&(argc<8||(structural&&observe)),"mutation scope");
     auto input=read(argv[1]);uint32_t w=std::stoul(argv[2]),h=std::stoul(argv[3]);size_t n=size_t(w)*h;
     View t{input,input[0]=='I'};size_t root=t.get(4,4);
     auto ex=t.entry(root,34665);auto exif=t.get(t.data(ex),4);
@@ -106,6 +107,13 @@ int main(int argc,char**argv){
           s=="alternate-generic-identity-family"||s=="missing-native-flag"||s=="native-flag-type"||
           s=="native-curve-type"||s=="MakerNote-type";
     }),tests.end());
+    if(modern){
+        tests.erase(std::remove_if(tests.begin(),tests.end(),[](const Mutation&m){return std::string(m.label)=="model";}),tests.end());
+        auto re=t.entry(raw,278);require(re!=0,"recorded strip rows");
+        const auto rt=t.get(re+2,2);require(rt==3||rt==4,"strip rows field");
+        tests.push_back({"alternate-original-note",note+7,16,1,t.le,true});
+        tests.push_back({"inconsistent-strip-rows",t.data(re),1,rt==3?2u:4u,t.le,true});
+    }
     auto ctx=lamaraw_context_create(8,256ull*1024*1024,0,0,0,0);require(ctx!=0,"ctx");
     for(auto m:tests){
         auto bad=input;View v{input,m.little};v.put(bad,m.at,m.value,m.n);
