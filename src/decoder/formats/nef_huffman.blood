@@ -67,6 +67,9 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     let modern_d500=known_make && model=="NIKON D500" && t.little && bits==12u32
     let modern_1j2=known_make && model=="NIKON 1 J2" && t.little && bits==12u32
     let interp12_s1=known_make && model=="NIKON 1 S1" && t.little && bits==12u32 && width==3948u64 && height==2604u64 && e.field_type==7u16
+    // Independently observed V2/AW1 share this modern LE native raster
+    // declaration. Match structure and geometry rather than model text.
+    let interp12_modern_4620=known_make && t.little && bits==12u32 && width==4620u64 && height==3084u64 && e.field_type==7u16
     let interp12_d300=known_make && (model=="NIKON D300" || model=="NIKON D300S") && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
     let interp12_d90=known_make && model=="NIKON D90" && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
     let interp12_d5000=known_make && model=="NIKON D5000" && !t.little && bits==12u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
@@ -86,7 +89,7 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     let head=m[0u64..10u64]
     let original=head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,16u8,0u8,0u8]
     let legacy=legacy_d2h && head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,0u8,0u8,0u8]
-    let modern=(modern_d500 || modern_1j2 || interp12_s1 || identity_d500_14) && head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,17u8,0u8,0u8]
+    let modern=(modern_d500 || modern_1j2 || interp12_s1 || interp12_modern_4620 || identity_d500_14) && head==[78u8,105u8,107u8,111u8,110u8,0u8,2u8,17u8,0u8,0u8]
     if !original && !legacy && !modern{fail .Unsupported{msg:"Nikon MakerNote version unsupported"}}
     let nested=m[10u64..m.len()]
     let nt=lamaraw.tiff.parse(nested)?
@@ -114,7 +117,7 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
         ((count==32u64 && ((original && modern_d3)||(modern && modern_d500))) ||
          (count==34u64 && ((original && identity_d3_14)||(modern && identity_d500_14))))
     let direct=explicit && e.field_type==7u16 && native_type==1u32 && (legacy || (original && scoped_direct)) && c[0u64]==0x44u8 && c[1u64]==0x10u8 && c.len()==1412u64 && count==683u64
-    let physical_interp=explicit && native_type==4u32 && ((modern && (modern_1j2 || interp12_s1))||(original && (identity_d3_14 || interp_d300_14 || interp12_d300 || interp12_d90 || interp12_d5000))) &&
+    let physical_interp=explicit && native_type==4u32 && ((modern && (modern_1j2 || interp12_s1 || interp12_modern_4620))||(original && (identity_d3_14 || interp_d300_14 || interp12_d300 || interp12_d90 || interp12_d5000))) &&
         c[0u64]==0x44u8 && c[1u64]==0x20u8 && c.len()==624u64 && count==257u64
     // Only the observed profiles may claim this geometry and explicit type-2 mode.
     // Preserve other precisions, flagless synthetic fixtures, and unrelated original profiles.
