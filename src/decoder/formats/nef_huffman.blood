@@ -75,7 +75,7 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     let identity_d3_14=known_make && model=="NIKON D3" && !t.little && bits==14u32 && width==4288u64 && height==2844u64 && e.field_type==7u16
     let identity_d500_14=known_make && model=="NIKON D500" && t.little && bits==14u32 && width==5600u64 && height==3728u64 && e.field_type==7u16
     let interp_d300_14=known_make && model=="NIKON D300" && !t.little && bits==14u32 && width==4352u64 && height==2868u64 && e.field_type==7u16
-    let scoped_direct=known_make && !t.little && bits==12u32 && ((model=="NIKON D2Hs" && width==2496u64 && height==1648u64)||((model=="NIKON D70s" || model=="NIKON D70" || model=="NIKON D40" || model=="NIKON D50") && width==3040u64 && height==2014u64))
+    let scoped_direct=known_make && !t.little && bits==12u32 && ((model=="NIKON D2Hs" && width==2496u64 && height==1648u64)||((model=="NIKON D70s" || model=="NIKON D70" || model=="NIKON D40" || model=="NIKON D50") && width==3040u64 && height==2014u64)||((model=="NIKON D40X" || model=="NIKON D3000") && width==3904u64 && height==2616u64))
     if known_make && model=="NIKON D1X" && !t.little && bits==12u32 && width==4028u64 && height==1324u64 {
         return displaced_direct(t,d,mo,m)?
     }
@@ -120,7 +120,7 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     }
     // Type-1 claims cannot fall through to a generic flagless mode
     // when the selected curve or model declaration is contradictory.
-    let direct_model12=known_make && (model=="NIKON D2H" || model=="NIKON D2Hs" || model=="NIKON D70s" || model=="NIKON D70" || model=="NIKON D40" || model=="NIKON D50")
+    let direct_model12=known_make && (model=="NIKON D2H" || model=="NIKON D2Hs" || model=="NIKON D70s" || model=="NIKON D70" || model=="NIKON D40" || model=="NIKON D50" || model=="NIKON D40X" || model=="NIKON D3000")
     if bits==12u32 && (native_type==1u32 || direct_model12) && !direct{
         fail .Unsupported{msg:"Nikon type-1 declaration does not match verified direct profile"}
     }

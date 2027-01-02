@@ -1072,3 +1072,23 @@ Prior generic/synthetic 12/14, packed and scanner controls were included;
 no fresh physical test of earlier modes in this particular run, no speed
 or broad model coverage claim. Supplemental Nikon stages now 21 (17
 compressed, two NRW stored-word, two scanner RGB); standard remains51/242.
+
+### D40X and D3000 stored-height physical native stages
+
+The two SHA-pinned 12-bit type-1 profiles use the observed 3904×2616
+stored mosaic and 3900×2613 active reference dimensions. A strict scalar
+oracle retains all stored rows. Both pinned live LibRaw default decodes
+agree through the first 2613 rows and leave the remaining 11712 samples
+zero, whereas the stored scalar samples are all nonzero. An independent
+diagnostic explicitly sets only LibRaw's public height to raw_height
+before unpack; both versions then match every stored sample exactly.
+The scalar dither FNV matches recorded Rawler only; no fresh Rawler run.
+No implicit crop, padding or ordinary consensus promotion.
+
+[Actual proof](../bench/evidence/nikon-direct-next-two-native-linux-2027-01-02.tsv)
+· [Full release gates](../bench/evidence/nikon-direct-next-two-gates-linux-2027-01-02.tsv).
+Source 98017050f642f5a47e86f8543c5e3899ca7e330d; 28/28 guarded ABI,
+8/8 CLI, 46/46 malformed, 132/132 Blood release, full C/C++ consumers
+and 50/50 required exports. No comparative speed or wider model claim.
+Supplemental Nikon stages: 23 (19 compressed, two NRW, two scanner);
+standard consensus remains 51/242.
