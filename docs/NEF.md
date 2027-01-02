@@ -1277,3 +1277,41 @@ controls plus one compatible BE note positive. Prior Df:
 positive. 133/133 release, full C/C++ and 50 required exports.
 Standard 51/242, 40 supplemental native exact (36 compressed, two
 NRW, two scanner). No speed/metadata/all-mode claim.
+
+### Generic bounded modern 4420 and D6 nominal12/coded10 physical proof
+
+D4S and D500 exact physical inputs: LE MakerNote2/17, selected
+flag4 4420/257/624 split0, single bounded strip, stored4936×3288 and
+5600×3728. Both pinned live LibRaw default full stored references
+agree with strict scalar. The earlier decoder rejected the modern
+declarations. Implement the common 4420 path by validated Nikon
+structure, nominal12, even bounded geometry, typed Note7 and unique
+flag/table, same-endian bounded disjoint IFD/curve and supported
+split0 rather than adding per-model geometry allowlists. Six varied
+unknown-model synthetic geometries/endian with independent literal
+codes and 30 bad structures test this mechanism; no claim every
+untested modern RAW is supported.
+
+D6 actual LE2/17 same flag4, 4440/257/624 split0, stored5584×3728.
+Nominal TIFF/API/output is 12-bit; the entropy decoder's quarter
+domain is 1024 (10 coded bits), with tree0, verified strict boundary
+1023→4092 and predictor/out-of-domain/truncated rejection. Keep the
+4440 path narrowly scoped to the observed LE declaration/geometry;
+unsupported original-note 4440 remains distinct. Do not report
+D6 as a nominal 10-bit RAW. Actual full stored outputs match both
+previous independently run pinned LibRaw references.
+
+[Actual GitHub physical proof](https://github.com/0xSevenF/LamaRaw/actions/runs/53310877554)
+tested cfa3c973873d7a27147dbdae1d9322f7cdada81f: 135/135 release,
+full C/C++ and all50 ABI symbols. All three exact SHA-pinned CC0
+inputs were downloaded once in runner temp, fresh strict scalar
+full stored SHA/FNV matched earlier independently observed both
+pinned live LibRaw digests, 12/12 full CLI comparisons (Vec/mapped,
+unlimited/finite), 42/42 guarded ABI (nominal12), 74/74 negative
+guards (24 D4S,26 D6,24 D500). Fresh scalar dither hashes separately
+match recorded-only references; no new live Rawler/RawSpeed or
+performance claim. [Numeric evidence](../bench/evidence/nikon-modern-d4s-d6-d500-physical-ci-2027-01-02.tsv).
+Opt-in proof driver bench/verify_nef_modern_physical.sh does not
+run automatically on main, does not upload samples, and checks
+actual coded-domain logs. Standard 51/242, 43 additional native
+exact stages (39 compressed, two NRW, two scanner).

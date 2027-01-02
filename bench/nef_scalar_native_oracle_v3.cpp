@@ -122,7 +122,8 @@ static Plan plan(const Bytes& m,unsigned bits,unsigned height,bool le){
  p.identity=p.major==0x46&&(p.minor==0x00||p.minor==0x30);
  p.regular=p.major==0x44&&(p.minor==0x20||p.minor==0x40);
  need(direct||p.identity||p.regular,"unknown scalar curve version");
- need(p.minor!=0x40||bits==14,"0x4440 requires nominal 14 bits");
+ // Observed nominal12 and prior nominal14 4440 use the same quarter-domain
+ // convention; entropy table family still follows nominal precision.
  unsigned real_bits=p.regular&&p.minor==0x40?bits-2:bits;
  p.domain=1u<<real_bits;
  const unsigned ceiling=(1u<<bits)-1u;
@@ -356,7 +357,15 @@ static void selftest(){
  auto q40=plan(regular_meta(0x40,4095,64,0,true),14,1,true);
  auto e=test_values(z.data,q40,2,1);
  need(q40.domain==4096&&e.first==std::vector<uint16_t>({16380,16380}),"nominal14 coded12 domain");
- must_fail([&]{plan(regular_meta(0x40,1,16,0,true),12,1,true);});
+ // Nominal12 0x4440 encodes a 10-bit domain; the 12-bit Huffman table
+ // remains in use. At step4, recorded knots 16 apart map x to 4*x.
+ Writer z12;z12.put(0x1e,5);z12.put(0x1e,5);
+ auto q10=plan(regular_meta(0x40,1023,16,0,true),12,1,true);
+ auto e10=test_values(z12.data,q10,2,1);
+ need(q10.domain==1024&&q10.tree==0&&e10.first==std::vector<uint16_t>({4092,4092}),"nominal12 coded10 domain");
+ must_fail([&]{plan(regular_meta(0x40,1024,16,0,true),12,1,true);});
+ Writer over10;over10.put(0xe,4);over10.put(1,1);over10.put(0x1e,5);
+ must_fail([&]{test_values(over10.data,q10,2,1);});
  // Strict rejection versus explicitly diagnostic lower split halo.
  Writer t;t.put(0x1e,5);t.put(0x1e,5);t.put(0,2);t.put(31,6);t.put(0,2);t.put(32,6);
  auto h=plan(regular_meta(0x20,250,16,1,true),12,2,true);

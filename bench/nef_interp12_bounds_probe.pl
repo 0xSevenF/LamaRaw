@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Independent bounded TIFF/NEF structural observer for recorded 12-bit type-2 modes.
 use strict; use warnings;
-(@ARGV==11||@ARGV==12) or die "input note_offset note_length raw_offset raw_length curve_offset width height rows_per_strip be|le note_version [split_row]\n";
-my ($path,$mo,$ml,$ro,$rl,$co,$w,$h,$rows,$end,$version,$split)=@ARGV;
+(@ARGV==11||@ARGV==12||@ARGV==13) or die "input note_offset note_length raw_offset raw_length curve_offset width height rows_per_strip be|le note_version [split_row [20|40]]\n";
+my ($path,$mo,$ml,$ro,$rl,$co,$w,$h,$rows,$end,$version,$split,$minor)=@ARGV;
+$minor="20" unless defined $minor; die "curve minor\n" unless $minor eq "20"||$minor eq "40";
 $split=0 unless defined $split; die "split bounds\n" unless $split =~ /\A[0-9]+\z/ && $split<$h;
 ($end eq 'be'||$end eq 'le')&&($version==16||$version==17) or die "profile\n";
 open my $f,'<:raw',$path or die "open\n"; my $size=-s $f;
@@ -23,5 +24,5 @@ my $nh=get($mo,18,$mo,$mo+$ml);die "note version/order\n" unless substr($nh,0,14
 my $base=$mo+10;my $first=$base+u32(substr($nh,14,4));my($dir,$span)=table($first,$base,$mo+$ml);my $flag=one($dir,0x93);my $curve=one($dir,0x96);
 die "flag\n" unless $flag->[0]==3&&$flag->[1]==1&&u16(substr($flag->[2],0,2))==4;
 die "curve type/size/location\n" unless $curve->[0]==7&&$curve->[1]==624&&$base+u32($curve->[2])==$co&&$co>=$first+$span;
-my $c=get($co,624,$base,$mo+$ml);die "curve version/count/split\n" unless substr($c,0,2) eq "\x44\x20"&&u16(substr($c,10,2))==257&&u16(substr($c,562,2))==$split;
-print "bounded classic $end note2/$version; raw=$ro/$rl shape=$w x $h rows_per_strip=$rows; note=$mo/$ml table=$first/$span curve=$co/624 flag4 unique; version4420 count257 split=$split preds=",join(',',map{u16(substr($c,2+2*$_,2))}0..3),"\n";
+my $c=get($co,624,$base,$mo+$ml);die "curve version/count/split\n" unless substr($c,0,2) eq pack("H*","44".$minor)&&u16(substr($c,10,2))==257&&u16(substr($c,562,2))==$split;
+print "bounded classic $end note2/$version; raw=$ro/$rl shape=$w x $h rows_per_strip=$rows; note=$mo/$ml table=$first/$span curve=$co/624 flag4 unique; version44$minor count257 split=$split preds=",join(',',map{u16(substr($c,2+2*$_,2))}0..3),"\n";

@@ -194,3 +194,13 @@ in-memory positive controls. No broader unobserved mode claim.
 91/242 selected Nikon inputs have pixel proof (51 ordinary +40
 separate native exact); 151 lack either, metadata and performance
 tracked separately.
+
+D4S, D6 and D500 are now actual native-stage exact. Modern 4420
+supports validated structure and bounded even geometry, with
+synthetic varied-size proof; D6's distinct 4440 path is nominal12
+and coded10, not a generic 10-bit RAW or original-note 4440.
+[Physical run 53310877554](https://github.com/0xSevenF/LamaRaw/actions/runs/53310877554)
+verified fresh scalar and all candidate native paths across three
+actual inputs; no broad unobserved mode, metadata or speed claim.
+94/242 selected Nikon inputs with pixel proof (51 standard +43
+separate native exact); 148 remain without either.
