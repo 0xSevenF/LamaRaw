@@ -100,3 +100,10 @@ Their specific compressed12 declaration guards and verification are in
 [NEF.md](NEF.md#three-further-physical-nikon-12-bit-type-1-direct-entropy-profiles).
 Supplemental native-exact stages: 21, standard consensus:51/242. Remaining
 direct12 selected D40X/D3000/D80/D60/D2Xs have not been promoted.
+
+D40X and D3000 are now two additional exact, explicitly stored-height
+native profiles; both pinned live LibRaw stored-height diagnostic
+arrays and independent scalar match, while default active-height
+semantics remain a documented disagreement. See [NEF.md](NEF.md#d40x-and-d3000-stored-height-physical-native-stages).
+Supplemental native-exact stages: 23; standard consensus 51/242.
+Remaining selected direct12 D80/D60/D2Xs are not promoted.

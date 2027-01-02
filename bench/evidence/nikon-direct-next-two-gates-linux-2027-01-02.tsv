@@ -1,0 +1,2 @@
+source_commit	Blood_release	C_ABI_suite	required_symbols	ABI_SHA256_after_C_suite	actual_native_inputs	guarded_ABI	CLI_paths	malformed	physical_mode_scope
+98017050f642f5a47e86f8543c5e3899ca7e330d	132/132	pass	50/50	767d490bf96dec690798daddc6506b238712e8dfd7224b02e9b9c691008e38ae	2	28/28	8/8	46/46	D40X,D3000 stored-height native only
