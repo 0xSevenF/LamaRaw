@@ -49,6 +49,10 @@ jobs:
         shell: pwsh
         run: ./scripts/camera_backlog.ps1 -Check
 
+      - name: Canon native-stage evidence integrity
+        shell: pwsh
+        run: ./scripts/check_canon_native_stage.ps1 -SelfTest
+
       - name: Set up Blood ${{ env.BLOOD_VERSION }}
         uses: ./.github/actions/setup-blood
         with:

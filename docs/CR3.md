@@ -252,3 +252,68 @@ $sha = (Import-Csv corpus/manifest.tsv -Delimiter ([char]9) |
   -Reference build/libraw-cr3-color-proof.exe -ColorConsumer build/test_cr3_color.exe `
   -CabiConsumer build/cabi-cr3-color-output.exe -Sha256 $sha
 ```
+
+## Physically verified C50 CTMD ColorData subversion 66
+
+One public CC0 EOS C50 full RAW file (size 51,561,172 bytes; SHA-256
+`c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062`)
+was checked with an independent, bounded ISO-BMFF/CTMD/TIFF observer.
+The ColorData SHORT entry contains 3778 words, subversion 66. Native
+word offsets `0x69` (WB), `0x290` (black), `0x17f` (alternate black),
+`0x294` (normal white), and `0x295` (specular white) gave:
+
+| Field | Direct native observations | LibRaw 0.22.3 maker note | LibRaw 0.23 snapshot maker note |
+| --- | --- | --- | --- |
+| RGGB WB | 2118/1024/1024/1638 | 2118/1024/1024/1638 | 2118/1024/1024/1638 |
+| RGGB primary black | 2048/2048/2048/2048 | 0/36/55/72 | 2048/2048/2048/2048 |
+| Alternate black | 2048/2048/2048/2048 | — | — |
+| Normal white | 13535 | 90 | 13535 |
+| Specular white | 14351 | 104 | 14351 |
+| Reference linear maximum | — | 104 | 14351 |
+
+The snapshot's matching recorded fields establish the new layout for this
+physical C50 input. Its effective unpacked black is 2048 and effective
+maximum is 16383; these are distinct from recorded specular white. The
+pre-change public combined snapshot exposed absent black and the coded
+14-bit ceiling 16383. The C ABI on code commit
+`70d8ca67daf5b6d01d9b3e08a1d962b5a6297733` now verifies native black,
+WB and specular white exactly. Normal white is observed and bounds-checked,
+not exposed as a new ABI field. The recorded crop (172,108,6960,4640) is
+not equated with either effective reference crop.
+
+This change is limited to count 3778/subversion 66. Subversion 65 stays
+WB-only until separately demonstrated with a physical sample. Guarded
+tests cover unknown count/version, fallback, missing black, normal versus
+specular inversion, coded ceiling overflow and black not below white;
+all invalid calibration paths preserve independently valid WB only.
+This does not establish support for all cameras sharing a layout.
+
+The candidate's full 7144×4760 packed, typed and caller-owned borrowed
+mosaic output matches live snapshot LibRaw bytes (FNV-1a
+`1b38ff8dcd08b22d`, little-endian u16 output SHA-256
+`63970ff9d65fb7bc401d54dab698109b0869b8ae66f3ce7ace5d448e3795a335`).
+Blood 0.0.28 `check`, generic release cdylib, 47 required ABI exports,
+full release suite 113/113 (zero skips), native color C consumer, and
+bytewise primary reference comparison passed. No speed claim was made.
+
+Reference builds: exact public LibRaw 0.22.3 commit
+`cf02d66eb5c19d4e46df7aee0582e47a4918509a` and 0.23.0-Snapshot202611
+commit `42f89c165763272a5482a254c446337f8048e0df`, GCC 14.2.0,
+`-O3 -DLIBRAW_NOTHREADS -DUSE_ZLIB`, no OpenMP. The restored static archive
+SHA-256 values were respectively
+`3b7db6368c1147441a66a45e912c7d68350623a5408be9f86c8762c6aeca88ef` and
+`5012b3bf43997c333795ee6a32da0f74db72c79f22da80ec5c435ef6f0241b82`.
+The physical input is licensed in the public corpus manifest and must be
+input-size/SHA verified locally. Do not commit any photograph payload.
+
+```sh
+c++ -O3 -std=c++17 -I "$LR" bench/canon_cr3_colordata_probe.cpp \
+  "$LR/lib/libraw.a" -lz -lm -pthread -o build/c50_ref
+build/c50_ref public.CR3
+cc -O3 -std=c11 -I include tests/c/test_cr3_color.c \
+  src/cabi/support/lamaraw_util.c -L build -llamaraw \
+  -Wl,-rpath,"$PWD/build" -o build/test_cr3_color
+build/test_cr3_color public.CR3 2048,2048,2048,2048 2118,1024,1024,1638 14351
+```
+
+[Native field evidence](../bench/evidence/canon-cr3-c50-colordata-linux-2027-01-01.tsv).

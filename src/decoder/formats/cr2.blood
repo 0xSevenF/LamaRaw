@@ -529,7 +529,9 @@ priv fn color_data(d: [u8], notes: [Entry]) -> (Vec<u32>, u32, Vec<u32>) {
             wh = 0x02b9u64
         } else if e.count == 692u64 && ver == 3u64 {
             bl = 0x00e7u64
-        } else if (e.count == 1250u64 && ver == 6u64) || (e.count == 1337u64 && ver == 7u64) {
+        } else if (e.count == 1250u64 && ver == 6u64) || (e.count == 1337u64 && ver == 7u64)
+            || (e.count == 1251u64 && ver == 7u64) || (e.count == 1338u64 && ver == 7u64) {
+            // Physical T1i 1251/7 and T2i 1338/7 both record these words.
             bl = 0x02cbu64
             wh = 0x02d0u64
         } else if e.count == 1346u64 && ver == 9u64 {
@@ -537,7 +539,8 @@ priv fn color_data(d: [u8], notes: [Entry]) -> (Vec<u32>, u32, Vec<u32>) {
             // black words 719..722, specular white word 724.
             bl = 0x02cfu64
             wh = 0x02d4u64
-        } else if e.count == 1273u64 && ver == 10u64 {
+        } else if (e.count == 1273u64 && ver == 10u64) || (e.count == 1275u64 && ver == 10u64) {
+            // Physical T5 1275/10 matches the exact 1273/10 field positions.
             bl = 0x01dfu64
             wh = 0x01e4u64
         } else if e.count == 1506u64 && ver == 11u64 {
@@ -1798,4 +1801,51 @@ test "CR2 native reduced entropy padding stuffing and predictor range guards" {
     let rr=ReducedReader{pos:0u64,buf:0u64,bits:0u32,end:1u64}
     let impossible=try reduced_diff(mut rr,[0u8],bad_h.lut)
     assert impossible is .Err(_)
+}
+// Independent synthetic values at the physically verified field offsets.
+// This also verifies exact count/version gating and rejects invalid metadata
+// without changing the existing raw decode contract or inventing defaults.
+test "Canon ColorData 1251/7 1275/10 1338/7 native words and bounds" {
+    let counts = [1251u64, 1275u64, 1338u64]
+    let versions = [7u16, 10u16, 7u16]
+    let blacks = [715u64, 479u64, 715u64]
+    let whites = [720u64, 484u64, 720u64]
+    let base = 16u64
+    for k in 0u64..3u64 {
+        let count = counts[k]
+        let bl = blacks[k]
+        let wh = whites[k]
+        let data = Vec.filled<u8>(base + 2u64 * count, 0u8)
+        std.bytes.store_u32_le_slice(mut data, 0u64, base.to_u32())
+        std.bytes.store_u16_le_slice(mut data, base, versions[k])
+        for i in 0u64..4u64 {
+            std.bytes.store_u16_le_slice(mut data, base + 2u64 * (63u64 + i), (1100u64 + i).to_u16())
+            std.bytes.store_u16_le_slice(mut data, base + 2u64 * (bl + i), (120u64 + i).to_u16())
+        }
+        // Normal white is a different field; the API selects specular white.
+        std.bytes.store_u16_le_slice(mut data, base + 2u64 * (wh - 1u64), 2900u16)
+        std.bytes.store_u16_le_slice(mut data, base + 2u64 * wh, 3000u16)
+        let notes: Vec<Entry> = [Entry{tag:16385u64,typ:3u64,count:count,field:0u64}]
+        {
+            let (b,w,g) = color_data(data.view_of(),notes.view_of())
+            assert b.len()==4u64 && g.len()==4u64 && w==3000u32
+            for i in 0u64..4u64 { assert b[i]==(120u64+i).to_u32() && g[i]==(1100u64+i).to_u32() }
+        }
+        std.bytes.store_u16_le_slice(mut data,base,0x1234u16)
+        { let (b,w,g)=color_data(data.view_of(),notes.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+        std.bytes.store_u16_le_slice(mut data,base,versions[k])
+        let wrong_count: Vec<Entry> = [Entry{tag:16385u64,typ:3u64,count:9u64,field:0u64}]
+        { let (b,w,g)=color_data(data.view_of(),wrong_count.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+        let wrong_type: Vec<Entry> = [Entry{tag:16385u64,typ:1u64,count:count,field:0u64}]
+        { let (b,w,g)=color_data(data.view_of(),wrong_type.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+        std.bytes.store_u32_le_slice(mut data,0u64,0xffffffffu32)
+        { let (b,w,g)=color_data(data.view_of(),notes.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+        std.bytes.store_u32_le_slice(mut data,0u64,base.to_u32())
+        { let (b,w,g)=color_data(data[0u64..data.len()-1u64],notes.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+        std.bytes.store_u16_le_slice(mut data,base+2u64*63u64,0u16)
+        { let (b,w,g)=color_data(data.view_of(),notes.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+        std.bytes.store_u16_le_slice(mut data,base+2u64*63u64,1100u16)
+        std.bytes.store_u16_le_slice(mut data,base+2u64*wh,1u16)
+        { let (b,w,g)=color_data(data.view_of(),notes.view_of()); assert b.is_empty() && w==0u32 && g.is_empty() }
+    }
 }

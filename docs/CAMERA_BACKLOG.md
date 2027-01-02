@@ -89,3 +89,8 @@ sample layouts are provisional under the existing LibRaw-required consensus rule
 The SX40 HS corpus sample with a `.CR2` catalog extension is also a
 headerless CHDK12 dump. Its additional `exact` row is explicit-profile
 pixel evidence, not automatic CR2 file support.
+
+For explicit native reduced/float output, secondary indexed planes and
+disputed/provisional reference semantics, see the separate
+[native-stage evidence supplement](CANON_NATIVE_STAGE_EVIDENCE.md). These
+rows are not counted twice and do not weaken the existing consensus gate.

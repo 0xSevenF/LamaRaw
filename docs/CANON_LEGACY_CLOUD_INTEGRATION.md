@@ -125,3 +125,56 @@ not asserted. The ledger now records 166/267 exact Canon rows on the
 historical public-base staging, including the twelve separately tested e8
 proofs and 54 already jointly rechecked additions. Existing local main and
 its more recent tests remain separate; no push or local merge occurred.
+
+## Next eight ordinary CR2 physical rechecks after recovery
+
+The restored rebuilt combined library from exact source snapshot d9fd44c
+was used again with eight new SHA-pinned classic CR2 files. All eight
+native full rasters matched independently recorded geometry, FNV and
+full output SHA-256, with packed/typed/borrowed consistency and guards.
+See [joint recheck](../bench/evidence/canon-combined-cr2-ordinary-next-recheck-linux-2027-01-01.tsv).
+Separately, the historical e8 proof records both pinned live LibRaw versions,
+all seven ABI modes and native/effective fields. Three precise native ColorData
+layouts not exposed by the historical base are being tested separately;
+this is not a claim about the existing newer local main. The public-base
+staged ledger now has 174/267 exact Canon rows (74 additions, 62 jointly
+rechecked and 12 historical CR3 batch E awaiting combined rerun).
+
+## Combined three CR2 layouts, C50 and mixed-context verification
+
+Source `9998198e254123bc30581df4d5d0a82da5cb221d` (runtime identical to
+`1cde47c7bd44d655e9530110e9350087ec7f81a5`) adds the physical native
+ColorData layouts for Rebel T1i, T5, T2i and Cinema EOS C50. The merged
+runtime passed Blood check, 114/114 release tests, full C/C++ ABI suite
+(47 required exports) and 160/160 mixed independent-context operations
+covering 10 native paths, including invalid/limit/guard/error isolation.
+All eight physical CR2 files passed seven ABI paths again, full raster
+SHA-256 matching pinned reference outputs. The three changed calibration
+fields passed actual native C consumer checks; five controls retained
+recorded calibration. C50 native black 2048/2048/2048/2048, WB
+2118/1024/1024/1638, scalar white 14351 and 7144×4760 raw raster
+FNV 1b38ff8dcd08b22d and full SHA-256 matched the independently
+recorded native reference. See [combined actual recheck table](../bench/evidence/canon-combined-native-calibration-recheck-linux-2027-01-01.tsv).
+No new ordinary-coverage row is implied by retesting these calibration
+fixes; C50 ordinary batch F is tracked separately.
+
+The eight-file calibrated CR2 [paired timing](../bench/evidence/canon-cr2-ordinary-next-paired-linux-2027-01-01.tsv)
+measured 4.02–6.85× vs pinned serial LibRaw for identical native rasters.
+Peak RSS was often higher, and timing variation in both changed and
+unchanged files means a strict 1% ordinary-path regression gate is not
+certified. No stable-PC, Windows, iOS or Android runtime claim is made.
+
+## CR3 batch F joint primary physical recheck
+
+Twelve additional SHA-pinned CR3 files from batch F passed full geometry,
+FNV and output SHA-256 matching both recorded live LibRaw native references,
+including seven named crop/aspect modes and two cropped dual-pixel files
+(primary raster only). The combined runtime source `145992a4e435affe3e5af444c0deee48bc449699`
+was checked again with packed byte, typed u16, borrowed full raster and
+canaries. See [joint physical recheck](../bench/evidence/canon-cr3-batchF-combined-recheck-linux-2027-01-01.tsv)
+and [original independent reference proof](CANON_CR3_BATCH_F_PHYSICAL.md).
+The ordinary ledger on the historical public base rises to 186/267 exact
+(86 additional, 74 jointly rechecked; 12 earlier E samples await combined
+rerun after the workspace reset). The two cropped dual indexed paths are
+not yet promoted; the base failure is documented and a narrow guard
+correction is being validated. This is not a newer Windows main claim.

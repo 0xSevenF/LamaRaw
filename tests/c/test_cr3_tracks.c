@@ -9,37 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static unsigned char blob[2048];
-static size_t n;
-static void put8(unsigned v){if(n>=sizeof blob)abort();blob[n++]=(unsigned char)v;}
-static void put16(unsigned v){put8(v>>8);put8(v);}
-static void put32(uint32_t v){put16(v>>16);put16(v);}
-static void patch16(size_t off,unsigned v){if(off+2>n)abort();blob[off]=(unsigned char)(v>>8);blob[off+1]=(unsigned char)v;}
-static void patch32(size_t off,uint32_t v){if(off+4>n)abort();blob[off]=(unsigned char)(v>>24);blob[off+1]=(unsigned char)(v>>16);blob[off+2]=(unsigned char)(v>>8);blob[off+3]=(unsigned char)v;}
-static size_t begin(uint32_t tag){size_t at=n;put32(0);put32(tag);return at;}
-static void end(size_t at){patch32(at,(uint32_t)(n-at));}
-static void marker(unsigned mark,uint32_t size,uint32_t flags){put16(mark);put16(8);put32(size);put32(flags);}
-static void sample(void){
-    marker(65281,4,0);
-    for(unsigned i=0;i<4;i++){marker(65282,1,i<<28);marker(65283,1,0);}
-    for(unsigned i=0;i<4;i++)put8(30);
-}
-static size_t track(size_t *entry_dims,size_t *coded_dims){
-    size_t t=begin(0x7472616b),mdia=begin(0x6d646961),minf=begin(0x6d696e66),stbl=begin(0x7374626c);
-    size_t stsd=begin(0x73747364);put32(0);put32(1);
-    size_t craw=begin(0x43524157);
-    *entry_dims=n+24;
-    for(unsigned i=0;i<82;i++)put8(i==25||i==27?4:0);
-    size_t cmp=begin(0x434d5031);
-    *coded_dims=n+8;
-    put32(0);put16(256);put16(0);
-    for(unsigned i=0;i<4;i++)put32(4);
-    put8(14);put8(64);put8(0);put8(0);put32(108);
-    end(cmp);end(craw);end(stsd);
-    size_t stsz=begin(0x7374737a);put32(0);put32(112);put32(1);end(stsz);
-    size_t stco=begin(0x7374636f);put32(0);put32(1);size_t offset=n;put32(0);end(stco);
-    end(stbl);end(minf);end(mdia);end(t);return offset;
-}
+#include "fixture_cr3_tracks.h"
+
 static uint64_t fnv(const uint16_t *p,size_t len){
     uint64_t h=UINT64_C(14695981039346656037);
     for(size_t i=0;i<len;i++){h=(h^(p[i]&255u))*UINT64_C(1099511628211);h=(h^(p[i]>>8))*UINT64_C(1099511628211);}
@@ -79,7 +50,7 @@ int main(int argc,char **argv){
     if(argc!=1)return 2;
     size_t f=begin(0x66747970);put32(0x63727820);put32(0);put32(0x63727820);end(f);
     size_t entry0,entry1,coded0,coded1;
-    size_t m=begin(0x6d6f6f76);size_t o0=track(&entry0,&coded0),o1=track(&entry1,&coded1);end(m);
+    size_t m=begin(0x6d6f6f76);size_t o0=track_with_dims(&entry0,&coded0),o1=track_with_dims(&entry1,&coded1);end(m);
     size_t md=begin(0x6d646174);size_t start=n;patch32(o0,(uint32_t)n);sample();patch32(o1,(uint32_t)n);sample();end(md);
     uint16_t expected[16];for(unsigned i=0;i<16;i++)expected[i]=8193;
     uint64_t hash=fnv(expected,16);

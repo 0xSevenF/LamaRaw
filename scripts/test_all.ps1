@@ -24,6 +24,10 @@ Write-Host "== camera backlog freshness =="
 & powershell -NoProfile -File (Join-Path $Root "scripts\camera_backlog.ps1") -Check
 if ($LASTEXITCODE -ne 0) { throw "camera backlog check failed" }
 
+Write-Host "== Canon native-stage evidence integrity =="
+& powershell -NoProfile -File (Join-Path $Root "scripts\check_canon_native_stage.ps1") -SelfTest
+if ($LASTEXITCODE -ne 0) { throw "Canon native-stage evidence check failed" }
+
 Write-Host "== blood check =="
 & blood check
 if ($LASTEXITCODE -ne 0) { throw "blood check failed ($LASTEXITCODE)" }
