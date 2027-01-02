@@ -74,3 +74,37 @@ crop/RGB CFA/black/WB/matrix and finite memory boundary. The 40 required
 exports of the recovered public base passed; no new ABI symbols.
 The generated consumer is wired to Linux/macOS and Windows C CI scripts.
 No physical timing or cross-platform success is asserted by these tests.
+
+### Physical re-verification after cloud recovery
+
+The exact same CC0 input was recovered and SHA/size checked. On recovered
+source `c932311b32ab95a8104e4704aab0c88fab969968`, live independently
+rebuilt LibRaw 0.22.3 confirmed 1552x1024, pitch 3104, 10-bit, four
+complementary colors, filter 0x1e4b4e1b, FNV `c7be7fecfd68339f`.
+LamaRaw native CLI output and reference were compared byte for byte:
+all 3,178,496 bytes equal, both SHA-256
+`a9f3705510744ae73db28b5db1a821b1218df6ebc5ecc970de86bf7687bcc2c6`.
+Actual C ABI byte/typed/borrowed output, finite-memory boundary and
+absent crop/RGB CFA/black/WB/matrix also verified against the recovered
+physical input. This supersedes the pre-reset-only evidence limitation
+for 0.22.3. The separately restored official 0.23.0-Snapshot202611
+commit 42f89c165763272a5482a254c446337f8048e0df likewise reported
+identical geometry, filter, precision, FNV and full little-endian bytes.
+The C ABI consumer also passed against that version. The claim remains
+provisional single-engine reference proof.
+[Physical evidence TSV](../bench/evidence/pro70-packed-native-linux-2027-01-01.tsv).
+
+Same-file Linux x64 timings: Blood 0.0.28, `BLOOD_CPU=native`,
+`--release --opt 3 --lto thin`, `BLOOD_THREADS=8` (Pro70 packed path
+itself is serial). Five alternating independent process pairs with
+seven warm-cache runs each; exact output FNV checked every process.
+LamaRaw decoded from an encoded mapping (file-map time excluded; parsing,
+allocation, unpack included). Live LibRaw 0.22.3 release -O3 with
+LIBRAW_NOTHREADS timed unpack after opening its encoded memory buffer.
+Median of five process medians: **0.68 ms** LamaRaw versus **3.605 ms**
+LibRaw, approximately **5.30x** for this file. Linux wait4 process peak
+RSS ranges overlapped neither: LamaRaw 6,776–6,828 KiB versus LibRaw
+7,960–8,196 KiB. These are observed full process peaks, not isolated
+library scratch or Windows memory. No RawSpeed/rawler/RAWmakase
+comparison or generalized speed claim is established.
+[Raw paired timing and peak RSS TSV](../bench/evidence/pro70-packed-benchmark-linux-2027-01-01.tsv).
