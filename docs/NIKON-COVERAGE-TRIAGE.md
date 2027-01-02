@@ -124,3 +124,12 @@ lossless12 34, lossless14 46 NEF and one Zf NRW, lossy type2 12-bit
 43 and 14-bit 32, Small three, HE/HE* two, E5700 uncompressed12,
 D5100 uncompressed14, 5000ED scanner16, P330 unpacked NRW12.
 These are triage labels, not claims of observed actual encoding.
+
+First three lossy type2 12-bit selected physical profiles (1 S1,
+D300, D300S) now independently native-exact. Remaining same-size
+D5000/D90 declarations must be physically observed before enabling
+their narrow paths; no earlier proven profile affected by the
+guard audit. [NEF.md](NEF.md#first-three-12-bit-type-2-interpolated-native-profiles).
+51 ordinary +29 independent native exact = 80/242 selected Nikon
+inputs with pixel proof, 162 without either proof; 40 of the
+previously listed 43 type2 12-bit input proofs remain.

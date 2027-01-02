@@ -1,0 +1,2 @@
+source_commit	abi_sha256	cli_sha256	blood_check	blood_release	full_c	abi_export	physical_abi	physical_cli	malformed
+f1f3f081161e95a4e0a7059a7addcbfb12dc7b68	4fedc4c8c05193d82754bcafcd8ea6595648ae8d9dcf5480de926c791e3da507	72818cbe5b5ef33b37fbcdc73e5e7f5b80fa90ec77de3e827f3d3520c60d4c00	ok	132/132	ok	50/50	42/42	12/12	69/69
