@@ -413,3 +413,10 @@ burst proof-table integrity, and 176 actual modern Nikon WB results
 matched all prior numeric results exactly. The Canon physical burst
 inputs were unavailable for a fresh C++ replay; the table audit is not
 that replay and the historical full physical evidence is unchanged.
+
+The separate [scalar Nikon oracle v2](NEF_SCALAR_ORACLE_V2_PLAN.md)
+also passed its fixed synthetic `--self-test` in optimized and
+ASan/UBSan builds. Its physical 12-bit regression and 14-bit/split
+physical comparisons remain required before any new native-stage
+evidence. The diagnostic split-reference halo is not the default
+deterministic native decoder contract.

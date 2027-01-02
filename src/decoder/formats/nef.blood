@@ -140,7 +140,7 @@ priv fn modern_padded_mode(make:str,model:str,little:bool,comp:u32,bits:u32,w:u3
 }
 priv fn modern_tight12(make:str,model:str,little:bool,comp:u32,bits:u32,w:u32,h:u32)->bool{
     make=="NIKON CORPORATION" && little && comp==34713u32 && bits==12u32 && (
-        ((model=="NIKON Z 7_2" || model=="NIKON Z 7") && w==8288u32 && h==5520u32) ||
+        ((model=="NIKON Z 7_2" || model=="NIKON Z 7" || model=="NIKON D850") && w==8288u32 && h==5520u32) ||
         (model=="NIKON D500" && w==5600u32 && h==3728u32) ||
         ((model=="NIKON D810" || model=="NIKON D810A") && w==7380u32 && h==4928u32))
 }
@@ -306,7 +306,9 @@ priv fn native_wb_checked(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32>
         model=="NIKON Df" && info.width==4992u32 && info.height==3292u32
     let be_plain=be17_plain || (info.make=="NIKON CORPORATION" && !t.little && (info.bits==12u32 || info.bits==14u32) &&
         ((model=="NIKON D4" && info.width==4992u32 && info.height==3292u32) ||
-        (model=="NIKON D800" && info.bits==12u32 && info.width==7424u32 && info.height==4924u32) ||
+        (model=="NIKON D200" && info.bits==12u32 && info.width==3904u32 && info.height==2616u32) ||
+        (model=="NIKON D800" && info.width==7424u32 && info.height==4924u32) ||
+        (model=="NIKON D800E" && info.bits==14u32 && info.width==7424u32 && info.height==4924u32) ||
         (info.bits==14u32 && ((model=="NIKON D300S" && info.width==4352u32 && info.height==2868u32) ||
         ((model=="NIKON D3S" || model=="NIKON D700") && info.width==4288u32 && info.height==2844u32)))))
     let ratio=be_plain || (info.make=="NIKON CORPORATION" && (model=="NIKON D2Hs" || model=="NIKON D3" || model=="NIKON D300") && !t.little)
@@ -316,7 +318,9 @@ priv fn native_wb_checked(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32>
     let le_plain=nrw_plain || (info.make=="NIKON CORPORATION" && t.little && info.bits==14u32 &&
         ((model=="NIKON D4S" && info.width==4936u32 && info.height==3288u32) ||
         (model=="NIKON D5" && info.width==5584u32 && info.height==3728u32) ||
-        (model=="NIKON D500" && info.width==5600u32 && info.height==3728u32)))
+        (model=="NIKON D500" && info.width==5600u32 && info.height==3728u32) ||
+        ((model=="NIKON D810" || model=="NIKON D810A") && info.width==7380u32 && info.height==4928u32) ||
+        (model=="NIKON D850" && info.width==8288u32 && info.height==5520u32)))
     // These modern padded modes have actual, explicit Type3 2/17 LE
     // MakerNote R/B rational data. Do not infer this layout from the brand
     // alone or translate the separate recorded black-level domain.
@@ -326,7 +330,8 @@ priv fn native_wb_checked(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32>
         ((model=="NIKON Z 6" || model=="NIKON Z 6_2") && info.width==6064u32 && info.height==4040u32) ||
         ((model=="NIKON Z 7" || model=="NIKON Z 7_2") && info.width==8288u32 && info.height==5520u32) ||
         (model=="NIKON D500" && info.bits==12u32 && info.width==5600u32 && info.height==3728u32) ||
-        ((model=="NIKON D810" || model=="NIKON D810A") && info.bits==12u32 && info.width==7380u32 && info.height==4928u32))
+        ((model=="NIKON D810" || model=="NIKON D810A") && info.bits==12u32 && info.width==7380u32 && info.height==4928u32) ||
+        (model=="NIKON D850" && info.bits==12u32 && info.width==8288u32 && info.height==5520u32))
     let scoped=modern || le_plain || be_plain
     if !old && !d100 && !ratio && !scoped{return empty}
     let .Some(exif)=scalar(t,d,t.ifds[0u64],34665u16) else{return empty}
@@ -1317,6 +1322,7 @@ test "Nikon modern exact padded LE rows for 12 and 14 bit and scope guards"{
     assert !modern_tight12(make,"NIKON D810A",true,34713u32,12u32,7381u32,4928u32)
     assert !modern_tight12(make,"NIKON D800",true,34713u32,12u32,7380u32,4928u32)
     assert modern_tight12(make,"NIKON Z 7",true,34713u32,12u32,8288u32,5520u32)
+    assert modern_tight12(make,"NIKON D850",true,34713u32,12u32,8288u32,5520u32)
     assert !modern_tight12(make,"NIKON Z 5",true,34713u32,12u32,8288u32,5520u32)
     assert !modern_tight12(make,"NIKON Z 7_2",false,34713u32,12u32,8288u32,5520u32)
     assert modern_padded_mode(make,"NIKON Z 6_2",false,34713u32,14u32,6064u32,4040u32)==SpecialPacking.Plain

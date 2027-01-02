@@ -1,6 +1,6 @@
 # Nikon NEF / NRW (reference-verified subset)
 
-Thirty-six selected physical Nikon files are now standard native-exact;
+Forty-four selected physical Nikon files are now standard native-exact;
 see [joint evidence](#combined-physical-verification). Other camera modes and complete metadata remain open.
 
 This is the first bounded Nikon decoder integration. The TIFF raw-directory
@@ -766,3 +766,79 @@ Type3 2/16 BE: D3S R436/256 B399/256, D300S R400/256 B335/256,
 D700 R463/256 B340/256, both green numerators256 denominator256.
 No claim these WB fields are exposed; no physical mutation checks
 on these three or performance/regression measurement performed.
+
+### First eight remaining agreed ordinary Nikon modes
+
+Joint runtime `1ea1a80e554952f51e1d7e776b1e179a06217d4b`:
+[144 complete/guarded CLI and C ABI checks](../bench/evidence/nikon-final-agreed-first8-joint-linux-2027-01-01.tsv)
+on eight SHA-pinned originals compare full stored rasters against
+both pinned LibRaw and live Rawler. D810 and D810A reduced12 previously
+unsupported, now the explicit narrow 7380x4928 LE Type3 2/17 direct
+SHORT flag6, no curve, tight11070-byte row profile is accepted.
+Independent complete LE extraction matches each live reference.
+Actual D810A Rawler succeeds with equal native words despite the
+historical manifest error. Each new packed profile passes ten
+[physical malformed/finite gates](../bench/evidence/nikon-final-agreed-first8-malformed-joint-linux-2027-01-01.tsv)
+with unchanged output and no traps. The other six ordinary controls
+(D3S14/D300S14/D70014/Df12/Df14/D80012) reproduce all three references
+on the existing layouts; no extra physical malformed or separately
+implemented multi-strip scalar proof is claimed for them.
+[Direct layout and native numerical observations](../bench/evidence/nikon-final-agreed-first8-observations-linux-2027-01-01.tsv)
+retain the earlier candidate status; the joint TSV establishes the
+final complete physical proof. Nikon standard consensus now 44/242;
+six separate native-stage rows unchanged. Blood check and 128/128
+release tests, full C/C++ consumers, ABI50, 160 mixed concurrent
+cases, and 6,230 generated NEF mutations (seed47, five seconds) passed.
+No performance or platform runtime claim.
+
+### Eighteen additional native WB profiles
+
+The [independent direct numerical observations](../bench/evidence/nikon-native-wb-18-recorded-linux-2027-01-01.tsv)
+cover ten earlier physical originals and the eight new ordinary
+inputs. The scopes require actual model/maker, bit depth and geometry,
+explicit selected storage tag, unique bounded full-CFA geometry, and
+disjointness from every CFA payload. In addition to the earlier
+Type3 2/17 LE explicit flagged modes, the observed ordinary
+Type3 2/16 BE, Df Type3 2/17 BE, ordinary Type3 2/17 LE, and
+Coolpix Type3 2/0 LE layouts are separate guarded profiles.
+NIKON CORPORATION A1000 and NIKON B700 have distinct recorded make
+strings. The B700 stores unequal green numerator values 256 and 257;
+the common-denominator native RGGB array is preserved as 365/256/257/463,
+without normalization or inventing a second equal green. All other
+new observed rational profiles retain the explicit unity green guard.
+
+The same joint runtime returned four direct native WB words on all
+26 physically available originals, in both memory budgets
+([52 exact original cases and 520 guard cases](../bench/evidence/nikon-native-wb-26-joint-linux-2027-01-01.tsv)).
+494 malformed optional WB cases left output untouched and 26 invalid
+structural flag cases cleanly rejected open. The eight earlier original
+metadata cases were retested as regression controls. The 18 new
+direct native records are not complete calibration parity. Native black
+recorded in another code domain is deliberately not substituted for
+an output-domain black-level field; no guessed crop, white or color
+matrix. Existing raw decode path remains separate from the metadata
+query. No performance claim from correctness-only runs.
+### Final six agreed D850/D810/D800 variants
+
+[Six actual native proofs](../bench/evidence/nikon-final-agreed-tail6-linux-2027-01-01.tsv)
+compare complete arrays to pinned LibRaw 0.22.3/0.23 snapshot and live
+Rawler 0.9.0. D850 reduced12 (8288x5520 LE comp34713 v2/17, direct flag6,
+no curve, exact one strip, tight12432 bytes/row) previously unsupported.
+Independent complete direct bit oracle matches all live references.
+Its narrowly scoped model/geometry/depth extends the existing tight12
+plan. D85014, D81014 and D810A14 are ordinary LE stored right-aligned
+words, independently extracted whole arrays exact. D80014/D800E14
+ordinary BE comp1 multistrip (1231 strips, 4 rows) exact to all live
+references; no separately executed per-bit oracle for these multistrips.
+D810A14 live Rawler succeeds with exact FNV despite historical manifest
+Rawler error; historical manifest untouched. All six ×18 full/guarded
+CLI + C ABI paths exact rechecked on candidate source (see TSV),
+[10 actual malformed/finite guards](../bench/evidence/nikon-final-agreed-d850-malformed-linux-2027-01-01.tsv)
+for the new D850 reduced12 model untouched/no trap; no additional
+physical mutations on ordinary controls. Blood check, one focused
+release synthetic test, ABI50 passed. CLI SHA256
+13960978f99b248997e0796c67d6707340cb0e671a68c87e60cee694346505ff,
+ABI 81570200b3f34adcb03e6135453f59197cfd6722b2f240307d164226964cc999.
+Direct observed native WB/black words listed separately; D850 black400
+recorded both modes, effective output100 in reduced12 or400 in14.
+No implied calibration parity, no performance claim; joint gates pending.
