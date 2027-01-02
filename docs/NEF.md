@@ -1,6 +1,6 @@
 # Nikon NEF / NRW (reference-verified subset)
 
-Twenty-six selected physical Nikon files are now standard native-exact;
+Thirty-six selected physical Nikon files are now standard native-exact;
 see [joint evidence](#combined-physical-verification). Other camera modes and complete metadata remain open.
 
 This is the first bounded Nikon decoder integration. The TIFF raw-directory
@@ -730,3 +730,39 @@ ABI e68ee7e70824ad444c3ba921861d0c1ef0044948b5a62a4d92cbe0e877a6c401.
 Native Z7 black words1008×4 versus effective output black252/1008;
 D500 recorded black400×4 versus effective100/400. No metadata parity
 claim, no timing improvement claim, joint regression pending.
+
+Joint runtime `d61ddaaff22f5a83fdef6a816f433a38f1852529`:
+[180 direct full/guarded CLI and ABI checks](../bench/evidence/nikon-diverse2-final10-joint-linux-2027-01-01.tsv)
+on all ten physical inputs agree with complete pinned LibRaw 0.22.3,
+LibRaw 0.23 snapshot and Rawler rasters. Eight also match the independent
+single-strip packing oracle. D4 12 and 14 multi-strip rows compare all three
+complete reference rasters, not a separately implemented scalar oracle.
+[58 actual rejection guards](../bench/evidence/nikon-diverse2-final10-malformed-joint-linux-2027-01-01.tsv)
+on B700 (6), D500 reduced12 (10), Z7 reduced12 (14) and Z7 packed14 (28)
+are untouched/no-trap; other six files have no additional physical
+malformed checks here. Blood check and 128/128 release tests, full C/C++
+consumers and ABI50, all 160 mixed concurrent cases, and 5,288 generated
+NEF mutations (seed46, five seconds) passed. Nikon standard consensus
+now 36/242; six separate native stage rows remain exact. No new native
+calibration or performance/platform claim.
+
+The replacement [native C++ WB consumer](../bench/nikon_native_wb_test.cpp)
+reproduced [all 176 numerical and guard results](../bench/evidence/nikon-modern8-native-wb-cpp-joint-linux-2027-01-01.tsv)
+on the eight earlier modern files, exactly equal after sorting to the
+historical evidence. Its embedded SHA-256 known-answer checks passed.
+The older physical Nikon WB inputs were not present for a fresh native
+consumer recheck; their original proof remains in history, unchanged.
+### Additional 14-bit ordinary multistrip controls
+
+[Three native physical proofs](../bench/evidence/nikon-final-agreed-first3-linux-2027-01-01.tsv)
+D3S, D300S and D700 14-bit match both pinned LibRaw and pinned Rawler
+complete buffers, all54 CLI/guarded ABI paths, unlimited and256MiB.
+Joint source `d61ddaaff22f5a83fdef6a816f433a38f1852529`, CLI SHA256
+223e335ac7e77391496d1a495bb18a2a6603aaa5a5639faca3ecbc952164a966,
+ABI e1627fc6692e29741d9369842ee9bb748a6ce55a8b94197ebad7a701f2674fb5.
+Actual BE TIFF comp1, strips of7 rows with smaller last strip;
+no parser changes. Native WB tag0xC four rationals observed in
+Type3 2/16 BE: D3S R436/256 B399/256, D300S R400/256 B335/256,
+D700 R463/256 B340/256, both green numerators256 denominator256.
+No claim these WB fields are exposed; no physical mutation checks
+on these three or performance/regression measurement performed.

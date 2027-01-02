@@ -21,7 +21,7 @@ static Bytes read(const char* path){
     Bytes a(static_cast<size_t>(n));f.seekg(0);
     check(bool(f.read(reinterpret_cast<char*>(a.data()),n)),"read");return a;
 }
-struct Pin{Quad wb;bool modern;bool absent=false;bool d100=false;};
+struct Pin{Quad wb;bool modern;bool absent=false;bool d100=false;bool strict_plain=false;bool nonunity_green=false;};
 static const std::map<std::string,Pin> pins{
  {"8c8cf431f5807e2d216318f8a42e30a4d4f8561e325eb6495d9aa0e466ef53fe",{{1110,512,512,807},true}},
  {"b0c7a24a4efd41a45ce03bac7eae3056bc5f8fc9dfbd9bdb08b569ab42734205",{{884,512,512,684},true}},
@@ -31,6 +31,24 @@ static const std::map<std::string,Pin> pins{
  {"b4cdb8ecf8a971ec023dd242251c6cbfb19966914e37c2311dc9813a7ab5e15f",{{609,512,512,1086},true}},
  {"b2166f9ac7a9f348da74f51055b8e1a03a3bcac7bff8d0863a74618c1b402765",{{996,512,512,588},true}},
  {"33a6a4838bc9d80fa1cb2e7c2011e52ca9f4965a26e67b604412c69928d37c45",{{994,512,512,589},true}},
+ {"90a8fe82c2ca66cb925590370187a16773b455fb655671967443fcc423bf0351",{{519,256,256,371},false,false,false,true}},
+ {"23aa2dd3c409b3cbbfeea3e3f7b6752180efa15430d6e059e87404e969875cd7",{{521,256,256,371},false,false,false,true}},
+ {"a175d5892304e79282add07eacf4bdc498ca3f050af48cf989c080355b4735ec",{{365,256,257,463},false,false,false,true,true}},
+ {"0755e3703df5a5f9c7f132f49a40b94e09c71a62a8b8faea50e83175cbd84228",{{4630,2048,2048,3663},true}},
+ {"d31b3213a1aa4dd1bbbd59015bcc5459b7b6e968a96a5eff55099ae914c2ee8e",{{578,256,256,322},false,false,false,true}},
+ {"9b4edd03bbb17d66eacc2a72b30f044969e67666446f3f1ed25e88bb947d4f8a",{{455,256,256,482},false,false,false,true}},
+ {"13191560a6a9d9ed4156ec5d20863277c9618916aaba934758c5ae2be6654f6a",{{4870,2048,2048,2798},false,false,false,true}},
+ {"9498d65c876d3d548c2361191ec0b64bc999abd78cea67f28e2a7c7d01890676",{{4528,2048,2048,3668},false,false,false,true}},
+ {"f15d7a8abd777678e1a148e4ad4a177e9cd51cdd82184219eb0640f466b265d4",{{859,512,512,715},true}},
+ {"ef046d37ffb11807648dd0b55589c02825f98c2c99416f4a7a74ae965a8eeb72",{{859,512,512,717},true}},
+ {"6330d1ab9adaa65de609c2c6cb29948b85579be215de71385db63520825d0db8",{{436,256,256,399},false,false,false,true}},
+ {"a7dea59999273727cb73d3a7854aa01162c30f06d7fbb5c826dd61a54ba07934",{{400,256,256,335},false,false,false,true}},
+ {"44a45eb60cde6904894b0191590256f90692474ee90de451822c29d46a927667",{{463,256,256,340},false,false,false,true}},
+ {"38ea7aba6b7e0cdbd338fe6703d3c98291f4a9a28b0d1a81bfb1f77b21712c63",{{518,256,256,379},false,false,false,true}},
+ {"b3240362af7342d23afe69e5947b34c6ba7cfc46d49aae767c286f493ecc24d0",{{508,256,256,385},false,false,false,true}},
+ {"19519ee6c6b713a1afe45daf5ce9be4054aa6fae3b5db9df915b4b30be63126b",{{553,256,256,303},true}},
+ {"75625771c154c3636f9e475fb3694ae517be74c464570750d6c628c9a5eaba77",{{462,256,256,375},true}},
+ {"e096d28a860f8b7afe3abde4ccc5cec5bcda229d137b4919cd821a2fc9bf87b2",{{555,256,256,341},false,false,false,true}},
  {"9ea1c3d5d6c8a11f33239079559f1f0c86bbdb9440a2c7d2578368647abf7ea4",{{611,256,256,325},false}},
  {"9fabb93479b17c6de96ec5e5247de3b0a0a6e90101a8c8fc03356937af5d7014",{{601,256,256,292},false}},
  {"1889abfd1ed64048c90b0c3384e1e0be9bbb021692249427e90848d5d1e9c8f0",{{744,256,256,368},false,false,true}},
@@ -105,10 +123,12 @@ int main(int argc,char** argv){
             }else{
                 check(nt.get(e+2,2)==5&&count==4,"rational WB shape");
                 auto d=nt.get(pos+4,4);
-                check(d==nt.get(pos+12,4)&&d==nt.get(pos+16,4)&&d==nt.get(pos+20,4)&&d==nt.get(pos+24,4)&&d==nt.get(pos+28,4),"raw unity/common denominator");
-                check(Quad{nt.get(pos,4),d,d,nt.get(pos+8,4)}==pin.wb,"recorded WB");
+                check(d==nt.get(pos+12,4)&&d==nt.get(pos+20,4)&&d==nt.get(pos+28,4),"raw common denominator");
+                auto g1=nt.get(pos+16,4),g2=nt.get(pos+24,4);
+                check(pin.nonunity_green||(g1==d&&g2==d),"unity green unless independently recorded otherwise");
+                check(Quad{nt.get(pos,4),g1,g2,nt.get(pos+8,4)}==pin.wb,"recorded WB");
             }
-            const bool legacy=!pin.modern;
+            const bool legacy=!pin.modern&&!pin.strict_plain;
             mods={{"wrong_count",e+4,count-1,4,legacy},{"wrong_type",e+2,2,2,legacy},
                   {"outside_note",e+8,0xffffffffu,4,legacy},{"inside_tiff_header",e+8,0,4,legacy}};
             if(pin.d100){
@@ -118,12 +138,14 @@ int main(int argc,char** argv){
                 auto den=nt.get(pos+4,4);
                 mods.push_back({"zero_denom",pos+4,0,4,legacy});
                 mods.push_back({"different_denom",pos+12,den-1,4,legacy});
-                if(pin.modern){
-                    auto other=nt.entry(dir,0x3d);check(other!=0,"black tag for duplicate-flag control");
+                if(pin.modern||pin.strict_plain){
+                    auto other=nt.entry(dir,0x3d);
+                    if(!other)other=nt.entry(dir,0x1);
+                    check(other!=0,"independent tag for duplicate/flag control");
                     mods.push_back({"inside_note_ifd",e+8,uint32_t(dir-base),4,false});
-                    mods.push_back({"green_not_unity",pos+16,den-1,4,false});
+                    mods.push_back({pin.nonunity_green?"zero_green":"green_not_unity",pos+16,pin.nonunity_green?0u:den-1,4,false});
                     mods.push_back({"duplicate_WB",other,0xc,2,false});
-                    mods.push_back({"duplicate_flag",other,nt.entry(dir,0x51)?0x51u:0x93u,2,true});
+                    mods.push_back({pin.modern?"duplicate_flag":"unexpected_flag",other,nt.entry(dir,0x51)?0x51u:0x93u,2,pin.modern});
                 }
             }
         }

@@ -141,7 +141,8 @@ priv fn modern_padded_mode(make:str,model:str,little:bool,comp:u32,bits:u32,w:u3
 priv fn modern_tight12(make:str,model:str,little:bool,comp:u32,bits:u32,w:u32,h:u32)->bool{
     make=="NIKON CORPORATION" && little && comp==34713u32 && bits==12u32 && (
         ((model=="NIKON Z 7_2" || model=="NIKON Z 7") && w==8288u32 && h==5520u32) ||
-        (model=="NIKON D500" && w==5600u32 && h==3728u32))
+        (model=="NIKON D500" && w==5600u32 && h==3728u32) ||
+        ((model=="NIKON D810" || model=="NIKON D810A") && w==7380u32 && h==4928u32))
 }
 priv fn modern_pad(mode:SpecialPacking)->u64{
     if mode==SpecialPacking.ModernLe12Pad8 || mode==SpecialPacking.ModernLe14Pad8{8u64}
@@ -276,17 +277,18 @@ priv fn note_slice(t:lamaraw.tiff.TiffFile,d:[u8],i:lamaraw.tiff.Ifd,tag:u16,kin
     if at<lo || at>hi || bytes>hi-at || !lamaraw.limits.range_ok(at,bytes,d.len()){return []}
     d[at..at+bytes]
 }
-priv fn rb_rational(v:[u8],little:bool)->Vec<u32>{
+priv fn rb_recorded_rational(v:[u8],little:bool,nonunity_green:bool)->Vec<u32>{
     let out=Vec.new<u32>()
     if v.len()!=32u64{return out}
     let r=lamaraw.tiff.read_u32(v,0u64,little);let den=lamaraw.tiff.read_u32(v,4u64,little)
     let b=lamaraw.tiff.read_u32(v,8u64,little)
     if den==0u32 || r==0u32 || b==0u32 || lamaraw.tiff.read_u32(v,12u64,little)!=den{return out}
-    for j in [16u64,24u64]{
-        if lamaraw.tiff.read_u32(v,j,little)!=den || lamaraw.tiff.read_u32(v,j+4u64,little)!=den{return out}
-    }
-    out.push(r);out.push(den);out.push(den);out.push(b);out
+    let g1=lamaraw.tiff.read_u32(v,16u64,little);let g2=lamaraw.tiff.read_u32(v,24u64,little)
+    if g1==0u32 || g2==0u32 || (!nonunity_green && (g1!=den || g2!=den)) ||
+        lamaraw.tiff.read_u32(v,20u64,little)!=den || lamaraw.tiff.read_u32(v,28u64,little)!=den{return out}
+    out.push(r);out.push(g1);out.push(g2);out.push(b);out
 }
+priv fn rb_rational(v:[u8],little:bool)->Vec<u32>{rb_recorded_rational(v,little,false)}
 priv fn d100_wb(v:[u8],little:bool)->Vec<u32>{
     let out=Vec.new<u32>()
     if v.len()!=156u64 || v[0u64..4u64]!=[48u8,49u8,48u8,48u8]{return out}
@@ -300,7 +302,21 @@ priv fn native_wb_checked(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32>
     let model=info.model.trim()
     let old=info.make=="NIKON CORPORATION" && model=="NIKON D1X" && !t.little
     let d100=info.make=="NIKON CORPORATION" && model=="NIKON D100" && !t.little
-    let ratio=info.make=="NIKON CORPORATION" && (model=="NIKON D2Hs" || model=="NIKON D3" || model=="NIKON D300") && !t.little
+    let be17_plain=info.make=="NIKON CORPORATION" && !t.little && (info.bits==12u32 || info.bits==14u32) &&
+        model=="NIKON Df" && info.width==4992u32 && info.height==3292u32
+    let be_plain=be17_plain || (info.make=="NIKON CORPORATION" && !t.little && (info.bits==12u32 || info.bits==14u32) &&
+        ((model=="NIKON D4" && info.width==4992u32 && info.height==3292u32) ||
+        (model=="NIKON D800" && info.bits==12u32 && info.width==7424u32 && info.height==4924u32) ||
+        (info.bits==14u32 && ((model=="NIKON D300S" && info.width==4352u32 && info.height==2868u32) ||
+        ((model=="NIKON D3S" || model=="NIKON D700") && info.width==4288u32 && info.height==2844u32)))))
+    let ratio=be_plain || (info.make=="NIKON CORPORATION" && (model=="NIKON D2Hs" || model=="NIKON D3" || model=="NIKON D300") && !t.little)
+    let nrw_plain=t.little && info.bits==12u32 &&
+        ((info.make=="NIKON CORPORATION" && model=="COOLPIX A1000" && info.width==4608u32 && info.height==3456u32) ||
+        (info.make=="NIKON" && model=="COOLPIX B700" && info.width==5200u32 && info.height==3902u32))
+    let le_plain=nrw_plain || (info.make=="NIKON CORPORATION" && t.little && info.bits==14u32 &&
+        ((model=="NIKON D4S" && info.width==4936u32 && info.height==3288u32) ||
+        (model=="NIKON D5" && info.width==5584u32 && info.height==3728u32) ||
+        (model=="NIKON D500" && info.width==5600u32 && info.height==3728u32)))
     // These modern padded modes have actual, explicit Type3 2/17 LE
     // MakerNote R/B rational data. Do not infer this layout from the brand
     // alone or translate the separate recorded black-level domain.
@@ -308,8 +324,11 @@ priv fn native_wb_checked(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32>
         (info.bits==12u32 || info.bits==14u32) &&
         ((model=="NIKON D6" && info.width==5584u32 && info.height==3728u32) ||
         ((model=="NIKON Z 6" || model=="NIKON Z 6_2") && info.width==6064u32 && info.height==4040u32) ||
-        (model=="NIKON Z 7_2" && info.width==8288u32 && info.height==5520u32))
-    if !old && !d100 && !ratio && !modern{return empty}
+        ((model=="NIKON Z 7" || model=="NIKON Z 7_2") && info.width==8288u32 && info.height==5520u32) ||
+        (model=="NIKON D500" && info.bits==12u32 && info.width==5600u32 && info.height==3728u32) ||
+        ((model=="NIKON D810" || model=="NIKON D810A") && info.bits==12u32 && info.width==7380u32 && info.height==4928u32))
+    let scoped=modern || le_plain || be_plain
+    if !old && !d100 && !ratio && !scoped{return empty}
     let .Some(exif)=scalar(t,d,t.ifds[0u64],34665u16) else{return empty}
     let i=lamaraw.tiff.parse_private_classic_ifd(d,exif.to_u64(),t.little)?
     let .Some(e)=i.find(37500u16) else{return empty}
@@ -320,11 +339,11 @@ priv fn native_wb_checked(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32>
     let modern_raw=0u64
     for ri in t.ifds{
         if scalar(t,d,ri,262u16)==.Some(32803u32){
-            if modern && scalar(t,d,ri,256u16)==.Some(info.width) && scalar(t,d,ri,257u16)==.Some(info.height){
+            if scoped && scalar(t,d,ri,256u16)==.Some(info.width) && scalar(t,d,ri,257u16)==.Some(info.height){
                 // Z6 also records a smaller CFA proxy. Count the uniquely
                 // selected full geometry, while requiring the metadata range
                 // to stay disjoint from every CFA payload below.
-                if scalar(t,d,ri,259u16)!=.Some(34713u32){return empty}
+                if scalar(t,d,ri,259u16)!=.Some(if modern{34713u32}else{1u32}){return empty}
                 modern_raw+=1u64
             }
             let .Some(oe)=ri.find(273u16) else{return empty}
@@ -339,7 +358,7 @@ priv fn native_wb_checked(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32>
             }
         }
     }
-    if modern && modern_raw!=1u64{return empty}
+    if scoped && modern_raw!=1u64{return empty}
     let note=d[off..off+e.count]
     if old{
         if note[0u64..6u64]==[78u8,105u8,107u8,111u8,110u8,0u8]{return empty}
@@ -348,32 +367,34 @@ priv fn native_wb_checked(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32>
         let ni=lamaraw.tiff.parse_private_classic_ifd(d,off,false)?
         return rb_rational(note_slice(t,d,ni,0x000cu16,5u16,4u64,off,off+e.count),false)
     }
-    let head=[78u8,105u8,107u8,111u8,110u8,0u8,2u8,if modern{17u8}else if ratio{16u8}else{0u8},0u8,0u8]
+    let head=[78u8,105u8,107u8,111u8,110u8,0u8,2u8,if modern || be17_plain || (le_plain && !nrw_plain){17u8}else if ratio{16u8}else{0u8},0u8,0u8]
     if note[0u64..10u64]!=head{return empty}
     let nested=note[10u64..note.len()]
     let nt=lamaraw.tiff.parse(nested)?
-    if nt.bigtiff || nt.ifds.is_empty() || nt.little!=modern{return empty}
+    if nt.bigtiff || nt.ifds.is_empty() || nt.little!=(modern || le_plain){return empty}
     let ni=nt.ifds[0u64]
-    if modern{
+    if scoped{
         // Compression flag count/type, no curve, and exact observed
         // geometry prevent opportunistic metadata interpretation.
-        let z6=model=="NIKON Z 6"
+        let z6=modern && (model=="NIKON Z 6" || model=="NIKON Z 7")
         let tag=if z6{0x0051u16}else{0x0093u16}
         let expected=if info.bits==12u32{6u32}else{10u32}
-        let .Some(flag)=ni.find(tag) else{return empty}
         if ni.find(0x0096u16).is_some(){return empty}
         let flag_at=0u64
-        if z6{
-            if ni.find(0x0093u16).is_some() || flag.field_type!=7u16 || flag.count!=24u64{return empty}
-            flag_at=lamaraw.tiff.entry_offset(nt,flag)
-            if flag_at<8u64 || !lamaraw.limits.range_ok(flag_at,24u64,nested.len()) ||
-                !z6_flag(nested[flag_at..flag_at+24u64],expected){return empty}
-        }else if flag.field_type!=3u16 || flag.count!=1u64 || ni.find(0x0051u16).is_some() ||
-            scalar(nt,nested,ni,tag)!=.Some(expected){return empty}
+        if modern{
+            let .Some(flag)=ni.find(tag) else{return empty}
+            if z6{
+                if ni.find(0x0093u16).is_some() || flag.field_type!=7u16 || flag.count!=24u64{return empty}
+                flag_at=lamaraw.tiff.entry_offset(nt,flag)
+                if flag_at<8u64 || !lamaraw.limits.range_ok(flag_at,24u64,nested.len()) ||
+                    !z6_flag(nested[flag_at..flag_at+24u64],expected){return empty}
+            }else if flag.field_type!=3u16 || flag.count!=1u64 || ni.find(0x0051u16).is_some() ||
+                scalar(nt,nested,ni,tag)!=.Some(expected){return empty}
+        }else if ni.find(0x0093u16).is_some() || ni.find(0x0051u16).is_some(){return empty}
         let .Some(wbe)=ni.find(0x000cu16) else{return empty}
         let wb_count=0u64;let flag_count=0u64
         for e in ni.entries{if e.tag==0x000cu16{wb_count+=1u64};if e.tag==tag{flag_count+=1u64}}
-        if wb_count!=1u64 || flag_count!=1u64 || wbe.field_type!=5u16 || wbe.count!=4u64{return empty}
+        if wb_count!=1u64 || (modern && flag_count!=1u64) || wbe.field_type!=5u16 || wbe.count!=4u64{return empty}
         let wb_at=lamaraw.tiff.entry_offset(nt,wbe)
         if wb_at<8u64 || !lamaraw.limits.range_ok(wb_at,32u64,nested.len()){return empty}
         if z6 && wb_at<flag_at+24u64 && flag_at<wb_at+32u64{return empty}
@@ -383,7 +404,7 @@ priv fn native_wb_checked(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32>
             if z6 && flag_at<end && dir.offset<flag_at+24u64{return empty}
         }
     }
-    if ratio || modern{return rb_rational(note_slice(nt,nested,ni,0x000cu16,5u16,4u64,0u64,nested.len()),nt.little)}
+    if ratio || scoped{return rb_recorded_rational(note_slice(nt,nested,ni,0x000cu16,5u16,4u64,0u64,nested.len()),nt.little,nrw_plain && model=="COOLPIX B700")}
     d100_wb(note_slice(nt,nested,ni,0x0097u16,7u16,156u64,0u64,nested.len()),nt.little)
 }
 pub fn native_wb(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32>{
@@ -1033,6 +1054,12 @@ test "Nikon native WB exact rational order and malformed calibration absent"{
     put(mut v.view_of_mut(),12u64,256u32,4u64,false)
     put(mut v.view_of_mut(),24u64,257u32,4u64,false)
     assert rb_rational(v.view_of(),false).is_empty()
+    let b700=[365u32,256u32,463u32,256u32,256u32,256u32,257u32,256u32]
+    for j in 0u64..8u64{put(mut v.view_of_mut(),j*4u64,b700[j],4u64,true)}
+    assert rb_rational(v.view_of(),true).is_empty()
+    assert rb_recorded_rational(v.view_of(),true,true)==[365u32,256u32,257u32,463u32]
+    put(mut v.view_of_mut(),28u64,255u32,4u64,true)
+    assert rb_recorded_rational(v.view_of(),true,true).is_empty()
     for words in [[1110u32,512u32,807u32,512u32,512u32,512u32,512u32,512u32],[884u32,512u32,684u32,512u32,512u32,512u32,512u32,512u32]]{
         for j in 0u64..8u64{put(mut v.view_of_mut(),j*4u64,words[j],4u64,true)}
         assert rb_rational(v.view_of(),true)==[words[0u64],512u32,512u32,words[2u64]]
@@ -1285,6 +1312,10 @@ test "Nikon modern exact padded LE rows for 12 and 14 bit and scope guards"{
     assert modern_padded_mode(make,"NIKON Z 7",true,34713u32,14u32,8288u32,5520u32)==SpecialPacking.ModernLe14Pad8
     assert modern_tight12(make,"NIKON Z 7_2",true,34713u32,12u32,8288u32,5520u32)
     assert modern_tight12(make,"NIKON D500",true,34713u32,12u32,5600u32,3728u32)
+    assert modern_tight12(make,"NIKON D810",true,34713u32,12u32,7380u32,4928u32)
+    assert modern_tight12(make,"NIKON D810A",true,34713u32,12u32,7380u32,4928u32)
+    assert !modern_tight12(make,"NIKON D810A",true,34713u32,12u32,7381u32,4928u32)
+    assert !modern_tight12(make,"NIKON D800",true,34713u32,12u32,7380u32,4928u32)
     assert modern_tight12(make,"NIKON Z 7",true,34713u32,12u32,8288u32,5520u32)
     assert !modern_tight12(make,"NIKON Z 5",true,34713u32,12u32,8288u32,5520u32)
     assert !modern_tight12(make,"NIKON Z 7_2",false,34713u32,12u32,8288u32,5520u32)

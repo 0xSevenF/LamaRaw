@@ -404,3 +404,12 @@ historical tested commit ancestry and timestamps: changing the evidence
 consumer does not retroactively rerun those proof cases. The no-Python
 check runs independently of the unchanged privacy check; it rejects
 tracked Python source or bytecode paths, notebooks, and cache files.
+
+On combined source `d61ddaaff22f5a83fdef6a816f433a38f1852529`, all
+three replacement C++ consumers compiled with warnings-as-errors and
+ran: CTMD independent synthetic fields and malformed range, SHA-256
+known answers (empty, abc and streamed million bytes), 103-row native
+burst proof-table integrity, and 176 actual modern Nikon WB results
+matched all prior numeric results exactly. The Canon physical burst
+inputs were unavailable for a fresh C++ replay; the table audit is not
+that replay and the historical full physical evidence is unchanged.
