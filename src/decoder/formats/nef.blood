@@ -1106,11 +1106,11 @@ test "Nikon native WB exact rational order and malformed calibration absent"{
 // Independently encode a small stream in each newly observed native metadata
 // layout. Real camera geometries are verified separately by SHA-pinned files.
 priv fn scoped_compressed_fixture(mode:u64)->(Vec<u8>,Vec<u16>){
-    let le=mode==1u64 || mode==3u64
+    let le=mode==1u64 || mode==3u64 || mode==5u64
     let (base,identity_expect)=synthetic_lossless(12u32,le)
     let d=Vec.filled<u8>(4096u64,0u8)
     for j in 0u64..base.len(){d[j]=base[j]}
-    let model=if mode==0u64{"NIKON D3"}else if mode==1u64{"NIKON D500"}else if mode==2u64{"NIKON D2H"}else{"NIKON 1 J2"}
+    let model=if mode==0u64{"NIKON D3"}else if mode==1u64{"NIKON D500"}else if mode==2u64{"NIKON D2H"}else if mode==3u64{"NIKON 1 J2"}else{"NIKON TEST"}
     let root=1024u64
     put(mut d.view_of_mut(),root+2u64+7u64*12u64+4u64,(model.len()+1u64).to_u32(),4u64,le)
     for j in 0u64..20u64{d[200u64+j]=0u8}
@@ -1422,4 +1422,53 @@ test "Nikon Z6 exact compression block scope and bounds"{
     assert !z6_flag(b.view_of(),10u32)
     b[11u64]=0u8;b[0u64]=65u8
     assert !z6_flag(b.view_of(),10u32)
+}
+
+// Independent literal 12-bit zero-residual stream with an unknown camera
+// model. This tests the declaration rather than a model-specific branch.
+test "Nikon modern typed 4420 across even bounded geometries and endian orders" {
+    provide {std.tasks.PoolTasks,lamaraw.alloc.Mem}{
+        for le in [false,true]{for dims in [[2u64,2u64],[4u64,6u64],[14u64,8u64]]{
+            let (d,_)=scoped_compressed_fixture(if le{5u64}else{4u64})
+            let w=dims[0u64];let h=dims[1u64];let root=1024u64
+            let expected=Vec.new<u16>()
+            for j in 256u64..512u64{d[j]=0u8}
+            let p=256u64*8u64
+            for y in 0u64..h{for x in 0u64..w{
+                // Literal tree0 zero residual code 11110 and recorded knots
+                // eight apart on a sixteen-code grid yield predictor/2.
+                p=write_bits(mut d.view_of_mut(),p,30u32,5u64)
+                expected.push((((y%2u64)*2u64+x%2u64+1u64)*50u64).to_u16())
+            }}
+            let size=(p+7u64)/8u64-256u64
+            let wa=root+2u64+1u64*12u64+8u64
+            let ha=root+2u64+2u64*12u64+8u64
+            let ra=root+2u64+10u64*12u64+8u64
+            put(mut d.view_of_mut(),wa,w.to_u32(),4u64,le)
+            put(mut d.view_of_mut(),ha,h.to_u32(),4u64,le)
+            put(mut d.view_of_mut(),ra,(h+2u64).to_u32(),4u64,le)
+            put(mut d.view_of_mut(),root+2u64+11u64*12u64+8u64,size.to_u32(),4u64,le)
+            let r=lamaraw.decode_bytes(d.view_of())?
+            assert r.width==w.to_u32() && r.height==h.to_u32() && r.data==expected
+            assert lamaraw.decode_bytes_serial(d.view_of())?.data==expected
+            for opt in [lamaraw.memory.DecodeOptions.unlimited(),lamaraw.memory.DecodeOptions{max_memory:3u64*1024u64*1024u64}]{
+                let mapped=lamaraw.decode_mapped_bytes(d.view_of(),opt)?
+                assert mapped.to_vec()==expected;mapped.close()
+                let out=Vec.filled<u16>(w*h+1u64,0xcafeu16)
+                let _=lamaraw.decode_into(d.view_of(),mut out.view_of_mut(),opt)?
+                assert out.view_of()[0u64..w*h]==expected.view_of() && out[w*h]==0xcafeu16
+            }
+            let bad=d.clone();put(mut bad.view_of_mut(),wa,(w+1u64).to_u32(),4u64,le)
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            let bad=d.clone();put(mut bad.view_of_mut(),ra,1u32,4u64,le)
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            let c=1258u64+64u64
+            let bad=d.clone();put(mut bad.view_of_mut(),c+562u64,1u32,2u64,le)
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            let bad=d.clone();bad[c+1u64]=0x40u8
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+            let bad=d.clone();put(mut bad.view_of_mut(),1258u64+18u64,3u32,2u64,le)
+            assert (try lamaraw.decode_bytes(bad.view_of())) is .Err(_)
+        }}
+    }
 }
