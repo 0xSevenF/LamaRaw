@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-# Only remove the two private burst-frame roots from Blood-generated headers.
+# Only remove the three private burst-frame roots from Blood-generated headers.
 [CmdletBinding()]
 param([string]$Header, [switch]$SelfTest)
 $ErrorActionPreference = 'Stop'
@@ -7,7 +7,7 @@ $Encoding = [System.Text.Encoding]::GetEncoding(28591) # reversible byte-to-char
 function Filter-Header([string]$Path) {
     $Full = (Resolve-Path -LiteralPath $Path).Path
     $Text = $Encoding.GetString([IO.File]::ReadAllBytes($Full))
-    foreach ($Name in @('lamaraw_cr3_frame_shape_borrow_internal','lamaraw_cr3_frame_decode_borrow_internal')) {
+    foreach ($Name in @('lamaraw_cr3_frame_shape_borrow_internal','lamaraw_cr3_frame_decode_borrow_internal','lamaraw_cr3_frame_calibration_borrow_internal')) {
         $Pattern = '(?m)^extern int32_t ' + [regex]::Escape($Name) + '\([^\r\n]*\);(?:\r\n|\n|\z)'
         $Matches = [regex]::Matches($Text,$Pattern)
         if ($Matches.Count -ne 1) { throw 'Unexpected internal CR3 frame declarations in generated header' }
@@ -37,9 +37,10 @@ if ($SelfTest) {
         $Path = Join-Path $Dir 'header.h'
         $Shape = 'extern int32_t lamaraw_cr3_frame_shape_borrow_internal(const uint8_t *p);'
         $Decode = 'extern int32_t lamaraw_cr3_frame_decode_borrow_internal(const uint8_t *p);'
+        $Calibration = 'extern int32_t lamaraw_cr3_frame_calibration_borrow_internal(const uint8_t *p);'
         $Stable = 'extern int32_t lamaraw_cr3_memory_frame_info_v1(const uint8_t *p);'
         $Similar = 'extern int32_t lamaraw_cr3_frame_shape_borrow_internal_extra(void);'
-        $Text = "/* header */`r`n$Shape`r`n$Stable`r`n  `r`n$Decode`r`n$Similar"
+        $Text = "/* header */`r`n$Shape`r`n$Stable`r`n  `r`n$Decode`r`n$Calibration`r`n$Similar"
         [IO.File]::WriteAllBytes($Path,$Encoding.GetBytes($Text)); Filter-Header $Path
         Assert-Bytes $Path "/* header */`r`n$Stable`r`n  `r`n$Similar"
         Test-Rejection $Path "$Text`r`n$Shape`r`n"

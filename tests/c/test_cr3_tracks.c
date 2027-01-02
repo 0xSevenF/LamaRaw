@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define CR3_TEST_BLOB_SIZE 32768
 #include "fixture_cr3_tracks.h"
 
 static uint64_t fnv(const uint16_t *p,size_t len){
@@ -185,6 +186,84 @@ static int burst_no_proxy(void){
  done:lamaraw_context_destroy(ctx);return rc;
 }
 
+/* Two independently distinct CTMD samples paired by index. */
+#define CTMD_BYTES (46u+3778u*2u)
+static void le16_at(size_t p,unsigned v){blob[p]=(uint8_t)v;blob[p+1]=(uint8_t)(v>>8);}
+static void le32_at(size_t p,uint32_t v){le16_at(p,v);le16_at(p+2,v>>16);}
+static void color_sample(unsigned k){
+    size_t p=n;for(unsigned i=0;i<CTMD_BYTES;i++)put8(0);
+    le32_at(p,CTMD_BYTES);le16_at(p+4,8);le32_at(p+12,CTMD_BYTES-12);le32_at(p+16,0x927c);
+    blob[p+20]='I';blob[p+21]='I';le16_at(p+22,42);le32_at(p+24,8);le16_at(p+28,1);
+    le16_at(p+30,0x4001);le16_at(p+32,3);le32_at(p+34,3778);le32_at(p+38,26);
+    size_t v=p+46;le16_at(v,48);
+    unsigned wb[4]={1800+100*k,1024,1024,1500+100*k};
+    for(unsigned i=0;i<4;i++){le16_at(v+2*(0x69+i),wb[i]);le16_at(v+2*(0x16b+i),512+100*k);}
+    le16_at(v+2*0x280,12000+100*k);le16_at(v+2*0x281,13000+100*k);
+}
+struct meta_pos {size_t count,offsets,description;};
+static struct meta_pos ctmd_track(void){
+    struct meta_pos out={0};size_t t=begin(0x7472616b),md=begin(0x6d646961),mi=begin(0x6d696e66),st=begin(0x7374626c);
+    size_t sd=begin(0x73747364);put32(0);put32(1);size_t ct=begin(0x43544d44);put32(0);put32(1);end(ct);end(sd);
+    size_t sz=begin(0x7374737a);put32(0);put32(CTMD_BYTES);out.count=n;put32(2);end(sz);
+    size_t sc=begin(0x73747363);put32(0);put32(1);put32(1);put32(1);out.description=n;put32(1);end(sc);
+    size_t co=begin(0x7374636f);put32(0);put32(2);out.offsets=n;put32(0);put32(0);end(co);
+    end(st);end(mi);end(md);end(t);return out;
+}
+static int calibration_absent(lamaraw_context ctx,unsigned frame){
+    uint32_t v[13];for(unsigned i=0;i<13;i++)v[i]=0xcafe;
+    if(lamaraw_cr3_memory_frame_calibration_v1(ctx,blob,n,frame,v,13)||v[11]!=2||v[12]!=0xcafe||blood_last_trap_code())return 0;
+    for(unsigned i=0;i<11;i++)if(v[i]!=0)return 0;
+    return 1;
+}
+static int burst_calibration(void){
+    n=0;size_t f=begin(0x66747970);put32(0x63727820);put32(0);put32(0x63727820);end(f);
+    size_t m=begin(0x6d6f6f76);struct burst_offsets raw=burst_track(1,0);struct meta_pos meta=ctmd_track();end(m);
+    size_t md=begin(0x6d646174),p0=n;patch32(raw.offsets,(uint32_t)n);sample();size_t m0=n;patch32(meta.offsets,(uint32_t)n);color_sample(0);
+    size_t p1=n;patch32(raw.offsets+4,(uint32_t)n);sample();size_t m1=n;patch32(meta.offsets+4,(uint32_t)n);color_sample(1);end(md);
+    lamaraw_context ctx=lamaraw_context_create(1,0,0,0,0,LAMARAW_FLAG_SAFE_MODE);if(!ctx)return 1;
+    int rc=1;uint32_t v[13];
+    for(unsigned k=0;k<2;k++){
+        for(unsigned i=0;i<13;i++)v[i]=0xcafe;
+        if(lamaraw_cr3_memory_frame_calibration_v1(ctx,blob,n,k,v,13)||v[0]!=15||v[11]!=2||v[12]!=0xcafe||blood_last_trap_code())goto done;
+        for(unsigned i=1;i<5;i++)if(v[i]!=512+100*k)goto done;
+        if(v[5]!=1800+100*k||v[6]!=1024||v[7]!=1024||v[8]!=1500+100*k||v[9]!=12000+100*k||v[10]!=13000+100*k)goto done;
+    }
+    /* The existing generic metadata path selects frame zero's own CTMD. */
+    lamaraw_file file=lamaraw_open_memory(ctx,blob,n);if(!file)goto done;
+    unsigned white=lamaraw_file_white(file),black=lamaraw_file_black(file,0);lamaraw_file_destroy(file);
+    if(white!=13000||black!=512)goto done;
+    for(unsigned i=0;i<13;i++)v[i]=0xcafe;
+#define BAD_CAL(call) do {if((call)==LAMARAW_OK||blood_last_trap_code())goto done;}while(0)
+    BAD_CAL(lamaraw_cr3_memory_frame_calibration_v1(ctx,blob,n,0,v,11));
+    BAD_CAL(lamaraw_cr3_memory_frame_calibration_v1(ctx,blob,n,2,v,13));
+    BAD_CAL(lamaraw_cr3_memory_frame_calibration_v1(ctx,NULL,n,0,v,13));
+    BAD_CAL(lamaraw_cr3_memory_frame_calibration_v1(ctx,blob,n,0,NULL,13));
+    BAD_CAL(lamaraw_cr3_memory_frame_calibration_v1(ctx,blob,n,0,(uint32_t*)(blob+1),13));
+    BAD_CAL(lamaraw_cr3_memory_frame_calibration_v1(ctx,blob,n,0,(uint32_t*)blob,13));
+    BAD_CAL(lamaraw_cr3_memory_frame_calibration_v1(ctx,blob,SIZE_MAX,0,v,13));
+    BAD_CAL(lamaraw_cr3_memory_frame_calibration_v1(ctx,blob,n,0,v,SIZE_MAX/4+1));
+    for(unsigned i=0;i<13;i++)if(v[i]!=0xcafe)goto done;
+#undef BAD_CAL
+    patch32(meta.count,3);if(!calibration_absent(ctx,0)||!calibration_absent(ctx,1))goto done;patch32(meta.count,2);
+    patch32(meta.description,2);if(!calibration_absent(ctx,0))goto done;patch32(meta.description,1);
+    patch32(meta.offsets,(uint32_t)p0);if(!calibration_absent(ctx,0)||!calibration_absent(ctx,1))goto done;patch32(meta.offsets,(uint32_t)m0);
+    patch32(meta.offsets,(uint32_t)p1);if(!calibration_absent(ctx,0)||!calibration_absent(ctx,1))goto done;patch32(meta.offsets,(uint32_t)m0);
+    patch32(meta.offsets+4,(uint32_t)m0);if(!calibration_absent(ctx,0))goto done;patch32(meta.offsets+4,(uint32_t)m1);
+    patch32(meta.offsets+4,(uint32_t)(n+1));if(!calibration_absent(ctx,1))goto done;patch32(meta.offsets+4,(uint32_t)m1);
+    le32_at(m1,1);if(!calibration_absent(ctx,1))goto done;le32_at(m1,CTMD_BYTES);
+    if(lamaraw_cr3_memory_frame_calibration_v1(ctx,blob,n,0,v,13)||v[0]!=15||v[5]!=1800)goto done;
+    /* A second CTMD track is intrinsically ambiguous, regardless of bytes. */
+    n=0;f=begin(0x66747970);put32(0x63727820);put32(0);put32(0x63727820);end(f);
+    m=begin(0x6d6f6f76);raw=burst_track(1,0);meta=ctmd_track();struct meta_pos duplicate=ctmd_track();end(m);
+    md=begin(0x6d646174);patch32(raw.offsets,(uint32_t)n);sample();patch32(meta.offsets,(uint32_t)n);patch32(duplicate.offsets,(uint32_t)n);color_sample(0);
+    patch32(raw.offsets+4,(uint32_t)n);sample();patch32(meta.offsets+4,(uint32_t)n);patch32(duplicate.offsets+4,(uint32_t)n);color_sample(1);end(md);
+    if(!calibration_absent(ctx,0)||!calibration_absent(ctx,1))goto done;
+    uint16_t dst[17];dst[16]=0xcafe;
+    if(lamaraw_decode_cr3_memory_frame_u16_v1(ctx,blob,n,1,dst,17)||dst[16]!=0xcafe||blood_last_trap_code())goto done;
+    rc=0;
+ done:lamaraw_context_destroy(ctx);return rc;
+}
+
 int main(int argc,char **argv){
     if(argc==4){
         FILE *fp=fopen(argv[1],"rb");if(!fp)return 2;
@@ -237,6 +316,6 @@ int main(int argc,char **argv){
     if(lamaraw_cr3_memory_frame_info_v1(ctx,blob,n,0,shape,5)==LAMARAW_OK)return 1;
     lamaraw_context_destroy(ctx);
     puts("CR3 indexed limits, active/coded geometry, overlap, invalid index, short buffers and legacy primary: ok");
-    if(burst_verify(0,0,hash)||burst_verify(1,0,hash)||burst_verify(0,1,hash)||burst_verify(1,1,hash)||burst_no_proxy())return 1;
-    puts("CR3 burst variable/fixed stsz, one/multiple chunks, invalid counts/runs/description/offsets/overlap, distinct track API, pointer bounds and adjacency, legacy frame zero: ok");return 0;
+    if(burst_verify(0,0,hash)||burst_verify(1,0,hash)||burst_verify(0,1,hash)||burst_verify(1,1,hash)||burst_no_proxy()||burst_calibration())return 1;
+    puts("CR3 burst variable/fixed stsz, one/multiple chunks, invalid counts/runs/description/offsets/overlap, distinct track API, pointer bounds and adjacency, paired native calibration, legacy frame zero: ok");return 0;
 }

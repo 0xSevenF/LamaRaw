@@ -216,6 +216,17 @@ int32_t lamaraw_cr3_memory_frame_info_v1(lamaraw_context ctx, const uint8_t *byt
 int32_t lamaraw_decode_cr3_memory_frame_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
                                               size_t len, uint32_t index,
                                               uint16_t *out, size_t sample_count);
+/* Native calibration from the selected frame's own validated CTMD sample.
+ * Twelve u32 words: presence mask, black R/G1/G2/B, WB R/G1/G2/B,
+ * normal white, specular white, frame_count. Absent fields are zero and
+ * flags authoritative; no effective/default/inherited calibration. */
+#define LAMARAW_CR3_FRAME_BLACK_PRESENT 1u
+#define LAMARAW_CR3_FRAME_WB_PRESENT 2u
+#define LAMARAW_CR3_FRAME_NORMAL_WHITE_PRESENT 4u
+#define LAMARAW_CR3_FRAME_SPECULAR_WHITE_PRESENT 8u
+int32_t lamaraw_cr3_memory_frame_calibration_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                              size_t len, uint32_t index,
+                                              uint32_t *out, size_t word_count);
 /* Explicit headerless CHDK word packing: five little-endian 16-bit words
  * contain eight MSB-first 10-bit samples (packing 1), or three words contain
  * four MSB-first 12-bit samples (packing 2). No identity/metadata inference.

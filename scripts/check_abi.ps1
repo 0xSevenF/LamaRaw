@@ -49,6 +49,7 @@ $Required = @(
     "lamaraw_cr3_memory_image_info_v1",
     "lamaraw_decode_cr3_memory_image_u16_v1",
     "lamaraw_cr3_memory_frame_info_v1",
+    "lamaraw_cr3_memory_frame_calibration_v1",
     "lamaraw_decode_cr3_memory_frame_u16_v1",
     "lamaraw_decode_headerless_u16_v1",
     "lamaraw_cr2_memory_image_info_v1",

@@ -492,8 +492,9 @@ priv struct CanonColor {
     black:Vec<u32>
     wb:Vec<u32>
     white:u32
+    normal:u32
 }
-priv fn empty_color() -> CanonColor {CanonColor{black:Vec.new<u32>(),wb:Vec.new<u32>(),white:0u32}}
+priv fn empty_color() -> CanonColor {CanonColor{black:Vec.new<u32>(),wb:Vec.new<u32>(),white:0u32,normal:0u32}}
 priv fn color_words(v:[u16],bits:u32) -> CanonColor {
     let color=empty_color()
     if v.is_empty() || bits>16u32 || bits<8u32{return color}
@@ -539,10 +540,16 @@ priv fn color_words(v:[u16],bits:u32) -> CanonColor {
     }
     for k in 0u64..4u64 {
         let value=v[bl+k].to_u32()
-        if value>=white{return CanonColor{black:Vec.new<u32>(),wb:color.wb,white:0u32}}
+        if value>=white{return CanonColor{black:Vec.new<u32>(),wb:color.wb,white:0u32,normal:0u32}}
         color.black.push(value)
     }
     color.white=white
+    // Independently observed normal/specular pairs in physical v48/v65/v66
+    // CTMD, not a normalized/effective limit inferred from coded precision.
+    if n==3778u64 && (ver==48u16 || ver==65u16 || ver==66u16) {
+        let normal=v[wh-1u64].to_u32()
+        if normal>0u32 && normal<=white{color.normal=normal}
+    }
     color
 }
 // CTMD MakerNotes are TIFF-like, but other entries may be camera-private
@@ -664,7 +671,30 @@ pub fn inspect_mosaic_frame_shape(bytes:[u8],index:u32)->[u32;5] fails {lamaraw.
     lamaraw.limits.check_samples(p.header.width.to_u64()*p.header.height.to_u64(),p.sample_len)?
     [p.header.width,p.header.height,1u32,p.header.bits.to_u32(),frame.frame_count]
 }
-/// Native selected frame only; no inherited calibration, preview or capture metadata.
+/// Presence-separated native calibration from the selected frame's own CTMD.
+/// The final word is validated frame count even if optional data is absent.
+pub fn inspect_frame_calibration(bytes:[u8],index:u32)->[u32;12] fails {lamaraw.DecodeError}{
+    let frame=try {parse_cr3_frame(bytes,index)?} catch {e=>{fail .Corrupt{msg:e.message}}}
+    let p=frame.raw
+    lamaraw.limits.check_samples(p.header.width.to_u64()*p.header.height.to_u64(),p.sample_len)?
+    let result:[u32;12]=[0u32;12]
+    result[11u64]=frame.frame_count
+    if p.ctmd_len==0u64{return result}
+    let color=ctmd_color(bytes[p.ctmd_offset..p.ctmd_offset+p.ctmd_len],p.header.bits.to_u32())
+    if color.black.len()==4u64 {
+        result[0u64]|=1u32
+        for i in 0u64..4u64{result[i+1u64]=color.black[i]}
+    }
+    if color.wb.len()==4u64 {
+        result[0u64]|=2u32
+        for i in 0u64..4u64{result[i+5u64]=color.wb[i]}
+    }
+    if color.normal>0u32{result[0u64]|=4u32;result[9u64]=color.normal}
+    if color.white>0u32{result[0u64]|=8u32;result[10u64]=color.white}
+    result
+}
+
+/// Native selected frame only; no inherited capture or preview metadata.
 pub fn decode_mosaic_frame_into(bytes:[u8],index:u32,mut dst:[u16],opt:lamaraw.memory.DecodeOptions) needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError}{
     lamaraw.memory.check_limit(16u64*1024u64*1024u64,opt.max_memory)?
     let frame=try {parse_cr3_frame(bytes,index)?} catch {e=>{fail .Corrupt{msg:e.message}}}

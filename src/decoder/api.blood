@@ -915,6 +915,10 @@ pub fn cr3_memory_frame_shape(ctx:Context,bytes:[u8],index:u32)->[u32;5] fails {
     check_limits(ctx.options,shape[0u64],shape[1u64],shape[2u64],bytes.len())?
     shape
 }
+pub fn cr3_memory_frame_calibration(ctx:Context,bytes:[u8],index:u32)->[u32;12] fails {lamaraw.DecodeError}{
+    let _shape=cr3_memory_frame_shape(ctx,bytes,index)?
+    lamaraw.formats.cr3.inspect_frame_calibration(bytes,index)?
+}
 pub fn decode_cr3_memory_frame_into(ctx:Context,bytes:[u8],index:u32,mut out:[u16]) needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError}{
     let shape=cr3_memory_frame_shape(ctx,bytes,index)?
     let output=lamaraw.memory.output_bytes(shape[0u64],shape[1u64],1u32)?

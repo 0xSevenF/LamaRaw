@@ -11,6 +11,7 @@
 #endif
 LAMARAW_FRAME_HIDDEN extern int32_t lamaraw_cr3_frame_shape_borrow_internal(const uint8_t *,size_t,uint32_t *,size_t,uint64_t,uint32_t);
 LAMARAW_FRAME_HIDDEN extern int32_t lamaraw_cr3_frame_decode_borrow_internal(const uint8_t *,size_t,uint16_t *,size_t,uint64_t,uint32_t);
+LAMARAW_FRAME_HIDDEN extern int32_t lamaraw_cr3_frame_calibration_borrow_internal(const uint8_t *,size_t,uint32_t *,size_t,uint64_t,uint32_t);
 static int ranges_ok(const void *src,size_t len,const void *dst,size_t count,size_t unit,size_t alignment){
     if(!src||!dst||!len||!count||len>PTRDIFF_MAX||count>PTRDIFF_MAX/unit||count>SIZE_MAX/unit)return 0;
     uintptr_t a=(uintptr_t)src,b=(uintptr_t)dst;size_t out_bytes=count*unit;
@@ -24,4 +25,8 @@ LAMARAW_FRAME_HIDDEN int32_t lamaraw_frame_gateway_shape(const uint8_t *src,size
 LAMARAW_FRAME_HIDDEN int32_t lamaraw_frame_gateway_decode(const uint8_t *src,size_t len,uint16_t *dst,size_t count,uint64_t ctx,uint32_t index){
     if(!ranges_ok(src,len,dst,count,sizeof(*dst),sizeof(*dst)))return -1;
     return lamaraw_cr3_frame_decode_borrow_internal(src,len,dst,count,ctx,index);
+}
+LAMARAW_FRAME_HIDDEN int32_t lamaraw_frame_gateway_calibration(const uint8_t *src,size_t len,uint32_t *dst,size_t count,uint64_t ctx,uint32_t index){
+    if(!ranges_ok(src,len,dst,count,sizeof(*dst),sizeof(*dst)))return -1;
+    return lamaraw_cr3_frame_calibration_borrow_internal(src,len,dst,count,ctx,index);
 }

@@ -266,7 +266,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot SX70 HS	1	1	native-5344x3950	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	PowerShot SX710 HS	1	2	headerless-31663200; headerless-31663200	crw	1	1	0	0	1	all_listed_samples_exact
 01	Canon	PowerShot SX710 HS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	PowerShot V1	1	1	native-5928x3944	cr3	4	4	2	0	0	all_listed_samples_exact
+01	Canon	PowerShot V1	1	1	native-5928x3944	cr3	4	4	4	0	0	all_listed_samples_exact
 02	Nikon	1	1	0	-	-	0	0	0	0	0	sample_needed
 02	Nikon	1 AW1	1	2	native-4620x3084; native-iso160	nef	1	0	0	0	0	unverified
 02	Nikon	1 J1	1	2	native-3904x2606; native-iso100	nef	1	0	0	0	0	unverified

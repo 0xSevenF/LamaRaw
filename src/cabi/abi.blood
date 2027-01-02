@@ -624,8 +624,24 @@ priv fn frame_decode_borrow(bytes:[u8],mut out:[u16],ctx_handle:u64,index:u32)->
         }
     }
 }
+@c_fn("lamaraw_cr3_frame_calibration_borrow_internal")
+priv fn frame_calibration_borrow(bytes:[u8],mut out:[u32],ctx_handle:u64,index:u32)->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=if out.len()<12u64{fail_ctx(mut c,.Invalid{msg:"CR3 frame calibration needs twelve u32 words"})}else{
+                let result=try lamaraw.api.cr3_memory_frame_calibration(c.ctx,bytes,index)
+                match result{.Ok(m)=>{for i in 0u64..12u64{out[i]=m[i]};0i32},.Err(e)=>fail_ctx(mut c,e)}
+            }
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
 extern service FrameBorrow {
     fn checked_u32(src:std.ffi.Ptr<u8>,len:std.ffi.CSize,dst:std.ffi.MutPtr<u32>,count:std.ffi.CSize,ctx:u64,index:u32)->i32 = "lamaraw_frame_gateway_shape"
+    fn checked_calibration(src:std.ffi.Ptr<u8>,len:std.ffi.CSize,dst:std.ffi.MutPtr<u32>,count:std.ffi.CSize,ctx:u64,index:u32)->i32 = "lamaraw_frame_gateway_calibration"
     fn checked_u16(src:std.ffi.Ptr<u8>,len:std.ffi.CSize,dst:std.ffi.MutPtr<u16>,count:std.ffi.CSize,ctx:u64,index:u32)->i32 = "lamaraw_frame_gateway_decode"
 }
 /// Separate native burst frame query. Validate raw C ranges before creating
@@ -647,6 +663,17 @@ pub fn c_decode_cr3_memory_frame_u16_v1(ctx_handle:u64,bytes:Option<std.ffi.Ptr<
     if bytes is .Some(src)&&out is .Some(dst){
         provide {FrameBorrow}{
             let rc=FrameBorrow.checked_u16(src,len,dst,samples,ctx_handle,index)
+            if rc>=0i32{return rc}
+        }
+    }
+    frame_invalid(ctx_handle)
+}
+@export("lamaraw_cr3_memory_frame_calibration_v1")
+pub fn c_cr3_memory_frame_calibration_v1(ctx_handle:u64,bytes:Option<std.ffi.Ptr<u8>>,len:std.ffi.CSize,index:u32,
+    out:Option<std.ffi.MutPtr<u32>>,words:std.ffi.CSize)->i32{
+    if bytes is .Some(src)&&out is .Some(dst){
+        provide {FrameBorrow}{
+            let rc=FrameBorrow.checked_calibration(src,len,dst,words,ctx_handle,index)
             if rc>=0i32{return rc}
         }
     }

@@ -344,8 +344,17 @@ count, monotone nonoverlapping sample ranges and mdat containment before
 selecting one frame. It rejects mixed full-resolution multi-track rolls,
 unknown table layout/version, out-of-range index, short output and limit
 violations. No calibration, capture or preview metadata is inherited from
-frame zero for indexed frame selection. The legacy primary API selects
-frame zero only for a structurally validated burst fallback. Borrowed
+frame zero for indexed frame selection. `lamaraw_cr3_memory_frame_calibration_v1`
+returns twelve u32 words: presence mask, four native black values (R/G1/G2/B),
+four native WB values (R/G1/G2/B), normal white, specular white, frame count.
+Presence mask values are 1 (black), 2 (WB), 4 (normal white), 8 (specular white).
+Absent values are zero, never effective/default values. Optional CTMD must
+be one unique matching track, with complete validated counts/chunk ranges,
+exact RAW frame count, at most 1 MiB per sample, and no byte intersections
+with any RAW frame. Malformed/ambiguous CTMD leaves metadata absent, without
+relabeling pixels. The legacy primary API selects frame zero only for a
+structurally validated burst fallback, with that frame's own CTMD if valid.
+Capture and preview metadata are not inherited. Borrowed
 input/output contracts and existing ABI version remain unchanged. Null, zero-length,
 misaligned output, overflowing ranges and input/output overlap are rejected before
 creating slices; disjoint adjacent ranges are allowed. Callers must still supply

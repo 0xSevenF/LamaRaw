@@ -37,3 +37,13 @@ Synthetic exact known-layout test includes v65 values, reversed normal/spec
 white preserving WB only, old v66 guards and unknown count/version; full
 release 117/117, ABI 49. No native capture, effective crop, new camera mode
 or performance claim arises from this narrowly scoped metadata fix.
+
+Joint source `d8cabda5a9a19d1350fbee03b1f36e8fec5450a6` passed Blood check,
+119/119 release tests, full C/C++ ABI 49 exports and 160/160 mixed contexts.
+Both physical RAW/CRAW V1 samples again exposed native black 512/512/512/512,
+WB 1780/1024/1024/1654 and specular scalar white 13036, with both generic
+primary byte/typed/borrowed and all four indexed native planes full SHA
+exact. The physically confirmed v66 C50 native color control remains exact.
+Both V1 ordinary ledger metadata statuses can now be partial, not mismatch,
+with the newly confirmed native fields; unrelated effective/capture/preview
+fields remain separate. See [joint physical recheck](../bench/evidence/canon-cr3-v65-v1-combined-recheck-linux-2027-01-01.tsv).

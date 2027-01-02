@@ -2,7 +2,10 @@
  * Flat CRX residual vector adapted from RAWmakase (MIT contributors).
  * Shared test-only synthetic fixture, extracted from test_cr3_tracks.c.
  */
-static unsigned char blob[2048];
+#ifndef CR3_TEST_BLOB_SIZE
+#define CR3_TEST_BLOB_SIZE 2048
+#endif
+static unsigned char blob[CR3_TEST_BLOB_SIZE];
 static size_t n;
 static void put8(unsigned v){if(n>=sizeof blob)abort();blob[n++]=(unsigned char)v;}
 static void put16(unsigned v){put8(v>>8);put8(v);}
