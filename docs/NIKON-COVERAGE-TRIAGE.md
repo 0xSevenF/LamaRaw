@@ -168,3 +168,12 @@ separate evidence. First obtain an approved intact small SDR capture
 set and its original NX Studio Save/Save As NEFX; a rendered TIFF is
 not an oracle for this native container. Status: not_run; no approved
 fixture or decoder comparison exists in this selected corpus.
+
+D3100/D700/D3S actual native pixels already matched the independent
+reference before the generic structural guard. Six duplicate-selected
+record false accepts have now been fixed and independently rejected;
+the candidate preserves all three exact full native arrays. No new
+model allowlist or measured speed claim.
+[NEF.md](NEF.md#d3100-d700-and-d3s-generic-interpolated-mode-structure-hardening).
+85/242 selected Nikon inputs have ordinary or separate native exact
+pixel proof (51 standard +34 separate); 157 still lack either.

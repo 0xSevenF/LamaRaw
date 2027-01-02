@@ -136,17 +136,21 @@ pub fn inspect(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64,bits:u32,width:u64
     if bits==12u32 && (native_type==1u32 || direct_model12) && !direct{
         fail .Unsupported{msg:"Nikon type-1 declaration does not match verified direct profile"}
     }
-    if direct || physical_identity || physical_interp{
+    let identity=physical_identity || (original && c[0u64]==0x46u8 && c[1u64]==0u8)
+    let interp=physical_interp || (original && c[0u64]==0x44u8 && (c[1u64]==0x20u8 || c[1u64]==0x40u8))
+    let recorded_profile=direct || physical_identity || physical_interp
+    // Reject conflicting valid-first selected records in every supported
+    // entropy variant, not only the explicitly scoped physical profiles.
+    // The original generic layout may have no native mode flag.
+    if identity || interp || direct{
         let curves=0u64;let flags=0u64
         for ne in ni.entries{if ne.tag==0x0096u16{curves+=1u64};if ne.tag==0x0093u16{flags+=1u64}}
-        if curves!=1u64 || flags!=1u64 || at<8u64{fail .Corrupt{msg:"Nikon conflicting native curve or mode"}}
+        if curves!=1u64 || flags>1u64 || (recorded_profile && flags!=1u64) || at<8u64{fail .Corrupt{msg:"Nikon conflicting native curve or mode"}}
         for dir in nt.ifds{
             let span=2u64+12u64*dir.entries.len()+4u64
             if !disjoint(at,ce.count,dir.offset,span){fail .Corrupt{msg:"Nikon curve overlaps MakerNote IFD"}}
         }
     }
-    let identity=physical_identity || (original && c[0u64]==0x46u8 && c[1u64]==0u8)
-    let interp=physical_interp || (original && c[0u64]==0x44u8 && (c[1u64]==0x20u8 || c[1u64]==0x40u8))
     if !identity && !interp && !direct{fail .Unsupported{msg:"Nikon unknown Huffman/curve version"}}
     if c[1u64]==0x40u8 && bits!=14u32{fail .Unsupported{msg:"Nikon type-2 lossy precision unsupported"}}
     let real_bits=if interp && c[1u64]==0x40u8{bits-2u32}else{bits}
