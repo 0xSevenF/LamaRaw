@@ -957,3 +957,77 @@ NEF fuzz (seed49, 10 seconds) ran 11,322 cases with zero findings. No
 blanket malformed-input or device support guarantee; this is the tested
 scope. Historical native-stage timing claims remain unchanged; no timing
 conclusion is drawn from correctness-only runs.
+
+## Four actual 14-bit compressed native stages and fail-closed declarations
+
+Four SHA-pinned 14-bit physical samples were independently compared at the
+stored deterministic native mosaic stage: D3 and D500 lossless identity
+(4630/34, 46-byte recorded curve structure) and D3 and D300 lossy (4420/257,
+624-byte regular-grid curve, both actual split row zero). Both pinned
+LibRaw direct native arrays match the independent strict scalar oracle
+byte-for-byte. Rawler's distinct dithered output separately matches the
+complete independently computed dither array. No physical nonzero-split
+or other unobserved model claim. [Scalar/reference observations](../bench/evidence/nikon-compressed14-scalar-reference-linux-2027-01-02.tsv).
+
+The original identity14 candidate `ebf2bd5e867a608777937f7a96ae6b87bbfdeaea`
+was tested but needed stronger mode declaration guards. Actual mutated
+D3 identity14 alternate 4630→4600 and D3/D300 lossy14 flag and model edits
+could enter the generic synthetic path. Restrict the selected compressed
+14-bit native declaration to the four proven physical profiles (known
+model cohort or explicit MakerNote native mode declaration), and require
+unique selected flag/curve, correct types, sizes, ranges and nonoverlap.
+Generic TEST synthetic cases without a native declaration and ordinary
+packed14 are distinct, regression-tested paths; unknown explicit 14-bit
+models remain unsupported pending proof. [Six actual altered-declaration
+observations](../bench/evidence/nikon-compressed14-alternate-declarations-linux-2027-01-02.tsv).
+
+### Runtime identity and actual evidence after cloud resets
+
+The original corrected historical source/runtime test `043a513e536683da8d832d8c43d34893db154ee2`
+passed four actual14 and ten actual12 full native comparisons (196 guarded
+ABI, 56 CLI, 133 targeted malformed/finite checks), release129/129 and
+full C/C++ suite. The cloud reset interrupted preservation of that exact
+source commit before archive. The reconstructed source
+`f1ec571b05ba97e97ab8b852ea1aba2f5984091c` rebuilt with the same Blood0.0.28,
+LLVM19, native release configuration to **byte-identical** runtime and CLI:
+
+- ABI SHA-256: `b5ab6106309fdaa0d4d99c242583002b1d4bc34f3176884c771dafed1e3fbdbd`
+- CLI SHA-256: `21399ff9035fee640a55a74487f9c1b3f89ea092677babc58286263e0878562f`
+
+Actual rebuilt release129/129, full C/C++ suite and 50 required ABI exports
+again passed; C suite rebuilt the same library SHA; scalar v3 synthetic
+selftest passed. Two newly re-fetched inputs, D3 and D500 identity14, also
+repeated their full byte comparisons with independent scalar direct and
+dither arrays, both pinned LibRaw direct native arrays and Rawler dither,
+28 guarded ABI/8 CLI/42 malformed and two alternate-declaration controls,
+all exact or rejected as specified. No fresh physical run of the remaining
+D3/D300 lossy14 or ten prior12 is claimed after the second cloud reset.
+They retain the **actual historical test** on the byte-identical runtime,
+not an inferred or fabricated new execution.
+
+[Historical four native checks](../bench/evidence/nikon-compressed14-native-pre-reset-linux-2027-01-02.tsv)
+· [Fresh two replays](../bench/evidence/nikon-compressed14-fresh-two-linux-2027-01-02.tsv)
+· [Joined artifact-equivalence provenance](../bench/evidence/nikon-compressed14-native-linux-2027-01-02.tsv).
+Physical evidence records exact input SHA, output FNV and SHA, measured
+stage and runtime hash. The reconstructed tested commit is in the current
+history; no absent historical commit is substituted as current ancestry.
+Some original console logs were lost in reset; the numerical observation
+records distinguish recovered historical results and the two fresh results.
+No new timing/peak-memory comparison, 14-bit nonzero-split proof or full
+model/metadata/platform readiness claim. Standard Nikon consensus remains
+51/242; the supplemental ledger now has sixteen exact stages (fourteen
+compressed deterministic and two NRW stored-word), not added to standard.
+
+### Combined Canon/Nikon review-source rebuild
+
+The combined first-review source `b47e707ea8aee63b46fe3a5669cb9f758381ba09`
+merges the reconstructed tested runtime with Canon supplemental evidence
+without changing the decoder, public headers, workspace/build scripts or
+native tests relative to `f1ec571`. A fresh actual build on the merged
+source reproduced both exact ABI and CLI SHA-256 values above. Full release
+129/129 (four generated DNG and 35 TIFF fixtures), full C/C++ suite and
+50/50 ABI symbols passed; targeted generated NEF fuzz seed50, five seconds,
+5,553 cases and zero findings. [Combined review gates](../bench/evidence/canon-nikon-first-review-gates-linux-2027-01-02.tsv).
+The physical replay provenance above remains unchanged; this rebuild did
+not re-fetch or make a new run of all physical inputs. Remote CI and
+platform-specific validation remain required.

@@ -76,3 +76,12 @@ have deterministic native-stage evidence; the recorded disputes themselves
 are retained. The next physical gates cover 14-bit compressed modes and
 nonmosaic scanner files. HE/HE* and NEFX must remain distinct rather than
 being treated as generic lossless Bayer NEF modes.
+
+Four actual 14-bit compressed inputs now add separate native exact stages
+(two identity, two regular-grid lossy; both observed split rows zero),
+with strict independent scalar/live reference evidence and fail-closed
+physical declaration controls documented in [NEF.md](NEF.md#four-actual-14-bit-compressed-native-stages-and-fail-closed-declarations).
+The supplemental ledger is sixteen, without standard consensus promotion.
+Unknown explicit compressed14 declarations, HE/HE*, NEFX and scanner
+output stages remain independently scoped. No physical nonzero-split
+claim; no cross-platform or timing claim from these new stages.

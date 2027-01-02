@@ -387,3 +387,21 @@ same-stage speed/memory checks remain distinct gates. See
 [corpus discovery](CANON_CORPUS_DISCOVERY.md), [native evidence](CANON_NATIVE_STAGE_EVIDENCE.md),
 and [frame calibration](CANON_CR3_FRAME_CALIBRATION_PROOF.md). Continue
 to Nikon physical sample validation while retaining these open gates.
+
+**2027-01-02 follow-up:** All five remaining standard consensus-eligible CR2
+inputs passed on the V42 combined runtime; see [five-file independent
+recheck](CANON_CR2_FINAL5_RECHECK.md). The strict ordinary total is now
+**227/268** (94/126 CR2, 103/103 CR3, 26/29 CRW, 2/8 DNG, 2/2 TIFF).
+The remaining 41 selected inputs are 37 separately exact native stages,
+two explained reference disagreements and two provisional headerless
+layouts. The [distinct-input backlog](CANON_COVERAGE_STATUS.md) keeps
+these categories separate, without weakening the reference gate.
+
+Both previously provisional headerless files also now match live pinned
+Rawler plus independent full native word extraction and guarded explicit
+profile ABI output on the combined V42 build. See [live stage proof](CANON_HEADERLESS_LIVE_RAWLER.md).
+The distinct-input status is **227 standard exact, 39 additional native
+stage exact, two explained reference-stage disagreements**, with no
+selected physical sample unaccounted for. LibRaw-required standard gate
+remains unchanged. No automatic headerless recognition or full camera
+coverage/metadata/performance claim.

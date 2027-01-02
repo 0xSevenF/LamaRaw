@@ -134,3 +134,21 @@ not inherited/effective defaults. [Joint frame records](../bench/evidence/canon-
 Totals: 184 supplemental records, 180 native_exact, two provisional and
 two disputed_explained. The standard ledger counts only one primary
 consensus row per input (222/268 selected Canon inputs).
+
+### Live verification of the two previously provisional headerless inputs
+
+Both IXY 220F and PowerShot G7 X physical SHA-pinned files now have full
+byte agreement between live pinned Rawler 0.9.0, an independent generic
+word extraction oracle, and the explicit caller-profile LamaRaw decode
+on both the Canon-only and combined V42 runtimes. Eight full output
+paths per runtime and 46 malformed/finite checks per runtime pass, with
+all negative-output buffers untouched and no traps. Both pinned LibRaw
+versions remain unsupported. The combined native-stage records are now
+`native_exact` for the explicit headerless stage only; ordinary standard
+consensus remains unchanged. Automatic model/layout identification and
+native file metadata are still unavailable for these headerless files.
+[Physical methods and exact tables](CANON_HEADERLESS_LIVE_RAWLER.md).
+The supplemental ledger contains 184 rows: 182 native_exact,
+zero provisional, two explained reference disagreements. These rows
+include overlapping inputs and indexed planes/frames; the distinct-input
+backlog counts only 39 additional native-exact input files.

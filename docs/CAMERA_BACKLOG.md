@@ -16,6 +16,7 @@ time. The objective is independent RAW decoding, not demosaicing or rendering.
   reference agreement are retained from the manifest, including disputed
   samples. Database mode hints (including ISO and dimension overrides) are
   separately listed in the camera backlog; they do not prove a shooting mode.
+- [Canon distinct-input status](CANON_COVERAGE_STATUS.md) and [joined sample backlog](../cameras/coverage/canon_sample_status.tsv): classify each physical input once, retaining separate exact native stages, explained disputes, provisional stages and outstanding standard proof. The supplemental ledger is never added to the ordinary consensus total.
 - [Evidence ledger](../cameras/coverage/camera_evidence.tsv): only recorded, reproducible
   test evidence. A row identifies the tested source commit, platform, actual
   pixel hash and evidence location. The initial ledger records the verified

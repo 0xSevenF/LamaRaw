@@ -164,3 +164,4 @@ foreach ($key in $keys) { $modelLines.Add($modelMap[$key]) }
 Save-Report 'cameras/coverage/camera_backlog.tsv' $modelLines.ToArray()
 Save-Report 'cameras/coverage/camera_mode_backlog.tsv' $modeLines.ToArray()
 Write-Host "Camera backlog: $($dbCount) database records, $hintCount database-mode hints, $($models.Count) distinct make/model labels, $($seen.Count) physical samples, $($proof.Count) evidence rows."
+& (Join-Path $PSScriptRoot 'canon_sample_status.ps1') -Check:$Check

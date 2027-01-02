@@ -196,7 +196,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot G11	1	1	native-3744x2784	cr2	1	1	1	0	0	all_listed_samples_exact
 01	Canon	PowerShot G12	1	2	native; native-3744x2784	cr2	1	1	0	0	0	all_listed_samples_exact
 01	Canon	PowerShot G15	1	2	native; native-4160x3124	cr2	1	1	1	0	1	all_listed_samples_exact
-01	Canon	PowerShot G16	1	2	native; native-4192x3062	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot G16	1	2	native; native-4192x3062	cr2	1	1	1	0	0	all_listed_samples_exact
 01	Canon	PowerShot G2	1	1	native-2376x1728	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot G3	1	1	native-2376x1728	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot G3 X	1	2	native; native-5632x3710	cr2	1	1	1	0	0	all_listed_samples_exact
@@ -215,10 +215,10 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot Pro70	1	0	-	crw	1	1	1	0	1	all_listed_samples_exact
 01	Canon	PowerShot Pro90	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot Pro90 IS	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	PowerShot S100	1	4	headerless-19493760; headerless-19493760; native; native-4160x3124	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot S100	1	4	headerless-19493760; headerless-19493760; native; native-4160x3124	cr2	1	1	1	0	0	all_listed_samples_exact
 01	Canon	PowerShot S100V	1	2	native; native-4160x3124	cr2	1	1	1	0	0	all_listed_samples_exact
-01	Canon	PowerShot S110	1	2	native; native-4160x3124	cr2	1	0	0	0	0	unverified
-01	Canon	PowerShot S120	1	2	native; native-4192x3062	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot S110	1	2	native; native-4160x3124	cr2	1	1	1	0	0	all_listed_samples_exact
+01	Canon	PowerShot S120	1	2	native; native-4192x3062	cr2	1	1	1	0	0	all_listed_samples_exact
 01	Canon	PowerShot S2 IS	1	1	headerless-6573120	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot S2 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot S3 IS	1	2	headerless-7710960; headerless-7710960	-	0	0	0	0	0	sample_needed
@@ -258,7 +258,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot SX30 IS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot SX40 HS	1	2	headerless-19167840; headerless-19167840	cr2	1	1	0	0	1	all_listed_samples_exact
 01	Canon	PowerShot SX40 HS (CHDK hack, CR2)	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	PowerShot SX50 HS	1	2	native; native-4176x3062	cr2	1	0	0	0	0	unverified
+01	Canon	PowerShot SX50 HS	1	2	native; native-4176x3062	cr2	1	1	1	0	0	all_listed_samples_exact
 01	Canon	PowerShot SX510 HS	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot SX510 HS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
 01	Canon	PowerShot SX530 HS	1	0	-	-	0	0	0	0	0	sample_needed
