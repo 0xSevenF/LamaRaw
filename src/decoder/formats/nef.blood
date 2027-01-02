@@ -892,12 +892,12 @@ test "Nikon lossless identity Huffman signed differences, exact tail and MakerNo
 /// Independent generated lossy regular-grid curve and split stream encoder.
 /// Uses explicit pre-/post-split canonical codewords and known shift residuals,
 /// not the production decoder LUT.
-priv fn synthetic_lossy(bits:u32,type2:bool,le:bool)->(Vec<u8>,Vec<u16>){
+priv fn synthetic_lossy(bits:u32,type2:bool,le:bool,split:u64)->(Vec<u8>,Vec<u16>){
     let (base,_)=synthetic_lossless(bits,le)
     let d=Vec.filled<u8>(2048u64,0u8)
     for i in 0u64..base.len(){d[i]=base[i]}
     for i in 256u64..512u64{d[i]=0u8}
-    let w=9u64;let h=5u64;let split=2u64
+    let w=9u64;let h=5u64
     let domain=if type2{4096u64}else{1u64<<bits.to_u64()}
     let scale=if bits==14u32{4u64}else{1u64}
     let knots=[0u64,1000u64*scale,1500u64*scale,2500u64*scale,4095u64*scale]
@@ -909,7 +909,7 @@ priv fn synthetic_lossy(bits:u32,type2:bool,le:bool)->(Vec<u8>,Vec<u16>){
         let prev:[i32;2]=[0i32;2]
         for x in 0u64..w{
             let e=0i32
-            if y<split{
+            if split==0u64 || y<split{
                 e=((y*w+x)%5u64).to_i32()-2i32
                 let a=if e<0i32{0i32-e}else{e}
                 let n=if a==0i32{0u64}else if a==1i32{1u64}else{2u64}
@@ -959,9 +959,9 @@ priv fn synthetic_lossy(bits:u32,type2:bool,le:bool)->(Vec<u8>,Vec<u16>){
 }
 test "Nikon lossy exact-grid curve and split-shift signed residuals"{
     provide {std.tasks.PoolTasks,lamaraw.alloc.Mem}{
-        for mode in 0u64..3u64{for le in [false,true]{
+        for mode in 0u64..3u64{for le in [false,true]{for row in [0u64,1u64,2u64,4u64]{
             let bits=if mode==0u64{12u32}else{14u32}
-            let (d,expect)=synthetic_lossy(bits,mode==2u64,le)
+            let (d,expect)=synthetic_lossy(bits,mode==2u64,le,row)
             let r=lamaraw.decode_bytes(d.view_of())?
             assert r.data==expect && r.width==9u32 && r.height==5u32
             assert lamaraw.decode_bytes_serial(d.view_of())?.data==expect
@@ -976,11 +976,11 @@ test "Nikon lossy exact-grid curve and split-shift signed residuals"{
             put(mut bad.view_of_mut(),c+562u64,6u32,2u64,le)
             let split=try lamaraw.decode_bytes(bad.view_of())
             assert split is .Err(_)
-            put(mut bad.view_of_mut(),c+562u64,2u32,2u64,le)
+            put(mut bad.view_of_mut(),c+562u64,row.to_u32(),2u64,le)
             put(mut bad.view_of_mut(),c+10u64,4u32,2u64,le)
             let grid=try lamaraw.decode_bytes(bad.view_of())
             assert grid is .Err(_)
-        }}
+        }}}
     }
 }
 
