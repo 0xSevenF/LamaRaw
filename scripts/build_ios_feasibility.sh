@@ -37,6 +37,7 @@ printf 'source %s, target %s, output %s\n' "$(git rev-parse HEAD)" "$triple" "$o
 blood build lamaraw-cabi --target "$target" --emit staticlib --release --opt 3 \
     --emit-header "$generated" -o "$archive"
 [ -s "$archive" ] && [ -s "$generated" ]
+sh scripts/filter_generated_header.sh "$generated"
 
 # arm64 alone cannot distinguish macOS, iOS device and iOS simulator.
 # Reject a wrong-platform load command; require LC_BUILD_VERSION for this

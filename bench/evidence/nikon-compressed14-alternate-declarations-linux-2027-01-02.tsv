@@ -1,0 +1,7 @@
+sample_sha256	name	mutation	byte_offset	old_byte	new_byte	baseline_modified_rc	baseline_output	corrected_shape_rc	corrected_shape	corrected_open	corrected_decode_rc	corrected_output	guard	trap
+c280a2afc31fb15f8c0bc8d8cf6fb13b1972f7d913fa673c5db9d1c1f50beddd	d3-lossless14.nef	identity-alternate-version	8029	30	00	0	reference-exact	3	untouched	rejected	3	untouched	exact	0
+90995baaad6eb2f8c0257b8a38ff6c25557fa8d411f29b84630759d9563e35fd	d500-lossless14.nef	identity-alternate-version	34697	30	00	3	untouched	3	untouched	rejected	3	untouched	exact	0
+0626c09a58ca12ee4c12f919772abd4fd053c7d88c2f2b25e8d9be7c26cc7fd5	d3-lossy14.nef	lossy-alternate-flag	1581	04	07	0	reference-exact	3	untouched	rejected	3	untouched	exact	0
+0d47cd75b79e172124d0a3c51fb36fdcc21a33157b30bac38028e55465bf9b6d	d300-lossy14.nef	lossy-alternate-flag	1581	04	07	0	reference-exact	3	untouched	rejected	3	untouched	exact	0
+0626c09a58ca12ee4c12f919772abd4fd053c7d88c2f2b25e8d9be7c26cc7fd5	d3-lossy14.nef	lossy-alternate-model	368	4e	58	0	reference-exact	3	untouched	rejected	3	untouched	exact	0
+0d47cd75b79e172124d0a3c51fb36fdcc21a33157b30bac38028e55465bf9b6d	d300-lossy14.nef	lossy-alternate-model	368	4e	58	0	reference-exact	3	untouched	rejected	3	untouched	exact	0

@@ -27,17 +27,18 @@ The goal is broad camera coverage with correctness and measured performance firs
 
 | Format | Current scope |
 | --- | --- |
-| DNG / generic TIFF CFA or LinearRaw | Uncompressed and lossless JPEG (LJ92); tiled/stripped DNG, both byte orders. [Proof](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) |
-| Canon CR2 / CR3 / CRW / legacy TIFF RAW | Reference-verified mosaic subsets; 29 exact CR3 physical files and indexed dual-pixel tracks on EOS R. EOS-1D/1Ds TIFF RAW is synthetic-reference-tested only. Reduced RAW and burst rolls remain incomplete. [CR2](docs/CR2.md) · [CR3](docs/CR3.md) · [CRW](docs/CRW.md) |
+| DNG / generic TIFF CFA or LinearRaw | Uncompressed, lossless JPEG (LJ92) and verified native floating-point DNG; tiled/stripped, both byte orders. [Proof](bench/BASELINE.md#demand-zero-owned-dng-output-and-direct-rectangles-2026-12-31) |
+| Canon CR2 / CR3 / CRW / legacy TIFF RAW | 227/268 selected samples have standard consensus-exact pixels, including 103/103 CR3; another 39 inputs have separate native-stage exact proof (including two explicit headerless layouts). Two reference disagreements are explained; no selected input lacks documented physical-stage evidence. [Sample status](docs/CANON_COVERAGE_STATUS.md) · [Native stages](docs/CANON_NATIVE_STAGE_EVIDENCE.md) |
 | Fujifilm RAF | Native X-T50 lossless X-Trans match; other layouts synthetic-tested, legacy support pending. [Details](docs/RAF.md) |
-| Sony ARW/SR2 · Nikon NEF/NRW | Experimental, synthetic-tested; physical truth/metadata parity pending. [Sony](docs/ARW.md) · [Nikon](docs/NEF.md) |
+| Nikon NEF/NRW | 51/242 selected standard consensus-exact; sixteen additional native stages separately exact: fourteen compressed deterministic curves and two NRW stored-word modes (reference-stage differences retained). Metadata and further modes pending. [Nikon](docs/NEF.md) |
+| Sony ARW/SR2 | Experimental, synthetic-tested; physical truth/metadata parity pending. [Sony](docs/ARW.md) |
 | Panasonic RW2 / Leica RWL | Native GX85 matches selected references under a preserve-zero policy; other reference outputs disagree. V5–V7 synthetic-tested; no physical Leica proof. [Details](docs/RW2.md) |
 | Olympus ORF · Pentax PEF | Experimental, synthetic-reference-tested only. [ORF](docs/ORF.md) · [PEF](docs/PEF.md) |
 | Regular TIFF / BigTIFF | Separate `lamaraw-tiff` package, not dispatched by `lamaraw.decode_bytes`. [Proof](docs/tiff-bench.md) |
 
-Floating-point DNG, JPEG XL DNG and Phase One IIQ are planned; JPEG decoding is in development (identification only on main); HEIC/HEIF is on hold.
+JPEG XL DNG and Phase One IIQ are planned; JPEG decoding is in development (identification only on main); HEIC/HEIF is on hold.
 
-The unified camera database contains **1,736** provenance-tagged metadata records. The [camera backlog](docs/CAMERA_BACKLOG.md) tracks 1,929 make/model labels including aliases, and 1,381 SHA-pinned public samples. These inventory counts are not counts of supported camera bodies.
+The unified camera database contains **1,736** provenance-tagged metadata records. The [camera backlog](docs/CAMERA_BACKLOG.md) tracks 1,929 make/model labels including aliases, and 1,382 SHA-pinned public samples. These inventory counts are not counts of supported camera bodies.
 
 **See exactly what is tested:** [Support matrix](docs/SUPPORT_MATRIX.md) · [Camera backlog and evidence](docs/CAMERA_BACKLOG.md) · [Camera database](docs/cameras.md) · [Test data](docs/TEST_DATA.md)
 
@@ -59,7 +60,9 @@ Selected **reference-verified** results, recorded on Windows on 2026-12-31 / 202
 
 All five match the relevant recorded reference hashes. Mapped output is opt-in, not an implicit speedup of ordinary Vec or C ABI decoding. Memory varies by path and camera; CR3 and CRW have their own separately recorded runs.
 
-**CR3:** Six additional physical RAW/CRAW benchmarks are now recorded; LamaRaw led four, while LibRaw was faster on R5 and R7 CRAW. [See the measured results and memory](bench/BASELINE.md#expanded-six-file-canon-cr3-reference-benchmark-2027-01-01).
+**CR3:** In the latest equal single-CPU Linux comparison (six files, 264 exact runs), the R7 RAW control was ~1.15× faster than the fastest pinned LibRaw reference; CRAW cases required 1.36–1.67× its time while using ~5–15% less process RSS. [Measured native-stage timing and memory](docs/CANON_CR3_RECENT_JOINT_PERFORMANCE.md). Earlier Windows results remain in the benchmark history.
+
+**Nikon compressed:** Ten independently verified deterministic native modes were 3.16–3.71× faster than the faster pinned LibRaw full-stage median on the equal single-CPU Linux comparison (2.87–3.78× with a 256 MiB budget); peak process memory was similar. [All 320 exact observations, paired ratios and RSS](docs/NEF_COMPRESSED_PERFORMANCE.md). Rawler/RawSpeed stage-mismatched timings are not compared.
 
 [Full benchmark history, hashes and memory](bench/BASELINE.md) · [Run your own paired benchmark](bench/README.md)
 
@@ -123,6 +126,7 @@ The above is the Linux example. On Windows, use `powershell -File scripts/build_
 ```sh
 mkdir -p build
 blood build lamaraw-cabi --emit cdylib --release -o build/liblamaraw.dylib --emit-header build/lamaraw_gen.h
+sh scripts/filter_generated_header.sh build/lamaraw_gen.h
 ```
 
 Read the [public C header](include/lamaraw.h), [C example](examples/c/decode.c), [Blood/C API guide](docs/API.md) and [borrowed input, caller output and lifetime contract](docs/API.md#borrowed-encoded-input-to-packed-native-u16-abi-1) · [CR3 indexed RAW images](docs/API.md#explicit-cr3-full-resolution-image-selection-abi-1).

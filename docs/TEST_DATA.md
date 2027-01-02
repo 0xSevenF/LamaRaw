@@ -76,7 +76,7 @@ parallel downloads; reduce the number with `-j` / `-Jobs` if a server limits req
 |---|---:|---|---|
 | `ci` | 255 | 296.1 MB (296,103,454 bytes) | Small representative set for GitHub Actions and quick checks. |
 | `standard` | 339 | 3.82 GB (3,820,415,931 bytes) | Includes `ci`, at least one file per format and make, and additional hard cases. |
-| `full` | 1,635 | 47.84 GB (47,841,075,781 bytes) | Every file in the manifest. |
+| `full` | 1,636 | 47.86 GB (47,861,168,750 bytes) | Every file in the manifest. |
 
 The tiers are cumulative: `full` includes `standard`, which includes `ci`.
 Each `corpus/tiers/<tier>.txt` lists its files, and the manifest's `tier` column

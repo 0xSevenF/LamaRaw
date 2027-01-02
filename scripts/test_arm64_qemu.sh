@@ -31,6 +31,7 @@ echo "== linux-arm64 CLI =="
 blood build lamaraw_cli.main --target linux-arm64 --release --opt 3 -o "$OUT/lamaraw-arm64"
 echo "== linux-arm64 C ABI =="
 blood build lamaraw-cabi --target linux-arm64 --emit cdylib --emit-header "$OUT/lamaraw.h" -o "$OUT/liblamaraw-arm64.so" --release --opt 3
+sh scripts/filter_generated_header.sh "$OUT/lamaraw.h"
 
 hash_file() {
   bin=$1

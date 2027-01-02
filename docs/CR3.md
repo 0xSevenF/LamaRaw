@@ -2,13 +2,18 @@
 
 The original LGPL-2.1-or-later LamaRaw CRX implementation is ported across
 from the earlier format branch, preserving the LibRaw and RAWmakase source
-notices. The ISO-BMFF parser locates the largest CRAW track and validates a
-single sample inside an `mdat` with a bounded box walk. Supported CRX headers
-use versions 0x0100 or 0x0200, four Bayer phases, encoding 0, even image/tile
-geometry, and level count 0 (lossless RAW) or 3 (wavelet CRAW). Vertically
-stacked wavelet tiles, multi-sample burst rolls, extra dual-pixel planes and
-other modes are not claimed. The 103 public CR3 manifest entries are not all
-verified.
+notices. The bounded ISO-BMFF parser validates the full native RAW track and its
+sample ranges within `mdat`, never silently substituting a preview for a
+malformed descriptor. The core supports CRX versions 0x0100 or 0x0200, four
+Bayer phases, encoding 0, even image/tile geometry, and level count 0
+(lossless RAW) or 3 (wavelet CRAW); physically proven encoding 3 is limited
+to single-tile 14-bit CFA0 burst frames. All 103 selected physical CR3
+manifest inputs have exact primary mosaics. Separate indexed RAW tracks and
+burst frame selection have independently verified native outputs, including
+103 frames across EOS R8/R10/R7. See the [combined proof](CANON_LEGACY_CLOUD_INTEGRATION.md#joint-selected-canon-burst-and-calibration-closure)
+and [frame calibration](CANON_CR3_FRAME_CALIBRATION_PROOF.md). This is not
+a claim that every possible mode, secondary calibration, metadata field
+or platform runtime is supported.
 
 ## Architecture and memory
 
@@ -201,9 +206,10 @@ build/test_cr3_tracks /path/to/eos-r.cr3 7316f2cf5ea315d1 996498456540c8e8
 See [sample proof](../bench/evidence/canon-cr3-indexed-linux-2027-01-01.tsv)
 and [indexed API contract](API.md#explicit-cr3-full-resolution-image-selection-abi-1).
 Six additional CC0 R10/R5/R7 primary RAW/CRAW fixtures from the [WeTransfer format_parser CR3 fixtures](https://github.com/WeTransfer/format_parser/tree/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3) matched the Windows CLI, both legacy C ABI paths and live LibRaw 0.22.3, RAWmakase 0.1.0 and rawler 0.8.0. RawSpeed develop-f04002f returned an error, not a conflicting successful decode. The files are now pinned in the manifest: 29/103 CR3 and 100/267 Canon physical files have exact evidence. See the [Windows reference matrix](../bench/evidence/canon-cr3-indexed-windows-2027-01-01.csv). The EOS R indexed pair also matched live LibRaw on Windows. Windows passed 101/101 unit tests, 40 required ABI exports, all C/C++ consumers and 1,107 fuzz cases; 23 previously available pinned Canon samples matched exactly. Android API 28 ARM64 cross-build verified 16 KiB ELF alignment, 45 exported symbols and linked the indexed CR3 C consumer. Android device execution and macOS CI remain unverified.
-No speed or peak-memory improvement is claimed here. Multi-sample burst-roll
-frame selection, secondary calibration and additional dual-pixel bodies remain
-open. Linux C ABI test scripts passed all consumers and 40 required exports;
+No speed or peak-memory improvement was claimed in this historical batch.
+Multi-sample burst-roll frame selection and more dual-pixel bodies were
+subsequently verified (see the current scope above); broader secondary
+calibration remains open. Linux C ABI test scripts passed all consumers and 40 required exports;
 the focused CR3 tests passed and 38,572 seeded single/dual-track mutations
 completed without findings. The full Linux suite could not generate its TIFF
 corpus because this environment lacks libtiff development headers.
@@ -252,3 +258,79 @@ $sha = (Import-Csv corpus/manifest.tsv -Delimiter ([char]9) |
   -Reference build/libraw-cr3-color-proof.exe -ColorConsumer build/test_cr3_color.exe `
   -CabiConsumer build/cabi-cr3-color-output.exe -Sha256 $sha
 ```
+
+## Physically verified C50 CTMD ColorData subversion 66
+
+One public CC0 EOS C50 full RAW file (size 51,561,172 bytes; SHA-256
+`c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062`)
+was checked with an independent, bounded ISO-BMFF/CTMD/TIFF observer.
+The ColorData SHORT entry contains 3778 words, subversion 66. Native
+word offsets `0x69` (WB), `0x290` (black), `0x17f` (alternate black),
+`0x294` (normal white), and `0x295` (specular white) gave:
+
+| Field | Direct native observations | LibRaw 0.22.3 maker note | LibRaw 0.23 snapshot maker note |
+| --- | --- | --- | --- |
+| RGGB WB | 2118/1024/1024/1638 | 2118/1024/1024/1638 | 2118/1024/1024/1638 |
+| RGGB primary black | 2048/2048/2048/2048 | 0/36/55/72 | 2048/2048/2048/2048 |
+| Alternate black | 2048/2048/2048/2048 | — | — |
+| Normal white | 13535 | 90 | 13535 |
+| Specular white | 14351 | 104 | 14351 |
+| Reference linear maximum | — | 104 | 14351 |
+
+The snapshot's matching recorded fields establish the new layout for this
+physical C50 input. Its effective unpacked black is 2048 and effective
+maximum is 16383; these are distinct from recorded specular white. The
+pre-change public combined snapshot exposed absent black and the coded
+14-bit ceiling 16383. The C ABI on code commit
+`70d8ca67daf5b6d01d9b3e08a1d962b5a6297733` now verifies native black,
+WB and specular white exactly. Normal white is observed and bounds-checked,
+not exposed as a new ABI field. The recorded crop (172,108,6960,4640) is
+not equated with either effective reference crop.
+
+This change is limited to count 3778/subversion 66. Subversion 65 stays
+WB-only until separately demonstrated with a physical sample. Guarded
+tests cover unknown count/version, fallback, missing black, normal versus
+specular inversion, coded ceiling overflow and black not below white;
+all invalid calibration paths preserve independently valid WB only.
+This does not establish support for all cameras sharing a layout.
+
+The candidate's full 7144×4760 packed, typed and caller-owned borrowed
+mosaic output matches live snapshot LibRaw bytes (FNV-1a
+`1b38ff8dcd08b22d`, little-endian u16 output SHA-256
+`63970ff9d65fb7bc401d54dab698109b0869b8ae66f3ce7ace5d448e3795a335`).
+Blood 0.0.28 `check`, generic release cdylib, 47 required ABI exports,
+full release suite 113/113 (zero skips), native color C consumer, and
+bytewise primary reference comparison passed. No speed claim was made.
+
+Reference builds: exact public LibRaw 0.22.3 commit
+`cf02d66eb5c19d4e46df7aee0582e47a4918509a` and 0.23.0-Snapshot202611
+commit `42f89c165763272a5482a254c446337f8048e0df`, GCC 14.2.0,
+`-O3 -DLIBRAW_NOTHREADS -DUSE_ZLIB`, no OpenMP. The restored static archive
+SHA-256 values were respectively
+`3b7db6368c1147441a66a45e912c7d68350623a5408be9f86c8762c6aeca88ef` and
+`5012b3bf43997c333795ee6a32da0f74db72c79f22da80ec5c435ef6f0241b82`.
+The physical input is licensed in the public corpus manifest and must be
+input-size/SHA verified locally. Do not commit any photograph payload.
+
+```sh
+c++ -O3 -std=c++17 -I "$LR" bench/canon_cr3_colordata_probe.cpp \
+  "$LR/lib/libraw.a" -lz -lm -pthread -o build/c50_ref
+build/c50_ref public.CR3
+cc -O3 -std=c11 -I include tests/c/test_cr3_color.c \
+  src/cabi/support/lamaraw_util.c -L build -llamaraw \
+  -Wl,-rpath,"$PWD/build" -o build/test_cr3_color
+build/test_cr3_color public.CR3 2048,2048,2048,2048 2118,1024,1024,1638 14351
+```
+
+[Native field evidence](../bench/evidence/canon-cr3-c50-colordata-linux-2027-01-01.tsv).
+
+## Cropped and uncropped dual-pixel indexed native output
+
+See [physical batch F](CANON_CR3_BATCH_F_PHYSICAL.md) for the R5, R6 Mark II
+and EOS R control cases. Active sample-entry dimensions and full coded RAW
+geometry are distinct; both native planes passed full-byte checks. The
+ordinary primary output remains unchanged. The separate
+[indexed timing and peak-memory evidence](CR3_INDEXED_PERFORMANCE.md)
+shows a single-thread speed deficit of 1.27–1.82× against the fastest
+matching pinned LibRaw reference per index, despite a 6.8–10.4% reduction
+in median peak process RSS. This is measured, not performance-complete.

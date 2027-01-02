@@ -6,13 +6,15 @@ param([switch]$Check)
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot "physical_corpus_source.ps1")
+if ($Check) { Test-PhysicalCorpusSourcePolicy }
 $tab = [string][char]9
 $lf = [string][char]10
 $utf8 = New-Object Text.UTF8Encoding($false)
 $models = @{}
 $proof = @{}
 $seen = @{}
-$priority = @{ Canon = 1; Sony = 2; Fujifilm = 3; Nikon = 4; Leica = 5 }
+$priority = @{ Canon = 1; Nikon = 2; Sony = 3; Fujifilm = 4; Leica = 5 }
 function Model-Key([string]$make, [string]$model) {
     return $make.Trim().ToUpperInvariant() + $tab + $model.Trim().ToUpperInvariant()
 }
@@ -101,8 +103,7 @@ $modeMap = @{}
 foreach ($r in Import-Csv (Join-Path $root 'corpus/manifest.tsv') -Delimiter ([char]9)) {
     # CC0 physical camera files only, including the six pinned CR3 fixtures.
     # Exclude generated/generic JPEG/TIFF test assets.
-    $canonSupplement = $r.fetch_kind -ceq 'direct' -and $r.format -ceq 'cr3' -and $r.make -ceq 'Canon' -and $r.source_url -cmatch '^https://raw\.githubusercontent\.com/WeTransfer/format_parser/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3/Canon%20EOS%20R(10|5|7)%20%28(CRAW|RAW)%29\.CR3$'
-    if ($r.license -ne 'CC0 1.0' -or ($r.source_url -notlike 'https://rawdb.dnglab.org/*' -and -not $canonSupplement)) { continue }
+    if (!(Test-PhysicalCorpusSource $r)) { continue }
     if ($r.sha256 -cnotmatch '^[0-9a-f]{64}$' -or $seen.ContainsKey($r.sha256)) { throw 'Invalid or duplicate physical sample SHA-256' }
     $seen[$r.sha256] = $true
     $m = Get-Model $r.make $r.model
@@ -163,3 +164,4 @@ foreach ($key in $keys) { $modelLines.Add($modelMap[$key]) }
 Save-Report 'cameras/coverage/camera_backlog.tsv' $modelLines.ToArray()
 Save-Report 'cameras/coverage/camera_mode_backlog.tsv' $modeLines.ToArray()
 Write-Host "Camera backlog: $($dbCount) database records, $hintCount database-mode hints, $($models.Count) distinct make/model labels, $($seen.Count) physical samples, $($proof.Count) evidence rows."
+& (Join-Path $PSScriptRoot 'canon_sample_status.ps1') -Check:$Check

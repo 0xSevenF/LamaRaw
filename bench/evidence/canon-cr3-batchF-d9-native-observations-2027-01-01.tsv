@@ -1,0 +1,155 @@
+sha256	engine	row	observed_fields	source_scope
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LamaRaw d9	metadata	14|1|14351|1|0|148/132/3744/2496|0|2/2|0/1/1/2|2047/2047/2047/2047|4|1938/1024/1024/1859|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LibRaw 0.22.3	thumbcount	3	native thumbnail ranges; effective calibration
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LibRaw 0.22.3	thumb	0|4|160|120|18800|17952|063d8ac1186adc8d|1	native thumbnail ranges; effective calibration
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LibRaw 0.22.3	thumb	1|4|1620|1080|104632|570928|b77e3661e73e0722|1	native thumbnail ranges; effective calibration
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LibRaw 0.22.3	thumb	2|4|0|0|675840|1654636|8d6de06c8d7ae851|1	native thumbnail ranges; effective calibration
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LibRaw 0.22.3	effective	148/132/3743/2495|0|16383|2047|0/0/0/0|1938/1024/1859/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LibRaw 0.23 snapshot	thumbcount	3	native thumbnail ranges; effective calibration
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LibRaw 0.23 snapshot	thumb	0|4|160|120|18800|17952|063d8ac1186adc8d|1	native thumbnail ranges; effective calibration
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|104632|570928|b77e3661e73e0722|1	native thumbnail ranges; effective calibration
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LibRaw 0.23 snapshot	thumb	2|4|0|0|675840|1654636|8d6de06c8d7ae851|1	native thumbnail ranges; effective calibration
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	LibRaw 0.23 snapshot	effective	148/132/3743/2495|0|16383|2047|0/0/0/0|1938/1024/1859/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+16b195da2ae9e6d240dc802dcc45e5fe359a45705d35be47065d0363cea12fb2	ExifTool 13.72	capture_reference	2500|1/8000|2/1|50/1|-2/3|-|RF50mm F1.8 STM|2|-|2500|-|2500	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LamaRaw d9	metadata	14|1|14008|1|0|156/108/3408/2272|0|2/2|0/1/1/2|512/512/512/512|4|1856/1024/1024/1670|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LibRaw 0.22.3	thumbcount	3	native thumbnail ranges; effective calibration
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LibRaw 0.22.3	thumb	0|4|160|120|18288|15840|b68bca52ad0ea849|1	native thumbnail ranges; effective calibration
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LibRaw 0.22.3	thumb	1|4|1620|1080|102008|320800|fb2e332920a5e809|1	native thumbnail ranges; effective calibration
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LibRaw 0.22.3	thumb	2|4|0|0|422912|733764|765c3baa92ef0922|1	native thumbnail ranges; effective calibration
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LibRaw 0.22.3	effective	156/108/3407/2271|0|16383|512|0/0/0/0|1856/1024/1670/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LibRaw 0.23 snapshot	thumbcount	3	native thumbnail ranges; effective calibration
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LibRaw 0.23 snapshot	thumb	0|4|160|120|18288|15840|b68bca52ad0ea849|1	native thumbnail ranges; effective calibration
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|102008|320800|fb2e332920a5e809|1	native thumbnail ranges; effective calibration
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LibRaw 0.23 snapshot	thumb	2|4|0|0|422912|733764|765c3baa92ef0922|1	native thumbnail ranges; effective calibration
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	LibRaw 0.23 snapshot	effective	156/108/3407/2271|0|16383|512|0/0/0/0|1856/1024/1670/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+6156ee9cfd1a61e08719a8309095d05162891fd2adb8dd1505b31d4716dcee05	ExifTool 13.72	capture_reference	100|1/4|25/1|200/1|0/1|-|RF70-200mm F2.8 L IS USM|2|-|100|-|100	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LamaRaw d9	metadata	14|1|14008|1|0|164/58/4176/2784|0|2/2|0/1/1/2|511/510/511/510|4|2020/1024/1024/1584|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LibRaw 0.22.3	thumbcount	3	native thumbnail ranges; effective calibration
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LibRaw 0.22.3	thumb	0|4|160|120|13720|16848|ff7b051769a37eb6|1	native thumbnail ranges; effective calibration
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LibRaw 0.22.3	thumb	1|4|1620|1080|98400|310348|7f904dddb3d3c5bf|1	native thumbnail ranges; effective calibration
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LibRaw 0.22.3	thumb	2|4|0|0|408764|891979|f0ada06ea3956961|1	native thumbnail ranges; effective calibration
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LibRaw 0.22.3	effective	144/46/4208/2804|0|16383|510|0/0/0/0|2020/1024/1584/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LibRaw 0.23 snapshot	thumbcount	3	native thumbnail ranges; effective calibration
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LibRaw 0.23 snapshot	thumb	0|4|160|120|13720|16848|ff7b051769a37eb6|1	native thumbnail ranges; effective calibration
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|98400|310348|7f904dddb3d3c5bf|1	native thumbnail ranges; effective calibration
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LibRaw 0.23 snapshot	thumb	2|4|0|0|408764|891979|f0ada06ea3956961|1	native thumbnail ranges; effective calibration
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	LibRaw 0.23 snapshot	effective	144/46/4208/2804|0|16383|510|0/0/0/0|2020/1024/1584/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+78ef0efef541c2618b9f95915e825726fc31b06f7d61149167f5af620f6b4c30	ExifTool 13.72	capture_reference	100|1/10|11/1|70/1|0/1|-|-|2|-|100|-|100	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LamaRaw d9	metadata	14|1|14558|1|0|124/56/3888/2592|0|2/2|0/1/1/2|513/513/513/513|4|1771/1024/1024/2166|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LibRaw 0.22.3	thumbcount	3	native thumbnail ranges; effective calibration
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LibRaw 0.22.3	thumb	0|4|160|120|9392|17704|93aed91123bf5385|1	native thumbnail ranges; effective calibration
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LibRaw 0.22.3	thumb	1|4|1620|1080|94976|337666|6dc7c2b8d30c9756|1	native thumbnail ranges; effective calibration
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LibRaw 0.22.3	thumb	2|4|0|0|432658|865957|442489d0f5b27400|1	native thumbnail ranges; effective calibration
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LibRaw 0.22.3	effective	112/44/3910/2612|0|16383|512|0/0/0/0|1771/1024/2166/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LibRaw 0.23 snapshot	thumbcount	3	native thumbnail ranges; effective calibration
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LibRaw 0.23 snapshot	thumb	0|4|160|120|9392|17704|93aed91123bf5385|1	native thumbnail ranges; effective calibration
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|94976|337666|6dc7c2b8d30c9756|1	native thumbnail ranges; effective calibration
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LibRaw 0.23 snapshot	thumb	2|4|0|0|432658|865957|442489d0f5b27400|1	native thumbnail ranges; effective calibration
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	LibRaw 0.23 snapshot	effective	112/44/3910/2612|0|16383|512|0/0/0/0|1771/1024/2166/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+7d4ba45dc9264d598336133593c677b09774bcdf13b602ee770e72415a652a16	ExifTool 13.72	capture_reference	100|1/1|8/1|50/1|0/1|-|RF50mm F1.8 STM|2|-|100|-|100	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LamaRaw d9	metadata	14|1|13036|1|0|156/84/6960/4640|0|2/2|0/1/1/2|512/512/512/512|4|1759/1024/1024/1713|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LibRaw 0.22.3	thumbcount	3	native thumbnail ranges; effective calibration
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LibRaw 0.22.3	thumb	0|4|160|120|9608|16488|3d75b742e0de1760|1	native thumbnail ranges; effective calibration
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LibRaw 0.22.3	thumb	1|4|1620|1080|93976|288379|29d27adbe17edf3a|1	native thumbnail ranges; effective calibration
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LibRaw 0.22.3	thumb	2|4|0|0|382371|2804758|e7baa531a301fe3e|1	native thumbnail ranges; effective calibration
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LibRaw 0.22.3	effective	144/72/6984/4660|0|16383|512|0/0/0/0|1759/1024/1713/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LibRaw 0.23 snapshot	thumbcount	3	native thumbnail ranges; effective calibration
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LibRaw 0.23 snapshot	thumb	0|4|160|120|9608|16488|3d75b742e0de1760|1	native thumbnail ranges; effective calibration
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|93976|288379|29d27adbe17edf3a|1	native thumbnail ranges; effective calibration
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LibRaw 0.23 snapshot	thumb	2|4|0|0|382371|2804758|e7baa531a301fe3e|1	native thumbnail ranges; effective calibration
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	LibRaw 0.23 snapshot	effective	144/72/6984/4660|0|16383|512|0/0/0/0|1759/1024/1713/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+81a8c6328dc26a88213f01840e61bb3f93c4da2932f53ce54698bf98be356d8f	ExifTool 13.72	capture_reference	100|1/25|4/1|32/1|0/1|-|EF-M32mm f/1.4 STM|2|-|100|-|100	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LamaRaw d9	metadata	14|1|14008|1|0|144/108/5088/3392|0|2/2|0/1/1/2|512/512/511/512|4|1579/1024/1024/2491|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LibRaw 0.22.3	thumbcount	3	native thumbnail ranges; effective calibration
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LibRaw 0.22.3	thumb	0|4|160|120|19848|14032|a490851db9dcc38a|1	native thumbnail ranges; effective calibration
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LibRaw 0.22.3	thumb	1|4|1620|1080|102376|269536|923001e4c689b2d1|1	native thumbnail ranges; effective calibration
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LibRaw 0.22.3	thumb	2|4|0|0|372224|1190100|cb07aabefc2146f8|1	native thumbnail ranges; effective calibration
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LibRaw 0.22.3	effective	144/108/5087/3391|0|16383|511|1/1/1/0|1579/1024/2491/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LibRaw 0.23 snapshot	thumbcount	3	native thumbnail ranges; effective calibration
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LibRaw 0.23 snapshot	thumb	0|4|160|120|19848|14032|a490851db9dcc38a|1	native thumbnail ranges; effective calibration
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|102376|269536|923001e4c689b2d1|1	native thumbnail ranges; effective calibration
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LibRaw 0.23 snapshot	thumb	2|4|0|0|372224|1190100|cb07aabefc2146f8|1	native thumbnail ranges; effective calibration
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	LibRaw 0.23 snapshot	effective	144/108/5087/3391|0|16383|511|1/1/1/0|1579/1024/2491/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+88497fe7f71018ce35810e6b033fb696c7792b57e8c73e842d8326095287526a	ExifTool 13.72	capture_reference	100|3/10|56/10|50/1|0/1|-|50mm F1.4 DG HSM %7C Art 014|2|-|100|-|100	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LamaRaw d9	metadata	14|1|14008|1|0|144/112/8192/5464|0|2/2|0/1/1/2|510/510/510/510|4|1664/1024/1024/2325|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LibRaw 0.22.3	thumbcount	3	native thumbnail ranges; effective calibration
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LibRaw 0.22.3	thumb	0|4|160|120|19824|13024|96f1ee38be2e39c6|1	native thumbnail ranges; effective calibration
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LibRaw 0.22.3	thumb	1|4|1620|1080|100728|279400|a5cd3a97304faf9e|1	native thumbnail ranges; effective calibration
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LibRaw 0.22.3	thumb	2|4|0|0|380416|2844553|3cb27bd98b3a1b0e|1	native thumbnail ranges; effective calibration
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LibRaw 0.22.3	effective	144/112/8191/5463|0|16383|510|0/0/0/0|1664/1024/2325/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LibRaw 0.23 snapshot	thumbcount	3	native thumbnail ranges; effective calibration
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LibRaw 0.23 snapshot	thumb	0|4|160|120|19824|13024|96f1ee38be2e39c6|1	native thumbnail ranges; effective calibration
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|100728|279400|a5cd3a97304faf9e|1	native thumbnail ranges; effective calibration
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LibRaw 0.23 snapshot	thumb	2|4|0|0|380416|2844553|3cb27bd98b3a1b0e|1	native thumbnail ranges; effective calibration
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	LibRaw 0.23 snapshot	effective	144/112/8191/5463|0|16383|510|0/0/0/0|1664/1024/2325/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+970aee51f04e6fec00e05f702f1897919877a19533a6c002d8c03e513ce5b8d4	ExifTool 13.72	capture_reference	100|1/4|56/10|50/1|0/1|-|50mm F1.4 DG HSM %7C Art 014|2|-|100|-|100	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LamaRaw d9	metadata	14|1|14008|1|0|180/108/3744/2496|0|2/2|0/1/1/2|512/512/512/512|4|2175/1024/1024/1344|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LibRaw 0.22.3	thumbcount	3	native thumbnail ranges; effective calibration
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LibRaw 0.22.3	thumb	0|4|160|120|40816|16992|9b1ad5b003257032|1	native thumbnail ranges; effective calibration
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LibRaw 0.22.3	thumb	1|4|1620|1080|125688|546968|6a7290c154fa94ef|1	native thumbnail ranges; effective calibration
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LibRaw 0.22.3	thumb	2|4|0|0|672768|1684559|3b853b0a9da831f7|1	native thumbnail ranges; effective calibration
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LibRaw 0.22.3	effective	180/108/3743/2495|0|16383|512|0/0/0/0|2175/1024/1344/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LibRaw 0.23 snapshot	thumbcount	3	native thumbnail ranges; effective calibration
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LibRaw 0.23 snapshot	thumb	0|4|160|120|40816|16992|9b1ad5b003257032|1	native thumbnail ranges; effective calibration
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|125688|546968|6a7290c154fa94ef|1	native thumbnail ranges; effective calibration
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LibRaw 0.23 snapshot	thumb	2|4|0|0|672768|1684559|3b853b0a9da831f7|1	native thumbnail ranges; effective calibration
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	LibRaw 0.23 snapshot	effective	154/96/3782/2516|0|16383|511|0/0/0/0|2175/1024/1344/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+b9ff8d98be99bb22effe47c61906dadcb214b0909699cb4fa1ff089b2f889a07	ExifTool 13.72	capture_reference	100|1/40|10/1|50/1|0/1|-|EF50mm f/1.8 II|2|-|100|-|100	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0
+c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062	LamaRaw d9	metadata	14|1|16383|1|0|172/108/6960/4640|0|2/2|0/1/1/2|0/0/0/0|4|2118/1024/1024/1638|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062	LibRaw 0.22.3	thumbcount	2	native thumbnail ranges; effective calibration
+c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062	LibRaw 0.22.3	thumb	0|4|2|320|27504|56176|3b8499d91d4490a1|0	native thumbnail ranges; effective calibration
+c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062	LibRaw 0.22.3	thumb	1|4|1620|1080|151824|1095472|e65235cebaf50b9f|0	native thumbnail ranges; effective calibration
+c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062	LibRaw 0.22.3	effective	172/108/6959/4639|0|16383|0|0/36/72/55|2118/1024/1638/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062	LibRaw 0.23 snapshot	thumbcount	2	native thumbnail ranges; effective calibration
+c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062	LibRaw 0.23 snapshot	thumb	0|4|2|320|27504|56176|3b8499d91d4490a1|0	native thumbnail ranges; effective calibration
+c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|151824|1095472|e65235cebaf50b9f|0	native thumbnail ranges; effective calibration
+c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062	LibRaw 0.23 snapshot	effective	158/96/6986/4664|0|16383|2048|0/0/0/0|2118/1024/1638/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+c4735dc8d23c64bb2e7da6d9a9a459ea0a8d5d8237174dafce22b9e8fa156062	ExifTool 13.72	capture_reference	800|1/400|13/1|85/1|0/1|-|RF85mm F2 MACRO IS STM|2|-|800|-|800	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LamaRaw d9	metadata	14|1|14351|1|0|180/136/6000/4000|0|2/2|0/1/1/2|2047/2047/2047/2047|4|1928/1024/1024/1879|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LibRaw 0.22.3	thumbcount	3	native thumbnail ranges; effective calibration
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LibRaw 0.22.3	thumb	0|4|160|120|18800|16448|35fe9208f8e6731e|1	native thumbnail ranges; effective calibration
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LibRaw 0.22.3	thumb	1|4|1620|1080|103128|603368|a7d85b8a80126cbf|1	native thumbnail ranges; effective calibration
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LibRaw 0.22.3	thumb	2|4|0|0|706560|3713017|95996ab39bb2302c|1	native thumbnail ranges; effective calibration
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LibRaw 0.22.3	effective	160/120/6032/4032|0|16383|2047|0/0/0/0|1928/1024/1879/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LibRaw 0.23 snapshot	thumbcount	3	native thumbnail ranges; effective calibration
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LibRaw 0.23 snapshot	thumb	0|4|160|120|18800|16448|35fe9208f8e6731e|1	native thumbnail ranges; effective calibration
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|103128|603368|a7d85b8a80126cbf|1	native thumbnail ranges; effective calibration
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LibRaw 0.23 snapshot	thumb	2|4|0|0|706560|3713017|95996ab39bb2302c|1	native thumbnail ranges; effective calibration
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	LibRaw 0.23 snapshot	effective	160/120/6032/4032|0|16383|2047|0/0/0/0|1928/1024/1879/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+cd2231bd74990def93125fc780bbda2005bcd57348867c43f1fbe203d6e9b95a	ExifTool 13.72	capture_reference	5000|1/3200|56/10|50/1|-2/3|-|RF50mm F1.8 STM|2|-|5000|-|5000	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LamaRaw d9	metadata	14|1|14008|1|0|144/108/5088/3392|0|2/2|0/1/1/2|510/510/510/510|4|1577/1024/1024/2503|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LibRaw 0.22.3	thumbcount	3	native thumbnail ranges; effective calibration
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LibRaw 0.22.3	thumb	0|4|160|120|19824|14024|bb95a90ac5d47ab1|1	native thumbnail ranges; effective calibration
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LibRaw 0.22.3	thumb	1|4|1620|1080|101728|286280|3f5ce6e3bef993ca|1	native thumbnail ranges; effective calibration
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LibRaw 0.22.3	thumb	2|4|0|0|388096|1347979|b4bfd2c84f30a513|1	native thumbnail ranges; effective calibration
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LibRaw 0.22.3	effective	144/108/5087/3391|0|16383|510|0/0/0/0|1577/1024/2503/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LibRaw 0.23 snapshot	thumbcount	3	native thumbnail ranges; effective calibration
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LibRaw 0.23 snapshot	thumb	0|4|160|120|19824|14024|bb95a90ac5d47ab1|1	native thumbnail ranges; effective calibration
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|101728|286280|3f5ce6e3bef993ca|1	native thumbnail ranges; effective calibration
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LibRaw 0.23 snapshot	thumb	2|4|0|0|388096|1347979|b4bfd2c84f30a513|1	native thumbnail ranges; effective calibration
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	LibRaw 0.23 snapshot	effective	144/108/5087/3391|0|16383|510|0/0/0/0|1577/1024/2503/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+dc3ef975ef029fe527ba6cafa0f899720cfdcbcfb4f590edcff81f26d499c2f0	ExifTool 13.72	capture_reference	100|3/10|56/10|50/1|0/1|-|50mm F1.4 DG HSM %7C Art 014|2|-|100|-|100	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LamaRaw d9	metadata	14|1|14008|1|0|180/108/3744/2496|0|2/2|0/1/1/2|512/512/512/512|4|2140/1024/1024/1364|0|0/0/0/0|0	exact combined d9; not unpublished local latest preview/capture API
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LamaRaw d9	preview_bounds	pass	exact combined d9; not unpublished local latest preview/capture API
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LibRaw 0.22.3	thumbcount	3	native thumbnail ranges; effective calibration
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LibRaw 0.22.3	thumb	0|4|160|120|40840|17080|a44f36d3a2bfadf2|1	native thumbnail ranges; effective calibration
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LibRaw 0.22.3	thumb	1|4|1620|1080|126416|562552|4fea2345a508c11e|1	native thumbnail ranges; effective calibration
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LibRaw 0.22.3	thumb	2|4|0|0|689152|1777603|d8703162eea29e13|1	native thumbnail ranges; effective calibration
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LibRaw 0.22.3	effective	180/108/3743/2495|0|16383|512|0/0/0/0|2140/1024/1364/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LibRaw 0.23 snapshot	thumbcount	3	native thumbnail ranges; effective calibration
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LibRaw 0.23 snapshot	thumb	0|4|160|120|40840|17080|a44f36d3a2bfadf2|1	native thumbnail ranges; effective calibration
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LibRaw 0.23 snapshot	thumb	1|4|1620|1080|126416|562552|4fea2345a508c11e|1	native thumbnail ranges; effective calibration
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LibRaw 0.23 snapshot	thumb	2|4|0|0|689152|1777603|d8703162eea29e13|1	native thumbnail ranges; effective calibration
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	LibRaw 0.23 snapshot	effective	154/96/3782/2516|0|16383|512|0/0/0/0|2140/1024/1364/1024|3031741620|RGBG	native thumbnail ranges; effective calibration
+deed19ea7b5178c70f64710c97bcdc9d21f6610c19b42a2310223e51034d4fc8	ExifTool 13.72	capture_reference	100|1/40|10/1|50/1|0/1|-|EF50mm f/1.8 II|2|-|100|-|100	independent EXIF only; no LamaRaw capture accessor in tested d9; ExifTool 55518f66959d6331402f8b70cd357eb556872eb0

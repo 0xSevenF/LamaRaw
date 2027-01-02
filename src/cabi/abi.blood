@@ -583,6 +583,241 @@ pub fn c_decode_cr3_memory_image_u16_v1(ctx_handle:u64,bytes:[u8],index:u32,mut 
         }
     }
 }
+priv fn frame_invalid(ctx_handle:u64)->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=fail_ctx(mut c,.Invalid{msg:"invalid, overflowing or overlapping CR3 frame buffers"})
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+@c_fn("lamaraw_cr3_frame_shape_borrow_internal")
+priv fn frame_shape_borrow(bytes:[u8],mut shape:[u32],ctx_handle:u64,index:u32)->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=if shape.len()<5u64{fail_ctx(mut c,.Invalid{msg:"CR3 frame shape needs five u32 words"})}else{
+                let result=try lamaraw.api.cr3_memory_frame_shape(c.ctx,bytes,index)
+                match result{.Ok(m)=>{for i in 0u64..5u64{shape[i]=m[i]};0i32},.Err(e)=>fail_ctx(mut c,e)}
+            }
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+@c_fn("lamaraw_cr3_frame_decode_borrow_internal")
+priv fn frame_decode_borrow(bytes:[u8],mut out:[u16],ctx_handle:u64,index:u32)->i32{
+    provide {std.tasks.PoolTasks,lamaraw.alloc.Mem}{
+        let taken=std.hot.try_box_take<CContext>(ctx_handle)
+        match taken{
+            .None=>1i32,
+            .Some(c)=>{
+                let result=try lamaraw.api.decode_cr3_memory_frame_into(c.ctx,bytes,index,mut out)
+                let code=match result{.Ok(_)=>0i32,.Err(e)=>fail_ctx(mut c,e)}
+                let _put=std.hot.try_box_put(ctx_handle,move c)
+                code
+            },
+        }
+    }
+}
+@c_fn("lamaraw_cr3_frame_calibration_borrow_internal")
+priv fn frame_calibration_borrow(bytes:[u8],mut out:[u32],ctx_handle:u64,index:u32)->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=if out.len()<12u64{fail_ctx(mut c,.Invalid{msg:"CR3 frame calibration needs twelve u32 words"})}else{
+                let result=try lamaraw.api.cr3_memory_frame_calibration(c.ctx,bytes,index)
+                match result{.Ok(m)=>{for i in 0u64..12u64{out[i]=m[i]};0i32},.Err(e)=>fail_ctx(mut c,e)}
+            }
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+extern service FrameBorrow {
+    fn checked_u32(src:std.ffi.Ptr<u8>,len:std.ffi.CSize,dst:std.ffi.MutPtr<u32>,count:std.ffi.CSize,ctx:u64,index:u32)->i32 = "lamaraw_frame_gateway_shape"
+    fn checked_calibration(src:std.ffi.Ptr<u8>,len:std.ffi.CSize,dst:std.ffi.MutPtr<u32>,count:std.ffi.CSize,ctx:u64,index:u32)->i32 = "lamaraw_frame_gateway_calibration"
+    fn checked_u16(src:std.ffi.Ptr<u8>,len:std.ffi.CSize,dst:std.ffi.MutPtr<u16>,count:std.ffi.CSize,ctx:u64,index:u32)->i32 = "lamaraw_frame_gateway_decode"
+}
+/// Separate native burst frame query. Validate raw C ranges before creating
+/// slices; fifth word is frame count, not track count.
+@export("lamaraw_cr3_memory_frame_info_v1")
+pub fn c_cr3_memory_frame_info_v1(ctx_handle:u64,bytes:Option<std.ffi.Ptr<u8>>,len:std.ffi.CSize,index:u32,
+    shape:Option<std.ffi.MutPtr<u32>>,words:std.ffi.CSize)->i32{
+    if bytes is .Some(src)&&shape is .Some(dst){
+        provide {FrameBorrow}{
+            let rc=FrameBorrow.checked_u32(src,len,dst,words,ctx_handle,index)
+            if rc>=0i32{return rc}
+        }
+    }
+    frame_invalid(ctx_handle)
+}
+@export("lamaraw_decode_cr3_memory_frame_u16_v1")
+pub fn c_decode_cr3_memory_frame_u16_v1(ctx_handle:u64,bytes:Option<std.ffi.Ptr<u8>>,len:std.ffi.CSize,index:u32,
+    out:Option<std.ffi.MutPtr<u16>>,samples:std.ffi.CSize)->i32{
+    if bytes is .Some(src)&&out is .Some(dst){
+        provide {FrameBorrow}{
+            let rc=FrameBorrow.checked_u16(src,len,dst,samples,ctx_handle,index)
+            if rc>=0i32{return rc}
+        }
+    }
+    frame_invalid(ctx_handle)
+}
+@export("lamaraw_cr3_memory_frame_calibration_v1")
+pub fn c_cr3_memory_frame_calibration_v1(ctx_handle:u64,bytes:Option<std.ffi.Ptr<u8>>,len:std.ffi.CSize,index:u32,
+    out:Option<std.ffi.MutPtr<u32>>,words:std.ffi.CSize)->i32{
+    if bytes is .Some(src)&&out is .Some(dst){
+        provide {FrameBorrow}{
+            let rc=FrameBorrow.checked_calibration(src,len,dst,words,ctx_handle,index)
+            if rc>=0i32{return rc}
+        }
+    }
+    frame_invalid(ctx_handle)
+}
+/// Additive ABI-1 native CR2 indexed shape, same five words as CR3.
+@export("lamaraw_cr2_memory_image_info_v1")
+pub fn c_cr2_memory_image_info_v1(ctx_handle:u64,bytes:[u8],index:u32,mut shape:[u32])->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=if shape.len()<5u64{fail_ctx(mut c,.Invalid{msg:"CR2 image shape needs five u32 words"})}else{
+                let result=try lamaraw.api.cr2_memory_image_shape(c.ctx,bytes,index)
+                match result{
+                    .Ok(m)=>{for i in 0u64..5u64{shape[i]=m[i]};0i32},
+                    .Err(e)=>fail_ctx(mut c,e),
+                }
+            }
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+
+@export("lamaraw_decode_cr2_memory_image_u16_v1")
+pub fn c_decode_cr2_memory_image_u16_v1(ctx_handle:u64,bytes:[u8],index:u32,mut out:[u16])->i32{
+    provide {std.tasks.PoolTasks,lamaraw.alloc.Mem}{
+        let taken=std.hot.try_box_take<CContext>(ctx_handle)
+        match taken{
+            .None=>1i32,
+            .Some(c)=>{
+                let result=try lamaraw.api.decode_cr2_memory_image_into(c.ctx,bytes,index,mut out)
+                let code=match result{.Ok(_)=>0i32,.Err(e)=>fail_ctx(mut c,e)}
+                let _put=std.hot.try_box_put(ctx_handle,move c)
+                code
+            },
+        }
+    }
+}
+/// Native floating DNG geometry; four words width, height, cpp, source bits.
+@export("lamaraw_dng_float_info_v1")
+pub fn c_dng_float_info_v1(ctx_handle:u64,bytes:[u8],mut shape:[u32])->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=if shape.len()<4u64{fail_ctx(mut c,.Invalid{msg:"native float DNG shape needs four u32 words"})}else{
+                let result=try lamaraw.dng_float.inspect(bytes,c.ctx.options)
+                match result{
+                    .Ok(m)=>{for i in 0u64..4u64{shape[i]=m[i]};0i32},
+                    .Err(e)=>fail_ctx(mut c,e),
+                }
+            }
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+
+@export("lamaraw_decode_dng_float_bits_v1")
+pub fn c_decode_dng_float_bits_v1(ctx_handle:u64,bytes:[u8],mut out:[u32])->i32{
+    provide {std.tasks.PoolTasks}{
+        let taken=std.hot.try_box_take<CContext>(ctx_handle)
+        match taken{
+            .None=>1i32,
+            .Some(c)=>{
+                let result=try lamaraw.dng_float.decode_into(bytes,c.ctx.options,mut out)
+                let code=match result{.Ok(_)=>0i32,.Err(e)=>fail_ctx(mut c,e)}
+                let _put=std.hot.try_box_put(ctx_handle,move c)
+                code
+            },
+        }
+    }
+}
+priv fn reduced_invalid(ctx_handle:u64)->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=fail_ctx(mut c,.Invalid{msg:"invalid, overflowing or overlapping reduced CR2 buffers"})
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+
+priv fn reduced_shape_borrow(bytes:[u8],mut shape:[u64],ctx_handle:u64)->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let code=if shape.len()<14u64{fail_ctx(mut c,.Invalid{msg:"reduced CR2 shape needs fourteen u64 words"})}else{
+                let result=try lamaraw.api.cr2_reduced_memory_shape(c.ctx,bytes)
+                match result{
+                    .Ok(m)=>{for i in 0u64..14u64{shape[i]=m[i]};0i32},
+                    .Err(e)=>fail_ctx(mut c,e),
+                }
+            }
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+
+priv fn reduced_decode_borrow(bytes:[u8],mut out:[u16],ctx_handle:u64)->i32{
+    let taken=std.hot.try_box_take<CContext>(ctx_handle)
+    match taken{
+        .None=>1i32,
+        .Some(c)=>{
+            let result=try lamaraw.api.decode_cr2_reduced_memory_into(c.ctx,bytes,mut out)
+            let code=match result{.Ok(_)=>0i32,.Err(e)=>fail_ctx(mut c,e)}
+            let _put=std.hot.try_box_put(ctx_handle,move c)
+            code
+        },
+    }
+}
+
+/// Raw C pointers are checked by the narrow native borrow trampoline before
+/// any read/mutable slices are constructed. No ownership is retained.
+@export("lamaraw_cr2_reduced_memory_info_v1")
+pub fn c_cr2_reduced_memory_info_v1(ctx_handle:u64,bytes:Option<std.ffi.Ptr<u8>>,len:std.ffi.CSize,
+    shape:Option<std.ffi.MutPtr<u64>>,words:std.ffi.CSize)->i32{
+    if bytes is .Some(src)&&shape is .Some(dst){
+        provide {lamaraw.alloc.Mem}{
+            let rc=lamaraw.alloc.Mem.reduced_checked_u64(src,len,dst,words,ctx_handle,reduced_shape_borrow)
+            if rc>=0i32{return rc}
+        }
+    }
+    reduced_invalid(ctx_handle)
+}
+
+@export("lamaraw_decode_cr2_reduced_memory_u16_v1")
+pub fn c_decode_cr2_reduced_memory_u16_v1(ctx_handle:u64,bytes:Option<std.ffi.Ptr<u8>>,len:std.ffi.CSize,
+    out:Option<std.ffi.MutPtr<u16>>,samples:std.ffi.CSize)->i32{
+    if bytes is .Some(src)&&out is .Some(dst){
+        provide {lamaraw.alloc.Mem}{
+            let rc=lamaraw.alloc.Mem.reduced_checked_u16(src,len,dst,samples,ctx_handle,reduced_decode_borrow)
+            if rc>=0i32{return rc}
+        }
+    }
+    reduced_invalid(ctx_handle)
+}
+
 @export("lamaraw_preview_count")
 pub fn c_preview_count(file_handle: u64) -> u32 {
     let taken = std.hot.try_box_take<CFile>(file_handle)
@@ -642,5 +877,24 @@ pub fn c_preview_extract(file_handle: u64, index: u32, mut out: [u8]) -> i32 {
             let _put = std.hot.try_box_put(file_handle, move f)
             code
         },
+    }
+}
+
+/// Explicit headerless packed samples; the caller asserts identity/layout
+/// rather than inferring a camera from byte length.
+@export("lamaraw_decode_headerless_u16_v1")
+pub fn c_decode_headerless_u16_v1(ctx_handle:u64,bytes:[u8],packing:u32,width:u32,height:u32,
+    input_stride:u64,output_stride:u64,mut out:[u16])->i32{
+    provide {std.tasks.PoolTasks}{
+        let taken=std.hot.try_box_take<CContext>(ctx_handle)
+        match taken{
+            .None=>1i32,
+            .Some(c)=>{
+                let result=try lamaraw.api.decode_headerless_into(c.ctx,bytes,packing,width,height,input_stride,output_stride,mut out)
+                let code=match result{.Ok(_)=>0i32,.Err(e)=>fail_ctx(mut c,e)}
+                let _put=std.hot.try_box_put(ctx_handle,move c)
+                code
+            },
+        }
     }
 }

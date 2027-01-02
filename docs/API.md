@@ -124,6 +124,38 @@ Handles are opaque `uint64_t` values. Destroy them with
 `lamaraw_options` and `lamaraw_io` start with `size` so a newer library can
 ignore trailing fields a older caller did not set.
 
+### Explicit native floating DNG samples
+
+`lamaraw.dng_float.inspect(bytes, options)` returns `[width, height, cpp,
+source_bits]`; `lamaraw.dng_float.decode_into(bytes, options, out)` fills a
+caller-owned `[u32]` of IEEE binary32 bit patterns. The C equivalents are
+`lamaraw_dng_float_info_v1` and `lamaraw_decode_dng_float_bits_v1`, additive
+ABI-1 functions taking a context and borrowed input/output. A successful
+shape query checks geometry and tile bounds, not entropy correctness. Only
+classic tiled CFA DNG with one component, SampleFormat 3, 16/24/32-bit native
+samples, no linearization curve, and either uncompressed Predictor 1 or
+zlib Deflate Predictor 34894 is accepted. Other floating layouts remain
+unsupported. The old u16 probe reports identifiable but not decodable for
+SampleFormat 3; old u16 decode returns UNSUPPORTED, never an implicit cast.
+
+Output is full raw raster, including the native margins. 16- and 24-bit
+floating samples expand exactly to 32-bit, without integer scaling,
+clamping, dark subtraction, crop, white balance or demosaic. The sign of
+zero and nonfinite exponent/mantissa payload remain unchanged in the
+expanded IEEE representation. Read a `uint32_t` as a float via `memcpy`
+when needed; never cast the output pointer to an incompatible type. The
+caller supplies naturally aligned, disjoint input and output buffers; no
+pointer is retained. Extra words/samples remain untouched. On any decode
+error discard the output, even if earlier tiles succeeded. The finite
+context budget includes encoded bytes, one u32 output and bounded parser
+and scratch, and uses serial tile bands. Unlimited mode parallelizes
+independent tile rows with the existing task pool. Limits reject malformed
+geometry, excessive tile counts and oversized tiles before decode.
+
+See the [native-float evidence document](CANON_DNG_NATIVE_FLOAT.md) for exact reference stage and
+physical sample scope; native floating parity does not establish parity
+with normalized u16 or rendered output.
+
 ### DNG as-shot white balance
 
 `Metadata.as_shot_neutral` and the additive ABI-1 accessor
@@ -298,3 +330,45 @@ from primary CTMD/Camera DB values.
 
 The ordinary byte/typed and borrowed APIs retain index-zero behavior and ABI
 version 1. See [reference test](CR3.md#explicit-full-resolution-raw-image-tracks-2027-01-01).
+
+### Explicit CR3 burst frame selection (ABI 1)
+
+For one full-resolution RAW track containing multiple sample-table frames,
+use `lamaraw_cr3_memory_frame_info_v1` and
+`lamaraw_decode_cr3_memory_frame_u16_v1`. Their shape words are coded
+width, coded height, cpp, bits, **frame count**. This is separate from the
+image-track APIs above, whose fifth word remains track count. Smaller
+preview tracks are never exposed as native RAW frames. The frame parser
+validates complete size/offset/chunk-run tables, descriptor index, frame
+count, monotone nonoverlapping sample ranges and mdat containment before
+selecting one frame. It rejects mixed full-resolution multi-track rolls,
+unknown table layout/version, out-of-range index, short output and limit
+violations. No calibration, capture or preview metadata is inherited from
+frame zero for indexed frame selection. `lamaraw_cr3_memory_frame_calibration_v1`
+returns twelve u32 words: presence mask, four native black values (R/G1/G2/B),
+four native WB values (R/G1/G2/B), normal white, specular white, frame count.
+Presence mask values are 1 (black), 2 (WB), 4 (normal white), 8 (specular white).
+Absent values are zero, never effective/default values. Optional CTMD must
+be one unique matching track, with complete validated counts/chunk ranges,
+exact RAW frame count, at most 1 MiB per sample, and no byte intersections
+with any RAW frame. Malformed/ambiguous CTMD leaves metadata absent, without
+relabeling pixels. The legacy primary API selects frame zero only for a
+structurally validated burst fallback, with that frame's own CTMD if valid.
+Capture and preview metadata are not inherited. Borrowed
+input/output contracts and existing ABI version remain unchanged. Null, zero-length,
+misaligned output, overflowing ranges and input/output overlap are rejected before
+creating slices; disjoint adjacent ranges are allowed. Callers must still supply
+valid allocated storage for the full input and output extents. The internal C
+borrow roots are not public API; build helpers filter their compiler-generated
+declarations. Use the supported `include/lamaraw.h`. See
+[physical burst scope](CANON_CR3_BURST_TABLE_AUDIT.md).
+
+
+## Explicit headerless sensor data
+
+For known CHDK 10/12-bit word packing, use the explicit caller-owned
+`lamaraw.api.decode_headerless_into` or additive ABI
+`lamaraw_decode_headerless_u16_v1`. The caller supplies packing ID,
+full width/height, input byte pitch and output sample pitch. No automatic
+camera detection or inferred metadata is performed. See
+[CHDK explicit profiles and evidence](CHDK.md).

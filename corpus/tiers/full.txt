@@ -1,4 +1,4 @@
-# full: 1635 files, 47841075781 bytes
+# full: 1636 files, 47861168750 bytes
 3fr/Hasselblad/CFV-50c/CFV-50c_ISO_100_JPEG.3FR
 3fr/Hasselblad/H3D/Hasselblad H3D_ISO_50_JPEG.3FR
 3fr/Hasselblad/H4D/Hasselblad H4D_ISO_50_JPEG.3FR
@@ -309,6 +309,7 @@ cr2/Canon/EOS-1D X Mark II/Canon EOS-1D X Mark II_ISO_500_sRAW.CR2
 cr2/Canon/PowerShot G1 X Mark II/Canon PowerShot G1 X Mark II_ISO_100_RAW.CR2
 cr2/Canon/PowerShot G1 X Mark III/Canon PowerShot G1 X Mark III_ISO_100_RAW.CR2
 cr2/Canon/PowerShot G1 X/Canon PowerShot G1 X_ISO_100_RAW.CR2
+cr2/Canon/PowerShot G10/RAW_CANON_G10.CR2
 cr2/Canon/PowerShot G11/Canon PowerShot G11_ISO_400_RAW.CR2
 cr2/Canon/PowerShot G12/Canon PowerShot G12_ISO_200_RAW.CR2
 cr2/Canon/PowerShot G15/Canon PowerShot G15_ISO_80_RAW.CR2

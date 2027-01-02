@@ -241,7 +241,11 @@ pub fn probe_bytes(bytes: [u8]) -> Probe {
         match parsed {
             .Ok(tf) => {
                 if lamaraw.dng.is_dng(tf, bytes) {
-                    return Probe { format: lamaraw.Format.Dng, format_name: "DNG", identifiable: true, decodable: true }
+                    let native_float = try {
+                        let idx = lamaraw.dng.find_raw_ifd(tf,bytes)?
+                        (lamaraw.tiff.get_u32(tf,bytes,tf.ifds[idx],339u16) ?? 1u32)==3u32
+                    } catch { _=>false }
+                    return Probe { format: lamaraw.Format.Dng, format_name: "DNG", identifiable: true, decodable: !native_float }
                 }
                 if lamaraw.formats.canon_tif.is_canon_tif(tf,bytes) {
                     let parsed=try lamaraw.formats.canon_tif.inspect_mosaic(tf,bytes)
@@ -452,8 +456,8 @@ priv fn metadata_crw(ctx:Context,bytes:[u8]) -> Metadata fails {lamaraw.DecodeEr
     check_limits(ctx.options,i.width,i.height,1u32,bytes.len())?
     let cam=lookup_camera(ctx,i.make,i.model)?
     let matrix=Vec.new<i32>()
-    match cam {.Some(c)=>{for v in c.matrix {matrix.push(v)}},.None=>{}}
-    let (rows,cols,colors)=cfa_from_label(i.cfa,if i.cfa.is_empty(){0u32}else{2u32},if i.cfa.is_empty(){0u32}else{2u32})
+    if i.model!="Canon PowerShot Pro70"{match cam {.Some(c)=>{for v in c.matrix {matrix.push(v)}},.None=>{}}}
+    let (rows,cols,colors)=if i.cfa.is_empty(){(0u32,0u32,Vec.new<u8>())}else{cfa_from_label(i.cfa,2u32,2u32)}
     Metadata {as_shot_neutral:Vec.new<Neutral>(),camera_wb:i.wb,optical_black:i.optical,
         make:i.make,model:i.model,width:i.width,height:i.height,cpp:1u32,bits:i.bits,orientation:i.orientation,
         black:i.black,white:i.white,crop_left:i.crop[0u64],crop_top:i.crop[1u64],crop_width:i.crop[2u64],crop_height:i.crop[3u64],has_crop:i.crop[2u64]>0u32 && i.crop[3u64]>0u32,
@@ -482,9 +486,9 @@ priv fn metadata_nef(ctx:Context,tf:lamaraw.tiff.TiffFile,bytes:[u8])->Metadata 
     match cam {.Some(c)=>{for v in c.matrix {matrix.push(v)}},.None=>{}}
     let rows=0u32;let cols=0u32;let colors=Vec.new<u8>()
     if i.cfa is .Some(c){rows=c.rows;cols=c.cols;colors=c.colors.clone()}
-    Metadata{as_shot_neutral:Vec.new<Neutral>(),camera_wb:Vec.new<u32>(),optical_black:[0u32,0u32,0u32,0u32],
+    Metadata{as_shot_neutral:Vec.new<Neutral>(),camera_wb:lamaraw.formats.nef.native_wb(tf,bytes,i),optical_black:[0u32,0u32,0u32,0u32],
         make:i.make,model:i.model,width:i.width,height:i.height,cpp:1u32,bits:i.bits,orientation:i.orientation,
-        black:Vec.new<u32>(),white:(1u32<<i.bits)-1u32,crop_left:0u32,crop_top:0u32,crop_width:0u32,crop_height:0u32,has_crop:false,
+        black:Vec.new<u32>(),white:lamaraw.formats.nef.ceiling(i),crop_left:0u32,crop_top:0u32,crop_width:0u32,crop_height:0u32,has_crop:false,
         cfa_rows:rows,cfa_cols:cols,cfa:move colors,color_matrix:move matrix,camera_known:cam.is_some(),format:lamaraw.Format.Nef}
 }
 priv fn metadata_raf(ctx:Context,bytes:[u8]) -> Metadata fails {lamaraw.DecodeError} {
@@ -904,6 +908,83 @@ pub fn decode_cr3_memory_image_into(ctx:Context,bytes:[u8],index:u32,mut out:[u1
     lamaraw.formats.cr3.decode_mosaic_image_into(bytes,index,mut out[0u64..n],opt)?
 }
 
+/// Separate frame selection within a single full-resolution CR3 burst track.
+pub fn cr3_memory_frame_shape(ctx:Context,bytes:[u8],index:u32)->[u32;5] fails {lamaraw.DecodeError}{
+    lamaraw.memory.check_limit(16u64*1024u64*1024u64,ctx.options.max_memory)?
+    let shape=lamaraw.formats.cr3.inspect_mosaic_frame_shape(bytes,index)?
+    check_limits(ctx.options,shape[0u64],shape[1u64],shape[2u64],bytes.len())?
+    shape
+}
+pub fn cr3_memory_frame_calibration(ctx:Context,bytes:[u8],index:u32)->[u32;12] fails {lamaraw.DecodeError}{
+    let _shape=cr3_memory_frame_shape(ctx,bytes,index)?
+    lamaraw.formats.cr3.inspect_frame_calibration(bytes,index)?
+}
+pub fn decode_cr3_memory_frame_into(ctx:Context,bytes:[u8],index:u32,mut out:[u16]) needs {std.tasks.Tasks,lamaraw.alloc.Mem} fails {lamaraw.DecodeError}{
+    let shape=cr3_memory_frame_shape(ctx,bytes,index)?
+    let output=lamaraw.memory.output_bytes(shape[0u64],shape[1u64],1u32)?
+    let n=output/2u64
+    if out.len()<n{fail .Invalid{msg:"CR3 burst frame output buffer too small"}}
+    let limit=ctx.options.max_memory
+    let opt=if limit==0u64{lamaraw.memory.DecodeOptions.unlimited()}else{
+        let held=lamaraw.limits.add(bytes.len(),output)?
+        if held>=limit{fail .Limit{msg:"CR3 burst input and output exhaust max_memory"}}
+        lamaraw.memory.DecodeOptions{max_memory:limit-held}
+    }
+    lamaraw.formats.cr3.decode_mosaic_frame_into(bytes,index,mut out[0u64..n],opt)?
+}
+
+/// Query one explicit full-resolution CR2 native mosaic. The existing
+/// primary path remains unchanged; indexed shape has no calibration claim.
+pub fn cr2_memory_image_shape(ctx:Context,bytes:[u8],index:u32)->[u32;5] fails {lamaraw.DecodeError}{
+    lamaraw.memory.check_limit(16u64*1024u64*1024u64,ctx.options.max_memory)?
+    let info=lamaraw.formats.cr2.inspect_mosaic_indexed(bytes,index)?
+    check_limits(ctx.options,info.width,info.height,1u32,bytes.len())?
+    [info.width,info.height,1u32,info.bits,info.count]
+}
+
+pub fn decode_cr2_memory_image_into(ctx:Context,bytes:[u8],index:u32,mut out:[u16])
+    needs {std.tasks.Tasks} fails {lamaraw.DecodeError}{
+    let shape=cr2_memory_image_shape(ctx,bytes,index)?
+    let output=lamaraw.memory.output_bytes(shape[0u64],shape[1u64],1u32)?
+    let n=output/2u64
+    if out.len()<n{fail .Invalid{msg:"CR2 indexed borrowed output buffer too small"}}
+    let limit=ctx.options.max_memory
+    let opt=if limit==0u64{lamaraw.memory.DecodeOptions.unlimited()}else{
+        let held=lamaraw.limits.add(bytes.len(),output)?
+        if held>=limit{fail .Limit{msg:"CR2 indexed input and output exhaust max_memory"}}
+        lamaraw.memory.DecodeOptions{max_memory:limit-held}
+    }
+    let _info=lamaraw.formats.cr2.decode_mosaic_indexed_into(bytes,index,mut out[0u64..n],opt)?
+}
+
+/// Native reduced CR2 shape uses group samples, not a fictional integer cpp.
+pub fn cr2_reduced_memory_shape(ctx:Context,bytes:[u8])->[u64;14] fails {lamaraw.DecodeError}{
+    lamaraw.memory.check_limit(16u64*1024u64*1024u64,ctx.options.max_memory)?
+    let m=lamaraw.formats.cr2.inspect_reduced_native(bytes)?
+    if ctx.options.safe_mode()&&(m.width>ctx.options.max_width||m.height>ctx.options.max_height||m.samples>ctx.options.max_samples){
+        fail .Limit{msg:"native reduced CR2 geometry exceeds context limits"}
+    }
+    let output=lamaraw.limits.mul(m.samples,2u64)?
+    let held=lamaraw.limits.add(bytes.len(),output)?
+    if ctx.options.max_memory>0u64&&held>ctx.options.max_memory{fail .Limit{msg:"native reduced CR2 input and output exceed max_memory"}}
+    [m.width.to_u64(),m.height.to_u64(),m.scan_width.to_u64(),m.scan_height.to_u64(),m.bits.to_u64(),
+     m.group_width.to_u64(),m.group_height.to_u64(),m.words_per_group.to_u64(),m.samples,
+     m.recorded_width.to_u64(),m.recorded_height.to_u64(),m.reference_width.to_u64(),m.reference_height.to_u64(),m.layout.to_u64()]
+}
+
+pub fn decode_cr2_reduced_memory_into(ctx:Context,bytes:[u8],mut out:[u16]) fails {lamaraw.DecodeError}{
+    let shape=cr2_reduced_memory_shape(ctx,bytes)?
+    let n=shape[8u64]
+    if out.len()<n{fail .Invalid{msg:"native reduced CR2 output buffer too small"}}
+    let held=lamaraw.limits.add(bytes.len(),lamaraw.limits.mul(n,2u64)?)?
+    let limit=ctx.options.max_memory
+    let opt=if limit==0u64{lamaraw.memory.DecodeOptions.unlimited()}else{
+        if held>=limit{fail .Limit{msg:"native reduced CR2 input and output exhaust max_memory"}}
+        lamaraw.memory.DecodeOptions{max_memory:limit-held}
+    }
+    let _m=lamaraw.formats.cr2.decode_reduced_native_into(bytes,mut out[0u64..n],opt)?
+}
+
 pub fn preview_list(file: File) -> Vec<lamaraw.preview.Preview> fails { lamaraw.DecodeError } {
     lamaraw.preview.list(file.bytes.view_of())?
 }
@@ -915,4 +996,24 @@ pub fn preview_extract(file: File, index: u32, mut out: [u8]) -> u64 fails { lam
 pub fn decode_bytes_with(ctx: Context, bytes: [u8]) -> lamaraw.RawImage needs { std.tasks.Tasks, lamaraw.alloc.Mem } fails { lamaraw.DecodeError } {
     let file = open_bytes(ctx, bytes)?
     decode_file(ctx, file)?
+}
+
+/// Explicit headerless packed input. No camera identity, CFA, crop, WB or
+/// capture metadata is inferred. The caller supplies known packing and
+/// geometry; the automatic container probe/open APIs remain unchanged.
+pub fn decode_headerless_into(ctx:Context,bytes:[u8],packing:u32,width:u32,height:u32,
+    input_stride:u64,output_stride:u64,mut out:[u16])
+    needs {std.tasks.Tasks} fails {lamaraw.DecodeError}{
+    if packing!=lamaraw.formats.chdk.PACKING_CHDK10_LE16_MSB && packing!=lamaraw.formats.chdk.PACKING_CHDK12_LE16_MSB{
+        fail .Unsupported{msg:"unknown explicit headerless packing"}
+    }
+    if ctx.options.safe_mode(){
+        if width>ctx.options.max_width || height>ctx.options.max_height{
+            fail .Limit{msg:"headerless dimensions exceed context limits"}
+        }
+        let count=lamaraw.limits.mul(width.to_u64(),height.to_u64())?
+        if count>ctx.options.max_samples{fail .Limit{msg:"headerless sample count exceeds context limit"}}
+    }
+    lamaraw.formats.chdk.decode_profile_into(bytes,packing,width,height,input_stride,output_stride,
+        lamaraw.memory.DecodeOptions{max_memory:ctx.options.max_memory},ctx.options.threads!=1u32,mut out)?
 }

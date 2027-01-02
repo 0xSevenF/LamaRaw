@@ -38,6 +38,16 @@ CXX=${CXX:-clang++}
 "$CXX" -std=c++17 -pthread -Wall -Wextra -I include tests/c/test_cr2_threads.cpp build/lamaraw_util.o \
   -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_cr2_threads
 ./build/test_cr2_threads build/cr2-equal.cr2 build/cr2-unequal.cr2
+"$CXX" -std=c++17 -pthread -Wall -Wextra -I include tests/c/test_cr2_indexed.cpp \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_cr2_indexed
+./build/test_cr2_indexed
+"$CXX" -std=c++17 -pthread -Wall -Wextra -I include tests/c/test_cr2_reduced.cpp \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_cr2_reduced
+./build/test_cr2_reduced
+# Cross-format interleaving with independent contexts and shared immutable input.
+"$CXX" -std=c++17 -pthread -Wall -Wextra -I include tests/c/test_mixed_context_threads.cpp \
+  -L build -llamaraw -Wl,-rpath,"$ROOT/build" -o build/test_mixed_context_threads
+./build/test_mixed_context_threads
 # Canon EOS-1D/1Ds legacy thumbnail TIFF RAW: full-size synthetic mosaics,
 # matching independent expected samples, both classic-TIFF byte orders.
 "$CC" -std=c11 -O2 -Wall -Wextra tests/c/gen_canon_tif.c -o build/gen_canon_tif

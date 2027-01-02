@@ -1,0 +1,154 @@
+model_labels	public_set_count	public_listed_file_count	pinned_rawdb_sample_count	unclassified_extra_file_count	public_set_tags
+EOS 1000D	1	1	1	0	-
+EOS 100D	1	1	1	0	-
+EOS 10D	1	3	1	2	-
+EOS 1100D	1	1	1	0	-
+EOS 1200D	1	1	1	0	-
+EOS 1300D	1	1	1	0	-
+EOS 2000D	1	1	1	0	-
+EOS 200D	1	1	1	0	-
+EOS 20D	1	1	1	0	-
+EOS 250D	1	22	2	20	craw, fullres
+EOS 300D	1	2	1	1	-
+EOS 30D	1	1	1	0	-
+EOS 350D	1	2	1	1	-
+EOS 4000D	1	1	1	0	-
+EOS 400D	1	1	1	0	-
+EOS 40D	1	2	2	0	-
+EOS 450D	1	1	1	0	-
+EOS 500D	1	1	1	0	-
+EOS 50D	1	3	3	0	-
+EOS 550D	1	1	1	0	-
+EOS 5D	1	1	1	0	-
+EOS 5D Mark II	1	4	3	1	-
+EOS 5D Mark III	1	11	11	0	uncompressed
+EOS 5D Mark IV	1	3	3	0	-
+EOS 5DS	1	3	3	0	-
+EOS 5DS R	1	3	3	0	-
+EOS 600D	1	1	1	0	-
+EOS 60D	1	3	3	0	-
+EOS 650D	1	1	1	0	-
+EOS 6D	1	4	3	1	-
+EOS 6D Mark II	1	3	3	0	-
+EOS 700D	1	1	1	0	-
+EOS 70D	1	3	3	0	-
+EOS 750D	1	1	1	0	-
+EOS 760D	1	1	1	0	-
+EOS 77D	1	1	1	0	-
+EOS 7D	1	4	3	1	-
+EOS 7D Mark II	1	3	3	0	-
+EOS 800D	1	1	1	0	-
+EOS 80D	1	3	3	0	-
+EOS 850D	1	54	2	52	craw, fullres
+EOS 90D	1	54	2	52	craw, fullres
+EOS C50	1	2	2	0	craw, raw
+EOS D30	1	1	1	0	-
+EOS D60	1	1	1	0	-
+EOS Digital Rebel	1	1	1	0	-
+EOS Digital Rebel XSi	1	1	1	0	-
+EOS Digital Rebel XT	1	1	1	0	-
+EOS Digital Rebel XTi	1	1	1	0	-
+EOS Kiss Digital N	1	1	1	0	-
+EOS Kiss X3	1	1	1	0	-
+EOS Kiss X4	1	1	1	0	-
+EOS Kiss X80	1	1	1	0	-
+EOS Kiss X9	1	1	1	0	-
+EOS M	1	1	1	0	-
+EOS M10	1	1	1	0	-
+EOS M100	1	1	1	0	-
+EOS M2	1	1	1	0	-
+EOS M200	1	52	2	50	craw, fullres
+EOS M3	1	1	1	0	-
+EOS M5	1	1	1	0	-
+EOS M50	1	54	2	52	craw, fullres
+EOS M50m2	1	54	2	52	craw, fullres
+EOS M6	1	1	1	0	-
+EOS M6 Mark II	1	54	2	52	craw, fullres
+EOS R	1	248	8	240	craw, crop1.6, dualpixel, fullres
+EOS R10	1	10	3	7	craw
+EOS R100	1	2	2	0	craw
+EOS R3	1	132	4	128	craw, crop1.6, fullres
+EOS R5	1	287	8	279	16x9, 1x1, 4x3, craw, crop1.6, dualpixel, fullres
+EOS R5 C	1	19	4	15	craw, dualpixel, fullres
+EOS R5 Mark II	1	10	4	6	craw, crop1.6, fullres
+EOS R50	1	16	2	14	craw
+EOS R50 V	1	2	2	0	craw
+EOS R6	1	136	4	132	craw, crop1.6, fullres
+EOS R6 Mark II	1	8	8	0	craw, crop1.6, dualpixel, fullres
+EOS R6 Mark III	1	13	4	9	craw, crm, lossless
+EOS R7	1	10	4	6	craw, dualpixel
+EOS R8	1	5	5	0	craw, dualpixel
+EOS Ra	1	6	2	4	craw
+EOS Rebel SL1	1	1	1	0	-
+EOS Rebel SL2	1	1	1	0	-
+EOS Rebel SL3	1	1	1	0	-
+EOS Rebel T100	1	1	1	0	-
+EOS Rebel T1i	1	1	1	0	-
+EOS Rebel T2i	1	1	1	0	-
+EOS Rebel T3	1	1	1	0	-
+EOS Rebel T3i	1	1	1	0	-
+EOS Rebel T4i	1	1	1	0	-
+EOS Rebel T5	1	1	1	0	-
+EOS Rebel T5i	1	1	1	0	-
+EOS Rebel T6	1	1	1	0	-
+EOS Rebel T6i	1	1	1	0	-
+EOS Rebel T6s	1	1	1	0	-
+EOS Rebel T7	1	1	1	0	-
+EOS REBEL T7i / EOS Rebel T7i	2	2	2	0	-
+EOS RP	1	124	4	120	craw, crop1.6, fullres
+EOS-1D	1	1	1	0	-
+EOS-1D Mark II N	1	1	1	0	-
+EOS-1D Mark III	1	1	1	0	-
+EOS-1D Mark IV	1	3	3	0	-
+EOS-1D X Mark II	1	3	3	0	-
+EOS-1D X Mark III	1	76	2	74	craw, fullres
+EOS-1Ds	1	1	1	0	-
+IXY 220F	1	1	1	0	-
+PowerShot A480	1	1	1	0	-
+PowerShot A540	1	1	1	0	-
+PowerShot A550	1	1	1	0	-
+PowerShot A570 IS	1	1	1	0	-
+PowerShot A610	1	1	1	0	-
+PowerShot A620	1	1	1	0	-
+PowerShot A640	1	1	1	0	-
+PowerShot A720 IS	1	1	1	0	-
+PowerShot D10	1	1	1	0	-
+PowerShot ELPH 130 IS	1	1	1	0	-
+PowerShot ELPH 180	1	1	1	0	-
+PowerShot G1	1	1	1	0	-
+PowerShot G1 X	1	1	1	0	-
+PowerShot G1 X Mark II	1	1	1	0	-
+PowerShot G1 X Mark III	1	1	1	0	-
+PowerShot G11	1	1	1	0	-
+PowerShot G12	1	1	1	0	-
+PowerShot G15	1	1	1	0	-
+PowerShot G16	1	1	1	0	-
+PowerShot G3 X	1	1	1	0	-
+PowerShot G5	1	1	1	0	-
+PowerShot G5 X	1	1	1	0	-
+PowerShot G5 X Mark II	1	46	2	44	craw, fullres
+PowerShot G6	1	1	1	0	-
+PowerShot G7 X	1	2	2	0	-
+PowerShot G7 X Mark II	1	1	1	0	-
+PowerShot G7 X Mark III	1	44	2	42	craw, fullres
+PowerShot G9	1	1	1	0	-
+PowerShot G9 X	1	1	1	0	-
+PowerShot G9 X Mark II	1	1	1	0	-
+PowerShot Pro70	1	1	1	0	-
+PowerShot S100	1	1	1	0	-
+PowerShot S100V	1	1	1	0	-
+PowerShot S110	1	1	1	0	-
+PowerShot S120	1	1	1	0	-
+PowerShot S95	1	1	1	0	-
+PowerShot SX110 IS	1	1	1	0	-
+PowerShot SX150 IS	1	1	1	0	-
+PowerShot SX160 IS	1	1	1	0	-
+PowerShot SX20 IS	1	1	1	0	chdk
+PowerShot SX220 HS	1	1	1	0	-
+PowerShot SX260 HS	1	1	1	0	-
+PowerShot SX40 HS	1	1	1	0	-
+PowerShot SX50 HS	1	1	1	0	-
+PowerShot SX60 HS	1	2	1	1	-
+PowerShot SX70 HS	1	34	2	32	craw, fullres
+PowerShot SX710 HS	1	1	1	0	chdk
+PowerShot V1	1	16	4	12	craw, dualpixel, heif

@@ -1,0 +1,28 @@
+--- a/src/decoders/crx.cpp
++++ b/src/decoders/crx.cpp
+@@ -1660,0 +1661,19 @@
++// Local proof-only instrumentation, never used as production reference.
++static FILE *stageOut;
++static void stageWrite(const char *env,const int32_t *v,size_t n,uint64_t offset,FILE **shared){
++  const char *path=getenv(env);if(!path)return;
++  if(n>SIZE_MAX/4u||offset>LONG_MAX)abort();
++  FILE *f=shared?*shared:nullptr;if(!f){f=fopen(path,"wb+");if(!f)abort();if(shared)*shared=f;}
++  std::vector<uint8_t> buf(n*4u);for(size_t i=0;i<n;++i){uint32_t q=(uint32_t)v[i];for(unsigned k=0;k<4;++k)buf[4*i+k]=(uint8_t)(q>>(8*k));}
++  if(fseek(f,(long)offset,SEEK_SET)||fwrite(buf.data(),4,n,f)!=n)abort();if(!shared&&fclose(f))abort();
++}
++struct CrxStageStats {int32_t minv,maxv;uint64_t count,lo,hi,h32,h16;};
++static CrxStageStats stageStats[4];
++static void stageObserve(int plane,int row,int height,const int32_t*line,int n){
++  stageWrite("CRX_STAGE_PATH",line,n,((uint64_t)plane*height+row)*n*4,&stageOut);
++  auto &s=stageStats[plane];
++  if(!s.count){s.minv=INT32_MAX;s.maxv=INT32_MIN;s.h32=s.h16=UINT64_C(14695981039346656037);}
++  for(int j=0;j<n;++j){int32_t v=line[j];uint32_t q=(uint32_t)v;s.minv=v<s.minv?v:s.minv;s.maxv=v>s.maxv?v:s.maxv;++s.count;if(v<-32768)++s.lo;if(v>32767)++s.hi;for(unsigned k=0;k<4;++k)s.h32=(s.h32^((q>>(8*k))&255u))*UINT64_C(1099511628211);for(unsigned k=0;k<2;++k)s.h16=(s.h16^((q>>(8*k))&255u))*UINT64_C(1099511628211);}
++}
++static void stageReport(){if(stageOut){if(fclose(stageOut))abort();stageOut=nullptr;}for(unsigned i=0;i<4;++i){auto&s=stageStats[i];fprintf(stderr,"coefficient\t%u\t%llu\t%d\t%d\t%llu\t%llu\t%016llx\t%016llx\n",i,(unsigned long long)s.count,s.minv,s.maxv,(unsigned long long)s.lo,(unsigned long long)s.hi,(unsigned long long)s.h32,(unsigned long long)s.h16);}}
++static void stageQP(const int32_t*qp,int w,int h){stageWrite("CRX_QP_PATH",qp,(size_t)w*h,0,nullptr);int32_t lo=INT32_MAX,hi=INT32_MIN;uint64_t hash=UINT64_C(14695981039346656037);for(int i=0;i<w*h;++i){int32_t v=qp[i];lo=v<lo?v:lo;hi=v>hi?v:hi;uint32_t q=(uint32_t)v;for(unsigned k=0;k<4;++k)hash=(hash^((q>>(8*k))&255u))*UINT64_C(1099511628211);}fprintf(stderr,"qp\t%d\t%d\t%d\t%d\t%016llx\n",w,h,lo,hi,(unsigned long long)hash);}
+@@ -1679,0 +1699 @@
++      stageObserve(plane,imageRow,img->planeHeight,lineData,lineLength);
+@@ -1707,0 +1728 @@
++    if(imageRow==0)stageReport();
+@@ -2020,0 +2042 @@
++  if(img->encType==3)stageQP(qpTable,qpWidth,qpHeight);

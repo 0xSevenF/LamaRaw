@@ -1,6 +1,6 @@
 # Camera and RAW-mode backlog
 
-The development order is **Canon, then Sony, Fujifilm, Nikon, Leica, then remaining
+The development order is **Canon, then Nikon, Sony, Fujifilm, then Leica and the remaining
 manufacturers**. Work advances one reviewable decoder/metadata milestone at a
 time. The objective is independent RAW decoding, not demosaicing or rendering.
 
@@ -16,6 +16,7 @@ time. The objective is independent RAW decoding, not demosaicing or rendering.
   reference agreement are retained from the manifest, including disputed
   samples. Database mode hints (including ISO and dimension overrides) are
   separately listed in the camera backlog; they do not prove a shooting mode.
+- [Canon distinct-input status](CANON_COVERAGE_STATUS.md) and [joined sample backlog](../cameras/coverage/canon_sample_status.tsv): classify each physical input once, retaining separate exact native stages, explained disputes, provisional stages and outstanding standard proof. The supplemental ledger is never added to the ordinary consensus total.
 - [Evidence ledger](../cameras/coverage/camera_evidence.tsv): only recorded, reproducible
   test evidence. A row identifies the tested source commit, platform, actual
   pixel hash and evidence location. The initial ledger records the verified
@@ -78,3 +79,25 @@ manifest flag. For the native CRW G1 row, RAWmakase cannot decode the sample;
 the other three reference hashes agree. A positive full-backlog check passed
 and isolated negative copies rejected a mismatched RawSpeed hash, a disputed
 flag and a one-reference-only row (2027-01-01).
+
+Explicit headerless CHDK profile coverage is a separate capability: a pixel
+`exact` row linked to [CHDK.md](CHDK.md) proves the independently verified
+raster with the caller-supplied packing and dimensions. It does not establish
+automatic file identification or any native capture/calibration metadata.
+Eighteen such sample rows have consensus pixel proofs; two further blank-reference
+sample layouts are provisional under the existing LibRaw-required consensus rule.
+
+The SX40 HS corpus sample with a `.CR2` catalog extension is also a
+headerless CHDK12 dump. Its additional `exact` row is explicit-profile
+pixel evidence, not automatic CR2 file support.
+
+For explicit native reduced/float output, secondary indexed planes and
+disputed/provisional reference semantics, see the separate
+[native-stage evidence supplement](CANON_NATIVE_STAGE_EVIDENCE.md). These
+rows are not counted twice and do not weaken the existing consensus gate.
+
+For the distinction between the selected physical corpus, the current
+public set index, and unresolved model labels, see the
+[Canon corpus discovery audit](CANON_CORPUS_DISCOVERY.md). Inventory overlap
+alone does not establish support and extra listed files must be classified
+before being added as proof candidates.

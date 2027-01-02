@@ -1,0 +1,2 @@
+input_sha256	runtime_source_commit	width	height	fnv_u16le	output_sha256	native_black	camera_wb	recorded_crop	native_white	scalar_white	optical_rect	optical_means	all_7_abi_paths	result
+207717b321988279062a6623c8f6de53645130755eb3ee77ccb241f06f82138c	e6ee2d80d6975c4b4053a6262e337d9d466b8258	4480	3348	1774d26b9e039535	2acc3ae72fe869c587bb87f38192117685ab3bf8bb8cfc311a8787a17106d2da	128/128/128/128	1830/993/993/1549	20/17/4416/3312	absent	4095	4466/17/4/3312	127/127/127/127	exact	pass
