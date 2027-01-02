@@ -1111,3 +1111,21 @@ Source dfb2d3dd0729fe694ed03fa5115f8d9e45758b3c: 28/28 physical ABI,
 8/8 CLI, 46/46 guards, 132/132 release, complete C/C++ and 50 required
 ABI symbols passed. No timing claim. Supplemental Nikon stages: 25
 (21 compressed, two NRW, two scanner); standard consensus 51/242.
+
+### D80 direct native profile and type-1 queue closure
+
+The SHA-pinned D80 3904×2616 stored mosaic is independently scalar-exact
+and byte-identical to both pinned live LibRaw versions with the explicit
+stored-height diagnostic. The ordinary LibRaw 3900×2613 active-height
+output agrees through 2613 rows but leaves the final 11712 native
+nonzero samples zero. The separate scalar dither matches recorded Rawler
+FNV only, not a fresh Rawler run. All 12 manifest-listed Nikon type-1
+lossy profiles now have separately verified native-stage pixel proof.
+This does not imply full camera/model, calibration or performance coverage.
+
+[Physical evidence](../bench/evidence/nikon-direct-d80-native-linux-2027-01-02.tsv)
+· [Full gates](../bench/evidence/nikon-direct-d80-gates-linux-2027-01-02.tsv).
+Source 024de2f80b0ea46f554ae2dc2ee02585d300ce9e, 14/14 ABI,
+4/4 CLI, 23/23 malformed checks, 132/132 release, full C/C++ and
+50 ABI exports. Supplemental Nikon stages: 26 (22 compressed,
+two NRW, two scanner), 51/242 ordinary standard consensus.
