@@ -1244,3 +1244,36 @@ content-identical transported test ancestor aa789252eb0896c5810ddec9f40fdc9a5dad
 full C/C++ and 50 ABI exports. No metadata or timing promotion.
 Standard 51/242, 37 supplemental native exact (33 compressed, two
 NRW, two scanner).
+
+### Nikon 1 J3, D4 and D7000 native stage and BE note compatibility
+
+J3 actual LE2/17 flag4, 4420/257/624 split0 stored4620×3084,
+rows_per_strip3086, scalar and both pinned live LibRaw explicit
+stored-height arrays exact. Default active rows3082 exact prefix,
+last two rows 9195/9240 nonzero versus zero. D7000 BE2/16 flag4
+same curve/split0 stored4992×3280, both pinned default references
+and scalar full exact. Both J3 and D7000 were already exact on the
+baseline. D4 BE2/16 same table/split0 stored4992×3292; both
+pinned default full reference arrays match scalar. Baseline
+rejected this original note version in the verified BE geometry.
+Recognize both observed BE2/16 and BE2/17 declarations for that
+geometry, retaining exact required type7, flag/table/split/bounds.
+A malformed type1 changed the initial candidate into generic
+fallback; the final geometry-scoped guard now rejects it before
+writing. LE4620 original-note fallback remains rejected.
+Dedicated compatible BE note-switch positives (not new physical
+samples) verify full bytes and canaries in both directions; the
+retained prior Df physical file was also SHA-verified and replayed
+exactly. No model whitelist, no other old physical replay claimed.
+
+[Actual three](../bench/evidence/nikon-interp-j3-d4-d7000-native-linux-2027-01-02.tsv)
+· [Full gates](../bench/evidence/nikon-interp-j3-d4-d7000-gates-linux-2027-01-02.tsv)
+· [Retained Df regression](../bench/evidence/nikon-interp-df-retained-regression-linux-2027-01-02.tsv).
+Original tested source 500c5a43c86c80f38f363529415b15723b509b2f,
+content-identical transported ancestor bc4e2ec099333b6d0fb18446df2fe721dd4b67f6.
+New three: 42/42 physical ABI, 12/12 full byte CLI, 63/63 negative
+controls plus one compatible BE note positive. Prior Df:
+14/14 ABI, 4/4 CLI, 24/24 negatives, reverse BE note compatible
+positive. 133/133 release, full C/C++ and 50 required exports.
+Standard 51/242, 40 supplemental native exact (36 compressed, two
+NRW, two scanner). No speed/metadata/all-mode claim.
