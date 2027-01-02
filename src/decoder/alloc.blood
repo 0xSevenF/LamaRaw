@@ -43,6 +43,8 @@ pub struct CrxPlane {
 }
 
 shareable extern service Mem {
+    fn reduced_checked_u16(src:std.ffi.Ptr<u8>,len:std.ffi.CSize,dst:std.ffi.MutPtr<u16>,count:std.ffi.CSize,ctx:u64,cb:fn([u8],mut [u16],u64)->i32)->i32 = "lamaraw_reduced_checked_u16"
+    fn reduced_checked_u64(src:std.ffi.Ptr<u8>,len:std.ffi.CSize,dst:std.ffi.MutPtr<u64>,count:std.ffi.CSize,ctx:u64,cb:fn([u8],mut [u64],u64)->i32)->i32 = "lamaraw_reduced_checked_u64"
     fn rw2_decode_chunks(src: [u8], image: CrxBorrow, start:u64) -> i32 = "lamaraw_rw2_decode_chunks"
     fn rw2_decode_extended(src:[u8],image:CrxBorrow,start:u64,mode:u64,bits:u64)->i32 = "lamaraw_rw2_decode_extended"
     fn orf_decode(src:[u8],image:CrxBorrow,w:u64,h:u64)->i32 = "lamaraw_orf_decode"

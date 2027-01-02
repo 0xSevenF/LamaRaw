@@ -635,3 +635,33 @@ int32_t lamaraw_crx_scatter_row(const struct lamaraw_crx_plane *p,
         p->image.data[start + 2 * x] = src[x];
     return 1;
 }
+
+/* Checked borrowing for the explicit native reduced CR2 ABI. Do not form
+ * Blood read/mutable slices until null, element-size overflow, address
+ * overflow, natural alignment, and disjointness have been proven. The host
+ * still owns both allocations and must supply valid accessible storage. */
+typedef int32_t (*lamaraw_reduced_u16_cb)(const uint8_t *, size_t, uint16_t *, size_t, uint64_t);
+typedef int32_t (*lamaraw_reduced_u64_cb)(const uint8_t *, size_t, uint64_t *, size_t, uint64_t);
+
+static int lamaraw_reduced_ranges_ok(const void *src, size_t len, const void *dst,
+                                    size_t count, size_t unit, size_t alignment) {
+    if (!src || !dst || !len || !count || count > SIZE_MAX / unit)
+        return 0;
+    uintptr_t a = (uintptr_t)src, b = (uintptr_t)dst;
+    size_t out_bytes = count * unit;
+    if (b % alignment || len > UINTPTR_MAX - a || out_bytes > UINTPTR_MAX - b)
+        return 0;
+    return !(a < b + out_bytes && b < a + len);
+}
+
+int32_t lamaraw_reduced_checked_u16(const uint8_t *src, size_t len, uint16_t *dst,
+                                    size_t count, uint64_t ctx, lamaraw_reduced_u16_cb cb) {
+    if (!cb || !lamaraw_reduced_ranges_ok(src, len, dst, count, sizeof(*dst), sizeof(*dst))) return -1;
+    return cb(src, len, dst, count, ctx);
+}
+
+int32_t lamaraw_reduced_checked_u64(const uint8_t *src, size_t len, uint64_t *dst,
+                                    size_t count, uint64_t ctx, lamaraw_reduced_u64_cb cb) {
+    if (!cb || !lamaraw_reduced_ranges_ok(src, len, dst, count, sizeof(*dst), sizeof(*dst))) return -1;
+    return cb(src, len, dst, count, ctx);
+}

@@ -204,23 +204,32 @@ int32_t lamaraw_cr3_memory_image_info_v1(lamaraw_context ctx, const uint8_t *byt
 int32_t lamaraw_decode_cr3_memory_image_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
                                               size_t len, uint32_t index,
                                               uint16_t *out, size_t sample_count);
-/* Additive ABI-1 native CR2 mosaic selection. Five shape words: width,
- * height, cpp=1, bits, image_count. Index 0 is the normal primary; index 1
- * is exposed only for the strictly validated EOS 5D Mark IV secondary
- * storage layout. A valid single mosaic reports count=1. Shape does not
- * guarantee full entropy decode. No secondary calibration or physical
- * left/right role is inferred. Input must be immutable; output must be disjoint,
- * naturally aligned caller-owned allocations for the call. Output is
- * native-endian u16, extra words/samples untouched, discard output on
- * error, finite max_memory counts both buffers and decoder scratch.
- * Separate contexts may be used concurrently; one context is not
- * concurrently reentrant. Existing ordinary CR2 API is unchanged. */
-int32_t lamaraw_cr2_memory_image_info_v1(lamaraw_context ctx, const uint8_t *bytes,
-                                       size_t len, uint32_t index,
-                                       uint32_t *shape, size_t word_count);
-int32_t lamaraw_decode_cr2_memory_image_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
-                                              size_t len, uint32_t index,
-                                              uint16_t *out, size_t sample_count);
+/* Opt-in ABI-1 Canon CR2 native reduced sample groups. No RGB conversion,
+ * interpolation, implicit reference crop or Bayer CFA. The packed raster is
+ * row-major groups, 2x1 (Y0,Y1,Cb,Cr) or 2x2
+ * (Y00,Y01,Y10,Y11,Cb,Cr), unsigned coded native-endian u16.
+ * Fourteen uint64_t shape words, in order:
+ * native_width, native_height, SOF_scan_width, SOF_scan_height, coded_bits,
+ * group_width, group_height, words_per_group, sample_count,
+ * recorded_IFD_width, recorded_IFD_height, diagnostic_LibRaw_reference_width,
+ * diagnostic_LibRaw_reference_height, layout_code.
+ * layout_code=1 for 422, 2 for 420. Zero recorded/diagnostic dimensions mean
+ * absent/not established; diagnostic reference width is NOT a camera crop,
+ * and output always contains the full native raster. Allocate sample_count
+ * u16 words, not width*height*cpp. Extra shape and destination words remain
+ * untouched; shape is not proof of valid entropy. Input immutable, output
+ * naturally aligned and disjoint, caller-owned for the duration only. Null,
+ * overlap, misalignment and range arithmetic overflow are rejected before
+ * borrowing; actual allocation validity remains the caller's responsibility. On
+ * decode error discard output. Finite max_memory counts both supplied
+ * buffers and decoder scratch; independent contexts may run concurrently.
+ * Ordinary mosaic APIs do not expose these samples as Bayer or RGB. */
+#define LAMARAW_CR2_REDUCED_LAYOUT_422 1u
+#define LAMARAW_CR2_REDUCED_LAYOUT_420 2u
+int32_t lamaraw_cr2_reduced_memory_info_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                         size_t len, uint64_t *shape, size_t word_count);
+int32_t lamaraw_decode_cr2_reduced_memory_u16_v1(lamaraw_context ctx, const uint8_t *bytes,
+                                                size_t len, uint16_t *out, size_t sample_count);
 uint32_t lamaraw_preview_count(lamaraw_file file);
 int32_t lamaraw_preview_info(
     lamaraw_file file,

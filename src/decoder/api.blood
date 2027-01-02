@@ -904,28 +904,32 @@ pub fn decode_cr3_memory_image_into(ctx:Context,bytes:[u8],index:u32,mut out:[u1
     lamaraw.formats.cr3.decode_mosaic_image_into(bytes,index,mut out[0u64..n],opt)?
 }
 
-/// Query one explicit full-resolution CR2 native mosaic. The existing
-/// primary path remains unchanged; indexed shape has no calibration claim.
-pub fn cr2_memory_image_shape(ctx:Context,bytes:[u8],index:u32)->[u32;5] fails {lamaraw.DecodeError}{
+/// Native reduced CR2 shape uses group samples, not a fictional integer cpp.
+pub fn cr2_reduced_memory_shape(ctx:Context,bytes:[u8])->[u64;14] fails {lamaraw.DecodeError}{
     lamaraw.memory.check_limit(16u64*1024u64*1024u64,ctx.options.max_memory)?
-    let info=lamaraw.formats.cr2.inspect_mosaic_indexed(bytes,index)?
-    check_limits(ctx.options,info.width,info.height,1u32,bytes.len())?
-    [info.width,info.height,1u32,info.bits,info.count]
+    let m=lamaraw.formats.cr2.inspect_reduced_native(bytes)?
+    if ctx.options.safe_mode()&&(m.width>ctx.options.max_width||m.height>ctx.options.max_height||m.samples>ctx.options.max_samples){
+        fail .Limit{msg:"native reduced CR2 geometry exceeds context limits"}
+    }
+    let output=lamaraw.limits.mul(m.samples,2u64)?
+    let held=lamaraw.limits.add(bytes.len(),output)?
+    if ctx.options.max_memory>0u64&&held>ctx.options.max_memory{fail .Limit{msg:"native reduced CR2 input and output exceed max_memory"}}
+    [m.width.to_u64(),m.height.to_u64(),m.scan_width.to_u64(),m.scan_height.to_u64(),m.bits.to_u64(),
+     m.group_width.to_u64(),m.group_height.to_u64(),m.words_per_group.to_u64(),m.samples,
+     m.recorded_width.to_u64(),m.recorded_height.to_u64(),m.reference_width.to_u64(),m.reference_height.to_u64(),m.layout.to_u64()]
 }
 
-pub fn decode_cr2_memory_image_into(ctx:Context,bytes:[u8],index:u32,mut out:[u16])
-    needs {std.tasks.Tasks} fails {lamaraw.DecodeError}{
-    let shape=cr2_memory_image_shape(ctx,bytes,index)?
-    let output=lamaraw.memory.output_bytes(shape[0u64],shape[1u64],1u32)?
-    let n=output/2u64
-    if out.len()<n{fail .Invalid{msg:"CR2 indexed borrowed output buffer too small"}}
+pub fn decode_cr2_reduced_memory_into(ctx:Context,bytes:[u8],mut out:[u16]) fails {lamaraw.DecodeError}{
+    let shape=cr2_reduced_memory_shape(ctx,bytes)?
+    let n=shape[8u64]
+    if out.len()<n{fail .Invalid{msg:"native reduced CR2 output buffer too small"}}
+    let held=lamaraw.limits.add(bytes.len(),lamaraw.limits.mul(n,2u64)?)?
     let limit=ctx.options.max_memory
     let opt=if limit==0u64{lamaraw.memory.DecodeOptions.unlimited()}else{
-        let held=lamaraw.limits.add(bytes.len(),output)?
-        if held>=limit{fail .Limit{msg:"CR2 indexed input and output exhaust max_memory"}}
+        if held>=limit{fail .Limit{msg:"native reduced CR2 input and output exhaust max_memory"}}
         lamaraw.memory.DecodeOptions{max_memory:limit-held}
     }
-    let _info=lamaraw.formats.cr2.decode_mosaic_indexed_into(bytes,index,mut out[0u64..n],opt)?
+    let _m=lamaraw.formats.cr2.decode_reduced_native_into(bytes,mut out[0u64..n],opt)?
 }
 
 pub fn preview_list(file: File) -> Vec<lamaraw.preview.Preview> fails { lamaraw.DecodeError } {
