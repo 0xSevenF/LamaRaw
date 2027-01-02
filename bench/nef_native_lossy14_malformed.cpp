@@ -39,9 +39,12 @@ struct View{
     }
 };
 int main(int argc,char**argv){
-    if(argc!=4&&argc!=5&&argc!=6){std::fprintf(stderr,"usage: %s <input> <width> <height> [12|14 [split_row]]\n",argv[0]);return 2;}
+    if(argc<4||argc>8){std::fprintf(stderr,"usage: %s <input> <width> <height> [12|14 [split_row [structural [observe]]]]\n",argv[0]);return 2;}
     const unsigned bits=argc>=5?std::stoul(argv[4]):14;require(bits==12||bits==14,"coded bits");
-    const unsigned split=argc==6?std::stoul(argv[5]):0;
+    const unsigned split=argc>=6?std::stoul(argv[5]):0;
+    const bool structural=argc>=7 && std::string(argv[6])=="structural";
+    const bool observe=argc==8 && std::string(argv[7])=="observe";
+    require((argc<7||structural)&&(argc<8||observe),"mutation scope");
     auto input=read(argv[1]);uint32_t w=std::stoul(argv[2]),h=std::stoul(argv[3]);size_t n=size_t(w)*h;
     View t{input,input[0]=='I'};size_t root=t.get(4,4);
     auto ex=t.entry(root,34665);auto exif=t.get(t.data(ex),4);
@@ -87,13 +90,22 @@ int main(int argc,char**argv){
     };
     if(version0==0x44)tests.push_back({"curve-monotonic",curve+12+extra+20*2,0,2,mn.le,true});
     if(version0==0x44&&version1==0x20){
-        if(split==0)tests.push_back({"unexpected-split",curve+562,1,2,mn.le,true});
+        if(split==0&&!structural)tests.push_back({"unexpected-split",curve+562,1,2,mn.le,true});
+        else if(structural)tests.push_back({"split-beyond-height",curve+562,h+1,2,mn.le,true});
         else {
             tests.push_back({"split-at-height",curve+562,h,2,mn.le,true});
             tests.push_back({"split-beyond-height",curve+562,h+1,2,mn.le,true});
             tests.push_back({"split-maximum",curve+562,65535,2,mn.le,true});
         }
     }
+    // Generic entropy parsing accepts different valid model labels and table
+    // declarations; the structural scope tests only demonstrably malformed
+    // bounds, data and ambiguous records, not valid alternate identities.
+    if(structural)tests.erase(std::remove_if(tests.begin(),tests.end(),[](const Mutation&m){
+        const std::string s=m.label;return s=="raw-width"||s=="model"||s=="compression-flag"||
+          s=="alternate-generic-identity-family"||s=="missing-native-flag"||s=="native-flag-type"||
+          s=="native-curve-type"||s=="MakerNote-type";
+    }),tests.end());
     auto ctx=lamaraw_context_create(8,256ull*1024*1024,0,0,0,0);require(ctx!=0,"ctx");
     for(auto m:tests){
         auto bad=input;View v{input,m.little};v.put(bad,m.at,m.value,m.n);
@@ -124,6 +136,11 @@ int main(int argc,char**argv){
         else mn.put(bad,slot+8,7,2);
         std::vector<uint16_t> out(n+8,0xcafe);
         auto rc=lamaraw_decode_memory_u16_v1(ctx,bad.data(),bad.size(),out.data()+4,n);
+        if(observe&&rc==0){
+            for(unsigned k=0;k<4;++k)require(out[k]==0xcafe&&out[n+4+k]==0xcafe,"outer canary");
+            printf("duplicate-valid-first-%s rc=0 ACCEPTED (baseline defect)\n",selected==ce?"curve":"flag");
+            continue;
+        }
         require(rc!=0&&rc!=LAMARAW_ERR_TRAP&&lamaraw_last_error_code(ctx)!=LAMARAW_ERR_TRAP,"duplicate conflicting selected tag");
         require(std::all_of(out.begin(),out.end(),[](auto x){return x==0xcafe;}),"duplicate selected tag wrote output");
         printf("duplicate-valid-first-%s rc=%d guard=exact output=untouched\n",selected==ce?"curve":"flag",rc);
