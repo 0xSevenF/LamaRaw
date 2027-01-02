@@ -39,11 +39,13 @@ struct View{
     }
 };
 int main(int argc,char**argv){
-    if(argc<4||argc>8){std::fprintf(stderr,"usage: %s <input> <width> <height> [12|14 [split_row [structural|modern [observe]]]]\n",argv[0]);return 2;}
+    if(argc<4||argc>8){std::fprintf(stderr,"usage: %s <input> <width> <height> [12|14 [split_row [structural|modern|modern-generic|coded10 [observe]]]]\n",argv[0]);return 2;}
     const unsigned bits=argc>=5?std::stoul(argv[4]):14;require(bits==12||bits==14,"coded bits");
     const unsigned split=argc>=6?std::stoul(argv[5]):0;
     const bool structural=argc>=7 && std::string(argv[6])=="structural";
-    const bool modern=argc>=7 && std::string(argv[6])=="modern";
+    const bool generic_modern=argc>=7 && std::string(argv[6])=="modern-generic";
+    const bool coded10=argc>=7 && std::string(argv[6])=="coded10";
+    const bool modern=(argc>=7 && std::string(argv[6])=="modern")||generic_modern||coded10;
     const bool observe=argc==8 && std::string(argv[7])=="observe";
     require((argc<7||structural||modern)&&(argc<8||(structural&&observe)),"mutation scope");
     auto input=read(argv[1]);uint32_t w=std::stoul(argv[2]),h=std::stoul(argv[3]);size_t n=size_t(w)*h;
@@ -63,7 +65,7 @@ int main(int argc,char**argv){
     size_t count_raw=t.data(ce_raw);
     require(curve+12<input.size()&&flag+2<input.size(),"native block ranges");
     uint8_t version0=input[curve],version1=input[curve+1];
-    require(!legacy && version0==0x44 && version1==0x20 && mn.get(curve+10,2)==257 && mn.get(curve+562,2)==split && split<h,"lossy interpolated actual profile");
+    require(!legacy && version0==0x44 && version1==(coded10?0x40:0x20) && mn.get(curve+10,2)==257 && mn.get(curve+562,2)==split && split<h,"lossy interpolated actual profile");
     auto we=t.entry(raw,256),be=t.entry(raw,258);
     require(we&&be&&t.get(be+2,2)==3&&t.get(t.data(be),2)==bits,"actual width and bit field");
     unsigned width_type=t.get(we+2,2);
@@ -75,7 +77,7 @@ int main(int argc,char**argv){
         {"model",t.data(t.entry(root,272)),88,1,t.le,true},
         {"compression-flag",flag,7,2,mn.le,true},
         {"curve-version",curve+1,255,1,mn.le,true},
-        {"alternate-generic-coded12-version",curve+1,0x40,1,mn.le,true},
+        {coded10?"alternate-unverified-curve-minor":"alternate-generic-coded12-version",curve+1,coded10?0x50u:0x40u,1,mn.le,true},
         {"alternate-generic-identity-family",curve,mn.le?0x0046u:0x4600u,2,mn.le,true},
         {"missing-native-flag",fe,0x7ffe,2,mn.le,true},
         {"native-flag-type",fe+2,4,2,mn.le,true},
@@ -90,7 +92,7 @@ int main(int argc,char**argv){
         {"entropy-short",count_raw,t.get(count_raw,4)/2,4,t.le,false},
     };
     if(version0==0x44)tests.push_back({"curve-monotonic",curve+12+extra+20*2,0,2,mn.le,true});
-    if(version0==0x44&&version1==0x20){
+    if(version0==0x44&&(version1==0x20||coded10)){
         if(split==0&&!structural)tests.push_back({"unexpected-split",curve+562,1,2,mn.le,true});
         else if(structural)tests.push_back({"split-beyond-height",curve+562,h+1,2,mn.le,true});
         else {
@@ -111,9 +113,13 @@ int main(int argc,char**argv){
         tests.erase(std::remove_if(tests.begin(),tests.end(),[](const Mutation&m){return std::string(m.label)=="model";}),tests.end());
         auto re=t.entry(raw,278);require(re!=0,"recorded strip rows");
         const auto rt=t.get(re+2,2);require(rt==3||rt==4,"strip rows field");
-        if(t.le)tests.push_back({"alternate-original-note",note+7,16,1,t.le,true});
+        if(t.le&&!generic_modern)tests.push_back({"alternate-original-note",note+7,16,1,t.le,true});
         else tests.push_back({"alternate-unverified-legacy-note",note+7,0,1,t.le,true});
         tests.push_back({"inconsistent-strip-rows",t.data(re),1,rt==3?2u:4u,t.le,true});
+        if(coded10){
+            tests.push_back({"coded-domain-boundary",curve+2,1024,2,mn.le,true});
+            tests.push_back({"nominal-bit-depth",t.data(be),14,2,t.le,true});
+        }
     }
     auto ctx=lamaraw_context_create(8,256ull*1024*1024,0,0,0,0);require(ctx!=0,"ctx");
     for(auto m:tests){
