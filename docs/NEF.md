@@ -1092,3 +1092,22 @@ Source 98017050f642f5a47e86f8543c5e3899ca7e330d; 28/28 guarded ABI,
 and 50/50 required exports. No comparative speed or wider model claim.
 Supplemental Nikon stages: 23 (19 compressed, two NRW, two scanner);
 standard consensus remains 51/242.
+
+### D60 and D2Xs direct native profiles
+
+The two physical SHA-pinned inputs match the independently decoded
+full deterministic native CFA and both live pinned LibRaw direct
+arrays. D60 has the same 3904×2616 stored-versus-3900×2613 active
+difference as D40X/D3000; its explicit stored-height diagnostic
+matches every sample, while default LibRaw leaves the last
+11712 samples zero. D2Xs is 4320×2868 stored, 4312×2868 active;
+both default LibRaw outputs match the full stored scalar. Separate
+scalar dither FNVs match recorded Rawler only (not a fresh run).
+No standard-consensus promotion.
+
+[Physical evidence](../bench/evidence/nikon-direct-final-two-native-linux-2027-01-02.tsv)
+· [Full gates](../bench/evidence/nikon-direct-final-two-gates-linux-2027-01-02.tsv).
+Source dfb2d3dd0729fe694ed03fa5115f8d9e45758b3c: 28/28 physical ABI,
+8/8 CLI, 46/46 guards, 132/132 release, complete C/C++ and 50 required
+ABI symbols passed. No timing claim. Supplemental Nikon stages: 25
+(21 compressed, two NRW, two scanner); standard consensus 51/242.

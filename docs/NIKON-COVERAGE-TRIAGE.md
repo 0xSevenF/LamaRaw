@@ -107,3 +107,9 @@ arrays and independent scalar match, while default active-height
 semantics remain a documented disagreement. See [NEF.md](NEF.md#d40x-and-d3000-stored-height-physical-native-stages).
 Supplemental native-exact stages: 23; standard consensus 51/242.
 Remaining selected direct12 D80/D60/D2Xs are not promoted.
+
+D60 and D2Xs are two more verified direct12 native stages with full
+stored scalar and live pinned LibRaw comparison (D60 stored-height
+diagnostic; D2Xs ordinary full stored-height result). See
+[NEF.md](NEF.md#d60-and-d2xs-direct-native-profiles). Supplement: 25 exact
+stages; standard 51/242. D80 remains to be verified separately.
