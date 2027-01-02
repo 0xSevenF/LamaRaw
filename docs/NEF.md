@@ -1187,3 +1187,32 @@ checks; it downloads public pinned inputs once each to temp with
 45-second gaps and no retries or artifacts. It is not automatic CI on
 main. 31 supplemental native exact stages (27 compressed, two NRW, two
 scanner); standard consensus remains 51/242.
+
+### D3100, D700 and D3S generic interpolated-mode structure hardening
+
+Three actual input SHA pins, BE MakerNote 2/16 flag4, interpolated
+4420/257/624 split0; D3100 stored4672×3084, D700/D3S stored4288×2844.
+The independent strict scalar and both pinned live LibRaw default
+full-raster native arrays agree byte-for-byte. Baseline generic
+decoder already produced exact native pixels, but all three
+accepted two malformed duplicate-selected-record cases (valid-first
+duplicate curve and conflicting mode flag). Six actual false accepts
+were observed. Extend existing unique selected curve, optional
+native mode uniqueness, and curve/IFD disjointness guards to generic
+recognized original entropy layouts; a required flag remains only
+for the already scoped physical modes. No extra model allowlist,
+valid-split restriction or comp1/precision change. Prior D3 generic
+and packed paths are retained by source audit, not a claim of fresh
+physical cohort replay.
+
+[Physical evidence](../bench/evidence/nikon-interp-generic-three-native-linux-2027-01-02.tsv)
+· [Full gates](../bench/evidence/nikon-interp-generic-three-gates-linux-2027-01-02.tsv).
+Original tested source 995a58ec67e496da5a5e41fa42a9306dd336889d,
+content-identical transported test ancestor
+9aaa23d9f0d69d4e62cd26c686379964f2e7079c validated by the provenance map.
+42/42 guarded ABI, 12/12 CLI, 45/45 structural/finite rejects,
+all six formerly accepted cases rejected without writes/traps.
+133/133 release, full C/C++ and 50 ABI exports; C rebuild exact
+same ABI artifact. Recorded-only dither matches separate references,
+not a live Rawler or timing/metadata claim. Standard 51/242, 34
+supplemental native exact (30 compressed, two NRW, two scanner).

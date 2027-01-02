@@ -1,0 +1,2 @@
+source_commit	abi_sha256	cli_sha256	blood_check	blood_release	full_c	abi_export	physical_abi	physical_cli	structural_guards	baseline_false_acceptance_fixed
+995a58ec67e496da5a5e41fa42a9306dd336889d	bd14638cdc60a52d4b973a8029d29498b216fba5674d1e3aed16aec952204752	74b9259ee67c874ba58f4a98879b26c8511e3de666f13ebbaaa491fed5833ada	ok	133/133	ok	50/50	42/42	12/12	45/45	6/6
