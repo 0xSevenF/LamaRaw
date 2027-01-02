@@ -1361,3 +1361,33 @@ summary records contemporaneously reported actual measurements,
 not a new replay. No source change, broader metadata or timing claim.
 Standard 51/242, 49 separate native exact (45 compressed, two NRW,
 two scanner).
+
+### Z 6: distinct modern settings declaration, nominal12/coded10
+
+The selected SHA-pinned LE2/17 Z 6 6064×4040 nominal12 file uses a
+24-byte MakerNote settings entry 0x0051, magic 01000400, native
+compression flag4 at offset+10 and nominal bits12 at +16. An
+unrelated nested 0x0093 is not the compression selector. Require
+the unique typed settings declaration with validated length/version,
+no conflicting selected SHORT, bounded disjoint note/IFD and
+4440/257/624 split0 curve. Preserve distinct existing ordinary
+packed/lossless and prior modern paths. Native output remains u16
+nominal12; entropy domain is 1024 (10 coded bits). No generalized
+other-model 0x0051/4440 claim.
+
+[Actual one-shot GitHub physical proof](https://github.com/0xSevenF/LamaRaw/actions/runs/53313936754)
+tested a18bab4e7f336f9123cb5057b2f59b9b0c504fcd: 136/136 release,
+full C/C++ plus 50 ABI symbols. Fresh scalar actual domain1024,
+24,498,560 samples, entropy used132538863/132538864 bits, code
+min249/max1023, no below/above-domain values. Native full SHA/FNV
+exact previously independently measured both live pinned LibRaw
+default full stored-stage; four CLI bounded/unlimited and mapped/Vec,
+14 guarded ABI nominal12 and 33 malformed/finite tests all pass.
+Separate dither matches recorded-only FNV and prior scalar SHA;
+no fresh live Rawler/RawSpeed or performance claim.
+[Numeric evidence](../bench/evidence/nikon-z6-settings-physical-ci-2027-01-02.tsv).
+Opt-in physical script bench/verify_nef_z6_physical.sh downloads
+one exact public CC0 input to runner temp, no artifacts or pixels
+published; one-shot workflow retained in test ancestry, not
+automatic main CI. 51/242 standard +50 separate native exact
+(46 compressed, two NRW, two scanner).
