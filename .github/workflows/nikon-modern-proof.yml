@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# One scoped physical proof run; samples and raster bytes remain in runner temp.
+name: Nikon modern 12-bit and coded10 physical proof
+on:
+  push:
+    branches: [proof/nikon-modern-12-draft]
+    paths: ['.github/workflows/nikon-modern-proof.yml']
+permissions:
+  contents: read
+concurrency:
+  group: nikon-modern-physical-proof
+  cancel-in-progress: false
+env:
+  BLOOD_VERSION: "0.0.28"
+  BLOOD_CPU: generic
+jobs:
+  modern-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Existing evidence and privacy gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          pwsh -NoProfile -File scripts/check_transported_provenance.ps1 -SelfTest
+          pwsh -NoProfile -File scripts/camera_backlog.ps1 -Check
+          pwsh -NoProfile -File scripts/check_native_stage.ps1 -Make Nikon -SelfTest
+          pwsh -NoProfile -File scripts/check_no_python.ps1 -SelfTest
+          bash scripts/privacy_check.sh --rev HEAD --history --summary
+      - name: Pinned Blood and public toolchain
+        uses: ./.github/actions/setup-blood
+        with:
+          version: ${{ env.BLOOD_VERSION }}
+      - name: Build and synthetic gates before sample fetch
+        shell: bash
+        run: |
+          set -euo pipefail
+          blood check
+          mkdir -p build
+          blood build lamaraw-cabi --emit cdylib --release -o build/liblamaraw.so --emit-header build/lamaraw_gen.h
+          sh scripts/filter_generated_header.sh --self-test
+          sh scripts/filter_generated_header.sh build/lamaraw_gen.h
+          blood build lamaraw_cli.main --release --opt 3 -o lamaraw
+          blood build lamaraw_dev.main --release -o lamaraw-dev
+          ./lamaraw-dev gen-synthetic --out tests/synthetic/out
+          ./lamaraw-dev gen-tiff-corpus --out lamaraw-tiff-corpus
+          ./lamaraw-dev gen-edge --out tests/edge
+          if [ -f tools/dev/fmt_edge.blood ]; then ./lamaraw-dev gen-fmt-edge tiff --out tests/edge/tiff; fi
+          export LAMARAW_ROOT="$PWD" LAMARAW_SYNTH="$PWD/tests/synthetic/out" LAMARAW_TIFF_CORPUS="$PWD/lamaraw-tiff-corpus" LAMARAW_EDGE="$PWD/tests/edge"
+          blood test --release --timeout 20
+          sh scripts/test_c.sh
+          sh scripts/check_abi.sh build/liblamaraw.so
+          sha256sum build/liblamaraw.so lamaraw
+      - name: Physical stage proof, three SHA-pinned CC0 inputs
+        shell: bash
+        run: bash bench/verify_nef_modern_physical.sh
