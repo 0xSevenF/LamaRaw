@@ -125,3 +125,12 @@ physical dual-plane proof](../bench/evidence/canon-cr3-dual-final8-joint-recheck
 Totals are now 92 supplemental evidence records, 88 native_exact, two
 provisional and two disputed_explained. The eight ordinary samples are
 counted exactly once in the standard ledger, not twice for dual planes.
+
+All 103 physically selected Canon burst frames have separate joint
+native SHA-256 proofs on runtime `23d8767881de982721f42f0f27e0c57eb41e75b5`,
+including all 92 R10 and R7 frames newly added. The same replay checked
+their own CTMD native black/WB/normal/specular fields as separate evidence,
+not inherited/effective defaults. [Joint frame records](../bench/evidence/canon-cr3-all-burst-frames-joint-linux-2027-01-01.tsv).
+Totals: 184 supplemental records, 180 native_exact, two provisional and
+two disputed_explained. The standard ledger counts only one primary
+consensus row per input (222/268 selected Canon inputs).

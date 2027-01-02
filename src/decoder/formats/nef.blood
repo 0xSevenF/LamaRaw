@@ -12,12 +12,15 @@ pub struct NefInfo {
     pub orientation:u32
     pub cfa:Option<lamaraw.Cfa>
 }
+@derive(Copy,Eq)
+priv enum SpecialPacking{Plain,D100Padded12,CoolpixField12}
 priv struct Plan{
     info:NefInfo
     offsets:Vec<u64>
     rps:u64
     stride:u64
     words:bool
+    special:SpecialPacking
     little:bool
     compressed:Option<lamaraw.formats.nef_huffman.HuffmanPlan>
     payload_len:u64
@@ -45,9 +48,31 @@ priv fn cfa(t:lamaraw.tiff.TiffFile,d:[u8],i:lamaraw.tiff.Ifd)->Option<lamaraw.C
     if v!=[0u8,1u8,1u8,2u8] && v!=[1u8,0u8,2u8,1u8] && v!=[1u8,2u8,0u8,1u8] && v!=[2u8,1u8,1u8,0u8]{return .None}
     .Some(lamaraw.Cfa{rows:2u32,cols:2u32,colors:v})
 }
+// Only an explicit native Nikon type-3 uncompressed flag permits the
+// D100 compression-tag exception. The MakerNote cannot overlap raw storage.
+priv fn d100_uncompressed(t:lamaraw.tiff.TiffFile,d:[u8],off:u64,len:u64)->bool fails {lamaraw.DecodeError}{
+    let .Some(exif)=scalar(t,d,t.ifds[0u64],34665u16) else{return false}
+    let i=lamaraw.tiff.parse_private_classic_ifd(d,exif.to_u64(),t.little)?
+    let .Some(e)=i.find(37500u16) else{return false}
+    if e.field_type!=7u16 || e.count<18u64 || e.count>1048576u64{return false}
+    let at=lamaraw.tiff.entry_offset(t,e)
+    if !lamaraw.limits.range_ok(at,e.count,d.len()) ||
+        !(if at<=off{e.count<=off-at}else{len<=at-off}){
+        fail .Corrupt{msg:"Nikon D100 MakerNote outside metadata range"}
+    }
+    let m=d[at..at+e.count]
+    if m[0u64..10u64]!=[78u8,105u8,107u8,111u8,110u8,0u8,2u8,0u8,0u8,0u8]{return false}
+    let nested=m[10u64..m.len()]
+    let nt=lamaraw.tiff.parse(nested)?
+    if nt.bigtiff || nt.little || nt.ifds.is_empty(){return false}
+    let .Some(ne)=nt.ifds[0u64].find(0x0093u16) else{return false}
+    ne.field_type==3u16 && ne.count==1u64 && scalar(nt,nested,nt.ifds[0u64],0x0093u16)==.Some(2u32)
+}
 priv fn prepare(t:lamaraw.tiff.TiffFile,d:[u8])->Plan fails {lamaraw.DecodeError}{
     if t.bigtiff || !is_nikon(t,d){fail .Unsupported{msg:"not a classic Nikon CFA RAW"}}
     let first=t.ifds[0u64]
+    let make=lamaraw.tiff.get_str(t,d,first,271u16)
+    let model=lamaraw.tiff.get_str(t,d,first,272u16)
     let idx=0u64;let area=0u64
     for j in 0u64..t.ifds.len(){
         let i=t.ifds[j]
@@ -79,7 +104,26 @@ priv fn prepare(t:lamaraw.tiff.TiffFile,d:[u8])->Plan fails {lamaraw.DecodeError
     let offsets=lamaraw.tiff.get_u64_vec(t,d,i,273u16)
     let counts=lamaraw.tiff.get_u64_vec(t,d,i,279u16)
     if offsets.len()!=oe.count || counts.len()!=oe.count{fail .Corrupt{msg:"Nikon truncated strip table"}}
-    let compressed:Option<lamaraw.formats.nef_huffman.HuffmanPlan>=if comp==34713u32{
+    // These physical layouts are gated by precise camera identity, geometry
+    // and strip count. Do not change generic TIFF bit or field ordering.
+    let special=SpecialPacking.Plain
+    if make=="NIKON CORPORATION" && model.trim()=="NIKON D100" &&
+       !t.little && comp==34713u32 && bits==12u32 && w==3034u32 && h==2024u32 &&
+       d100_uncompressed(t,d,offsets[0u64],counts[0u64])?{
+        if offsets.len()!=1u64 || rps!=2024u64 || counts[0u64]!=4864u64*2024u64{
+            fail .Corrupt{msg:"Nikon D100 padded strip geometry invalid"}
+        }
+        w=3040u32
+        lamaraw.limits.check_samples(w.to_u64()*h.to_u64(),d.len())?
+        special=SpecialPacking.D100Padded12
+    }else if make=="NIKON" && (model.trim()=="E8400" || model.trim()=="E8800") &&
+       t.little && comp==1u32 && bits==12u32 && w==3280u32 && h==2454u32{
+        if offsets.len()!=1u64 || rps!=2454u64 || counts[0u64]!=4920u64*2454u64{
+            fail .Corrupt{msg:"Nikon Coolpix field-packed strip geometry invalid"}
+        }
+        special=SpecialPacking.CoolpixField12
+    }
+    let compressed:Option<lamaraw.formats.nef_huffman.HuffmanPlan>=if comp==34713u32 && special==SpecialPacking.Plain{
         if oe.count!=1u64 || counts[0u64]<(area+3u64)/4u64 || offsets[0u64]<8u64 || !lamaraw.limits.range_ok(offsets[0u64],counts[0u64],d.len()){
             fail .Corrupt{msg:"Nikon compressed strip bounds/geometry invalid"}
         }
@@ -87,10 +131,10 @@ priv fn prepare(t:lamaraw.tiff.TiffFile,d:[u8])->Plan fails {lamaraw.DecodeError
     }else{.None}
     let packed_stride=(w.to_u64()*bits.to_u64()+7u64)/8u64
     let word_stride=w.to_u64()*2u64
-    let words=counts[0u64]==word_stride*rps
-    let stride=if words{word_stride}else{packed_stride}
+    let words=special==SpecialPacking.Plain && counts[0u64]==word_stride*rps
+    let stride=if special==SpecialPacking.D100Padded12{(w.to_u64()/10u64)*16u64}else if words{word_stride}else{packed_stride}
     let end=8u64
-    if comp==1u32{for s in 0u64..offsets.len(){
+    if comp==1u32 || special!=SpecialPacking.Plain{for s in 0u64..offsets.len(){
         let rows=std.num.min(rps,h.to_u64()-s*rps)
         if counts[s]!=stride*rows || offsets[s]<end || !lamaraw.limits.range_ok(offsets[s],counts[s],d.len()){
             fail .Corrupt{msg:"Nikon strips overlap, truncate or have unknown padding"}
@@ -99,11 +143,87 @@ priv fn prepare(t:lamaraw.tiff.TiffFile,d:[u8])->Plan fails {lamaraw.DecodeError
     }}
     let o=scalar(t,d,first,274u16)??1u32
     let orientation=if o>=1u32 && o<=8u32{o}else{1u32}
-    Plan{info:NefInfo{make:lamaraw.tiff.get_str(t,d,first,271u16),model:lamaraw.tiff.get_str(t,d,first,272u16),
+    Plan{info:NefInfo{make:move make,model:move model,
         width:w,height:h,bits:bits,orientation:orientation,cfa:cfa(t,d,i)},
-        offsets:offsets,rps:rps,stride:stride,words:words,little:t.little,compressed:compressed,payload_len:counts[0u64]}
+        offsets:offsets,rps:rps,stride:stride,words:words,special:special,little:t.little,compressed:compressed,payload_len:counts[0u64]}
 }
 pub fn inspect_mosaic(t:lamaraw.tiff.TiffFile,d:[u8])->NefInfo fails {lamaraw.DecodeError}{let p=prepare(t,d)?;p.info}
+// As-shot WB is inspected only on the metadata endpoint, never the decode
+// or shape-only paths. Unknown/malformed calibration stays absent.
+priv fn note_slice(t:lamaraw.tiff.TiffFile,d:[u8],i:lamaraw.tiff.Ifd,tag:u16,kind:u16,count:u64,lo:u64,hi:u64)->[u8]{
+    let .Some(e)=i.find(tag) else{return []}
+    if e.field_type!=kind || e.count!=count{return []}
+    let at=lamaraw.tiff.entry_offset(t,e);let bytes=count*lamaraw.tiff.type_size(kind)
+    if at<lo || at>hi || bytes>hi-at || !lamaraw.limits.range_ok(at,bytes,d.len()){return []}
+    d[at..at+bytes]
+}
+priv fn rb_rational(v:[u8],little:bool)->Vec<u32>{
+    let out=Vec.new<u32>()
+    if v.len()!=32u64{return out}
+    let r=lamaraw.tiff.read_u32(v,0u64,little);let den=lamaraw.tiff.read_u32(v,4u64,little)
+    let b=lamaraw.tiff.read_u32(v,8u64,little)
+    if den==0u32 || r==0u32 || b==0u32 || lamaraw.tiff.read_u32(v,12u64,little)!=den{return out}
+    for j in [16u64,24u64]{
+        if lamaraw.tiff.read_u32(v,j,little)!=den || lamaraw.tiff.read_u32(v,j+4u64,little)!=den{return out}
+    }
+    out.push(r);out.push(den);out.push(den);out.push(b);out
+}
+priv fn d100_wb(v:[u8],little:bool)->Vec<u32>{
+    let out=Vec.new<u32>()
+    if v.len()!=156u64 || v[0u64..4u64]!=[48u8,49u8,48u8,48u8]{return out}
+    let r=lamaraw.tiff.read_u16(v,72u64,little).to_u32();let b=lamaraw.tiff.read_u16(v,74u64,little).to_u32()
+    let g1=lamaraw.tiff.read_u16(v,76u64,little).to_u32();let g2=lamaraw.tiff.read_u16(v,78u64,little).to_u32()
+    if r==0u32 || b==0u32 || g1==0u32 || g2==0u32{return out}
+    out.push(r);out.push(g1);out.push(g2);out.push(b);out
+}
+priv fn native_wb_checked(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32> fails {lamaraw.DecodeError}{
+    let empty=Vec.new<u32>()
+    let model=info.model.trim()
+    let old=info.make=="NIKON CORPORATION" && model=="NIKON D1X" && !t.little
+    let d100=info.make=="NIKON CORPORATION" && model=="NIKON D100" && !t.little
+    let ratio=info.make=="NIKON CORPORATION" && (model=="NIKON D2Hs" || model=="NIKON D3" || model=="NIKON D300") && !t.little
+    if !old && !d100 && !ratio{return empty}
+    let .Some(exif)=scalar(t,d,t.ifds[0u64],34665u16) else{return empty}
+    let i=lamaraw.tiff.parse_private_classic_ifd(d,exif.to_u64(),t.little)?
+    let .Some(e)=i.find(37500u16) else{return empty}
+    if e.field_type!=7u16 || e.count<18u64 || e.count>1048576u64{return empty}
+    let off=lamaraw.tiff.entry_offset(t,e)
+    if !lamaraw.limits.range_ok(off,e.count,d.len()){return empty}
+    // Never interpret sample payload bytes as native calibration.
+    for ri in t.ifds{
+        if scalar(t,d,ri,262u16)==.Some(32803u32){
+            let .Some(oe)=ri.find(273u16) else{return empty}
+            let .Some(ce)=ri.find(279u16) else{return empty}
+            if oe.count==0u64 || oe.count>4096u64 || oe.count!=ce.count{return empty}
+            let offsets=lamaraw.tiff.get_u64_vec(t,d,ri,273u16)
+            let counts=lamaraw.tiff.get_u64_vec(t,d,ri,279u16)
+            if offsets.len()!=oe.count || counts.len()!=oe.count{return empty}
+            for si in 0u64..offsets.len(){
+                let a=offsets[si];let len=counts[si]
+                if !lamaraw.limits.range_ok(a,len,d.len()) || !(if a<=off{len<=off-a}else{e.count<=a-off}){return empty}
+            }
+        }
+    }
+    let note=d[off..off+e.count]
+    if old{
+        if note[0u64..6u64]==[78u8,105u8,107u8,111u8,110u8,0u8]{return empty}
+        let n=lamaraw.tiff.read_u16_be(note,0u64).to_u64()
+        if 2u64+n*12u64+4u64>note.len(){return empty}
+        let ni=lamaraw.tiff.parse_private_classic_ifd(d,off,false)?
+        return rb_rational(note_slice(t,d,ni,0x000cu16,5u16,4u64,off,off+e.count),false)
+    }
+    let head=[78u8,105u8,107u8,111u8,110u8,0u8,2u8,if ratio{16u8}else{0u8},0u8,0u8]
+    if note[0u64..10u64]!=head{return empty}
+    let nested=note[10u64..note.len()]
+    let nt=lamaraw.tiff.parse(nested)?
+    if nt.bigtiff || nt.ifds.is_empty() || nt.little{return empty}
+    let ni=nt.ifds[0u64]
+    if ratio{return rb_rational(note_slice(nt,nested,ni,0x000cu16,5u16,4u64,0u64,nested.len()),nt.little)}
+    d100_wb(note_slice(nt,nested,ni,0x0097u16,7u16,156u64,0u64,nested.len()),nt.little)
+}
+pub fn native_wb(t:lamaraw.tiff.TiffFile,d:[u8],info:NefInfo)->Vec<u32>{
+    try{native_wb_checked(t,d,info)?}catch{_=>Vec.new<u32>()}
+}
 priv fn ceiling(i:NefInfo)->u32{(1u32<<i.bits)-1u32}
 priv fn meta(i:NefInfo)->lamaraw.RawMeta{
     lamaraw.RawMeta{make:i.make.clone(),model:i.model.clone(),width:i.width,height:i.height,cpp:1u32,bps:i.bits,
@@ -121,9 +241,57 @@ priv fn band(src:[u8],w:u64,rows:u64,bits:u32,words:bool,little:bool,mut out:[u1
         true
     }else{lamaraw.packing.decode_packed_bits_rows(src,w,rows,bits,little,mut out)}
 }
+// Scatter independently addressable output bands; no full-frame rearrangement.
+priv fn special_rows(src:[u8],mode:SpecialPacking,w:u64,h:u64,stride:u64,y0:u64,rows:u64,mut out:[u16])->bool{
+    if w==0u64 || h==0u64 || stride==0u64 || rows==0u64 || y0>h || rows>h-y0 ||
+       w>0xffffffffffffffffu64/rows || stride>0xffffffffffffffffu64/h || out.len()!=w*rows || src.len()!=h*stride ||
+       w%2u64!=0u64{return false}
+    if mode==SpecialPacking.D100Padded12{
+        if w%10u64!=0u64 || w/10u64>0xffffffffffffffffu64/16u64 || stride!=(w/10u64)*16u64{return false}
+    }else if mode==SpecialPacking.CoolpixField12{
+        if h%2u64!=0u64 || w>0xffffffffffffffffu64/3u64 || stride!=w*3u64/2u64{return false}
+    }else{return false}
+    for y in 0u64..rows{
+        let dy=y0+y
+        let sy=if mode==SpecialPacking.D100Padded12{dy}else{dy/2u64+if dy%2u64==0u64{0u64}else{h/2u64}}
+        let row=src[sy*stride..(sy+1u64)*stride]
+        if mode==SpecialPacking.D100Padded12{
+            for g in 0u64..w/10u64{
+                if row[g*16u64+15u64]!=0u8{return false}
+                for j in 0u64..5u64{
+                    let p=g*16u64+j*3u64;let x=y*w+g*10u64+j*2u64
+                    let a=row[p].to_u16();let b=row[p+1u64].to_u16();let c=row[p+2u64].to_u16()
+                    out[x]=(a<<4u16)|(b>>4u16)
+                    out[x+1u64]=((b&15u16)<<8u16)|c
+                }
+            }
+        }else if !lamaraw.packing.decode_packed_bits_rows(row,w,1u64,12u32,false,mut out[y*w..(y+1u64)*w]){
+            return false
+        }
+    }
+    true
+}
 priv fn decode_plan(d:[u8],p:Plan,mut out:[u16],parallel:bool) needs {std.tasks.Tasks} fails {lamaraw.DecodeError}{
     let w=p.info.width.to_u64();let h=p.info.height.to_u64();let n=w*h
     if out.len()<n{fail .Invalid{msg:"Nikon caller output too short"}}
+    if p.special!=SpecialPacking.Plain{
+        let src=d[p.offsets[0u64]..p.offsets[0u64]+p.payload_len]
+        let chunk=std.num.min(h,std.num.max(1u64,131072u64/w))
+        if parallel{
+            let err=std.sync.Atomic.new(0u64)
+            std.tasks.par_for_chunks_mut(mut out[0u64..n],chunk*w){i,mut dst=>
+                if !special_rows(src,p.special,w,h,p.stride,i*chunk,dst.len()/w,mut dst){
+                    err.store(1u64,std.sync.Ordering.Release)
+                }
+            }
+            let bad=err.load(std.sync.Ordering.Acquire)!=0u64
+            let _=std.sync.Atomic.into_inner(move err)
+            if bad{fail .Corrupt{msg:"Nikon special-packed band failed"}}
+        }else if !special_rows(src,p.special,w,h,p.stride,0u64,h,mut out[0u64..n]){
+            fail .Corrupt{msg:"Nikon special-packed strip failed"}
+        }
+        return
+    }
     if p.compressed is .Some(c){
         lamaraw.formats.nef_huffman.decode(d[p.offsets[0u64]..p.offsets[0u64]+p.payload_len],c,w,h,mut out[0u64..n])?
         return
@@ -174,8 +342,35 @@ priv fn mapped_cb(src:[u8],mut out:[u16],ctx:u64,_ty:u64){
         }
     }
 }
+priv struct SpecialCall{mode:SpecialPacking,w:u64,h:u64,stride:u64,y:u64,ok:bool}
+priv fn special_cb(src:[u8],mut dst:[u16],ctx:u64,_ty:u64){
+    let a=std.hot.try_box_take<SpecialCall>(ctx)
+    match move a{
+        .None=>{},
+        .Some(s)=>{
+            s.ok=special_rows(src,s.mode,s.w,s.h,s.stride,s.y,dst.len()/s.w,mut dst)
+            let _=std.hot.try_box_put(ctx,move s)
+        }
+    }
+}
+priv fn mapped_special(d:[u8],p:Plan,b:lamaraw.alloc.Buf,g:Band)->bool needs {lamaraw.alloc.Mem}{
+    let w=p.info.width.to_u64()
+    let src=d[p.offsets[0u64]..p.offsets[0u64]+p.payload_len]
+    let state=SpecialCall{mode:p.special,w:w,h:p.info.height.to_u64(),stride:p.stride,y:g.y,ok:false}
+    let v=std.hot.try_box_new<SpecialCall>(move state)
+    match move v{
+        .Err(_)=>false,
+        .Ok(ctx)=>{
+            lamaraw.alloc.Mem.with_band_in(src,b,g.y*w,g.rows*w,special_cb,ctx,0u64)
+            let ok=std.hot.try_with_box<SpecialCall,bool>(ctx){s=>s.ok}??false
+            let _=std.hot.try_box_drop<SpecialCall>(ctx)
+            ok
+        }
+    }
+}
 priv fn mapped_one(d:[u8],p:Plan,b:lamaraw.alloc.Buf,g:Band)->bool needs {lamaraw.alloc.Mem}{
     let w=p.info.width.to_u64()
+    if p.special!=SpecialPacking.Plain{return mapped_special(d,p,b,g)}
     let src=d[g.off..g.off+g.rows*p.stride]
     if p.words && p.little{return lamaraw.alloc.Mem.copy_le16_band(src,b,g.y*w,g.rows*w)!=0i32}
     let state=Call{w:w,bits:p.info.bits,words:p.words,little:p.little,ok:false}
@@ -527,4 +722,111 @@ test "Nikon lossy exact-grid curve and split-shift signed residuals"{
             assert grid is .Err(_)
         }}
     }
+}
+
+test "Nikon scoped D100 padded groups and Coolpix fields independently exact"{
+    let packed=Vec.filled<u8>(32u64,0u8)
+    let truth=Vec.new<u16>()
+    for i in 0u64..20u64{truth.push(((i*173u64+37u64)%4096u64).to_u16())}
+    for y in 0u64..2u64{for j in 0u64..5u64{
+        let a=truth[y*10u64+j*2u64];let b=truth[y*10u64+j*2u64+1u64]
+        let q=y*16u64+j*3u64
+        packed[q]=(a>>4u16).to_u8()
+        packed[q+1u64]=(((a&15u16)<<4u16)|(b>>8u16)).to_u8()
+        packed[q+2u64]=(b&255u16).to_u8()
+    }}
+    let out=Vec.filled<u16>(20u64,0xcafeu16)
+    assert special_rows(packed.view_of(),SpecialPacking.D100Padded12,10u64,2u64,16u64,0u64,2u64,mut out.view_of_mut())
+    assert out==truth
+    assert special_rows(packed.view_of(),SpecialPacking.D100Padded12,10u64,2u64,16u64,1u64,1u64,mut out[0u64..10u64])
+    assert out.view_of()[0u64..10u64]==truth.view_of()[10u64..20u64]
+    packed[15u64]=1u8
+    assert !special_rows(packed.view_of(),SpecialPacking.D100Padded12,10u64,2u64,16u64,0u64,2u64,mut out.view_of_mut())
+    packed[15u64]=0u8
+    assert !special_rows(packed.view_of()[0u64..31u64],SpecialPacking.D100Padded12,10u64,2u64,16u64,0u64,2u64,mut out.view_of_mut())
+    assert !special_rows(packed.view_of(),SpecialPacking.D100Padded12,10u64,2u64,16u64,2u64,1u64,mut out[0u64..10u64])
+    assert !special_rows(packed.view_of(),SpecialPacking.D100Padded12,9u64,2u64,16u64,0u64,2u64,mut out[0u64..18u64])
+    let cp=Vec.filled<u8>(24u64,0u8)
+    let ct=Vec.new<u16>()
+    for i in 0u64..16u64{ct.push(((i*211u64+19u64)%4096u64).to_u16())}
+    let order=[0u64,2u64,1u64,3u64]
+    for sy in 0u64..4u64{for j in 0u64..2u64{
+        let a=ct[order[sy]*4u64+j*2u64];let b=ct[order[sy]*4u64+j*2u64+1u64]
+        let q=sy*6u64+j*3u64
+        cp[q]=(a>>4u16).to_u8()
+        cp[q+1u64]=(((a&15u16)<<4u16)|(b>>8u16)).to_u8()
+        cp[q+2u64]=(b&255u16).to_u8()
+    }}
+    assert special_rows(cp.view_of(),SpecialPacking.CoolpixField12,4u64,4u64,6u64,0u64,4u64,mut out[0u64..16u64])
+    assert out.view_of()[0u64..16u64]==ct.view_of()
+    assert special_rows(cp.view_of(),SpecialPacking.CoolpixField12,4u64,4u64,6u64,1u64,2u64,mut out[0u64..8u64])
+    assert out.view_of()[0u64..8u64]==ct.view_of()[4u64..12u64]
+    assert !special_rows(cp.view_of()[0u64..18u64],SpecialPacking.CoolpixField12,4u64,3u64,6u64,0u64,3u64,mut out[0u64..12u64])
+    assert !special_rows(cp.view_of(),SpecialPacking.CoolpixField12,4u64,4u64,6u64,0u64,4u64,mut out[0u64..15u64])
+}
+test "Nikon D100 explicit type3 uncompressed flag and disjoint MakerNote bounds"{
+    let d=Vec.filled<u8>(144u64,0u8)
+    d[0u64]=77u8;d[1u64]=77u8
+    put(mut d.view_of_mut(),2u64,42u32,2u64,false)
+    put(mut d.view_of_mut(),4u64,8u32,4u64,false)
+    put(mut d.view_of_mut(),8u64,1u32,2u64,false)
+    put(mut d.view_of_mut(),10u64,34665u32,2u64,false)
+    put(mut d.view_of_mut(),12u64,4u32,2u64,false)
+    put(mut d.view_of_mut(),14u64,1u32,4u64,false)
+    put(mut d.view_of_mut(),18u64,32u32,4u64,false)
+    put(mut d.view_of_mut(),32u64,1u32,2u64,false)
+    put(mut d.view_of_mut(),34u64,37500u32,2u64,false)
+    put(mut d.view_of_mut(),36u64,7u32,2u64,false)
+    put(mut d.view_of_mut(),38u64,36u32,4u64,false)
+    put(mut d.view_of_mut(),42u64,64u32,4u64,false)
+    let head=[78u8,105u8,107u8,111u8,110u8,0u8,2u8,0u8,0u8,0u8]
+    for i in 0u64..10u64{d[64u64+i]=head[i]}
+    d[74u64]=77u8;d[75u64]=77u8
+    put(mut d.view_of_mut(),76u64,42u32,2u64,false)
+    put(mut d.view_of_mut(),78u64,8u32,4u64,false)
+    put(mut d.view_of_mut(),82u64,1u32,2u64,false)
+    put(mut d.view_of_mut(),84u64,0x93u32,2u64,false)
+    put(mut d.view_of_mut(),86u64,3u32,2u64,false)
+    put(mut d.view_of_mut(),88u64,1u32,4u64,false)
+    put(mut d.view_of_mut(),92u64,2u32,2u64,false)
+    let t=lamaraw.tiff.parse(d.view_of())?
+    assert d100_uncompressed(t,d.view_of(),112u64,32u64)?
+    assert (try d100_uncompressed(t,d.view_of(),90u64,10u64)) is .Err(_)
+    d[93u64]=1u8
+    assert !d100_uncompressed(t,d.view_of(),112u64,32u64)?
+    d[93u64]=2u8;d[87u64]=4u8
+    assert !d100_uncompressed(t,d.view_of(),112u64,32u64)?
+    d[87u64]=3u8;d[71u64]=16u8
+    assert !d100_uncompressed(t,d.view_of(),112u64,32u64)?
+    d[71u64]=0u8
+    put(mut d.view_of_mut(),42u64,130u32,4u64,false)
+    assert (try d100_uncompressed(t,d.view_of(),112u64,32u64)) is .Err(_)
+}
+
+test "Nikon native WB exact rational order and malformed calibration absent"{
+    let v=Vec.filled<u8>(32u64,0u8)
+    let words=[611u32,256u32,325u32,256u32,256u32,256u32,256u32,256u32]
+    for j in 0u64..8u64{put(mut v.view_of_mut(),j*4u64,words[j],4u64,false)}
+    assert rb_rational(v.view_of(),false)==[611u32,256u32,256u32,325u32]
+    assert rb_rational(v.view_of()[0u64..31u64],false).is_empty()
+    put(mut v.view_of_mut(),4u64,0u32,4u64,false)
+    assert rb_rational(v.view_of(),false).is_empty()
+    put(mut v.view_of_mut(),4u64,256u32,4u64,false)
+    put(mut v.view_of_mut(),12u64,255u32,4u64,false)
+    assert rb_rational(v.view_of(),false).is_empty()
+    put(mut v.view_of_mut(),12u64,256u32,4u64,false)
+    put(mut v.view_of_mut(),24u64,257u32,4u64,false)
+    assert rb_rational(v.view_of(),false).is_empty()
+    let d=Vec.filled<u8>(156u64,0u8)
+    d[0u64]=48u8;d[1u64]=49u8;d[2u64]=48u8;d[3u64]=48u8
+    for j in 0u64..4u64{
+        let w=[744u32,368u32,256u32,257u32]
+        put(mut d.view_of_mut(),72u64+j*2u64,w[j],2u64,false)
+    }
+    assert d100_wb(d.view_of(),false)==[744u32,256u32,257u32,368u32]
+    assert d100_wb(d.view_of()[0u64..155u64],false).is_empty()
+    d[3u64]=49u8
+    assert d100_wb(d.view_of(),false).is_empty()
+    d[3u64]=48u8;put(mut d.view_of_mut(),78u64,0u32,2u64,false)
+    assert d100_wb(d.view_of(),false).is_empty()
 }

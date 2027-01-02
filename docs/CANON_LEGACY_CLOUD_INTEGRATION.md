@@ -356,3 +356,34 @@ metadata correction and associated rechecks remain a separate gate.
 Supplemental totals now 92 records, 88 native_exact, two provisional
 and two explained disputes. This does not imply full brand/metadata,
 production readiness or performance completion.
+
+## Joint selected Canon burst and calibration closure
+
+Runtime `23d8767881de982721f42f0f27e0c57eb41e75b5`: all 103 selected
+burst frame mosaics (R8 11, R10 26, R7 66) match the full independent
+native SHA-256 from both pinned LibRaw references. Each frame has a
+distinct digest within its roll. Native black, WB, normal and specular
+white are independently matched against bounded direct CTMD observations
+and both selected-reference opens for all 103 frames, with explicit
+presence and untouched output guards. The combined replay
+[`recheck_canon_burst_frames.py`](../bench/recheck_canon_burst_frames.py)
+records the independent FNV of the same proven SHA-exact byte sequence;
+see [joint evidence](../bench/evidence/canon-cr3-all-burst-frames-joint-linux-2027-01-01.tsv).
+The R8 finite frame budget remains exact at 238616424 bytes and 256 MiB,
+one byte below rejected with the entire output unchanged on frames 0, 5,
+10 ([proof](../bench/evidence/canon-cr3-r8-calibration-budget-joint-linux-2027-01-01.tsv)).
+Blood check, 119/119 release tests, full C/C++ ABI 50 symbols and mixed
+independent contexts 160/160 pass on Linux. Cross-platform device/runtime
+validation is pending actual CI.
+
+Standard selected Canon pixel evidence: 222/268, including 89/126 CR2,
+103/103 CR3, 26/29 CRW, 2/8 DNG, 2/2 TIF. The remaining 46 are 31
+reduced RAW and six native-float stage disagreements (separately proven
+native output), two explained differences, two provisional headerless
+layouts and five standard CR2 samples awaiting a joint proof in this
+checkout. This is not exhaustive camera support. Missing physical
+model/mode samples, complete capture/preview/metadata parity and
+same-stage speed/memory checks remain distinct gates. See
+[corpus discovery](CANON_CORPUS_DISCOVERY.md), [native evidence](CANON_NATIVE_STAGE_EVIDENCE.md),
+and [frame calibration](CANON_CR3_FRAME_CALIBRATION_PROOF.md). Continue
+to Nikon physical sample validation while retaining these open gates.

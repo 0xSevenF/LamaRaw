@@ -1,4 +1,7 @@
-# Nikon NEF / NRW (experimental, synthetic evidence only)
+# Nikon NEF / NRW (reference-verified subset)
+
+Seven selected physical uncompressed Nikon files are now native-exact;
+see [joint evidence](#combined-physical-verification). Other camera modes and complete metadata remain open.
 
 This is the first bounded Nikon decoder integration. The TIFF raw-directory
 and packing interpretation are adapted from the earlier user-owned RawBlood
@@ -33,9 +36,9 @@ ABI fixtures test eight layouts (including 14-bit raw words) in both byte
 and typed caller paths and both budgets, with explicit BGGR CFA and exact
 pixels. Generated fixtures are also mutation seeds.
 
-No physical Nikon sample has been verified in this integration, and no
-camera backlog entry is promoted. Earlier format-branch bench figures are
-historical; they do not establish current LamaRaw parity. Legacy NRW packed-word, other Nikon lossy/high-efficiency modes,
+At this historical checkpoint no physical Nikon sample was verified;
+see the later physical evidence below. Earlier format-branch bench figures
+are historical; they do not establish current LamaRaw parity. Legacy NRW packed-word, other Nikon lossy/high-efficiency modes,
 non-ascending strip offsets, and private MakerNote calibration remain pending.
 
 Windows release evidence: 94/94 Blood unit tests, 36 required ABI symbols, all actual C/C++ tests including the eight Nikon layout cases (both byte/typed and both budgets), 32 concurrent CR2 checks, Sony SR2 and six compressed RAF modes; 2,075 general/format-specific mutations without findings. This establishes synthetic pixel truth only.
@@ -95,3 +98,140 @@ six lossy, four lossless and eight uncompressed Nikon cases, 2,069 total
 mutation cases without findings; 62/62 edge cases, 12 properties and 297
 additional edge mutations passed. No physical Nikon or speed promotion.
 Exact source de70606a45e31c3485da8f043fd18ef1fa205506 also cross-built Android ARM64/API 28 with 41 required ABI symbols, 16 KiB ELF alignment and DNG/CR2 consumer linkage; SHA-256 20df5c7c583a2fe30556260b4c80d2ab71f4e6de524570559f1262a23e7b7e62. No device/iOS runtime proof.
+
+## Physical Nikon packed raster verification (first five files, scoped)
+
+The initial synthetic-only sections above describe their historical checkpoints;
+the following separately scoped physical cohort passed on isolated public-base
+candidate `c96e72ee0697bd4b97a8f7af94607ef2eb6a3307` (parent `2ee9579`).
+It is not a claim about latest published or owner-local code, all Nikon
+cameras, calibrated metadata parity, or speed. The per-input CC0 1.0 SHA-256,
+native shape, stored u16 LE output SHA-256, four-reference manifest consensus,
+live three-oracle FNVs, four CLI paths and 14 guarded C ABI paths are recorded
+in [Nikon first-five evidence](../bench/evidence/nikon-first-five-native-linux-2027-01-01.tsv).
+Physical input files and output dumps remain outside Git. Native same-stage
+reference APIs: LibRaw 0.22.3 `cf02d66e` and 0.23 snapshot `42f89c16`,
+Rawler 0.9.0 `1da3b500` integer raw image. Complete byte arrays were
+compared independently, not only hashes.
+
+| Native camera mode | Stored shape/CFA | Native u16 LE FNV-1a |
+|---|---|---|
+| D2Hs 12-bit uncompressed | 2496x1648 GBRG | 9f70b976d7d0a5a8 |
+| D1X 12-bit uncompressed | 4028x1324 BGGR | b6dce933d2f259f1 |
+| D100 12-bit uncompressed, MakerNote flag | 3040x2024 GRBG | b8bea8165563c3b6 |
+| Coolpix E8800 12-bit uncompressed | 3280x2454 BGGR | 87b50687478e24a3 |
+| E8400 12-bit uncompressed | 3280x2454 BGGR | 5caa4771c4ef43c5 |
+
+The baseline returned Unsupported on the D100 raw file whose nominal TIFF
+width is 3034, compression tag 34713 but explicit Nikon type-3 MakerNote
+0x0093=2 (uncompressed). Independent bit extraction proved all 6,152,960
+samples from 615,296 groups of 16 bytes, each 15-byte MSB-packed 10-pixel
+payload plus a zero padding byte. The decoder narrowly gates the exact
+model, maker, TIFF endianness, nominal dimensions, bit depth, native
+uncompressed flag, stored strip length and disjoint MakerNote bounds. It
+exposes native stored width 3040; reference effective active crop width 3037
+is not substituted into the raw raster. Nonzero group padding is rejected.
+
+E8800/E8400 previously decoded successfully with incorrect hashes
+(5c4ad59617d51422 / 8317bf0822493983). The actual LE TIFF containers hold
+a BE 12-bit packed strip in even-row then odd-row field order, independently
+confirmed against complete native reference rasters. Exact identity and
+geometry gates select this layout without changing the general LE/BE
+packing rule. The new path scatters directly into disjoint row bands
+without a full-frame scratch or rearrangement. Finite budgets remain
+serial. D2Hs and D1X are unchanged ordinary packing controls.
+
+For each file, four CLI full-raster paths (Vec and mapped, unlimited and
+256 MiB budget) and seven guarded C ABI paths at each budget passed:
+byte full, byte strided full, typed full, borrowed typed full, byte ROI,
+byte strided ROI and typed strided ROI. Blood 0.0.28 check and two focused
+independent packed/field/MakerNote malformed tests passed; the isolated
+candidate's 49 required ABI symbol check passed. Full joint suite and
+cross-platform CI are separately required; timings from correctness
+runs are not comparable benchmarks and no performance improvement is
+claimed here. Metadata remains partial: explicit CFA and coded bit
+precision are preserved, calibrated black/white, native WB and crop
+are not supplied by this patch. Effective reference crop, white and
+linear maximum may differ in semantic source; never infer native values
+from those effective fields.
+
+## Combined physical verification
+
+Joint runtime `281677771f7d3dc1669e94c9c2a46d504a20efc6` passed Blood
+check, 121/121 release tests, all C/C++ consumers including 50 required ABI
+exports and 160/160 mixed independent-context cases on Linux. All five
+SHA-pinned source inputs were rechecked with both pinned live LibRaw
+versions and Rawler from the preceding proof (the retained full native
+reference array compared byte-for-byte; source and output SHA-256 verified).
+The joint CLI rechecked four full paths per input (Vec and mapped, unlimited
+and 256 MiB budget), then all fourteen guarded full/ROI ABI paths per input
+against the same reference bytes. All 90 checks were exact; see
+[joint evidence](../bench/evidence/nikon-first-five-native-joint-linux-2027-01-01.tsv).
+The standard selected Nikon ledger now records 5/242 exact; metadata
+remains partial (CFA/geometry/precision only), not full calibration parity.
+Cross-platform runtime, remaining compression modes and paired performance
+checks are not established by this proof.
+
+For reproducing the physical native comparison, build
+[`nikon_native_reference.cpp`](../bench/nikon_native_reference.cpp) against each
+pinned static LibRaw reference (no OpenMP, zlib), and
+[`nikon_native_reference.rs`](../bench/nikon_native_reference.rs) against
+the pinned Rawler 0.9.0. Pass the SHA-pinned raw input and a disposable
+output path to each probe, then compare the three complete u16le rasters
+and SHA-256 before testing LamaRaw. No raw photos or reference raster data
+are committed. After building LamaRaw, run
+`python3 bench/nikon_native_abi.py /absolute/path/liblamaraw.so /path/input.nef /path/reference.u16le WIDTH HEIGHT`
+for both finite and unlimited caller budgets with trailing guards and
+strided ROI padding. CLI `bench` and `bench-mapped` with `--runs 1 --max-memory 0`
+and `--max-memory 268435456`, `--dump` to a disposable file, must reproduce
+the same full reference bytes. These correctness runs are not performance
+benchmarks.
+
+Two additional ordinary BE 12-bit uncompressed Nikon files, D3
+(4288x2844, RGGB, b0c5fa3d43df5aad) and D300 (4352x2868, RGGB,
+642f812d2a22148b), passed the same complete-byte three-reference
+comparison, four CLI paths and 14 guarded ABI paths each on the
+jointly built runtime 2816777. Exact binary and input/output SHA-256
+values are recorded in [D3/D300 native evidence](../bench/evidence/nikon-d3-d300-native-linux-2027-01-01.tsv).
+No decoder change, calibrated metadata completion or timing claim is
+required for these two sample-specific pixel passes.
+
+## Physical Nikon native as-shot WB (five explicit native layouts)
+
+Source `ea6f7c801b8a0d79570337275f851fd7ef4cff9c` adds native RGBG-to-RGGB
+coefficient interpretation only in the metadata API. The decode and
+shape-only paths do not scan the new tags. Exact per-input raw words or
+rational pairs, independent LibRaw semantic comparison and ABI outputs
+are recorded in [Nikon native WB evidence](../bench/evidence/nikon-native-wb-linux-2027-01-01.tsv).
+D2Hs, D3 and D300 type-3 2/16 and D1X legacy IFD have a native 0x000c
+four-rational block containing recorded R, B, green1, green2. The
+validated common positive denominator and both unity green ratios
+allow exact numerators to be returned in RGGB order with the recorded
+denominator retained as each green numerator. The D100 type-3 2/0
+0x0097 ColorBalance version 0100 count156 has four actual 16-bit RBGG
+words at byte72, reordered without normalization. Unknown identities,
+versions, lengths, types, truncated/range-invalid and overlapping
+MakerNotes, absent flags and incompatible rational scales remain
+absent rather than synthesizing metadata.
+
+E8800 and E8400 record a BE RB pair at byte14 in a LE private type-3
+0x0014 block (count2560; observed prefix zero12 + marker 0x0200).
+Direct recorded pair 654,376 / 566,404 matches independent ExifTool
+13.72 `55518f6`. The two LibRaw versions return RB ratios divided by
+256 and implicit unity greens; there is no four-coefficient native
+record in this layout. To avoid presenting inferred greens as four
+recorded values, the existing four-coefficient getter remains absent
+for these two models. Their scalar effective WB is documented only;
+full native/effective provenance requires a separate contract.
+
+Five positive and two absent physical WB cases passed both finite
+256 MiB and unlimited contexts; all seven exact raster controls
+repassed four full CLI paths and 14 guarded C ABI paths each against
+the three independent native references. Thirty physical in-memory
+metadata mutations (six each of five files: count/type/offset range,
+offset into header, invalid denominator/version, mismatched
+denominator/zero green) returned absent WB and left all output
+canaries unchanged, no trap. Focused Blood rational/order/malformed
+test and release ABI 50-symbol checks passed. Native black, calibrated
+white, effective linear maximum and crop are still not supplied by
+this patch; no metadata-completion or performance claim.

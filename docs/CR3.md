@@ -2,13 +2,18 @@
 
 The original LGPL-2.1-or-later LamaRaw CRX implementation is ported across
 from the earlier format branch, preserving the LibRaw and RAWmakase source
-notices. The ISO-BMFF parser locates the largest CRAW track and validates a
-single sample inside an `mdat` with a bounded box walk. Supported CRX headers
-use versions 0x0100 or 0x0200, four Bayer phases, encoding 0, even image/tile
-geometry, and level count 0 (lossless RAW) or 3 (wavelet CRAW). Vertically
-stacked wavelet tiles, multi-sample burst rolls, extra dual-pixel planes and
-other modes are not claimed. The 103 public CR3 manifest entries are not all
-verified.
+notices. The bounded ISO-BMFF parser validates the full native RAW track and its
+sample ranges within `mdat`, never silently substituting a preview for a
+malformed descriptor. The core supports CRX versions 0x0100 or 0x0200, four
+Bayer phases, encoding 0, even image/tile geometry, and level count 0
+(lossless RAW) or 3 (wavelet CRAW); physically proven encoding 3 is limited
+to single-tile 14-bit CFA0 burst frames. All 103 selected physical CR3
+manifest inputs have exact primary mosaics. Separate indexed RAW tracks and
+burst frame selection have independently verified native outputs, including
+103 frames across EOS R8/R10/R7. See the [combined proof](CANON_LEGACY_CLOUD_INTEGRATION.md#joint-selected-canon-burst-and-calibration-closure)
+and [frame calibration](CANON_CR3_FRAME_CALIBRATION_PROOF.md). This is not
+a claim that every possible mode, secondary calibration, metadata field
+or platform runtime is supported.
 
 ## Architecture and memory
 
@@ -201,9 +206,10 @@ build/test_cr3_tracks /path/to/eos-r.cr3 7316f2cf5ea315d1 996498456540c8e8
 See [sample proof](../bench/evidence/canon-cr3-indexed-linux-2027-01-01.tsv)
 and [indexed API contract](API.md#explicit-cr3-full-resolution-image-selection-abi-1).
 Six additional CC0 R10/R5/R7 primary RAW/CRAW fixtures from the [WeTransfer format_parser CR3 fixtures](https://github.com/WeTransfer/format_parser/tree/c8c8661041c9e0698d0d2acc6516d87707844fa7/spec/fixtures/CR3) matched the Windows CLI, both legacy C ABI paths and live LibRaw 0.22.3, RAWmakase 0.1.0 and rawler 0.8.0. RawSpeed develop-f04002f returned an error, not a conflicting successful decode. The files are now pinned in the manifest: 29/103 CR3 and 100/267 Canon physical files have exact evidence. See the [Windows reference matrix](../bench/evidence/canon-cr3-indexed-windows-2027-01-01.csv). The EOS R indexed pair also matched live LibRaw on Windows. Windows passed 101/101 unit tests, 40 required ABI exports, all C/C++ consumers and 1,107 fuzz cases; 23 previously available pinned Canon samples matched exactly. Android API 28 ARM64 cross-build verified 16 KiB ELF alignment, 45 exported symbols and linked the indexed CR3 C consumer. Android device execution and macOS CI remain unverified.
-No speed or peak-memory improvement is claimed here. Multi-sample burst-roll
-frame selection, secondary calibration and additional dual-pixel bodies remain
-open. Linux C ABI test scripts passed all consumers and 40 required exports;
+No speed or peak-memory improvement was claimed in this historical batch.
+Multi-sample burst-roll frame selection and more dual-pixel bodies were
+subsequently verified (see the current scope above); broader secondary
+calibration remains open. Linux C ABI test scripts passed all consumers and 40 required exports;
 the focused CR3 tests passed and 38,572 seeded single/dual-track mutations
 completed without findings. The full Linux suite could not generate its TIFF
 corpus because this environment lacks libtiff development headers.

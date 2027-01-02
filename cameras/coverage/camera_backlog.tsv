@@ -100,19 +100,19 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	EOS M6 Mark II	1	0	-	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	EOS R	1	2	native-4352x2850; native-6888x4546	cr3	8	8	7	0	0	all_listed_samples_exact
 01	Canon	EOS R1	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	EOS R10	1	2	native; native-6192x4060	cr3	5	4	4	0	2	some_samples_exact
+01	Canon	EOS R10	1	2	native; native-6192x4060	cr3	5	5	5	0	2	all_listed_samples_exact
 01	Canon	EOS R100	1	0	-	cr3	2	2	2	0	0	all_listed_samples_exact
-01	Canon	EOS R3	1	1	native-6192x4152	cr3	4	4	3	0	0	all_listed_samples_exact
-01	Canon	EOS R5	1	3	native; native-5248x3510; native-8352x5586	cr3	10	10	8	0	2	all_listed_samples_exact
-01	Canon	EOS R5 C	1	0	-	cr3	4	4	3	0	0	all_listed_samples_exact
+01	Canon	EOS R3	1	1	native-6192x4152	cr3	4	4	3	0	1	all_listed_samples_exact
+01	Canon	EOS R5	1	3	native; native-5248x3510; native-8352x5586	cr3	10	10	8	0	3	all_listed_samples_exact
+01	Canon	EOS R5 C	1	0	-	cr3	4	4	3	0	1	all_listed_samples_exact
 01	Canon	EOS R5 Mark II	1	3	native; native-5376x3574; native-8480x5650	cr3	4	4	4	0	0	all_listed_samples_exact
 01	Canon	EOS R50	1	2	native; native-6192x4060	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	EOS R50 V	1	2	native; native-6192x4060	cr3	2	2	2	0	0	all_listed_samples_exact
-01	Canon	EOS R6	1	3	native; native-3584x2386; native-5568x3708	cr3	4	4	3	0	0	all_listed_samples_exact
+01	Canon	EOS R6	1	3	native; native-3584x2386; native-5568x3708	cr3	4	4	3	0	1	all_listed_samples_exact
 01	Canon	EOS R6 Mark II	1	2	native-3936x2612; native-6188x4120	cr3	8	8	7	0	1	all_listed_samples_exact
 01	Canon	EOS R6 Mark III	1	2	native-4512x2994; native-7144x4760	cr3	4	4	4	0	0	all_listed_samples_exact
-01	Canon	EOS R7	1	2	native; native-7128x4732	cr3	6	5	5	0	2	some_samples_exact
-01	Canon	EOS R8	1	2	native; native-6188x4120	cr3	5	5	4	0	0	all_listed_samples_exact
+01	Canon	EOS R7	1	2	native; native-7128x4732	cr3	6	6	6	0	3	all_listed_samples_exact
+01	Canon	EOS R8	1	2	native; native-6188x4120	cr3	5	5	5	0	0	all_listed_samples_exact
 01	Canon	EOS R8 Mark II	1	1	native	-	0	0	0	0	0	sample_needed
 01	Canon	EOS Ra	1	0	-	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	EOS Rebel SL1	0	0	-	cr2	1	1	0	0	0	all_listed_samples_exact
@@ -266,7 +266,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 01	Canon	PowerShot SX70 HS	1	1	native-5344x3950	cr3	2	2	2	0	0	all_listed_samples_exact
 01	Canon	PowerShot SX710 HS	1	2	headerless-31663200; headerless-31663200	crw	1	1	0	0	1	all_listed_samples_exact
 01	Canon	PowerShot SX710 HS (CHDK hack)	1	0	-	-	0	0	0	0	0	sample_needed
-01	Canon	PowerShot V1	1	1	native-5928x3944	cr3	4	4	4	0	0	all_listed_samples_exact
+01	Canon	PowerShot V1	1	1	native-5928x3944	cr3	4	4	4	0	1	all_listed_samples_exact
 02	Nikon	1	1	0	-	-	0	0	0	0	0	sample_needed
 02	Nikon	1 AW1	1	2	native-4620x3084; native-iso160	nef	1	0	0	0	0	unverified
 02	Nikon	1 J1	1	2	native-3904x2606; native-iso100	nef	1	0	0	0	0	unverified
@@ -314,7 +314,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 02	Nikon	Coolpix A	1	2	native-14bit; native-4992x3280	nef	1	0	0	0	0	unverified
 02	Nikon	Coolpix A1000	1	0	-	nrw	1	0	0	0	0	unverified
 02	Nikon	Coolpix B700	1	1	native-12bit	nrw	1	0	0	0	0	unverified
-02	Nikon	Coolpix E8800	0	0	-	nef	1	0	0	0	0	unverified
+02	Nikon	Coolpix E8800	0	0	-	nef	1	1	1	0	0	all_listed_samples_exact
 02	Nikon	Coolpix P1000	1	0	-	nrw	1	0	0	0	0	unverified
 02	Nikon	COOLPIX P1100	1	0	-	-	0	0	0	0	0	sample_needed
 02	Nikon	Coolpix P330	1	1	native-12bit	nrw	1	0	0	0	0	unverified
@@ -331,16 +331,16 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 02	Nikon	Coolscan NEF	1	0	-	-	0	0	0	0	0	sample_needed
 02	Nikon	COOLSCAN V ED	0	0	-	nef	1	0	0	0	0	unverified
 02	Nikon	D1	1	0	-	-	0	0	0	0	0	sample_needed
-02	Nikon	D100	1	1	native-3040x2024	nef	1	0	0	0	0	unverified
+02	Nikon	D100	1	1	native-3040x2024	nef	1	1	1	0	0	all_listed_samples_exact
 02	Nikon	D1H	1	0	-	nef	1	0	0	0	0	unverified
-02	Nikon	D1X	1	1	native-4028x1324	nef	2	0	0	0	0	unverified
+02	Nikon	D1X	1	1	native-4028x1324	nef	2	1	1	0	0	some_samples_exact
 02	Nikon	D200	1	2	native-12bit; native-3904x2616	nef	1	0	0	0	0	unverified
 02	Nikon	D2H	1	2	native-12bit; native-2496x1648	nef	1	0	0	0	0	unverified
-02	Nikon	D2Hs	1	2	native-12bit; native-2496x1648	nef	2	0	0	0	0	unverified
+02	Nikon	D2Hs	1	2	native-12bit; native-2496x1648	nef	2	1	1	0	0	some_samples_exact
 02	Nikon	D2X	1	2	native-12bit; native-4320x2868	nef	1	0	0	0	0	unverified
 02	Nikon	D2Xs	1	2	native-12bit; native-4320x2868	nef	2	0	0	0	0	unverified
-02	Nikon	D3	1	3	native-12bit; native-14bit; native-4288x2844	nef	6	0	0	0	0	unverified
-02	Nikon	D300	1	3	native-12bit; native-14bit; native-4352x2868	nef	6	0	0	0	0	unverified
+02	Nikon	D3	1	3	native-12bit; native-14bit; native-4288x2844	nef	6	1	1	0	0	some_samples_exact
+02	Nikon	D300	1	3	native-12bit; native-14bit; native-4352x2868	nef	6	1	1	0	0	some_samples_exact
 02	Nikon	D3000	1	2	native-12bit; native-3904x2616	nef	1	0	0	0	0	unverified
 02	Nikon	D300s	1	3	native-12bit; native-14bit; native-4352x2868	nef	6	0	0	0	0	unverified
 02	Nikon	D3100	1	2	native-12bit; native-4672x3084	nef	1	0	0	0	0	unverified
@@ -390,7 +390,7 @@ priority	make	model	database_records	database_mode_hints	database_mode_hint_name
 02	Nikon	E4500	1	1	headerless-5865472	-	0	0	0	0	0	sample_needed
 02	Nikon	E5000	1	1	headerless-7438336	-	0	0	0	0	0	sample_needed
 02	Nikon	E5700	0	0	-	nef	1	0	0	0	0	unverified
-02	Nikon	E8400	0	0	-	nef	1	0	0	0	0	unverified
+02	Nikon	E8400	0	0	-	nef	1	1	1	0	0	all_listed_samples_exact
 02	Nikon	E900	1	1	headerless-1581060	-	0	0	0	0	0	sample_needed
 02	Nikon	E950	1	1	headerless-2465792	-	0	0	0	0	0	sample_needed
 02	Nikon	E990	1	1	headerless-4771840	-	0	0	0	0	0	sample_needed
